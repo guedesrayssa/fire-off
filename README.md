@@ -57,15 +57,15 @@ Utilizar algoritmos da **Teoria dos Grafos** para recomendar, de forma automáti
 
 ## Corpo Docente
 
-| Função           | Nome                    | Link                                                                        |
-| ---------------- | ----------------------- | --------------------------------------------------------------------------- |
-| **Orientador**   | Tomaz Mikio Sasaki      | <a href="https://www.linkedin.com/in/tmsasaki/">LinkedIn</a>                |
-| **Coordenadora** | Michele Bazana de Souza | <a href="https://www.linkedin.com/in/michelebazana/">LinkedIn</a>           |
-| **Instrutora**   | Bruna Mayer Costa       | <a href="https://www.linkedin.com/in/bruna-mayer/">LinkedIn</a>             |
-| **Instrutora**   | Cristina Gramani        | <a href="https://www.linkedin.com/in/cristinagramani/">LinkedIn</a>         |
-| **Instrutor**    | Fillipe Resina          | <a href="https://www.linkedin.com/in/fillipe-resina-b2211a22/">LinkedIn</a> |
-| **Instrutora**   | Laiza Ribeiro Silva     | <a href="https://www.linkedin.com/in/laizaribeiro/">LinkedIn</a>            |
-| **Instrutora**   | Natália Kloeckner       | <a href="https://www.linkedin.com/in/tmsasaki/">LinkedIn</a>                |
+| Função           | Nome                              | Link                                                                        |
+| ---------------- | --------------------------------- | --------------------------------------------------------------------------- |
+| **Orientador**   | Tomaz Mikio Sasaki                | <a href="https://www.linkedin.com/in/tmsasaki/">LinkedIn</a>                |
+| **Coordenadora** | Michele Bazana de Souza           | <a href="https://www.linkedin.com/in/michelebazana/">LinkedIn</a>           |
+| **Instrutora**   | Bruna Mayer Costa                 | <a href="https://www.linkedin.com/in/bruna-mayer/">LinkedIn</a>             |
+| **Instrutor**    | Fillipe Manoel Xavier Resina      | <a href="https://www.linkedin.com/in/fillipe-resina-b2211a22/">LinkedIn</a> |
+| **Instrutora**   | Laiza Ribeiro Silva               | <a href="https://www.linkedin.com/in/laizaribeiro/">LinkedIn</a>            |
+| **Instrutora**   | Maria Cristina Nogueira Gramani   | <a href="https://www.linkedin.com/in/cristinagramani/">LinkedIn</a>         |
+| **Instrutora**   | Natalia Varela da Rocha Kloeckner | <a href="https://www.linkedin.com/in/tmsasaki/">LinkedIn</a>                |
 
 ---
 
