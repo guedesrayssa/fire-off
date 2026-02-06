@@ -1,93 +1,121 @@
-# G04
+<div align="center">
+    <h5>Um projeto do Instituto de Tecnologia e Liderança
+<h5>
+  <a href="https://www.inteli.edu.br/">
+    <img src="assets/inteli.png" alt="Inteli Logo" width="80px">
+  </a>
 
+<br>
 
+  <p>
+    <h5>Parceiro do Módulo:</h5>
+    <a href="https://www.suzano.com.br/">
+      <img src="assets/suzano-logo.svg" alt="Suzano Logo" width="200px">
+    </a>
+  </p>
+</div>
 
-## Getting started
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+# Grupo04 - Equipe FireOFF
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Sobre o Projeto
 
-## Add your files
+Este projeto desenvolvido em parceria com a **Suzano Papel e Celulose**, visa resolver um desafio na operação florestal que é a otimização do combate a incêndios. Atualmente, a alocação de recursos (caminhões, aeronaves e equipes) é realizada de forma manual, o que resulta em tempo maior de resposta e na ausência de suporte para a escolha da alternativa mais otimizada, considerando as variáveis de maior peso.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+### O Problema
 
-```
-cd existing_repo
-git remote add origin https://git.inteli.edu.br/graduacao/2026-1a/t15/g04.git
-git branch -M main
-git push -uf origin main
-```
+A parceira enfrenta dificuldades na tomada de decisão rápida sobre qual base operacional deve responder a cada foco de incêndio. A complexidade aumenta ao considerar múltiplas variáveis como:
 
-## Integrate with your tools
+- Distância e acessibilidade das bases.
+- Disponibilidade de recursos (terra e ar).
+- Intensidade e tipo do foco de incêndio.
+- Segurança das equipes.
 
-- [ ] [Set up project integrations](https://git.inteli.edu.br/graduacao/2026-1a/t15/g04/-/settings/integrations)
+### Solução
 
-## Collaborate with your team
+Utilizar algoritmos da **Teoria dos Grafos** para recomendar, de forma automática e objetiva, a melhor estratégia de alocação de recursos. O sistema analisa dados em tempo real para sugerir qual base e quais equipamentos devem ser acionados, garantindo:
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+- **Agilidade** no tempo de resposta e deslocamento.
+- **Eficiência** da frota e redução de custos operacionais.
+- **Segurança:** por meio de decisões baseadas em dados a fim de proteger as equipes de campo.
 
-## Test and Deploy
+---
 
-Use the built-in continuous integration in GitLab.
+## Integrantes
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+| Integrante                             | Contato                                                                       |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| **Davi Duarte Rodrigues**              | <a href="https://www.linkedin.com/in/daviduarte/">LinkedIn</a>                |
+| **Francisco de Araujo Ferreira Filho** | <a href="https://www.linkedin.com/in/francisco-filho-87b243346/">LinkedIn</a> |
+| **Kethlen Martins da Silva**           | <a href="https://www.linkedin.com/in/kethlenmartins/">LinkedIn</a>            |
+| **Leunam Sousa de Jesus**              | <a href="https://www.linkedin.com/in/leunam/">LinkedIn</a>                    |
+| **Luiz Felipe Paravatti Maciel Hinuy** | <a href="https://www.linkedin.com/in/luizhinuy/">LinkedIn</a>                 |
+| **Marcus Felipe Santos Valente**       | <a href="https://www.linkedin.com/in/marcus-valente/">LinkedIn</a>            |
+| **Rayssa Guedes França**               | <a href="https://www.linkedin.com/in/rayssaguedess/">LinkedIn</a>             |
+| **Yuri Lessa Boczar**                  | <a href="https://www.linkedin.com/in/yuriboczar/">LinkedIn</a>                |
 
-***
+## Corpo Docente
 
-# Editing this README
+| Função           | Nome                              | Link                                                                        |
+| ---------------- | --------------------------------- | --------------------------------------------------------------------------- |
+| **Orientador**   | Tomaz Mikio Sasaki                | <a href="https://www.linkedin.com/in/tmsasaki/">LinkedIn</a>                |
+| **Coordenadora** | Michele Bazana de Souza           | <a href="https://www.linkedin.com/in/michelebazana/">LinkedIn</a>           |
+| **Instrutora**   | Bruna Mayer Costa                 | <a href="https://www.linkedin.com/in/bruna-mayer/">LinkedIn</a>             |
+| **Instrutor**    | Fillipe Manoel Xavier Resina      | <a href="https://www.linkedin.com/in/fillipe-resina-b2211a22/">LinkedIn</a> |
+| **Instrutora**   | Laiza Ribeiro Silva               | <a href="https://www.linkedin.com/in/laizaribeiro/">LinkedIn</a>            |
+| **Instrutora**   | Maria Cristina Nogueira Gramani   | <a href="https://www.linkedin.com/in/cristinagramani/">LinkedIn</a>         |
+| **Instrutora**   | Natalia Varela da Rocha Kloeckner | <a href="https://www.linkedin.com/in/tmsasaki/">LinkedIn</a>                |
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+---
 
-## Suggestions for a good README
+## 📁 Estrutura do Projeto
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+A organização das pastas no repositório segue a estrutura abaixo:
 
-## Name
-Choose a self-explaining name for your project.
+- **`apps/`**: Contém o código-fonte da aplicação desenvolvido pelo grupo.
+- **`artefatos/`**: Armazena toda a documentação do projeto, incluindo definições de negócio, design e arquitetura.
+- **`assets/`**: Arquivos estáticos e mídias utilizadas na documentação (imagens, logos, etc).
+- **`README.md`**: Este arquivo, servindo como guia introdutório e documentação geral.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+---
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## 🔧 Como Executar
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+_Instruções para configuração do ambiente e execução da solução._
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Pré-requisitos
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+- Listar dependências (ex: Python 3.x, Node.js, bibliotecas específicas).
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Instalação
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+1.  Clone o repositório.
+2.  Instale as dependências necessárias.
+3.  Execute a aplicação seguindo os comandos do `apps/README.md` (se houver) ou instruções específicas.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+---
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## 🗃 Histórico de Lançamentos
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+- **0.5.0** - XX/XX/2024
+- **0.4.0** - XX/XX/2024
+- **0.3.0** - XX/XX/2024
+- **0.2.0** - XX/XX/2024
+- **0.1.0** - XX/XX/2024
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+---
 
-## License
-For open source projects, say how it is licensed.
+## 📋 Licença
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1">
+
+<p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
+  <a property="dct:title" rel="cc:attributionURL" href="https://github.com/Intelihub/Template_M1">MODELO GIT INTELI</a> by 
+  <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://github.com/Intelihub/Template_M1">
+    Inteli, Davi Duarte, Francisco Filho, Kethlen Martins, Leunam Sousa de Jesus, Luiz Hinuy, Marcus Valente, Rayssa Guedes
+  </a> is licensed under 
+  <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">
+    Attribution 4.0 International
+  </a>.
+</p>
