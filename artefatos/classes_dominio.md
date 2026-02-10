@@ -25,17 +25,12 @@ Permitindo classificar o tipo de incêndio (copa, rasteiro ou subterrâneo) e me
 ### Recurso
 Modela os ativos físicos disponíveis para combate e prevenção.
 
-Identificando equipamentos (Aeronaves, 4x4, Caminhões Pipa) e suas capacidades técnicas, como volume de água, quantidade do recurso e área de cobertura.
+Identificando equipamentos (Aeronaves, 4x4, Caminhões Pipa) e suas capacidades técnicas, como volume de água, quantidade do recurso e de brigadistas, localização e área de cobertura.
 
 ### Rastreador
 Funciona como o inventário geolocalizado da Suzano.
 
 Representa as bases físicas onde os recursos ficam estacionados, mantendo uma lista de recursos_disponiveis e suas coordenadas fixas para facilitar a alocação em caso de emergência.
-
-### Equipe
-Representa a unidade operacional ativa em campo. Unificando os recursos que foram destacados de um Rastreador para o atendimento de um Foco ou Ocorrencia.
-
-Diferente do Rastreador, a Equipe possui coordenadas móveis e uma lista de recursos_alocados especificamente para a missão atual.
 
 
 IBM. Modelos e Diagramas UML. Rational Software Architect Standard Edition, versão 7.5.0. 2021. Disponível em: https://www.ibm.com/docs/pt-br/rsas/7.5.0?topic=models-uml-diagrams. Acesso em: 9 fev. 2026.
