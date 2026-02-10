@@ -25,7 +25,7 @@ Permitindo classificar o tipo de incêndio (copa, rasteiro ou subterrâneo) e me
 ### Recurso
 Modela os ativos físicos disponíveis para combate e prevenção.
 
-Identificando equipamentos (Aeronaves, 4x4, Caminhões Pipa) e suas capacidades técnicas, como volume de água, quantidade do recurso e de brigadistas, localização e área de cobertura.
+Identificando equipamentos (Aeronaves, 4x4, Caminhões Pipa) e suas capacidades técnicas, como intervalo (em minutos) necessário para que o recurso seja despachado após o acionamento, quantidade do recurso e de brigadistas, localização e área de cobertura.
 
 ### Rastreador
 Funciona como o inventário geolocalizado da Suzano.
