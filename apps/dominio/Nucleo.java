@@ -13,4 +13,7 @@ public class Nucleo {
         this.unidade = unidade;
         this.fazendas = new ArrayList<>();
     }
+
+    public static void main(){
+    }
 }

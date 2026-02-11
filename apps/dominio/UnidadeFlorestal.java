@@ -13,4 +13,7 @@ public class UnidadeFlorestal {
         this.nome = nome;
         this.nucleos = new ArrayList<>();
     }
+
+    public static void main(){
+    }
 }

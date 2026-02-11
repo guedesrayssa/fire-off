@@ -15,4 +15,7 @@ public class UnidadeProdutiva {
         this.infosAmbientais = new ArrayList<>();
         this.focos = new ArrayList<>();
     }
+
+    public static void main(){
+    }
 }

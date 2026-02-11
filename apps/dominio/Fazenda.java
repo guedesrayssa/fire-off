@@ -17,4 +17,7 @@ public class Fazenda {
         this.nucleo = nucleo;
         this.unidadesProdutivas = new ArrayList<>();
     }
+
+    public static void main(){
+    }
 }

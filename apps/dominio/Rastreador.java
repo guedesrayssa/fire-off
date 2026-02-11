@@ -19,4 +19,7 @@ public class Rastreador {
     public List atualizar_disponibilidade() {
         return this.recursos_disponiveis;
     }
+
+    public static void main(){
+    }
 }

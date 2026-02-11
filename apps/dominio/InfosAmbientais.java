@@ -22,4 +22,7 @@ public class InfosAmbientais {
         this.ima = ima;
         this.unidadeProdutiva = unidadeProdutiva;
     }
+
+    public static void main(){
+    }
 }

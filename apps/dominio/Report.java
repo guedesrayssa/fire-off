@@ -12,4 +12,7 @@ public class Report {
         this.timestamp = timestamp;
         this.ocorrencia = ocorrencia;
     }
+
+    public static void main(){
+    }
 }

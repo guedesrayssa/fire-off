@@ -23,4 +23,7 @@ public class Recurso {
     public List atualizar_localizacao() {
         return null;
     }
+
+    public static void main(){
+    }
 }

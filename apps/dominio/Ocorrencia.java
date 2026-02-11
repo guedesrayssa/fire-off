@@ -33,4 +33,7 @@ public class Ocorrencia {
     public int calcularDistancia() {
         return 0;
     }
+
+    public static void main(){
+    }
 }

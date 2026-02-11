@@ -30,4 +30,7 @@ public class Foco {
     public String atualizar_status() {
         return this.status;
     }
+
+    public static void main(){
+    }
 }
