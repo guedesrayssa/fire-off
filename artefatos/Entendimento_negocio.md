@@ -95,25 +95,25 @@ Instrução: Descreva cada força separadamente, conectando a operação florest
 
 ## 3. Descrição da Solução
 
-### 3.a Problema a ser resolvido
+&ensp;A Suzano enfrenta um problema crítico na resposta a incêndios florestais relacionado à tomada de decisão operacional. Atualmente, a definição de quais recursos, como caminhões, aeronaves e equipes de brigadistas, devem ser direcionados a cada ocorrência é feita de forma manual, baseada na experiência do operador e em informações fragmentadas. Esse modelo torna a decisão subjetiva, pouco padronizada e difícil de escalar em cenários com múltiplas ocorrências simultâneas. Como consequência, há risco de atrasos no atendimento, uso subótimo de recursos de alto custo, maior área queimada e aumento da exposição operacional e ambiental.
 
-Instrução: Descreva o problema central (decisão manual, alocação ineficiente de recursos e impactos operacionais, ambientais e de segurança).
+&ensp;A solução proposta é um sistema de apoio à decisão que automatiza a alocação ótima de recursos para o combate a incêndios florestais, a partir de uma visão integrada de negócio. O sistema utiliza modelagem matemática orientada a grafos e algoritmos de otimização para avaliar simultaneamente a disponibilidade dos recursos, suas capacidades, localizações, custos e tempos de deslocamento, bem como as necessidades específicas de cada ocorrência. A partir desses dados, a solução recomenda a combinação de recursos que atende às ocorrências com o menor custo total ou, alternativamente, no menor tempo de resposta, conforme o critério de prioridade definido pela operação. A proposta não substitui a decisão humana, mas fornece uma recomendação objetiva, técnica e justificável, reduzindo a dependência de julgamentos empíricos.
 
-### 3.b Solução proposta (visão de negócios)
+&ensp;Na prática, a solução será utilizada pelos operadores da central de monitoramento no momento em que uma ocorrência de incêndio é confirmada e caracterizada após a primeira verificação. A partir do dimensionamento inicial dos recursos necessários para cada foco, o sistema processa os dados de entrada, incluindo múltiplas ocorrências simultâneas e diferentes tipos de recursos, e apresenta uma alocação recomendada. Essa alocação pode variar conforme o objetivo operacional definido, como minimizar custos ou reduzir o tempo de chegada ao local. A modelagem é generalizável, permitindo que o sistema funcione para qualquer número de ocorrências e recursos, acompanhando a complexidade real da operação.
 
-Instrução: Apresente a solução como sistema de apoio à decisão com algoritmos de grafos, análise de variáveis e recomendação objetiva terrestre e aérea.
+&ensp;Os benefícios esperados estão diretamente ligados à eficiência e à segurança da operação. A solução tende a reduzir o tempo médio de resposta aos incêndios, diminuir a área queimada, melhorar o uso de recursos escassos e caros, como aeronaves, e aumentar a previsibilidade e padronização das decisões operacionais. Além disso, a central passa a contar com um processo decisório mais transparente, rastreável e orientado por dados, o que fortalece a gestão operacional e a comunicação com os níveis tático e estratégico da empresa.
 
-### 3.c Como a solução deverá ser utilizada?
+&ensp; O sucesso da solução será avaliado por critérios 
+objetivos e mensuráveis. Entre eles, destacam-se:
 
-Instrução: Explique quem usa, em que etapa do processo e como a solução apoia a decisão operacional em tempo real.
+- Redução do tempo médio de deslocamento dos recursos até as ocorrências;
+- Diminuição do custo médio por atendimento;
+- Melhoria na taxa de aderência entre recursos recomendados pelo sistema e recursos efetivamente utilizados;
+- Redução da área queimada em eventos comparáveis.
 
-### 3.d Quais os benefícios esperados?
+&ensp;Esses indicadores permitirão avaliar, de forma quantitativa, se a solução contribui efetivamente para uma resposta mais rápida, eficiente e segura aos incêndios florestais.
 
-Instrução: Relacione benefícios como redução do tempo de resposta, melhor uso de recursos, aumento de segurança e melhor informação gerencial.
 
-### 3.e Critérios de sucesso e métricas
-
-Instrução: Defina métricas de sucesso (tempo médio de resposta, área queimada, acerto na alocação e indicadores operacionais e gerenciais).
 
 ## 4. Value Proposition Canvas
 
