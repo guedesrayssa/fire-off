@@ -91,6 +91,17 @@ Este documento consolida o entendimento do contexto de negócio da Suzano S.A., 
 
 #### Referências:
 
+SUZANO S.A. *Atividades, cadeia de valor e outras relações de negócios*. Suzano: Suzano S.A., 2025. Disponível em: <https://centraldesustentabilidade.suzano.com.br/indicadores/?ind=atividades-cadeia-de-valor-e-outras-relacoes-de-negocios-6562072bb30dd>. Acesso em: 5 fev. 2026.
+
+SUZANO S.A. *Cadeia de valor*. Suzano: Suzano S.A., 2025. Disponível em: <https://www.suzano.com.br/sustentabilidade/cadeia-de-valor>. Acesso em: 5 fev. 2026.
+
+SUZANO S.A. *Resultados 2T24 – Release de resultados*. Suzano: Suzano S.A., 2024. Disponível em: <https://ri.suzano.com.br/Portuguese/home/default.aspx>. Acesso em: 6 fev. 2026.
+
+BTG PACTUAL. *Setor de Papel & Celulose*. São Paulo: BTG Pactual, 2024. Disponível em: <https://content.btgpactual.com/research/home/acoes/setor/7/Papel-e-Celulose-Silvicultura>. Acesso em: 8 fev. 2026.
+
+XP INVESTIMENTOS. *Suzano (SUZB3): análise fundamentalista*. São Paulo: XP Investimentos, 2024. Disponível em: <https://conteudos.xpi.com.br/relatorios/suzb3>. Acesso em: 8 fev. 2026.
+
+
 ## 2. Análise SWOT
 
 &ensp;A análise SWOT é uma ferramenta estratégica essencial para compreender as Forças (Strengths), Fraquezas (Weaknesses), Oportunidades (Opportunities) e Ameaças (Threats) que influenciam o desempenho organizacional. No caso da Suzano, a matriz evidencia uma companhia com liderança mundial em celulose de eucalipto, integração vertical eficiente e forte foco em sustentabilidade, posicionando-a como player dominante no mercado global de hardwood pulp (pasta de celulose de fibra curta), mas sujeita a volatilidade de preços e pressões ambientais.
@@ -178,13 +189,15 @@ objetivos e mensuráveis. Entre eles, destacam-se:
 
 ## 4. Value Proposition Canvas
 
+O Value Proposition Canvas a seguir apresenta a proposta do sistema de apoio à decisão sob a perspectiva dos operadores da central de monitoramento e da gestão, estruturando de forma clara a relação entre as dores do processo atual, os ganhos esperados e os mecanismos pelos quais a solução gera valor. O modelo evidencia como a tomada de decisão operacional pode deixar de ser predominantemente empírica e passar a ser orientada por dados, critérios objetivos e otimização matemática, especialmente em cenários com múltiplas ocorrências simultâneas.
+
 <div align="center">
   <sub>Figura 3: Value Proposition Canvas</sub><br>
-  <img src="../assets/forcasPorter.png" alt="5 Forças de Porter da Suzano" style="max-width:100%; height:auto;">
+  <img src="../assets/vpCanvas.png" alt="5 Forças de Porter da Suzano" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
-Instrução: Descreva pains e gains do usuário principal (operadores da central e gestão) e como o sistema reduz riscos e melhora desempenho.
+Os operadores enfrentam dores como subjetividade na decisão, mobilização lenta, risco de uso ineficiente de aeronaves e dificuldade de integrar dados de satélite, câmeras e ligações. A gestão lida com falta de padronização, baixa rastreabilidade e exposição a perdas de ativos de alto CAPEX. Conforme representado no canvas, o sistema atua como analgésico ao remover a subjetividade, integrar dados e fornecer recomendação técnica justificável, e como criador de ganhos ao reduzir tempo de resposta, otimizar recursos escassos, melhorar indicadores ESG e elevar a eficiência, a transparência e o desempenho operacional.
 
 ## 5. Matriz de Riscos
 
