@@ -38,6 +38,10 @@ _.exe
 _.out
 \*.app
 
+# IntelliJ IDEA
+
+.idea
+
 # Uns extras ai
 
 \*.env
