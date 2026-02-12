@@ -1,6 +1,6 @@
 # Modelagem Matemática
 
-&ensp;Este documento apresenta a modelagem matemática para o problema de otimização no atendimento a ocorrências de incêndio pelo COI. São detalhados o contexto operacional, os dados considerados na construção dos modelos, os objetivos da abordagem matemática e as principais variáveis e limitações do problema, fornecendo uma visão geral dos critérios e métodos utilizados na definição do processo de alocação de recursos.
+&ensp;Este documento descreve como modelamos matematicamente o problema de alocação de recursos para combate a incêndios florestais. A ideia central: quando um incêndio é reportado, o COI precisa decidir rapidamente quais recursos enviar. Caminhões, brigadas, aeronaves, cada um com posição, velocidade e disponibilidade diferentes. O modelo que desenvolvemos tenta responder a essa pergunta de forma consistente e sistemática.
 
 ## Sumário
 
@@ -10,20 +10,24 @@
   - [c) Objetivo da Modelagem](#c-objetivo-da-modelagem)
   - [d) Tomada de Decisão](#d-tomada-de-decisão)
   - [e) Limitações do Problema](#e-limitações-do-problema)
-  - [f) Observações sobre a Abordagem](#f-observações-sobre-a-abordagem)
+  - [f) Por que duas abordagens diferentes?](#f-por-que-duas-abordagens-diferentes)
 - [Fontes](#fontes)
 
 ## 1. Estrutura da Modelagem Matemática
 
 #### a) Contexto do Problema
 
-&ensp;O problema de otimização do projeto está no processo de atendimento a ocorrências de incêndio recebidas pelo COI (Centro de Operações em Incêndios). Uma ocorrência pode envolver múltiplos focos ativos e exige decisões rápidas sobre como empregar os recursos disponíveis. O principal desafio é decidir quais recursos alocar, em que quantidade e para qual ocorrência, considerando que esses recursos são limitados e que diferentes cenários de incêndio demandam respostas diferentes.
+&ensp;O COI (Centro de Operações em Incêndios) recebe alertas de focos de incêndio e precisa decidir o que fazer. Parece simples, mas não é. Uma ocorrência pode ter vários focos ativos. Os recursos disponíveis, brigadas, caminhões, aeronaves, estão espalhados em posições diferentes, com capacidades diferentes, e alguns podem já estar em uso.
+
+&ensp;A pergunta que o operador precisa responder: quais recursos enviar, para qual foco, em que ordem? Fazer isso manualmente, sob pressão, com múltiplos incêndios simultâneos, é onde erros acontecem. O modelo matemático existe para transformar essa decisão em um problema estruturado com solução calculável.
 
 #### b) Dados Disponíveis
 
-&ensp;Após a análise da problemática, o grupo concluiu que a alocação direta de recursos a partir dos dados brutos da ocorrência não seria suficiente para representar adequadamente a complexidade do problema. Dessa forma, optou-se por introduzir um fator de risco como variável intermediária da modelagem.
-&ensp;O fator de risco tem como função sintetizar informações ambientais, históricas e geográficas em uma única métrica, capaz de representar a gravidade da ocorrência. Essa abordagem traz ganhos importantes, pois permite padronizar a avaliação das situações, facilitar comparações entre ocorrências distintas e orientar decisões operacionais de forma mais consistente.
-&ensp;Para o cálculo desse fator de risco, são utilizados os seguintes dados, que influenciam diretamente o comportamento e a severidade do incêndio:
+&ensp;Começamos tentando alocar recursos diretamente a partir dos dados brutos, localização do foco, tipo de vegetação, condições climáticas. Não funcionou bem. Havia informação demais para processar de forma coerente, e comparar ocorrências diferentes ficava confuso.
+
+&ensp;A solução foi criar uma métrica intermediária: o **fator de risco**. Em vez de jogar dez variáveis diferentes no modelo de alocação, primeiro condensamos tudo em um número só, que representa "quão grave é essa ocorrência". Isso simplifica a comparação e padroniza a avaliação.
+
+&ensp;O fator de risco é calculado a partir de:
 
 - velocidade do vento
 - umidade do ar
@@ -36,44 +40,149 @@
 - topografia do terreno
 - IMA (Incremento Médio Anual)
 
-&ensp;É importante ressaltar que, embora o COI disponha de parte dessas informações, optou-se por obtê-las via APIs externas no momento da análise. Essa abordagem garante que os dados utilizados estejam sempre atualizados e padronizados, além de permitir a integração com fontes especializadas, ampliando a capacidade analítica do sistema e proporcionando uma avaliação de risco mais precisa e fundamentada.
+&ensp;Esses dados vêm de APIs externas, serviços meteorológicos, bases geográficas, registros históricos. Poderíamos usar os dados internos do COI, mas optamos por fontes externas para garantir padronização e atualização em tempo real. É uma dependência a mais, mas o ganho em qualidade dos dados justifica.
 
-&ensp;Em relação à influência de cada variável no modelo, o grupo prevê um processo de análise de impacto e calibração dos pesos. Inicialmente, os pesos serão definidos com base em conhecimento de domínio e em análises exploratórias dos dados históricos disponíveis. À medida que o sistema acumular registros de ocorrências e resultados operacionais, esses pesos poderão ser ajustados, permitindo avaliar empiricamente o quanto cada variável contribui para o risco calculado.
-&ensp;Essa abordagem possibilita que o fator de risco evolua ao longo do tempo, tornando-se mais representativo da realidade operacional da Suzano. Além de apoiar a tomada de decisão em tempo real, o fator de risco passa a atuar como um instrumento de análise histórica, permitindo a identificação de faixas críticas de risco e a melhoria contínua do modelo.
-&ensp;Para o modelo de alocação de recursos, são considerados adicionalmente os seguintes dados:
+&ensp;Os pesos de cada variável ($w_m$) ainda precisam de calibração. Começamos com valores baseados no que a literatura e os especialistas da Suzano consideram relevante. Conforme o sistema acumular dados reais de ocorrências — o que funcionou, o que não funcionou, esses pesos podem ser ajustados. Não temos certeza de que os pesos iniciais estão corretos. Provavelmente não estão. Mas é um ponto de partida.
 
-- tipo de recurso (brigada, caminhão, veículo 4x4, aeronave, etc.)
-- posição geográfica atual do recurso
-- disponibilidade
+&ensp;Para a alocação em si, usamos também:
+
+- tipo de recurso (brigada, caminhão, veículo 4x4, aeronave)
+- posição geográfica atual do recurso (coordenadas cadastradas, sem rastreador)
+- disponibilidade (está em uso ou não)
 - capacidade de atuação
 
-&ensp;Esses dados, combinados com o fator de risco calculado, permitem avaliar quais recursos são mais adequados para cada situação.
+&ensp;Com esses dados, conseguimos calcular quanto tempo cada recurso levaria para chegar em cada ocorrência, e qual a combinação que faz mais sentido.
 
 #### c) Objetivo da Modelagem
 
-&ensp;O objetivo da modelagem matemática é estruturar o problema por meio de dois modelos encadeados. O primeiro modelo calcula um fator de risco a partir de variáveis ambientais e históricas, utilizando pesos que representam o impacto relativo de cada variável. O segundo modelo utiliza esse fator de risco, juntamente com os dados dos recursos disponíveis, para otimizar a alocação de recursos, buscando reduzir o tempo de resposta, o custo operacional e a possibilidade de erro humano (seja por fadiga, troca de turno, entre outros), melhorando a efetividade do atendimento.
+&ensp;O problema é dividido em duas etapas. Primeiro, calculamos o risco de cada ocorrência (modelo paramétrico). Depois, usamos esse risco junto com dados de tempo e distância para decidir quem vai para onde (modelo de otimização em grafo).
+
+##### Representação em Grafo
+
+&ensp;Modelamos a alocação como um grafo bipartido $G = (V, E)$. De um lado, os recursos. Do outro, as ocorrências. Cada aresta conecta um recurso a uma ocorrência que ele poderia atender.
+
+Formalmente:
+
+- $V = I \cup J$, onde $I = \{1, 2, \dots, n\}$ são os **recursos** (caminhões, brigadas, aeronaves) e $J = \{1, 2, \dots, m\}$ são as **ocorrências** de incêndio.
+- $I_k \subseteq I$ é o subconjunto de recursos do tipo $k \in K$, i.e todo recurso tem um tipo e nenhum recurso tem mais de um tipo.
+- $E \subseteq I \times J$ são as **arestas**, então cada aresta $(i, j)$ significa "o recurso $i$ pode atender a ocorrência $j$".
+- Cada aresta tem um peso $C_{ij}$: o custo de fazer essa alocação. Quanto menor o custo, melhor.
+
+##### Parâmetros (dados de entrada)
+
+&ensp;Parâmetros são os valores que o modelo recebe como entrada, não são alterados pela otimização. São os "fatos" que o algoritmo usa para tomar decisões:
+
+| Símbolo | O que significa |
+|---------|------------------|
+| $d_j$ | Quantos focos ativos a ocorrência $j$ tem |
+| $R_j$ | Fator de risco da ocorrência $j$ (de $0$ a $5$) |
+| $t_i$ | Tempo em horas que o recurso $i$ leva para sair da base e começar o deslocamento |
+| $v_i$ | Velocidade média (km/h) do recurso |
+| $dist_{ij}$ | Distância direta (km) entre o recurso $i$ e a ocorrência $j$ (linha reta, sem rastreador) |
+| $\Delta h_{ij}$ | Diferença de altitude entre recurso e ocorrência |
+| $w_h$ | Quanto a diferença de altitude impacta o tempo (peso a calibrar) |
+| $a_i$ | Se o recurso $i$ está disponível ($1$) ou não ($0$) |
+| $dem_{jk}$ | Quantos recursos e de qual tipo de recurso a ocorrência $j$ precisa, no mínimo |
+| $w_m$ | Peso da $m$-ésima variável ambiental no cálculo de risco |
+| $p_{jm}$ | Valor da $m$-ésima variável ambiental para a ocorrência $j$ (vento, umidade, etc.) |
+
+##### Modelo de Risco (paramétrico)
+
+&ensp;Cada ocorrência $j$ recebe uma nota de risco entre 0 e 5. Calculamos assim:
+
+$$R_j = \frac{\sum_{m=1}^{M} w_m \cdot f_m(p_{jm})}{\sum_{m=1}^{M} w_m}$$
+
+&ensp;Traduzindo: fazemos uma média ponderada pegando cada variável ambiental $p_m$ (vento, umidade, temperatura...), normalizando para uma escala de 0 a 5 usando $f_m$, e multiplicando pelo peso $w_m$ que é arbitrado estrategicamente, e dividimos pela soma dos pesos. Assim, obtemos um número de 0 a 5 que representa o nível de risco da ocorrência.
+
+##### Tempo de deslocamento $T_{ij}$
+
+&ensp;Quanto tempo o recurso $i$ leva para chegar na ocorrência $j$? Três partes:
+
+$$T_{ij} = t_i + \frac{dist_{ij}}{v_i} + \Delta h_{ij} \cdot w_h$$
+
+- $t_i$: tempo de mobilização em horas (sair da base, preparar equipamento)
+- $\frac{dist_{ij}}{v_i}$: tempo de viagem em horas (distância dividida pela velocidade do recurso )
+- $\Delta h_{ij} \cdot w_h$: penalidade por diferença de altitude entre a base e o local da ocorrência.
+
+&ensp;Usamos a posição cadastrada do recurso, não GPS em tempo real. Simplifica a implementação e, na maioria dos casos, os recursos estão nas bases registradas.
+
+##### Custo de alocação $C_{ij}$
+
+&ensp;O custo de enviar o recurso $i$ para a ocorrência $j$:
+
+$$C_{ij} = \alpha \cdot T_{ij} + \frac{\beta}{R_j}$$
+
+&ensp;Combina tempo $T_{ij}$ e risco $R_{j}$ de maneira linear, e de modo que maior tempo implica em aumento do custo, e maior rico implica em diminuição do custo. Os parâmetros $\alpha$ e $\beta$ estão na equação para que o impacto do tempo no custo possa ser modelado arbitrariamente pelo parâmetro $\alpha$, assim como a influência do risco pode ser ajustada pelo parâmetro $\beta$, assim, a escolha dos valores trata-se de uma questão muito mais política do que matemática.
+
+##### Função Objetivo
+
+&ensp;O que o modelo tenta fazer? **Minimizar o custo total** de todas as alocações:
+
+$$\min Z = \sum_{i \in I} \sum_{j \in J} C_{ij} \cdot x_{ij}$$
+
+&ensp;Expandindo a fórmula do custo:
+
+$$\min Z = \sum_{i \in I} \sum_{j \in J} (\alpha \cdot T_{ij} + \frac{\beta}{R_j}) \cdot x_{ij}$$
+
+&ensp;Em termos de grafo: estamos escolhendo quais arestas ativar ($x_{ij} = 1$) de forma que a soma dos pesos seja a menor possível. Ao invés de simplesmente alocar o recurso mais próximo, o modelo considera a combinação global que dá o melhor resultado.
 
 #### d) Tomada de Decisão
 
-&ensp;As variáveis de decisão estão concentradas no modelo de alocação de recursos e representam as escolhas operacionais do problema. Entre elas estão:
-- a quantidade de recursos de cada tipo a ser alocada para uma ocorrência;
-- a seleção dos recursos específicos a serem utilizados;
-- a priorização da alocação em cenários com múltiplas ocorrências simultâneas.
+&ensp;Variáveis de decisão são as **saídas** do modelo, o que a otimização calcula.
 
-&ensp;Essas variáveis determinam como os recursos disponíveis serão distribuídos e influenciam diretamente a solução otimizada, impactando o tempo de resposta, o custo operacional e a efetividade do combate ao incêndio.
+| Variável | Tipo | O que representa |
+|----------|------|------------------|
+| $x_{ij}$ | Binária (0 ou 1) | O recurso $i$ vai atender a ocorrência $j$ naquele instante? Se $x_{ij} = 1$, sim. |
+|          |                  |                                                              |
+
+&ensp;No grafo, $x_{ij} = 1$ significa que a aresta entre o recurso $i$ e a ocorrência $j$ foi "ligada". A solução ótima é o conjunto de arestas que minimiza o custo total.
+
+##### Restrições
+
+&ensp;Evidentemente, o modelo deve se comportar seguindo regras. Seguem as restrições sobre as quais o modelo opera:
+
+**1. Cada recurso atende no máximo uma ocorrência por vez:**
+
+$$\sum_{j \in J} x_{ij} \leq a_i, \quad \forall i \in I$$
+
+Se $a_i = 0$ (recurso indisponível), a soma tem que ser zero, ou seja, ele não é alocado a ninguém.
+
+**2. Toda ocorrência deve ser atendida, e ela precisa receber o mínimo necessário:**
+
+$$\sum_{i \in I_k} x_{ij} \geq dem_{jk}, \quad \forall j \in J, \; \forall k \in K$$
+
+Se a ocorrência $j$ precisa de pelo menos 2 brigadas, então $\sum x_{ij} \geq 2$ para brigadas.
+
+**3. Domínio das variáveis:**
+
+$$x_{ij} \in \{0, 1\}$$
+
+&ensp;$x_{ij}$ limitado de $0$ a $1$ restringe a solução a números inteiros, impedindo a alocação de um recurso não inteiro (meio caminhão, por exemplo).
 
 #### e) Limitações do Problema
 
-&ensp;Uma limitação relevante da modelagem matemática está associada à qualidade e à atualização dos dados utilizados. Informações como a posição dos recursos, as condições ambientais e a intensidade do incêndio podem apresentar incertezas ou defasagens temporais. Além disso, o modelo adota simplificações necessárias para viabilizar o cálculo, não sendo capaz de representar com total precisão eventos imprevisíveis, como mudanças climáticas abruptas ou restrições operacionais em campo.
+&ensp;O modelo tem suas limitações e obstáculos, e estes são os principais:
 
-#### f) Observações sobre a Abordagem
+**1. Os dados atrasam**
 
-&ensp;No projeto adotamos duas abordagens matemáticas distintas, escolhidas de acordo com a natureza de cada subproblema:
+&ensp;Dados como vento, umidade e temperatura, são coletados de API's externas. Quando o dado chega, já pode estar desatualizado. Se o vento mudou de direção entre o cálculo e a chegada do recurso, o risco real pode ser diferente do que calculamos. Matematicamente, é um problema de otimização sob incerteza: a solução ótima $x_{ij}^*$ pode não ser ótima de verdade.
 
-- O modelo de cálculo de risco é formulado como um modelo paramétrico, no qual as variáveis ambientais e históricas são combinadas por meio de pesos para gerar uma métrica sintética de risco. Em modelos paramétricos, “o modelo captura todas as informações sobre suas previsões dentro de um conjunto finito de parâmetros” e, em alguns casos, “os parâmetros são selecionados por meio de um processo de treinamento” ou podem ser escolhidos manualmente antes da análise dos dados (DataRobot). Essa definição reforça que a escolha dos pesos não é arbitrária, mas sim uma etapa metodológica do modelo: inicialmente eles são definidos com base em conhecimento de domínio e análise exploratória, e podem ser ajustados empiricamente à medida que mais dados de ocorrências são coletados.
-- O modelo de alocação de recursos é representado por um grafo, porque envolve relações explícitas entre ocorrências, recursos e espaço geográfico. A estrutura em grafo permite modelar proximidade, disponibilidade e viabilidade de atendimento, além de tornar possível a aplicação de algoritmos de otimização baseados em grafos.
+**2. O mundo muda, o grafo não**
 
-&ensp;Assim, a diferença entre as abordagens reflete a própria natureza dos problemas: o risco é uma variável latente que exige uma combinação ponderada de fatores, enquanto a alocação operacional lida com relações explícitas entre entidades e caminhos, que grafos representam de forma mais adequada. Ambos os modelos são matemáticos e se complementam dentro da solução proposta.
+&ensp;O modelo assume que, no instante da decisão, tudo está fixo: os focos, os recursos, as distâncias. Mas na prática surgem novos focos, recursos quebram, estradas ficam bloqueadas. Precisa rodar o modelo de novo periodicamente. Uma versão futura poderia fazer isso automaticamente.
+
+**3. Pesos arbitrados**
+
+&ensp;Os pesos $w_m$ do modelo de risco e o peso $w_h$ da altitude começam como estimativas. Não temos evidência empírica de que estão certos. Conforme o sistema rodar no mundo real, podemos comparar previsões com resultados e ajustar. Mas por enquanto, são apenas estimativas.
+
+#### f) Por que duas abordagens diferentes?
+
+&ensp;Usamos dois tipos de modelo porque os problemas são diferentes:
+
+- **Risco**: é um número que não existe diretamente nos dados. Precisamos calculá-lo a partir de variáveis ambientais. Por isso usamos um modelo paramétrico com pesos que combinam informações em uma métrica única. Como define a DataRobot: "o modelo captura as informações em um conjunto finito de parâmetros". Começamos com pesos baseados em conhecimento de domínio, e podemos ajustar depois com dados reais.
+- **Alocação**: aqui temos entidades concretas (recursos, ocorrências) e relações entre elas (quem pode atender quem, a que custo). Grafo bipartido é a representação mais natural e a solução é escolher quais arestas ativar.
+
+&ensp;Os dois modelos se conectam de forma bem natural: o primeiro calcula o risco $R_j$, que alimenta o segundo no cálculo do custo $C_{ij}$.
 
 ## Fontes
 
