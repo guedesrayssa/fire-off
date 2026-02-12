@@ -49,3 +49,9 @@ logs
 npm-debug.log\*
 pidslib-cov
 coverage
+
+# coisas do python
+
+.venv/
+__pycache__/
+*.pyc
