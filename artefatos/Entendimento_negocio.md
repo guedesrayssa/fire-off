@@ -14,7 +14,23 @@ Este documento consolida o entendimento do contexto de negócio da Suzano S.A., 
 
 ### 1.1 Contexto da Indústria Florestal
 
-Instrução: Apresente uma visão objetiva do setor florestal e de celulose, cobrindo competidores, modelos de negócio e tendências que impactam a operação florestal.
+A indústria florestal e de celulose é caracterizada por um modelo de produção verticalizado de grande escala, com áreas de silvicultura com plantas de grande produtividade (Suzano: eucalipto), ciclos longos (eucalipto: são 7 anos do plantio à colheita) e CAPEX elevado. O Brasil está classificado em 7º lugar entre os maiores produtores de madeira do planeta. Essa commodity é a base para cadeias essenciais, garantindo a produção de papel, itens de higiene pessoal e embalagens sustentáveis que atualmente estão sendo impulsionados por medidas regulatórias no uso do plástico para produtos de uso único e por tendências corporativas via metas de redução de resíduos e emissões.
+
+Nesse contexto, a Suzano opera como a maior produtora global de celulose de mercado (fibra curta), conferindo-lhe vantagem em escala e custos em relação aos principais concorrentes globais da empresa. Também é um grande player na celulose fluffy (utilizada em fraldas e absorventes). Essa posição torna viável diluir os custos florestais e industriais para sustentar a competitividade do portfólio da empresa ao longo de todo o ciclo da commodity. Sua operação é sustentada por uma área de plantio de 1,6 milhão de hectares própria, produzindo em 2025 13,5 milhões de toneladas de celulose e exportando para mais de 100 países.
+
+No mercado global, os maiores concorrentes da Suzano são, entre outros:
+
+- Arauco (Chile), a principal rival global, após a inauguração do projeto MAPA no Chile, que expandiu a produção da celulose kraft branqueada de eucalipto, opera em uma escala parecida a Suzano.
+- CMPC (Chile): possui presença florestal e industrial no sul do Brasil, operando com uma meta de produção de 5 milhões de toneladas anuais para 2025/2026;
+- UPM (Finlândia): possui forte presença no Uruguai e é concorrente direta no fornecimento de eucalipto para o mercado europeu e asiático.
+- International Paper (EUA): a líder global em celulose fluffy de fibra longa e, em 2024, visando a verticalização internacional e a liderança do mercado de papel para embalagens, a Suzano tentou comprá-la.
+- Klabin (Brasil): maior concorrente nacional neste nicho e, enquanto a Suzano aposta no fornecimento de Eucafluff (fluff feito a partir de celulose de fibra curta de eucalipto), a Klabin aposta no fluff de fibra longa feito a partir de pinus.
+
+Esse mercado opera em um “Red Ocean”, onde, por ser uma commodity, a rivalidade é determinada por indicadores de eficiência bruta, cash cost e escala. O modelo de negócio predominante no setor se baseia na liderança em custos. Como o preço é definido pelo mercado (BHKP - _Bleached Eucalyptus Kraft Pulp_), a rentabilidade fica dependente da capacidade de manter o preço da produção abaixo da curva marginal da indústria. Em período de baixa das commodities, isso resulta em margens apertadas e intensifica a guerra de preços, em que somente os grandes players, com maior escala e menores custos logísticos/florestais, conseguem manter a viabilidade.
+
+Além disso, a indústria florestal e industrial é impactada por forças macroambientais e tendências econômicas e políticas que redefinem a competitividade no longo prazo, exigindo investimentos grandes na silvicultura de precisão para mitigar o aumento do custo da operação toda, por exemplo, aumentando a produtividade por hectare (IMA maior) e tornando viáveis áreas menos ideais. Ao mesmo tempo, a crescente pressão regulatória e exigências ESG vindas principalmente da Europa reduzem o custo do capital através de green bonds (permitem que a empresa se financie pagando menos juros, investidores aceitam, pois, investimentos sustentáveis cumprem metas de investimentos) e obrigam o mercado a aderir a elas (a adesão torna-se obrigatória em contratos e para clientes, fazendo com que o market share passe a depender desse fator além do preço) e o acesso ao próprio mercado europeu.
+
+Como forma de reduzir o impacto desses fatores, o setor como um todo tem investido massivamente na digitalização e no uso de dados na gestão das áreas florestais e industriais utilizando, por exemplo, modelos preditivos para monitorar e antecipar quedas na produtividade e otimizar o custo da colheita e na gestão de alvos mais críticos como incêndios e queimadas. Nesse mercado, o principal fator que permite manter os custos baixos é a combinação entre a eficiência tecnológica e o rigor socioambiental que está cada vez mais forte principalmente em mercados mais desenvolvidos.
 
 ### 1.2 Análise das 5 Forças de Porter
 
@@ -31,10 +47,10 @@ Instrução: Descreva cada força separadamente, conectando a operação florest
 &ensp;A análise SWOT é uma ferramenta estratégica essencial para compreender as Forças (Strengths), Fraquezas (Weaknesses), Oportunidades (Opportunities) e Ameaças (Threats) que influenciam o desempenho organizacional. No caso da Suzano, a matriz evidencia uma companhia com liderança mundial em celulose de eucalipto, integração vertical eficiente e forte foco em sustentabilidade, posicionando-a como player dominante no mercado global de hardwood pulp (pasta de celulose de fibra curta), mas sujeita a volatilidade de preços e pressões ambientais.
 
 <div align="center">
-  <sub>Figura 2: Matriz SWOT da Suzano</sub></br>
-  <img src="../assets/analise-swot.png" alt="Matriz SWOT da Suzano" style="max-width:100%;height:auto;"></br>
+  <sub>Figura 2: Matriz SWOT da Suzano</sub>
+  <img src="../assets/analise-swot.png" alt="Matriz SWOT da Suzano" style="max-width:100%;height:auto;">
   <sup>Fonte: Autoria próp
-  ria (2025) </sup></br>
+  ria (2025) </sup>
 
   </div>
 
