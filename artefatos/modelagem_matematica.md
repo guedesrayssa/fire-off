@@ -187,3 +187,5 @@ $$x_{ij} \in \{0, 1\}$$
 ## Fontes
 
 - DATAROBOT. What are parametric models? Disponível em: https://www.datarobot.com/blog/what-are-parametric-models/. Acesso em: 03 fev. 2026.
+
+

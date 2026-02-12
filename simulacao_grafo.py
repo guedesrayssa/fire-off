@@ -53,7 +53,7 @@ class Ocorrencia:
     lon: float
     altitude: float
     num_focos: int  # d_j - número de focos ativos
-    risco: float  # r_j - fator de risco (0 a 1)
+    risco: int  # r_j - fator de risco (0 a 5)
 
 
 # =============================================================================
@@ -246,7 +246,7 @@ def resolver_alocacao(recursos: List[Recurso], ocorrencias: List[Ocorrencia],
         LinearConstraint(A_ocorrencias, b_ocorrencias_lower, np.inf)
     ]
     
-    # Bounds: x_ij ∈ {0, 1}  (relaxamos para [0,1] e arredondamos)
+    # Bounds: x_ij ∈ {0, 1} 
     bounds = Bounds(0, 1)
     
     # Indicar que são variáveis inteiras
@@ -300,19 +300,12 @@ def resolver_heuristica_gulosa(recursos: List[Recurso], ocorrencias: List[Ocorre
 # Visualização
 # =============================================================================
 
-def visualizar_grafo(G: nx.Graph, x_matrix: np.ndarray, recursos: List[Recurso], 
-                     ocorrencias: List[Ocorrencia], save_path: str = None):
-    """
-    Visualiza o grafo bipartido com a solução ótima destacada.
-    """
-    fig, axes = plt.subplots(1, 2, figsize=(18, 8))
+
+def visualizar_grafo(G: nx.Graph, x_matrix: np.ndarray, recursos: List['Recurso'], 
+                     ocorrencias: List['Ocorrencia'], save_path: str = None):
     
-    # =========================================================================
-    # Gráfico 1: Grafo completo com todos os pesos
-    # =========================================================================
-    ax1 = axes[0]
+    fig, axes = plt.subplots(1, 2, figsize=(20, 9))
     
-    # Posicionar nós em layout bipartido
     pos = {}
     recursos_nodes = [f"R{r.id}" for r in recursos]
     ocorrencias_nodes = [f"O{o.id}" for o in ocorrencias]
@@ -321,137 +314,124 @@ def visualizar_grafo(G: nx.Graph, x_matrix: np.ndarray, recursos: List[Recurso],
         pos[node] = (0, len(recursos_nodes) - i - 1)
     for i, node in enumerate(ocorrencias_nodes):
         pos[node] = (2, len(ocorrencias_nodes) - i - 1)
+
+    # Offset dos labels dos nós
+    pos_labels = {}
+    for node, coords in pos.items():
+        x, y = coords
+        if node.startswith('R'):
+            pos_labels[node] = (x - 0.15, y)
+        else:
+            pos_labels[node] = (x + 0.15, y)
+
+    bbox_style_nodes = dict(boxstyle='round,pad=0.3', facecolor='white', alpha=0.8, edgecolor='gray')
+
+    ax1 = axes[0]
     
-    # Desenhar arestas com peso
     edges = G.edges(data=True)
     edge_colors = []
     edge_widths = []
-    
     for u, v, data in edges:
         C_ij = data.get('C_ij', 0)
-        # Cor baseada no custo (verde = baixo custo, vermelho = alto custo)
         normalized = min(C_ij / 100, 1.0)
         edge_colors.append(plt.cm.RdYlGn_r(normalized))
         edge_widths.append(1.5)
     
-    nx.draw_networkx_edges(G, pos, ax=ax1, edge_color=edge_colors, width=edge_widths, alpha=0.6)
+    nx.draw_networkx_edges(G, pos, ax=ax1, edge_color=edge_colors, width=edge_widths, alpha=0.5)
     
-    # Desenhar nós de recursos
-    recursos_disponiveis = [f"R{r.id}" for r in recursos if r.disponivel]
-    recursos_indisponiveis = [f"R{r.id}" for r in recursos if not r.disponivel]
+    recursos_disp = [f"R{r.id}" for r in recursos if r.disponivel]
+    recursos_indisp = [f"R{r.id}" for r in recursos if not r.disponivel]
     
-    nx.draw_networkx_nodes(G, pos, nodelist=recursos_disponiveis, ax=ax1,
-                          node_color='#3498db', node_size=800, node_shape='s')
-    nx.draw_networkx_nodes(G, pos, nodelist=recursos_indisponiveis, ax=ax1,
-                          node_color='#95a5a6', node_size=800, node_shape='s')
+    nx.draw_networkx_nodes(G, pos, nodelist=recursos_disp, ax=ax1,
+                          node_color='#3498db', node_size=900, node_shape='o', edgecolors='black')
+    nx.draw_networkx_nodes(G, pos, nodelist=recursos_indisp, ax=ax1,
+                          node_color='#95a5a6', node_size=900, node_shape='o', edgecolors='black')
     
-    # Desenhar nós de ocorrências (tamanho proporcional ao risco)
     for o in ocorrencias:
         node = f"O{o.id}"
-        size = 600 + o.risco * 600
+        size = 700 + o.risco * 600
         color = plt.cm.Reds(0.3 + o.risco * 0.7)
         nx.draw_networkx_nodes(G, pos, nodelist=[node], ax=ax1,
-                              node_color=[color], node_size=size, node_shape='o')
+                              node_color=[color], node_size=size, node_shape='o', edgecolors='black')
     
-    # Labels dos nós
-    labels = {}
-    for r in recursos:
-        labels[f"R{r.id}"] = f"{r.nome}\n({r.tipo})"
-    for o in ocorrencias:
-        labels[f"O{o.id}"] = f"{o.nome}\nd={o.num_focos}, r={o.risco:.1f}"
+    labels = {f"R{r.id}": f"{r.nome}\n({r.tipo})" for r in recursos}
+    labels.update({f"O{o.id}": f"{o.nome}\nFocos:{o.num_focos}\nRisco:{o.risco:.1f}" for o in ocorrencias})
     
-    nx.draw_networkx_labels(G, pos, labels, ax=ax1, font_size=7, font_weight='bold')
+    # Labels dos nós com bbox para leitura
+    nx.draw_networkx_labels(G, pos_labels, {n: l for n, l in labels.items() if n.startswith('R')}, 
+                            ax=ax1, font_size=8, horizontalalignment='right', verticalalignment='center', bbox=bbox_style_nodes)
+    nx.draw_networkx_labels(G, pos_labels, {n: l for n, l in labels.items() if n.startswith('O')}, 
+                            ax=ax1, font_size=8, horizontalalignment='left', verticalalignment='center', bbox=bbox_style_nodes)
     
-    # Labels nas arestas (C_ij)
-    edge_labels = {(u, v): f"C={d['C_ij']:.1f}" for u, v, d in edges}
-    nx.draw_networkx_edge_labels(G, pos, edge_labels, ax=ax1, font_size=6, alpha=0.8)
+    # Labels das arestas do Gráfico 1
+    edge_labels = {(u, v): f"{d['C_ij']:.0f}" for u, v, d in edges}
+    nx.draw_networkx_edge_labels(G, pos, edge_labels, ax=ax1, font_size=7, alpha=1.0, 
+                                 bbox=dict(boxstyle='round', facecolor='white', alpha=0.7, edgecolor='none'),
+                                 rotate=False)
     
-    ax1.set_title('Grafo Bipartido G = (I ∪ J, E)\nRecursos × Ocorrências com pesos C_ij', 
-                  fontsize=12, fontweight='bold')
-    ax1.set_xlim(-0.5, 2.5)
+    ax1.set_title('Visão Geral dos Custos (C_ij)', fontsize=12, fontweight='bold')
+    ax1.set_xlim(-1.2, 3.2)
     ax1.axis('off')
-    
-    # Legenda
-    legend_elements = [
-        plt.Line2D([0], [0], marker='s', color='w', markerfacecolor='#3498db', 
-                   markersize=12, label='Recurso disponível'),
-        plt.Line2D([0], [0], marker='s', color='w', markerfacecolor='#95a5a6', 
-                   markersize=12, label='Recurso indisponível'),
-        plt.Line2D([0], [0], marker='o', color='w', markerfacecolor='#e74c3c', 
-                   markersize=12, label='Ocorrência (tam ∝ risco)'),
-    ]
-    ax1.legend(handles=legend_elements, loc='lower left', fontsize=8)
-    
-    # =========================================================================
-    # Gráfico 2: Solução ótima
-    # =========================================================================
+
+    # ================================================================
+    # Gráfico 2: Solução ótima 
+    # ================================================================
     ax2 = axes[1]
     
-    # Criar subgrafo com apenas arestas selecionadas
-    G_solucao = nx.Graph()
-    
-    # Adicionar todos os nós
-    for node in G.nodes(data=True):
-        G_solucao.add_node(node[0], **node[1])
-    
-    # Adicionar apenas arestas da solução
     arestas_solucao = []
     custo_total = 0
     for i, r in enumerate(recursos):
         for j, o in enumerate(ocorrencias):
             if x_matrix[i, j] == 1:
-                arestas_solucao.append((f"R{r.id}", f"O{o.id}"))
-                edge_data = G.get_edge_data(f"R{r.id}", f"O{o.id}")
-                if edge_data:
-                    G_solucao.add_edge(f"R{r.id}", f"O{o.id}", **edge_data)
-                    custo_total += edge_data['C_ij']
+                u, v = f"R{r.id}", f"O{o.id}"
+                arestas_solucao.append((u, v))
+                edge_data = G.get_edge_data(u, v)
+                if edge_data: custo_total += edge_data['C_ij']
     
-    # Desenhar arestas não selecionadas (background)
     all_edges = list(G.edges())
     non_selected = [e for e in all_edges if e not in arestas_solucao and (e[1], e[0]) not in arestas_solucao]
     nx.draw_networkx_edges(G, pos, edgelist=non_selected, ax=ax2, 
                           edge_color='#ecf0f1', width=1, alpha=0.3)
     
-    # Desenhar arestas selecionadas (solução)
     nx.draw_networkx_edges(G, pos, edgelist=arestas_solucao, ax=ax2,
-                          edge_color='#27ae60', width=4, alpha=0.9)
+                          edge_color='#27ae60', width=3, alpha=1.0)
     
-    # Desenhar nós
-    nx.draw_networkx_nodes(G, pos, nodelist=recursos_disponiveis, ax=ax2,
-                          node_color='#3498db', node_size=800, node_shape='s')
-    nx.draw_networkx_nodes(G, pos, nodelist=recursos_indisponiveis, ax=ax2,
-                          node_color='#95a5a6', node_size=800, node_shape='s')
-    
+    # Desenhar nós e labels dos nós
+    nx.draw_networkx_nodes(G, pos, nodelist=recursos_disp, ax=ax2,
+                          node_color='#3498db', node_size=900, node_shape='o', edgecolors='black')
+    nx.draw_networkx_nodes(G, pos, nodelist=recursos_indisp, ax=ax2,
+                          node_color='#95a5a6', node_size=900, node_shape='o', edgecolors='black')
     for o in ocorrencias:
         node = f"O{o.id}"
-        size = 600 + o.risco * 600
+        size = 700 + o.risco * 600
         color = plt.cm.Reds(0.3 + o.risco * 0.7)
         nx.draw_networkx_nodes(G, pos, nodelist=[node], ax=ax2,
-                              node_color=[color], node_size=size, node_shape='o')
+                              node_color=[color], node_size=size, node_shape='o', edgecolors='black')
     
-    nx.draw_networkx_labels(G, pos, labels, ax=ax2, font_size=7, font_weight='bold')
+    nx.draw_networkx_labels(G, pos_labels, {n: l for n, l in labels.items() if n.startswith('R')}, 
+                            ax=ax2, font_size=8, horizontalalignment='right', bbox=bbox_style_nodes)
+    nx.draw_networkx_labels(G, pos_labels, {n: l for n, l in labels.items() if n.startswith('O')}, 
+                            ax=ax2, font_size=8, horizontalalignment='left', bbox=bbox_style_nodes)
     
-    # Labels nas arestas da solução
-    edge_labels_solucao = {}
-    for u, v in arestas_solucao:
+    bbox_style_sol = dict(boxstyle='round', facecolor='white', alpha=0.95, edgecolor='#27ae60')
+    
+    # Iteramos sobre as arestas da solução com um índice 'i'
+    for i, (u, v) in enumerate(arestas_solucao):
         data = G.get_edge_data(u, v)
         if data:
-            edge_labels_solucao[(u, v)] = f"T={data['T_ij']:.0f}min\nC={data['C_ij']:.1f}"
+            label_text = f"T={data['T_ij']:.0f}\nC={data['C_ij']:.0f}"
+            
+            position = 0.3 if i % 2 == 0 else 0.7
+            
+            nx.draw_networkx_edge_labels(G, pos, edge_labels={(u, v): label_text}, ax=ax2,
+                                         font_size=8, font_color='#006400',
+                                         label_pos=position,
+                                         bbox=bbox_style_sol, rotate=False)
     
-    nx.draw_networkx_edge_labels(G, pos, edge_labels_solucao, ax=ax2, font_size=7,
-                                 font_color='#27ae60', font_weight='bold')
-    
-    ax2.set_title(f'Solução Ótima de Alocação\nmin Z = Σ C_ij · x_ij = {custo_total:.2f}', 
+    ax2.set_title(f'Alocação Otimizada (Custo Total: {custo_total:.2f})', 
                   fontsize=12, fontweight='bold')
-    ax2.set_xlim(-0.5, 2.5)
+    ax2.set_xlim(-1.2, 3.2)
     ax2.axis('off')
-    
-    # Legenda da solução
-    legend_elements2 = [
-        plt.Line2D([0], [0], color='#27ae60', linewidth=4, label='Alocação selecionada (x_ij = 1)'),
-        plt.Line2D([0], [0], color='#ecf0f1', linewidth=1, label='Não selecionada (x_ij = 0)'),
-    ]
-    ax2.legend(handles=legend_elements2, loc='lower left', fontsize=8)
     
     plt.tight_layout()
     
@@ -512,9 +492,9 @@ def criar_dados_simulados():
     
     # Ocorrências ativas (J)
     ocorrencias = [
-        Ocorrencia(1, "Foco Serra", -23.70, -46.80, 950, num_focos=3, risco=0.85),
-        Ocorrencia(2, "Foco Vale", -23.40, -46.50, 680, num_focos=1, risco=0.45),
-        Ocorrencia(3, "Foco Industrial", -23.58, -46.65, 780, num_focos=5, risco=0.95),
+        Ocorrencia(1, "Foco Serra", -23.70, -46.80, 950, num_focos=3, risco=4),
+        Ocorrencia(2, "Foco Vale", -23.40, -46.50, 680, num_focos=1, risco=2),
+        Ocorrencia(3, "Foco Industrial", -23.58, -46.65, 780, num_focos=5, risco=5),
     ]
     
     return recursos, ocorrencias
