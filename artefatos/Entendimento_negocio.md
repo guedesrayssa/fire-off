@@ -201,42 +201,49 @@ Os operadores enfrentam dores como subjetividade na decisão, mobilização lent
 
 ## 5. Matriz de Riscos
 
-As matrizes a seguir apresentam, de forma estruturada, os principais riscos e oportunidades associados ao desenvolvimento do sistema de apoio à decisão. Enquanto a matriz de riscos identifica eventos incertos que podem comprometer prazo, desempenho ou adoção da solução, a matriz de oportunidades destaca potenciais ganhos estratégicos e operacionais caso o projeto seja bem-sucedido. Ambas utilizam a mesma escala de probabilidade e impacto, permitindo uma análise equilibrada dos fatores que podem influenciar negativamente ou potencializar os resultados do projeto.
+As matrizes a seguir apresentam, de forma estruturada, os principais riscos e oportunidades associados ao desenvolvimento do sistema de apoio à decisão. Cada oportunidade foi construída como contraponto direto a um risco correspondente, refletindo o mesmo eixo temático (dados, técnica, integração, adoção ou estratégia). Enquanto a matriz de riscos identifica eventos incertos que podem comprometer prazo, desempenho ou adoção da solução, a matriz de oportunidades evidencia o potencial positivo caso esses mesmos fatores sejam bem gerenciados. Ambas utilizam a mesma escala de probabilidade (10%, 30%, 50%, 70%, 90%) e impacto (Muito Alto, Alto, Médio, Baixo, Muito Baixo), permitindo análise comparável e estruturada.
 
 ### Matriz de Riscos
-| ID  | Risco                                            | Dimensão    | Prob. | Impacto    | Justificativa                                                   |
-|-----|--------------------------------------------------|-------------|-------|------------|-----------------------------------------------------------------|
-| R1  | Dados geoespaciais inconsistentes                | Dados       | 70%   | Muito Alto | Inconsistências afetam diretamente a qualidade da recomendação. |
-| R2  | Modelagem matemática inadequada                  | Técnica     | 50%   | Muito Alto | Simplificações podem gerar soluções inviáveis.                  |
-| R3  | Algoritmo não escalar para múltiplas ocorrências | Técnica     | 50%   | Alto       | Complexidade combinatória pode afetar desempenho.               |
-| R4  | Resistência dos operadores                       | Adoção      | 50%   | Médio      | Mudança cultural pode limitar uso do sistema.                   |
-| R5  | Falha de integração com sistemas existentes      | Integração  | 50%   | Muito Alto | Dependência técnica de bases e APIs externas.                   |
-| R6  | Atraso no cronograma                             | Gestão      | 50%   | Médio      | Complexidade subestimada do problema.                           |
-| R7  | Falta de validação com especialistas             | Operacional | 30%   | Alto       | Pode gerar desalinhamento com prática real.                     |
-| R8  | Superestimação dos benefícios                    | Estratégico | 30%   | Médio      | Expectativas irreais impactam avaliação final.                  |
-| R9  | Performance insuficiente em tempo real           | Técnica     | 50%   | Muito Alto | Sistema lento compromete uso operacional.                       |
-| R10 | Dependência de dados externos                    | Dados       | 30%   | Médio      | Interrupções externas reduzem qualidade da solução.             |
-| R11 | Definição incorreta da função objetivo           | Técnica     | 50%   | Alto       | Priorização errada altera completamente a alocação.             |
-| R12 | Falta de clareza nas métricas de sucesso         | Estratégico | 30%   | Médio      | Dificulta avaliação objetiva do projeto.                        |
+
+| ID  | Risco                                            | Dimensão    | Prob. | Impacto    | Justificativa                                                               |
+|-----|--------------------------------------------------|-------------|-------|------------|-----------------------------------------------------------------------------|
+| R1  | Dados geoespaciais inconsistentes                | Dados       | 70%   | Muito Alto | Projetos com múltiplas fontes tendem a apresentar inconsistências iniciais. |
+| R2  | Modelagem matemática inadequada                  | Técnica     | 50%   | Muito Alto | Representar fielmente restrições reais é tecnicamente complexo.             |
+| R3  | Algoritmo não escalar para múltiplas ocorrências | Técnica     | 50%   | Alto       | Crescimento combinatório pode impactar desempenho.                          |
+| R4  | Resistência dos operadores                       | Adoção      | 50%   | Médio      | Mudança de processo decisório pode gerar hesitação inicial.                 |
+| R5  | Falha de integração com sistemas existentes      | Integração  | 70%   | Muito Alto | Integrações costumam gerar incompatibilidades técnicas.                     |
+| R6  | Atraso no cronograma                             | Gestão      | 50%   | Médio      | Complexidade técnica pode ser subestimada.                                  |
+| R7  | Falta de validação com especialistas             | Operacional | 30%   | Alto       | Pode ocorrer se interação com usuários for limitada.                        |
+| R8  | Superestimação dos benefícios                    | Estratégico | 30%   | Médio      | Expectativas podem não refletir ganhos reais iniciais.                      |
+| R9  | Performance insuficiente em tempo real           | Técnica     | 50%   | Muito Alto | Processamento pode não atender requisitos de tempo.                         |
+| R10 | Dependência de dados externos                    | Dados       | 30%   | Médio      | APIs externas podem sofrer instabilidade.                                   |
+| R11 | Definição incorreta da função objetivo           | Técnica     | 50%   | Alto       | Escolha inadequada altera priorização dos recursos.                         |
+| R12 | Falta de clareza nas métricas de sucesso         | Estratégico | 30%   | Médio      | Indicadores mal definidos dificultam avaliação.                             |
+
+{imagem da matriz vem aqui}
 
 ### Matriz de Oportunidades
-| ID  | Oportunidade                                              | Dimensão       | Prob. | Impacto    | Justificativa                                     |
-|-----|-----------------------------------------------------------|----------------|-------|------------|---------------------------------------------------|
-| O1  | Redução do tempo médio de resposta                        | Operacional    | 70%   | Muito Alto | Sistema tende a acelerar decisão e mobilização.   |
-| O2  | Redução de custos com aeronaves                           | Financeira     | 50%   | Alto       | Uso otimizado reduz acionamentos desnecessários.  |
-| O3  | Padronização das decisões                                 | Governança     | 70%   | Alto       | Processo torna-se rastreável e justificável.      |
-| O4  | Melhoria dos indicadores ESG                              | Estratégico    | 50%   | Alto       | Melhor gestão reduz impacto ambiental.            |
-| O5  | Escalabilidade para outras operações                      | Estratégico    | 50%   | Alto       | Modelo pode ser replicado em outras regiões.      |
-| O6  | Base para modelos preditivos futuros                      | Técnica        | 50%   | Muito Alto | Estrutura pode evoluir para IA preditiva.         |
-| O7  | Aumento da confiança da gestão                            | Organizacional | 70%   | Médio      | Decisões baseadas em dados reduzem subjetividade. |
-| O8  | Consolidação e integração de dados                        | Técnica        | 50%   | Médio      | Fortalece maturidade digital da operação.         |
-| O9  | Diferenciação interna como benchmark                      | Estratégico    | 30%   | Alto       | Projeto pode virar referência organizacional.     |
-| O10 | Decisão multiobjetivo (tempo vs custo)                    | Técnica        | 50%   | Alto       | Flexibilidade estratégica aumenta eficiência.     |
-| O11 | Melhoria da comunicação entre níveis tático e estratégico | Organizacional | 50%   | Médio      | Informação estruturada facilita alinhamento.      |
-| O12 | Base para expansão internacional da solução               | Estratégico    | 30%   | Alto       | Caso de sucesso pode ser replicado globalmente.   |
 
-### Observações:
+| ID  | Oportunidade                                        | Dimensão    | Prob. | Impacto    | Justificativa                                                   |
+|-----|-----------------------------------------------------|-------------|-------|------------|-----------------------------------------------------------------|
+| O1  | Estruturação e consolidação de dados confiáveis     | Dados       | 70%   | Muito Alto | Padronização inicial tende a elevar qualidade informacional.    |
+| O2  | Desenvolvimento de modelo matemático robusto        | Técnica     | 50%   | Muito Alto | Iterações e validações podem gerar modelo aderente à realidade. |
+| O3  | Algoritmo escalável para múltiplas ocorrências      | Técnica     | 50%   | Alto       | Arquitetura adequada permite crescimento sustentável.           |
+| O4  | Alta adesão e confiança dos operadores              | Adoção      | 50%   | Alto       | Participação ativa na validação aumenta aceitação.              |
+| O5  | Integração fluida com sistemas existentes           | Integração  | 70%   | Muito Alto | Padronização técnica pode melhorar interoperabilidade.          |
+| O6  | Entrega dentro do cronograma previsto               | Gestão      | 50%   | Médio      | Planejamento estruturado reduz atrasos.                         |
+| O7  | Validação técnica consistente com especialistas     | Operacional | 30%   | Alto       | Interação contínua fortalece aderência prática.                 |
+| O8  | Alinhamento realista de expectativas e resultados   | Estratégico | 30%   | Médio      | Definição clara de metas melhora avaliação.                     |
+| O9  | Sistema responsivo em tempo real                    | Técnica     | 50%   | Muito Alto | Otimização de código pode garantir rapidez operacional.         |
+| O10 | Redução da dependência de dados externos            | Dados       | 30%   | Médio      | Consolidação interna de informações reduz vulnerabilidade.      |
+| O11 | Implementação eficiente de modelo multiobjetivo     | Técnica     | 50%   | Alto       | Flexibilidade estratégica aumenta aderência operacional.        |
+| O12 | Definição clara e mensurável de métricas de sucesso | Estratégico | 30%   | Médio      | Indicadores bem definidos facilitam governança do projeto.      |
 
+{imagem da matriz vem aqui}
+
+### Observações
+
+- Cada oportunidade corresponde diretamente ao risco de mesmo número, representando o cenário positivo caso o fator seja adequadamente gerenciado.
 - Riscos representam eventos incertos com impacto negativo no projeto.
 - Oportunidades representam eventos incertos com impacto positivo no projeto.
-- Ambas utilizam a mesma escala, porém são analisadas separadamente.
+- Ambas utilizam a mesma escala e são analisadas separadamente.
