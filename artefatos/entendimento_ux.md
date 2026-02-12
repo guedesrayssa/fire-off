@@ -6,7 +6,7 @@ As personas representam perfis típicos dos usuários e atores impactados pela s
 
 ### Persona: Dilailson Ramon
 
-<img src="../assets/persona01.jpg" style="margin: auto;" width="1440px">
+<img src="../assets/persona01.jpg" style="margin: auto;" width="1024px">
 
 Dilailson é um gestor executivo que acompanha o desempenho da operação, controla custos e responde pelos resultados consolidados, precisando de visão rápida e confiável para sustentar suas decisões.
 
@@ -19,11 +19,11 @@ Dilailson é um gestor executivo que acompanha o desempenho da operação, contr
 1. Visão macro confiável de ocorrências, recursos e focos para acompanhamento imediato.
 2. Indicadores para eficiência operacional e prestação de contas em relatórios estratégicos.
 
-**Como a solução ajuda:** Centraliza dados em um painel consolidado e entrega KPIs comparáveis, permitindo auditoria, justificativa de investimentos e apoio a decisões estratégicas.
+A solução centraliza dados em um painel consolidado e entrega KPIs comparáveis, permitindo auditoria, justificativa de investimentos e apoio a decisões estratégicas.
 
 ### Persona: William do Santos
 
-<img src="../assets/persona02.jpg" style="margin: auto;" width="1440px">
+<img src="../assets/persona02.jpg" style="margin: auto;" width="1024px">
 
 William é um operador da central de monitoramento que combina conhecimento técnico e ferramentas digitais para detectar focos e priorizar respostas em tempo real.
 
@@ -36,11 +36,11 @@ William é um operador da central de monitoramento que combina conhecimento téc
 1. Rota mais rapida e base adequada por ocorrência para acelerar o deslocamento.
 2. Critérios objetivos para definir equipes e priorizar focos com consistência.
 
-**Como a solução ajuda:** Gera recomendações objetivas de rota, base e recursos, reduzindo atrasos e aumentando a assertividade das decisões.
+A solução gera recomendações objetivas de rota, base e recursos, reduzindo atrasos e aumentando a assertividade das decisões.
 
 ### Persona: Suzana Carvalho
 
-<img src="../assets/persona03.jpg" style="margin: auto;" width="1440px">
+<img src="../assets/persona03.jpg" style="margin: auto;" width="1024px">
 
 Suzana é uma brigadista florestal na linha de frente, cuja segurança e eficiência dependem das decisões de rota e alocação definidas pela central.
 
@@ -53,7 +53,7 @@ Suzana é uma brigadista florestal na linha de frente, cuja segurança e eficiê
 1. Informação previa sobre recursos necessários e risco de propagação para ajustar a resposta.
 2. Dimensionamento correto da quantidade de brigadistas para evitar sobrecarga.
 
-**Como a solução ajuda:** Consolida risco e severidade para recomendar rotas e recursos adequados, elevando a segurança da equipe em campo e a eficiência do combate.
+A solução consolida risco e severidade para recomendar rotas e recursos adequados, elevando a segurança da equipe em campo e a eficiência do combate.
 
 ## 2. User Stories
 
