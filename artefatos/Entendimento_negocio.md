@@ -108,7 +108,7 @@ XP INVESTIMENTOS. *Suzano (SUZB3): análise fundamentalista*. São Paulo: XP Inv
 
 <div align="center">
   <sub>Figura 2: Matriz SWOT da Suzano</sub><br>
-  <img src="./assets/analise-swot.png" alt="Matriz SWOT da Suzano" style="max-width:100%; height:auto;">
+  <img src="../assets/analise-swot.png" alt="Matriz SWOT da Suzano" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
