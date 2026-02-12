@@ -1,3 +1,60 @@
+# Entendimento da experiência do usuário
+
+## 1. Personas
+
+As personas representam perfis típicos dos usuários e atores impactados pela solução. Elas ajudam a orientar as decisões do projeto ao explicitar objetivos, dores e necessidades que devem ser atendidos. Nesta entrega, consideramos tanto perfis que interagem com o sistema quanto perfis impactados pelas decisões da operação.
+
+### Persona: Dilailson Ramon
+
+<img src="../assets/persona01.jpg" style="margin: auto;" width="1440px">
+
+Dilailson é um gestor executivo que acompanha o desempenho da operação, controla custos e responde pelos resultados consolidados, precisando de visão rápida e confiável para sustentar suas decisões.
+
+**Dores:**
+1. Baixa visibilidade consolidada em tempo real, o que atrasa a avaliação da operação.
+2. Informações fragmentadas e difícil comparação entre regiões, gerando análises inconsistentes.
+3. Falta de indicadores claros para justificar decisões, investimentos e auditorias.
+
+**Necessidades:**
+1. Visão macro confiável de ocorrências, recursos e focos para acompanhamento imediato.
+2. Indicadores para eficiência operacional e prestação de contas em relatórios estratégicos.
+
+**Como a solução ajuda:** Centraliza dados em um painel consolidado e entrega KPIs comparáveis, permitindo auditoria, justificativa de investimentos e apoio a decisões estratégicas.
+
+### Persona: William do Santos
+
+<img src="../assets/persona02.jpg" style="margin: auto;" width="1440px">
+
+William é um operador da central de monitoramento que combina conhecimento técnico e ferramentas digitais para detectar focos e priorizar respostas em tempo real.
+
+**Dores:**
+1. Decisões subjetivas sobre base e recursos em situações críticas, com alto risco de erro.
+2. Incerteza na alocação terra/ar, o que compromete a eficiência do combate.
+3. Comunicação lenta sobre deslocamento e status das equipes, dificultando ajustes rápidos.
+
+**Necessidades:**
+1. Rota mais rapida e base adequada por ocorrência para acelerar o deslocamento.
+2. Critérios objetivos para definir equipes e priorizar focos com consistência.
+
+**Como a solução ajuda:** Gera recomendações objetivas de rota, base e recursos, reduzindo atrasos e aumentando a assertividade das decisões.
+
+### Persona: Suzana Carvalho
+
+<img src="../assets/persona03.jpg" style="margin: auto;" width="1440px">
+
+Suzana é uma brigadista florestal na linha de frente, cuja segurança e eficiência dependem das decisões de rota e alocação definidas pela central.
+
+**Dores:**
+1. Rotas que não consideram caminhões pesados, aumentando risco de atrasos.
+2. Apoio aéreo acionado tarde, deixando a equipe exposta.
+3. Falta de previsão objetiva de chegada das equipes, dificultando o planejamento em campo.
+
+**Necessidades:**
+1. Informação previa sobre recursos necessários e risco de propagação para ajustar a resposta.
+2. Dimensionamento correto da quantidade de brigadistas para evitar sobrecarga.
+
+**Como a solução ajuda:** Consolida risco e severidade para recomendar rotas e recursos adequados, elevando a segurança da equipe em campo e a eficiência do combate.
+
 ## 2. User Stories
 
 As **User Stories** (Histórias de Usuário) são recursos fundamentais do UX Design (*User Experience Design*) que permitem analisar as interações entre o usuário e o produto. O objetivo é garantir que o desenvolvimento seja inteiramente focado na experiência do usuário final, simulando suas necessidades reais e as do cotidiano operacional da Suzano.
