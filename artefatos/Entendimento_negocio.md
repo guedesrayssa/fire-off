@@ -12,7 +12,7 @@ Este documento consolida o entendimento do contexto de negócio da Suzano S.A., 
 
 ## 1. Contexto da Indústria + Análise das 5 Forças de Porter
 
-### 1.1 Contexto da Indústria Florestal
+### **1.1 Contexto da Indústria Florestal**
 
 &ensp;A indústria florestal e de celulose é caracterizada por um modelo de produção verticalizado de grande escala, com áreas de silvicultura com plantas de grande produtividade (Suzano: eucalipto), ciclos longos (eucalipto: são 7 anos do plantio à colheita) e CAPEX elevado. Esse conjunto torna a proteção dos ativos florestais um elemento central para a viabilidade econômica da operação ao longo do tempo.
 
@@ -40,9 +40,9 @@ Este documento consolida o entendimento do contexto de negócio da Suzano S.A., 
 
 &ensp;Ainda assim, mesmo com avanços em prevenção e monitoramento, incêndios continuam a ocorrer. Assim, a eficiência da resposta operacional — especialmente o tempo de reação, a coordenação entre equipes e a priorização dos ativos em risco — torna-se um fator determinante para a redução de perdas e a continuidade da operação.
 
-### 1.2 Análise das 5 Forças de Porter
+### **1.2 Análise das 5 Forças de Porter**
 
-#### 1.2.a Matriz-resumo
+### 1.2.a Matriz-resumo
 
 <div align="center">
   <sub>Figura 1: 5 Forças de Porter da Suzano</sub><br>
@@ -50,9 +50,9 @@ Este documento consolida o entendimento do contexto de negócio da Suzano S.A., 
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
-#### 1.2.b Análise detalhada
+### 1.2.b Análise detalhada
 
-##### Rivalidade entre concorrentes (alta):
+#### Rivalidade entre concorrentes (alta):
 
 &ensp;O mercado é um “Red Ocean” e, como a celulose é uma commodity, a competição não é feita pela diferenciação de produto, mas por custo de produção e preço.
 
@@ -60,7 +60,7 @@ Este documento consolida o entendimento do contexto de negócio da Suzano S.A., 
 - **Determinantes:** A disputa acontece no custo de caixa, para sobreviver aos períodos de baixa da commodity é preciso de um custo de produção baixo e assim ficar competitivo no mercado. A minimização do tempo de resposta a incêndios reduz destruição de madeira em pé e evita aumento do custo marginal da produção.
 - **Barreira de saída:** Alta, por causa do enorme capital imobilizado, como as fábricas e florestas. A resposta eficiente a múltiplas ocorrências simultâneas protege ativos de longo ciclo e reduz risco de perda irreversível de capital investido.
 
-##### Ameaça de novos entrantes (Baixa):
+#### Ameaça de novos entrantes (Baixa):
 
 &ensp;É muito difícil um novo player entrar nesse mercado, principalmente pelo alto CAPEX e OPEX relacionados ao setor.
 
@@ -68,7 +68,7 @@ Este documento consolida o entendimento do contexto de negócio da Suzano S.A., 
 - **Ciclo Longo:** O retorno sobre o investimento demora, tomando de exemplo a própria Suzano, o ciclo do eucalipto dura 7 anos desde o plantio até a colheita. Incêndios mal gerenciados comprometem anos de investimento; decisões estruturadas em tempo real reduzem esse risco.
 - **Economia de escala:** A Suzano, com seus 13,5 milhões de toneladas, e os outros players, com números parecidos, conseguem diluir os custos fixos, isso é inalcançável para novatos. A coordenação eficiente de recursos distribuídos geograficamente exige sistemas capazes de priorizar focos e otimizar deslocamentos em larga escala.
 
-##### Poder de negociação dos fornecedores (Baixo e Moderado):
+#### Poder de negociação dos fornecedores (Baixo e Moderado):
 
 &ensp;Esse mercado de celulose é também caracterizado pela verticalização, a grande maioria dos players, incluindo a Suzano, são verticalizados, logo, têm menos dependência de terceiros.
 
@@ -76,18 +76,20 @@ Este documento consolida o entendimento do contexto de negócio da Suzano S.A., 
 - **Tecnologia:** Ao investir em digitalização e em modelos preditivos, ela diminui a dependência de fornecedores de tecnologia externa. Um sistema interno de apoio à decisão reduz dependência de julgamentos empíricos e aumenta padronização operacional.
 - **Insumos e logística:** O poder de negociação é moderado nesse ponto, mas o volume de compra dela lhe confere grande vantagem para a negociação de fretes e insumos químicos. Vale apontar que a distribuição do produto final dela é feita por terceiros e o monitoramento e o combate dos incêndios em terras próprias também, embora a Suzano possua infraestrutura para o controle próprio. A recomendação otimizada de quais recursos acionar reduz uso excessivo de aeronaves e equipes terceirizadas, aumentando eficiência contratual.
 
-##### Poder de negociação dos clientes (Moderado a Alto):
+#### Poder de negociação dos clientes (Moderado a Alto):
 
 &ensp;Os clientes da Suzano (indústrias produtoras de papel, embalagens, tecidos e higiene) compram em grandes volumes e têm acesso ao mercado global.
 
 - **Commodity:** O produto é padronizado, o cliente pode trocar de fornecedor puramente com base no preço, dando mais poder a eles. A preservação da base florestal por meio de resposta eficiente a incêndios contribui para estabilidade de oferta e sustentação da competitividade em preço.
 - **ESG como diferencial:** Ao oferecer green bonds e créditos de carbono, ela cria uma dependência positiva dos clientes europeus que precisam cumprir com regulamentações e metas rigorosas, tirando a sensibilidade somente do preço. A gestão estruturada de riscos de incêndio fortalece indicadores ambientais e reduz exposição reputacional perante clientes e investidores.
 
-##### Ameaça de produtos substitutos (Baixa a Moderada):
+#### Ameaça de produtos substitutos (Baixa a Moderada):
 
 - **Papel e embalagens:** na verdade, há uma oportunidade. A regulação global contra o plástico de uso único está levando o mercado em rumo ao papel, o que favorece a celulose. A continuidade dessa oportunidade depende da preservação dos ativos florestais frente ao aumento de eventos climáticos extremos.
 - **Digitalização:** A substituição do papel de imprimir e escrever por meios digitais já ocorreu, sendo uma etapa já estabilizada que acaba sendo cancelada com a oportunidade da substituição do plástico.
 - **Fibras alternativas:** Já existem no mercado fibras sintéticas e recicladas, mas no sentido de produtos de higiene que utilizam a celulose fluffy, a fibra virgem ainda é superior em custo e absorção. A redução de perdas por incêndios mantém a competitividade da fibra virgem frente a alternativas sintéticas ou recicladas.
+
+#### Referências:
 
 ## 2. Análise SWOT
 
