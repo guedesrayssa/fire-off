@@ -1,4 +1,4 @@
-# ARTEFATO DE NEGÓCIOS - Entendimento do Negócio
+# Artefato de negócios - Entendimento do Negócio
 
 Este documento consolida o entendimento do contexto de negócio da Suzano S.A., do problema operacional de resposta a incêndios e da solução proposta, sempre ancorado no projeto.
 
@@ -108,23 +108,21 @@ XP INVESTIMENTOS. *Suzano (SUZB3): análise fundamentalista*. São Paulo: XP Inv
 
 <div align="center">
   <sub>Figura 2: Matriz SWOT da Suzano</sub><br>
-  <img src="./assets/analise-swot.png" alt="5 Forças de Porter da Suzano" style="max-width:100%; height:auto;">
+  <img src="./assets/analise-swot.png" alt="Matriz SWOT da Suzano" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
 ### Forças
 
-&ensp;Apesar da alta competitividade do setor de papel e celulose, a Suzano apresenta vantagens estruturais consolidadas que sustentam sua liderança global. A empresa é atualmente a maior produtora mundial de celulose de mercado, com capacidade produtiva superior a 12 milhões de toneladas anuais, o que garante escala, eficiência operacional e poder de barganha junto a clientes e fornecedores (SUZANO, Relatório Anual 2024; IBÁ, 2024).
+&ensp;A operação de prevenção e combate a incêndios da Suzano conta com estrutura dedicada e uma central de monitoramento 24/7 (COI), o que sustenta a capacidade de resposta contínua e a coordenação em tempo real. Essa estrutura se apoia na integração vertical com controle dos ativos florestais e em bases operacionais distribuídas estrategicamente (SP, MS, MA, BA), ampliando cobertura territorial e consistência na mobilização de recursos em diferentes regiões (SUZANO, Relatório Anual 2024; SUZANO, Relatório de Sustentabilidade 2024).
 
-&ensp;Sua integração vertical, que abrange desde o manejo florestal até a comercialização internacional, aliada à certificação de 100% de suas florestas, assegura controle rigoroso sobre ativos críticos, padronização de práticas operacionais e aderência a protocolos ambientais, reduzindo riscos estruturais e operacionais ao longo da cadeia produtiva (SUZANO, 2024; FSC, 2024). No contexto específico da prevenção e combate a incêndios florestais, essa integração se traduz em uma operação altamente estruturada, com uso de bases terceirizadas equipadas com aeronaves (aviões e helicópteros), brigadas especializadas, rastreadores operacionais estrategicamente posicionados e unidades produtivas mapeadas com alto nível de detalhamento geoespacial. Soma-se a isso o uso intensivo de tecnologia, que permite a geração de rotas otimizadas até os focos de incêndio e a coordenação do combate a partir de um processo omnichannel, no qual informações são recebidas simultaneamente via 0800, ligações diretas, satélites e câmeras de monitoramento e de detecção de fumaça, fortalecendo a rapidez, a precisão e a confiabilidade da resposta operacional.
-
-&ensp;Além disso, a companhia mantém forte posicionamento em sustentabilidade, com compromissos públicos de longo prazo relacionados à redução de emissões e conservação ambiental, fortalecendo sua reputação institucional e ampliando o acesso a capital atrelado a critérios ESG (Environmental, Social and Governance - Ambiental, Social e Governança), que são padrões que avaliam a sustentabilidade e o impacto ético de uma empresa. (SUZANO, Relatório de Sustentabilidade 2024).
+&ensp;Os processos são guiados por protocolos formais de resposta e pela metodologia SCI, reforçando padronização, rastreabilidade e confiabilidade no despacho. Soma-se a isso o uso intensivo de tecnologia (IA, satélite, câmeras, dados climáticos próprios), além de um histórico operacional consolidado e inteligência compartilhada, que elevam a velocidade de detecção, a qualidade do diagnóstico inicial e a tomada de decisão baseada em dados (SUZANO, Relatório Anual 2024; SUZANO, Relatório de Sustentabilidade 2024).
 
 ### Fraquezas
 
-&ensp;Embora detenha robustez financeira e liderança técnica, a Suzano apresenta fragilidades estruturais associadas ao seu modelo de negócio intensivo em capital e recursos naturais. A empresa possui elevada exposição à volatilidade dos preços internacionais da celulose, commodity cujo valor é fortemente influenciado por ciclos econômicos globais, câmbio e capacidade instalada do setor (BTG Pactual, 2024).
+&ensp;A tomada de decisão ainda é parcialmente manual e empírica, sem um mecanismo algorítmico objetivo para alocação de bases, o que pode gerar variabilidade de critério e menor previsibilidade em picos de ocorrências. No campo, persiste a dependência de comunicação via rádio/WhatsApp, o que limita a padronização e a rastreabilidade das informações operacionais em tempo real, especialmente quando há múltiplos focos simultâneos (SUZANO, Relatório de Sustentabilidade 2024).
 
-&ensp;Além disso, projetos de expansão de grande porte, como novas plantas industriais, demandam investimentos bilionários, elevando o nível de endividamento e pressionando o fluxo de caixa no curto e médio prazo (XP Investimentos, 2024). Soma-se a isso a dependência do eucalipto como principal matéria-prima, cuja característica intrínseca de commodity impõe um ciclo produtivo longo, variando entre cinco e oito anos para colheita. Em casos de incêndios florestais ou outros danos severos, esse horizonte de investimento é diretamente comprometido, uma vez que a perda da madeira em pé representa a destruição de anos de capital imobilizado, exigindo novo ciclo de plantio e prolongando ainda mais o retorno econômico do ativo florestal (IBÁ, 2024; WWF, 2023).
+&ensp;Há também gargalos de deslocamento relacionados à infraestrutura viária e falhas logísticas, além de turnover e variação de perfil técnico entre operadores, fatores que afetam a consistência do desempenho ao longo do tempo. Soma-se a isso o alto custo e o tempo para mobilização de recursos críticos, como helicópteros, o que pode pressionar a efetividade da resposta inicial e o uso eficiente de ativos escassos (IBÁ, 2024; SUZANO, Relatório Anual 2024).
 
 ### Oportunidades
 
@@ -177,7 +175,7 @@ XP INVESTIMENTOS. *Suzano (SUZB3): análise fundamentalista*. São Paulo: XP Inv
 
 &ensp;Os benefícios esperados estão diretamente ligados à eficiência e à segurança da operação. A solução tende a reduzir o tempo médio de resposta aos incêndios, diminuir a área queimada, melhorar o uso de recursos escassos e caros, como aeronaves, e aumentar a previsibilidade e padronização das decisões operacionais. Além disso, a central passa a contar com um processo decisório mais transparente, rastreável e orientado por dados, o que fortalece a gestão operacional e a comunicação com os níveis tático e estratégico da empresa.
 
-&ensp; O sucesso da solução será avaliado por critérios 
+&ensp; O sucesso da solução será avaliado por critérios
 objetivos e mensuráveis. Entre eles, destacam-se:
 
 - Redução do tempo médio de deslocamento dos recursos até as ocorrências;
@@ -186,6 +184,8 @@ objetivos e mensuráveis. Entre eles, destacam-se:
 - Redução da área queimada em eventos comparáveis.
 
 &ensp;Esses indicadores permitirão avaliar, de forma quantitativa, se a solução contribui efetivamente para uma resposta mais rápida, eficiente e segura aos incêndios florestais.
+
+
 
 ## 4. Value Proposition Canvas
 
