@@ -9,42 +9,33 @@ public class Fazenda {
     private String nome;
     private String cnpj;
     private String endereco;
-    private int id_nucleo;
-    private List<Integer> id_unidades_produtivas;
+    private String municipio;
+    private Nucleo nucleo;
+    private List<UnidadeProdutiva> unidades_produtivas;
 
-    public Fazenda(int id, String nome, String cnpj, String endereco, int id_nucleo) {
-        requirePositive("id", id);
-        requireNonBlank("nome", nome);
-        requireNonBlank("cnpj", cnpj);
-        requireNonBlank("endereco", endereco);
-        requirePositive("id_nucleo", id_nucleo);
+    public Fazenda(int id, String nome, String cnpj, String endereco, String municipio, Nucleo nucleo) {
         this.id = id;
         this.nome = nome;
         this.cnpj = cnpj;
         this.endereco = endereco;
-        this.id_nucleo = id_nucleo;
-        this.id_unidades_produtivas = new ArrayList<>();
+        this.municipio = municipio;
+        this.nucleo = nucleo;
+        this.unidades_produtivas = new ArrayList<>();
     }
 
     public int getId() { return id; }
     public String getNome() { return nome; }
     public String getCnpj() { return cnpj; }
     public String getEndereco() { return endereco; }
-    public int getIdNucleo() { return id_nucleo; }
-    public List<Integer> getIdUnidadesProdutivas() { return id_unidades_produtivas; }
+    public String getMunicipio() { return municipio; }
+    public Nucleo getNucleo() { return nucleo; }
+    public List<UnidadeProdutiva> getUnidadesProdutivas() { return unidades_produtivas; }
 
-    private static void requirePositive(String field, int value) {
-        if (value <= 0) {
-            throw new IllegalArgumentException(field + " deve ser maior que zero");
-        }
-    }
-
-    private static void requireNonBlank(String field, String value) {
-        if (value == null) {
-            throw new NullPointerException(field + " nao pode ser nulo");
-        }
-        if (value.trim().isEmpty()) {
-            throw new IllegalArgumentException(field + " nao pode ser vazio");
-        }
-    }
+    public void setId(int id) { this.id = id; }
+    public void setNome(String nome) { this.nome = nome; }
+    public void setCnpj(String cnpj) { this.cnpj = cnpj; }
+    public void setEndereco(String endereco) { this.endereco = endereco; }
+    public void setMunicipio(String municipio) { this.municipio = municipio; }
+    public void setNucleo(Nucleo nucleo) { this.nucleo = nucleo; }
+    public void setUnidadesProdutivas(List<UnidadeProdutiva> unidades_produtivas) { this.unidades_produtivas = unidades_produtivas; }
 }

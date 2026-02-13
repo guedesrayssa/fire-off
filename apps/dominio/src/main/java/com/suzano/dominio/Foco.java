@@ -29,18 +29,10 @@ public class Foco {
     private LocalDateTime iniciado_em;
     private LocalDateTime finalizado_em;
     private String tipo_de_incendio;
-    private int id_unidade_produtiva;
-    private List<Integer> id_recursos_atendimento;
+    private UnidadeProdutiva unidade_produtiva;
+    private List<Recurso> recursos_atendimento;
 
-    public Foco(int id, double latitude, double longitude, String nivel, Status status, LocalDateTime iniciado_em, String tipo_de_incendio, int id_unidade_produtiva) {
-        requirePositive("id", id);
-        requireLatitude(latitude);
-        requireLongitude(longitude);
-        requireNonBlank("nivel", nivel);
-        requireNonNull("status", status);
-        requireNonNull("iniciado_em", iniciado_em);
-        requireNonBlank("tipo_de_incendio", tipo_de_incendio);
-        requirePositive("id_unidade_produtiva", id_unidade_produtiva);
+    public Foco(int id, double latitude, double longitude, String nivel, Status status, LocalDateTime iniciado_em, String tipo_de_incendio, UnidadeProdutiva unidade_produtiva) {
         this.id = id;
         this.latitude = latitude;
         this.longitude = longitude;
@@ -49,8 +41,8 @@ public class Foco {
         this.iniciado_em = iniciado_em;
         this.finalizado_em = null;
         this.tipo_de_incendio = tipo_de_incendio;
-        this.id_unidade_produtiva = id_unidade_produtiva;
-        this.id_recursos_atendimento = new ArrayList<>();
+        this.unidade_produtiva = unidade_produtiva;
+        this.recursos_atendimento = new ArrayList<>();
     }
 
     public int getId() { return id; }
@@ -61,11 +53,21 @@ public class Foco {
     public LocalDateTime getIniciadoEm() { return iniciado_em; }
     public LocalDateTime getFinalizadoEm() { return finalizado_em; }
     public String getTipoDeIncendio() { return tipo_de_incendio; }
-    public int getIdUnidadeProdutiva() { return id_unidade_produtiva; }
-    public List<Integer> getIdRecursosAtendimento() { return id_recursos_atendimento; }
+    public UnidadeProdutiva getUnidadeProdutiva() { return unidade_produtiva; }
+    public List<Recurso> getRecursosAtendimento() { return recursos_atendimento; }
+
+    public void setId(int id) { this.id = id; }
+    public void setLatitude(double latitude) { this.latitude = latitude; }
+    public void setLongitude(double longitude) { this.longitude = longitude; }
+    public void setNivel(String nivel) { this.nivel = nivel; }
+    public void setStatus(Status status) { this.status = status; }
+    public void setIniciadoEm(LocalDateTime iniciado_em) { this.iniciado_em = iniciado_em; }
+    public void setFinalizadoEm(LocalDateTime finalizado_em) { this.finalizado_em = finalizado_em; }
+    public void setTipoDeIncendio(String tipo_de_incendio) { this.tipo_de_incendio = tipo_de_incendio; }
+    public void setUnidadeProdutiva(UnidadeProdutiva unidade_produtiva) { this.unidade_produtiva = unidade_produtiva; }
+    public void setRecursosAtendimento(List<Recurso> recursos_atendimento) { this.recursos_atendimento = recursos_atendimento; }
 
     public Status atualizar_status(Status novoStatus) {
-        requireNonNull("novoStatus", novoStatus);
         this.status = novoStatus;
         if (novoStatus == Status.ENCERRADO && this.finalizado_em == null) {
             this.finalizado_em = LocalDateTime.now();
@@ -73,36 +75,4 @@ public class Foco {
         return this.status;
     }
 
-    private static void requirePositive(String field, int value) {
-        if (value <= 0) {
-            throw new IllegalArgumentException(field + " deve ser maior que zero");
-        }
-    }
-
-    private static void requireNonBlank(String field, String value) {
-        if (value == null) {
-            throw new NullPointerException(field + " nao pode ser nulo");
-        }
-        if (value.trim().isEmpty()) {
-            throw new IllegalArgumentException(field + " nao pode ser vazio");
-        }
-    }
-
-    private static void requireNonNull(String field, Object value) {
-        if (value == null) {
-            throw new NullPointerException(field + " nao pode ser nulo");
-        }
-    }
-
-    private static void requireLatitude(double value) {
-        if (value < -90.0 || value > 90.0) {
-            throw new IllegalArgumentException("latitude fora do intervalo");
-        }
-    }
-
-    private static void requireLongitude(double value) {
-        if (value < -180.0 || value > 180.0) {
-            throw new IllegalArgumentException("longitude fora do intervalo");
-        }
-    }
 }

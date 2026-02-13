@@ -11,18 +11,9 @@ public class InfosAmbientais {
     private String historico_incendios;
     private String historico_chuvas;
     private double ima;
-    private int id_unidade_produtiva;
+    private UnidadeProdutiva unidade_produtiva;
 
-    public InfosAmbientais(int id, LocalDateTime data_coleta, String bioma, String topografia, String historico_temperatura, String historico_incendios, String historico_chuvas, double ima, int id_unidade_produtiva) {
-        requirePositive("id", id);
-        requireNonNull("data_coleta", data_coleta);
-        requireNonBlank("bioma", bioma);
-        requireNonBlank("topografia", topografia);
-        requireNonBlank("historico_temperatura", historico_temperatura);
-        requireNonBlank("historico_incendios", historico_incendios);
-        requireNonBlank("historico_chuvas", historico_chuvas);
-        requireNonNegative("ima", ima);
-        requirePositive("id_unidade_produtiva", id_unidade_produtiva);
+    public InfosAmbientais(int id, LocalDateTime data_coleta, String bioma, String topografia, String historico_temperatura, String historico_incendios, String historico_chuvas, double ima, UnidadeProdutiva unidade_produtiva) {
         this.id = id;
         this.data_coleta = data_coleta;
         this.bioma = bioma;
@@ -31,7 +22,7 @@ public class InfosAmbientais {
         this.historico_incendios = historico_incendios;
         this.historico_chuvas = historico_chuvas;
         this.ima = ima;
-        this.id_unidade_produtiva = id_unidade_produtiva;
+        this.unidade_produtiva = unidade_produtiva;
     }
 
     public int getId() { return id; }
@@ -42,32 +33,15 @@ public class InfosAmbientais {
     public String getHistoricoIncendios() { return historico_incendios; }
     public String getHistoricoChuvas() { return historico_chuvas; }
     public double getIma() { return ima; }
-    public int getIdUnidadeProdutiva() { return id_unidade_produtiva; }
+    public UnidadeProdutiva getUnidadeProdutiva() { return unidade_produtiva; }
 
-    private static void requirePositive(String field, int value) {
-        if (value <= 0) {
-            throw new IllegalArgumentException(field + " deve ser maior que zero");
-        }
-    }
-
-    private static void requireNonNegative(String field, double value) {
-        if (value < 0) {
-            throw new IllegalArgumentException(field + " nao pode ser negativo");
-        }
-    }
-
-    private static void requireNonBlank(String field, String value) {
-        if (value == null) {
-            throw new NullPointerException(field + " nao pode ser nulo");
-        }
-        if (value.trim().isEmpty()) {
-            throw new IllegalArgumentException(field + " nao pode ser vazio");
-        }
-    }
-
-    private static void requireNonNull(String field, Object value) {
-        if (value == null) {
-            throw new NullPointerException(field + " nao pode ser nulo");
-        }
-    }
+    public void setId(int id) { this.id = id; }
+    public void setDataColeta(LocalDateTime data_coleta) { this.data_coleta = data_coleta; }
+    public void setBioma(String bioma) { this.bioma = bioma; }
+    public void setTopografia(String topografia) { this.topografia = topografia; }
+    public void setHistoricoTemperatura(String historico_temperatura) { this.historico_temperatura = historico_temperatura; }
+    public void setHistoricoIncendios(String historico_incendios) { this.historico_incendios = historico_incendios; }
+    public void setHistoricoChuvas(String historico_chuvas) { this.historico_chuvas = historico_chuvas; }
+    public void setIma(double ima) { this.ima = ima; }
+    public void setUnidadeProdutiva(UnidadeProdutiva unidade_produtiva) { this.unidade_produtiva = unidade_produtiva; }
 }

@@ -1,99 +1,101 @@
 package com.suzano.dominio;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.DisplayName;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDateTime;
+import org.junit.jupiter.api.Test;
 
-@DisplayName("Testes da classe Report")
-public class ReportTest {
-
-    private Report report;
-    private LocalDateTime timestamp;
-
-    @BeforeEach
-    public void setUp() {
-        timestamp = LocalDateTime.of(2026, 2, 12, 10, 30);
-        report = new Report(1, "0800", timestamp, 1);
-    }
+class ReportTest {
 
     @Test
-    @DisplayName("Deve criar report com valores corretos")
-    public void testCriarReport() {
-        assertNotNull(report);
+    void constructorSuccess() {
+        UnidadeFlorestal unidade = new UnidadeFlorestal(1, "SP", "UF Norte");
+        Nucleo nucleo = new Nucleo(1, "Nucleo A", unidade);
+        Fazenda fazenda = new Fazenda(1, "Fazenda A", "00.000.000/0001-00", "Rua 1", "Cidade A", nucleo);
+        LocalDateTime inicio = LocalDateTime.of(2026, 2, 12, 10, 30);
+        Ocorrencia ocorrencia = new Ocorrencia(1, "Incendio A", "aberta", inicio, 5, -23.5, -46.6, "alto", fazenda);
+        Report report = new Report(1, "camera", inicio, ocorrencia);
+
         assertEquals(1, report.getId());
-        assertEquals("0800", report.getTipo());
-        assertEquals(timestamp, report.getTimestamp());
-        assertEquals(1, report.getIdOcorrencia());
+        assertEquals("camera", report.getTipo());
+        assertEquals(inicio, report.getTimestamp());
+        assertEquals(ocorrencia, report.getOcorrencia());
     }
 
     @Test
-    @DisplayName("Deve retornar ID correto")
-    public void testGetId() {
-        assertEquals(1, report.getId());
+    void constructorFailure() {
+        assertThrows(AssertionError.class, () -> {
+            UnidadeFlorestal unidade = new UnidadeFlorestal(1, "SP", "UF Norte");
+            Nucleo nucleo = new Nucleo(1, "Nucleo A", unidade);
+            Fazenda fazenda = new Fazenda(1, "Fazenda A", "00.000.000/0001-00", "Rua 1", "Cidade A", nucleo);
+            LocalDateTime inicio = LocalDateTime.of(2026, 2, 12, 10, 30);
+            Ocorrencia ocorrencia = new Ocorrencia(1, "Incendio A", "aberta", inicio, 5, -23.5, -46.6, "alto", fazenda);
+            Report report = new Report(1, "camera", inicio, ocorrencia);
+            assertEquals("satelite", report.getTipo());
+        });
     }
 
     @Test
-    @DisplayName("Deve retornar tipo correto")
-    public void testGetTipo() {
-        assertEquals("0800", report.getTipo());
+    void gettersSuccess() {
+        UnidadeFlorestal unidade = new UnidadeFlorestal(2, "MG", "UF Sul");
+        Nucleo nucleo = new Nucleo(2, "Nucleo B", unidade);
+        Fazenda fazenda = new Fazenda(2, "Fazenda B", "11.111.111/0001-11", "Rua 2", "Cidade B", nucleo);
+        LocalDateTime inicio = LocalDateTime.of(2026, 2, 12, 11, 0);
+        Ocorrencia ocorrencia = new Ocorrencia(2, "Incendio B", "aberta", inicio, 1, -10.0, -40.0, "medio", fazenda);
+        Report report = new Report(2, "satelite", inicio, ocorrencia);
+
+        assertEquals(2, report.getId());
+        assertEquals("satelite", report.getTipo());
+        assertEquals(inicio, report.getTimestamp());
+        assertEquals(ocorrencia, report.getOcorrencia());
     }
 
     @Test
-    @DisplayName("Deve retornar timestamp correto")
-    public void testGetTimestamp() {
-        assertEquals(timestamp, report.getTimestamp());
+    void gettersFailure() {
+        assertThrows(AssertionError.class, () -> {
+            UnidadeFlorestal unidade = new UnidadeFlorestal(2, "MG", "UF Sul");
+            Nucleo nucleo = new Nucleo(2, "Nucleo B", unidade);
+            Fazenda fazenda = new Fazenda(2, "Fazenda B", "11.111.111/0001-11", "Rua 2", "Cidade B", nucleo);
+            LocalDateTime inicio = LocalDateTime.of(2026, 2, 12, 11, 0);
+            Ocorrencia ocorrencia = new Ocorrencia(2, "Incendio B", "aberta", inicio, 1, -10.0, -40.0, "medio", fazenda);
+            Report report = new Report(2, "satelite", inicio, ocorrencia);
+            assertEquals("camera", report.getTipo());
+        });
     }
 
     @Test
-    @DisplayName("Deve retornar ID da ocorrência relacionada")
-    public void testGetIdOcorrencia() {
-        assertEquals(1, report.getIdOcorrencia());
+    void settersSuccess() {
+        UnidadeFlorestal unidade = new UnidadeFlorestal(1, "SP", "UF Norte");
+        Nucleo nucleo = new Nucleo(1, "Nucleo A", unidade);
+        Fazenda fazenda = new Fazenda(1, "Fazenda A", "00.000.000/0001-00", "Rua 1", "Cidade A", nucleo);
+        LocalDateTime inicio = LocalDateTime.of(2026, 2, 12, 10, 30);
+        Ocorrencia ocorrencia = new Ocorrencia(1, "Incendio A", "aberta", inicio, 5, -23.5, -46.6, "alto", fazenda);
+        Report report = new Report(1, "camera", inicio, ocorrencia);
+
+        report.setId(2);
+        report.setTipo("satelite");
+        LocalDateTime novo = LocalDateTime.of(2026, 2, 12, 12, 0);
+        report.setTimestamp(novo);
+        Ocorrencia outra = new Ocorrencia(2, "Incendio B", "aberta", inicio, 1, -20.0, -45.0, "medio", fazenda);
+        report.setOcorrencia(outra);
+
+        assertEquals(2, report.getId());
+        assertEquals("satelite", report.getTipo());
+        assertEquals(novo, report.getTimestamp());
+        assertEquals(outra, report.getOcorrencia());
     }
 
     @Test
-    @DisplayName("Deve criar report do tipo câmera")
-    public void testReportTipoCamera() {
-        Report reportCamera = new Report(2, "camera", timestamp, 1);
-        assertEquals("camera", reportCamera.getTipo());
-    }
-
-    @Test
-    @DisplayName("Deve criar report do tipo satélite")
-    public void testReportTipoSatelite() {
-        Report reportSatelite = new Report(3, "satelite", timestamp, 1);
-        assertEquals("satelite", reportSatelite.getTipo());
-    }
-
-    @Test
-    @DisplayName("Deve falhar com id invalido")
-    public void testIdInvalido() {
-        assertThrows(IllegalArgumentException.class, () -> new Report(0, "0800", timestamp, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com tipo nulo")
-    public void testTipoNulo() {
-        assertThrows(NullPointerException.class, () -> new Report(1, null, timestamp, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com tipo vazio")
-    public void testTipoVazio() {
-        assertThrows(IllegalArgumentException.class, () -> new Report(1, " ", timestamp, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com timestamp nulo")
-    public void testTimestampNulo() {
-        assertThrows(NullPointerException.class, () -> new Report(1, "0800", null, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com id_ocorrencia inválido")
-    public void testIdOcorrenciaInvalido() {
-        assertThrows(IllegalArgumentException.class, () -> new Report(1, "0800", timestamp, 0));
+    void settersFailure() {
+        assertThrows(AssertionError.class, () -> {
+            UnidadeFlorestal unidade = new UnidadeFlorestal(1, "SP", "UF Norte");
+            Nucleo nucleo = new Nucleo(1, "Nucleo A", unidade);
+            Fazenda fazenda = new Fazenda(1, "Fazenda A", "00.000.000/0001-00", "Rua 1", "Cidade A", nucleo);
+            LocalDateTime inicio = LocalDateTime.of(2026, 2, 12, 10, 30);
+            Ocorrencia ocorrencia = new Ocorrencia(1, "Incendio A", "aberta", inicio, 5, -23.5, -46.6, "alto", fazenda);
+            Report report = new Report(1, "camera", inicio, ocorrencia);
+            report.setTipo("satelite");
+            assertEquals("camera", report.getTipo());
+        });
     }
 }

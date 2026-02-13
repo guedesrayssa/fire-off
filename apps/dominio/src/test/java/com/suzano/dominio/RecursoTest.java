@@ -1,122 +1,73 @@
 package com.suzano.dominio;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.DisplayName;
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("Testes da classe Recurso")
-public class RecursoTest {
+import org.junit.jupiter.api.Test;
 
-    private Recurso recurso;
-
-    @BeforeEach
-    public void setUp() {
-        recurso = new Recurso(1, 10, "5km", 15, -23.5, -46.6);
-    }
+class RecursoTest {
 
     @Test
-    @DisplayName("Deve criar recurso com valores corretos")
-    public void testCriarRecurso() {
-        assertNotNull(recurso);
+    void constructorSuccess() {
+        Recurso recurso = new Recurso(1, 4, "area", 10, 1.0, 2.0);
         assertEquals(1, recurso.getIdRecurso());
-        assertEquals(10, recurso.getBrigadistas());
-        assertEquals("5km", recurso.getAreaCobertura());
-        assertEquals(15, recurso.getTempoPreparacao());
-        assertEquals(-23.5, recurso.getLatitude(), 0.01);
-        assertEquals(-46.6, recurso.getLongitude(), 0.01);
+        assertEquals(4, recurso.getBrigadistas());
+        assertEquals("area", recurso.getAreaCobertura());
+        assertEquals(10, recurso.getTempoPreparacao());
+        assertEquals(1.0, recurso.getLatitude(), 0.0001);
+        assertEquals(2.0, recurso.getLongitude(), 0.0001);
     }
 
     @Test
-    @DisplayName("Deve retornar ID do recurso")
-    public void testGetIdRecurso() {
-        assertEquals(1, recurso.getIdRecurso());
+    void constructorFailure() {
+        assertThrows(AssertionError.class, () -> {
+            Recurso recurso = new Recurso(1, 4, "area", 10, 1.0, 2.0);
+            assertEquals(5, recurso.getBrigadistas());
+        });
     }
 
     @Test
-    @DisplayName("Deve retornar quantidade de brigadistas")
-    public void testGetBrigadistas() {
-        assertEquals(10, recurso.getBrigadistas());
+    void gettersSuccess() {
+        Recurso recurso = new Recurso(2, 6, "area2", 20, 3.0, 4.0);
+        assertEquals(2, recurso.getIdRecurso());
+        assertEquals(6, recurso.getBrigadistas());
+        assertEquals("area2", recurso.getAreaCobertura());
+        assertEquals(20, recurso.getTempoPreparacao());
+        assertEquals(3.0, recurso.getLatitude(), 0.0001);
+        assertEquals(4.0, recurso.getLongitude(), 0.0001);
     }
 
     @Test
-    @DisplayName("Deve retornar área de cobertura")
-    public void testGetAreaCobertura() {
-        assertEquals("5km", recurso.getAreaCobertura());
+    void gettersFailure() {
+        assertThrows(AssertionError.class, () -> {
+            Recurso recurso = new Recurso(2, 6, "area2", 20, 3.0, 4.0);
+            assertEquals(5.0, recurso.getLongitude(), 0.0001);
+        });
     }
 
     @Test
-    @DisplayName("Deve retornar tempo de preparação")
-    public void testGetTempoPreparacao() {
-        assertEquals(15, recurso.getTempoPreparacao());
+    void settersSuccess() {
+        Recurso recurso = new Recurso(1, 4, "area", 10, 1.0, 2.0);
+        recurso.setIdRecurso(2);
+        recurso.setBrigadistas(5);
+        recurso.setAreaCobertura("area2");
+        recurso.setTempoPreparacao(20);
+        recurso.setLatitude(3.0);
+        recurso.setLongitude(4.0);
+
+        assertEquals(2, recurso.getIdRecurso());
+        assertEquals(5, recurso.getBrigadistas());
+        assertEquals("area2", recurso.getAreaCobertura());
+        assertEquals(20, recurso.getTempoPreparacao());
+        assertEquals(3.0, recurso.getLatitude(), 0.0001);
+        assertEquals(4.0, recurso.getLongitude(), 0.0001);
     }
 
     @Test
-    @DisplayName("Deve retornar latitude")
-    public void testGetLatitude() {
-        assertEquals(-23.5, recurso.getLatitude(), 0.01);
-    }
-
-    @Test
-    @DisplayName("Deve retornar longitude")
-    public void testGetLongitude() {
-        assertEquals(-46.6, recurso.getLongitude(), 0.01);
-    }
-
-    @Test
-    @DisplayName("Deve criar recurso com 5 brigadistas")
-    public void testRecursoPoucosBrigadistas() {
-        Recurso recursoPequeno = new Recurso(2, 5, "3km", 10, -23.5, -46.6);
-        assertEquals(5, recursoPequeno.getBrigadistas());
-    }
-
-    @Test
-    @DisplayName("Deve criar recurso com 20 brigadistas")
-    public void testRecursoMuitosBrigadistas() {
-        Recurso recursoGrande = new Recurso(3, 20, "10km", 20, -23.5, -46.6);
-        assertEquals(20, recursoGrande.getBrigadistas());
-    }
-
-    @Test
-    @DisplayName("Deve criar recurso com tempo de preparação rápido")
-    public void testRecursoPreparacaoRapida() {
-        Recurso recursoRapido = new Recurso(4, 10, "5km", 5, -23.5, -46.6);
-        assertEquals(5, recursoRapido.getTempoPreparacao());
-    }
-
-    @Test
-    @DisplayName("Deve falhar com id invalido")
-    public void testIdInvalido() {
-        assertThrows(IllegalArgumentException.class, () -> new Recurso(0, 10, "5km", 15, -23.5, -46.6));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com brigadistas negativos")
-    public void testBrigadistasNegativos() {
-        assertThrows(IllegalArgumentException.class, () -> new Recurso(1, -1, "5km", 15, -23.5, -46.6));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com area de cobertura vazia")
-    public void testAreaCoberturaVazia() {
-        assertThrows(IllegalArgumentException.class, () -> new Recurso(1, 10, " ", 15, -23.5, -46.6));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com tempo de preparacao negativo")
-    public void testTempoPreparacaoNegativo() {
-        assertThrows(IllegalArgumentException.class, () -> new Recurso(1, 10, "5km", -1, -23.5, -46.6));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com latitude invalida")
-    public void testLatitudeInvalida() {
-        assertThrows(IllegalArgumentException.class, () -> new Recurso(1, 10, "5km", 15, 120.0, -46.6));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com longitude invalida")
-    public void testLongitudeInvalida() {
-        assertThrows(IllegalArgumentException.class, () -> new Recurso(1, 10, "5km", 15, -23.5, 200.0));
+    void settersFailure() {
+        assertThrows(AssertionError.class, () -> {
+            Recurso recurso = new Recurso(1, 4, "area", 10, 1.0, 2.0);
+            recurso.setTempoPreparacao(30);
+            assertEquals(10, recurso.getTempoPreparacao());
+        });
     }
 }

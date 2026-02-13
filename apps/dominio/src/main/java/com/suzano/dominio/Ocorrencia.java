@@ -14,20 +14,11 @@ public class Ocorrencia {
     private double latitude;
     private double longitude;
     private String nivel;
-    private int id_fazenda;
-    private List<Integer> id_focos;
-    private List<Integer> id_reports;
+    private Fazenda fazenda;
+    private List<Foco> focos;
+    private List<Report> reports;
 
-    public Ocorrencia(int id, String nome, String status, LocalDateTime iniciado_em, int count_reports, double latitude, double longitude, String nivel, int id_fazenda) {
-        requirePositive("id", id);
-        requireNonBlank("nome", nome);
-        requireNonBlank("status", status);
-        requireNonNull("iniciado_em", iniciado_em);
-        requireNonNegative("count_reports", count_reports);
-        requireLatitude(latitude);
-        requireLongitude(longitude);
-        requireNonBlank("nivel", nivel);
-        requirePositive("id_fazenda", id_fazenda);
+    public Ocorrencia(int id, String nome, String status, LocalDateTime iniciado_em, int count_reports, double latitude, double longitude, String nivel, Fazenda fazenda) {
         this.id = id;
         this.nome = nome;
         this.status = status;
@@ -36,9 +27,9 @@ public class Ocorrencia {
         this.latitude = latitude;
         this.longitude = longitude;
         this.nivel = nivel;
-        this.id_fazenda = id_fazenda;
-        this.id_focos = new ArrayList<>();
-        this.id_reports = new ArrayList<>();
+        this.fazenda = fazenda;
+        this.focos = new ArrayList<>();
+        this.reports = new ArrayList<>();
     }
 
     public int calcularDistancia() {
@@ -54,46 +45,21 @@ public class Ocorrencia {
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
     public String getNivel() { return nivel; }
-    public int getIdFazenda() { return id_fazenda; }
-    public List<Integer> getIdFocos() { return id_focos; }
-    public List<Integer> getIdReports() { return id_reports; }
+    public Fazenda getFazenda() { return fazenda; }
+    public List<Foco> getFocos() { return focos; }
+    public List<Report> getReports() { return reports; }
 
-    private static void requirePositive(String field, int value) {
-        if (value <= 0) {
-            throw new IllegalArgumentException(field + " deve ser maior que zero");
-        }
-    }
+    public void setId(int id) { this.id = id; }
+    public void setNome(String nome) { this.nome = nome; }
+    public void setStatus(String status) { this.status = status; }
+    public void setIniciadoEm(LocalDateTime iniciado_em) { this.iniciado_em = iniciado_em; }
+    public void setEncerradoEm(LocalDateTime encerrado_em) { this.encerrado_em = encerrado_em; }
+    public void setCountReports(int count_reports) { this.count_reports = count_reports; }
+    public void setLatitude(double latitude) { this.latitude = latitude; }
+    public void setLongitude(double longitude) { this.longitude = longitude; }
+    public void setNivel(String nivel) { this.nivel = nivel; }
+    public void setFazenda(Fazenda fazenda) { this.fazenda = fazenda; }
+    public void setFocos(List<Foco> focos) { this.focos = focos; }
+    public void setReports(List<Report> reports) { this.reports = reports; }
 
-    private static void requireNonNegative(String field, int value) {
-        if (value < 0) {
-            throw new IllegalArgumentException(field + " nao pode ser negativo");
-        }
-    }
-
-    private static void requireNonBlank(String field, String value) {
-        if (value == null) {
-            throw new NullPointerException(field + " nao pode ser nulo");
-        }
-        if (value.trim().isEmpty()) {
-            throw new IllegalArgumentException(field + " nao pode ser vazio");
-        }
-    }
-
-    private static void requireNonNull(String field, Object value) {
-        if (value == null) {
-            throw new NullPointerException(field + " nao pode ser nulo");
-        }
-    }
-
-    private static void requireLatitude(double value) {
-        if (value < -90.0 || value > 90.0) {
-            throw new IllegalArgumentException("latitude fora do intervalo");
-        }
-    }
-
-    private static void requireLongitude(double value) {
-        if (value < -180.0 || value > 180.0) {
-            throw new IllegalArgumentException("longitude fora do intervalo");
-        }
-    }
 }

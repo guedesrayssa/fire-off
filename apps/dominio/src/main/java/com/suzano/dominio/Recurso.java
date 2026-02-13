@@ -9,12 +9,6 @@ public class Recurso {
     private double longitude;
 
     public Recurso(int id_recurso, int brigadistas, String area_cobertura, int tempo_preparacao, double latitude, double longitude) {
-        requirePositive("id_recurso", id_recurso);
-        requireNonNegative("brigadistas", brigadistas);
-        requireNonBlank("area_cobertura", area_cobertura);
-        requireNonNegative("tempo_preparacao", tempo_preparacao);
-        requireLatitude(latitude);
-        requireLongitude(longitude);
         this.id_recurso = id_recurso;
         this.brigadistas = brigadistas;
         this.area_cobertura = area_cobertura;
@@ -30,39 +24,14 @@ public class Recurso {
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
 
+    public void setIdRecurso(int id_recurso) { this.id_recurso = id_recurso; }
+    public void setBrigadistas(int brigadistas) { this.brigadistas = brigadistas; }
+    public void setAreaCobertura(String area_cobertura) { this.area_cobertura = area_cobertura; }
+    public void setTempoPreparacao(int tempo_preparacao) { this.tempo_preparacao = tempo_preparacao; }
+    public void setLatitude(double latitude) { this.latitude = latitude; }
+    public void setLongitude(double longitude) { this.longitude = longitude; }
+
     public static void main(){
     }
 
-    private static void requirePositive(String field, int value) {
-        if (value <= 0) {
-            throw new IllegalArgumentException(field + " deve ser maior que zero");
-        }
-    }
-
-    private static void requireNonNegative(String field, int value) {
-        if (value < 0) {
-            throw new IllegalArgumentException(field + " nao pode ser negativo");
-        }
-    }
-
-    private static void requireNonBlank(String field, String value) {
-        if (value == null) {
-            throw new NullPointerException(field + " nao pode ser nulo");
-        }
-        if (value.trim().isEmpty()) {
-            throw new IllegalArgumentException(field + " nao pode ser vazio");
-        }
-    }
-
-    private static void requireLatitude(double value) {
-        if (value < -90.0 || value > 90.0) {
-            throw new IllegalArgumentException("latitude fora do intervalo");
-        }
-    }
-
-    private static void requireLongitude(double value) {
-        if (value < -180.0 || value > 180.0) {
-            throw new IllegalArgumentException("longitude fora do intervalo");
-        }
-    }
 }

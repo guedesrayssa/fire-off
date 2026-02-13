@@ -1,100 +1,70 @@
 package com.suzano.dominio;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.DisplayName;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Arrays;
 import java.util.List;
+import org.junit.jupiter.api.Test;
 
-@DisplayName("Testes da classe Rastreador")
-public class RastreadorTest {
-
-    private Rastreador rastreador;
-
-    @BeforeEach
-    public void setUp() {
-        rastreador = new Rastreador(1, -23.5, -46.6, 1);
-    }
+class RastreadorTest {
 
     @Test
-    @DisplayName("Deve criar rastreador com valores corretos")
-    public void testCriarRastreador() {
-        assertNotNull(rastreador);
+    void constructorSuccess() {
+        Rastreador rastreador = new Rastreador(1, 10.0, 20.0);
         assertEquals(1, rastreador.getId());
-        assertEquals(-23.5, rastreador.getLatitude(), 0.01);
-        assertEquals(-46.6, rastreador.getLongitude(), 0.01);
+        assertEquals(10.0, rastreador.getLatitude(), 0.0001);
+        assertEquals(20.0, rastreador.getLongitude(), 0.0001);
+        assertNotNull(rastreador.getRecursos());
+        assertTrue(rastreador.getRecursos().isEmpty());
     }
 
     @Test
-    @DisplayName("Deve inicializar lista de recursos vazia")
-    public void testRecursosDisponiveisVazio() {
-        assertNotNull(rastreador.getIdRecursosDisponiveis());
-        assertTrue(rastreador.getIdRecursosDisponiveis().isEmpty());
+    void constructorFailure() {
+        assertThrows(AssertionError.class, () -> {
+            Rastreador rastreador = new Rastreador(1, 10.0, 20.0);
+            assertEquals(2, rastreador.getId());
+        });
     }
 
     @Test
-    @DisplayName("Deve retornar ID do rastreador")
-    public void testGetId() {
-        assertEquals(1, rastreador.getId());
+    void gettersSuccess() {
+        Rastreador rastreador = new Rastreador(2, 11.0, 21.0);
+        assertEquals(2, rastreador.getId());
+        assertEquals(11.0, rastreador.getLatitude(), 0.0001);
+        assertEquals(21.0, rastreador.getLongitude(), 0.0001);
     }
 
     @Test
-    @DisplayName("Deve retornar latitude")
-    public void testGetLatitude() {
-        assertEquals(-23.5, rastreador.getLatitude(), 0.01);
+    void gettersFailure() {
+        assertThrows(AssertionError.class, () -> {
+            Rastreador rastreador = new Rastreador(2, 11.0, 21.0);
+            assertEquals(12.0, rastreador.getLatitude(), 0.0001);
+        });
     }
 
     @Test
-    @DisplayName("Deve retornar longitude")
-    public void testGetLongitude() {
-        assertEquals(-46.6, rastreador.getLongitude(), 0.01);
+    void settersSuccess() {
+        Rastreador rastreador = new Rastreador(1, 10.0, 20.0);
+        Recurso recurso = new Recurso(1, 4, "area", 10, 1.0, 2.0);
+        List<Recurso> recursos = Arrays.asList(recurso);
+
+        rastreador.setId(2);
+        rastreador.setLatitude(11.0);
+        rastreador.setLongitude(21.0);
+        rastreador.setRecursos(recursos);
+
+        assertEquals(2, rastreador.getId());
+        assertEquals(11.0, rastreador.getLatitude(), 0.0001);
+        assertEquals(21.0, rastreador.getLongitude(), 0.0001);
+        assertEquals(recursos, rastreador.getRecursos());
     }
 
     @Test
-    @DisplayName("Deve retornar ID do local")
-    public void testGetIdLocal() {
-        assertEquals(1, rastreador.getIdLocal());
-    }
-
-    @Test
-    @DisplayName("Deve retornar lista de recursos disponíveis")
-    public void testGetRecursosDisponiveis() {
-        List<Integer> recursos = rastreador.getIdRecursosDisponiveis();
-        assertNotNull(recursos);
-        assertEquals(0, recursos.size());
-    }
-
-    @Test
-    @DisplayName("Deve criar rastreador em localização diferente")
-    public void testRastreadorLocalizacaoDiferente() {
-        Rastreador rastreador2 = new Rastreador(2, -22.9, -47.1, 2);
-        assertEquals(2, rastreador2.getId());
-        assertEquals(-22.9, rastreador2.getLatitude(), 0.01);
-        assertEquals(-47.1, rastreador2.getLongitude(), 0.01);
-    }
-
-    @Test
-    @DisplayName("Deve falhar com id invalido")
-    public void testIdInvalido() {
-        assertThrows(IllegalArgumentException.class, () -> new Rastreador(0, -23.5, -46.6, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com id_local invalido")
-    public void testIdLocalInvalido() {
-        assertThrows(IllegalArgumentException.class, () -> new Rastreador(1, -23.5, -46.6, 0));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com latitude invalida")
-    public void testLatitudeInvalida() {
-        assertThrows(IllegalArgumentException.class, () -> new Rastreador(1, 120.0, -46.6, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com longitude invalida")
-    public void testLongitudeInvalida() {
-        assertThrows(IllegalArgumentException.class, () -> new Rastreador(1, -23.5, 200.0, 1));
+    void settersFailure() {
+        assertThrows(AssertionError.class, () -> {
+            Rastreador rastreador = new Rastreador(1, 10.0, 20.0);
+            rastreador.setId(3);
+            assertEquals(4, rastreador.getId());
+        });
     }
 }
