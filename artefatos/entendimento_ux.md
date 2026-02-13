@@ -6,54 +6,111 @@ As personas representam perfis típicos dos usuários e atores impactados pela s
 
 ### Persona: Dilailson Ramon
 
+
+
 <img src="../assets/persona01.jpg" style="margin: auto;" width="1024px">
 
-Dilailson é um gestor executivo que acompanha o desempenho da operação, controla custos e responde pelos resultados consolidados, precisando de visão rápida e confiável para sustentar suas decisões.
+*Figura 1: Representação visual do perfil e visão estratégica do Gestor Executivo Dilailson Ramon.*
 
-**Dores:**
-1. Baixa visibilidade consolidada em tempo real, o que atrasa a avaliação da operação.
-2. Informações fragmentadas e difícil comparação entre regiões, gerando análises inconsistentes.
-3. Falta de indicadores claros para justificar decisões, investimentos e auditorias.
+Dilailson Ramon, 38 anos, natural de Mato Grosso do Sul, ocupa a posição de **Gestor Executivo** na Suzano. Seu papel é fundamental para a governança da empresa: ele é o responsável final por acompanhar a performance operacional e garantir que os ativos (frotas, aeronaves e equipes) sejam utilizados de forma eficiente para proteger o patrimônio florestal. Dilailson não participa do combate direto ao fogo, mas é quem responde estrategicamente pelos resultados da operação perante os níveis mais altos da organização.
+#### **Perfil e Comportamento Operacional**
+Dilailson atua em um nível de alta gestão, o que significa que ele precisa de informações de forma pontual e, frequentemente, em situações de mobilidade. Sua frase guia, **"Eu não preciso decidir como combater o incêndio, mas preciso saber que a decisão foi a melhor possível"**, resume sua necessidade de confiança no sistema. Ele busca compreender rapidamente a situação geral para validar ações já executadas e garantir que os recursos da companhia não estejam sendo desperdiçados.
 
-**Necessidades:**
-1. Visão macro confiável de ocorrências, recursos e focos para acompanhamento imediato.
-2. Indicadores para eficiência operacional e prestação de contas em relatórios estratégicos.
+#### **Análise de Pontos de Dor (Dores)**
+A realidade atual de Dilailson é marcada por obstáculos informacionais que dificultam sua liderança estratégica:
+* **Baixa Visibilidade Consolidada:** Sofre com a falta de uma visão clara e consolidada da operação em tempo real.
+* **Dependência de Fragmentos:** Sua tomada de decisão é prejudicada por informações fragmentadas que chegam via rádio, mensagens ou relatórios manuais.
+* **Dificuldade de Avaliação de Ativos:** É um desafio constante avaliar se os recursos estão sendo usados da melhor forma possível.
+* **Falta de Padronização:** Identifica pouca padronização nos critérios de decisão entre diferentes operadores e regiões.
+* **Ausência de Indicadores Claros:** Carece de métricas objetivas para justificar decisões estratégicas, investimentos e prestar contas.
 
-A solução centraliza dados em um painel consolidado e entrega KPIs comparáveis, permitindo auditoria, justificativa de investimentos e apoio a decisões estratégicas.
+#### **Necessidades e Objetivos Estratégicos**
+Para que Dilailson desempenhe seu papel com excelência, a solução deve atender aos seguintes requisitos:
+* **Visão Macro e Confiável:** Ter um panorama macro da situação dos incêndios.
+* **Agilidade Visual:** Visualizar rapidamente o status das ocorrências, recursos alocados e quantidade de focos.
+* **Análise Temporal:** Conseguir avaliar a eficiência operacional ao longo do tempo.
+* **Sustentação de Decisões:** Ter dados sólidos que sustentem decisões estratégicas e prestação de contas.
+
+#### **Proposta de Valor: Como a Solução Transforma sua Realidade**
+O sistema baseado em algoritmos de monitoramento centralizado impacta diretamente o cotidiano do gestor ao oferecer:
+1.  **Acompanhamento via Dashboard:** Visão consolidada em tempo real por região, base e criticidade.
+2.  **Distribuição de Recursos:** Visualização transparente de como os recursos estão distribuídos entre as bases e ocorrências.
+3.  **Indicadores-Chave (KPIs):** Acesso a métricas de desempenho como tempo de resposta e uso de recursos terrestres e aéreos.
+4.  **Padronização e Objetividade:** Garantia de que as decisões operacionais seguem critérios objetivos e padronizados por regras e pesos claros.
+5.  **Avaliação de Impacto:** Capacidade de avaliar impactos operacionais e estratégicos sem interferir no fluxo de trabalho da central.
+
+
+---
 
 ### Persona: William do Santos
 
 <img src="../assets/persona02.jpg" style="margin: auto;" width="1024px">
 
-William é um operador da central de monitoramento que combina conhecimento técnico e ferramentas digitais para detectar focos e priorizar respostas em tempo real.
+*Figura 2: William dos Santos — O estrategista operacional responsável pela detecção e despacho de recursos.*
 
-**Dores:**
-1. Decisões subjetivas sobre base e recursos em situações críticas, com alto risco de erro.
-2. Incerteza na alocação terra/ar, o que compromete a eficiência do combate.
-3. Comunicação lenta sobre deslocamento e status das equipes, dificultando ajustes rápidos.
+William dos Santos é o elo vital entre a inteligência de dados e a ação tática imediata. Como **Operador da Central de Monitoramento**, ele atua no "olho do furacão", onde o tempo é a variável mais escassa. Sua responsabilidade é monitorar a malha florestal da Suzano, detectar anomalias e coordenar a resposta inicial aos focos de incêndio. William não apenas observa telas; ele toma decisões que definem a agilidade do combate e a segurança das equipes de campo.
 
-**Necessidades:**
-1. Rota mais rapida e base adequada por ocorrência para acelerar o deslocamento.
-2. Critérios objetivos para definir equipes e priorizar focos com consistência.
 
-A solução gera recomendações objetivas de rota, base e recursos, reduzindo atrasos e aumentando a assertividade das decisões.
+#### **Perfil e Comportamento Operacional**
+William opera em um ambiente de alta carga cognitiva e estresse. Ele possui um profundo conhecimento técnico da geografia local, mas entende que, em situações de múltiplos focos, a intuição humana precisa de suporte tecnológico para não falhar. Ele busca precisão e, acima de tudo, **confiabilidade** nas ferramentas que utiliza, pois qualquer erro de cálculo na central pode resultar em atrasos fatais no deslocamento das brigadas.
+
+#### **Análise de Pontos de Dor (Dores)**
+A rotina de William é desafiada por obstáculos que comprometem o Tempo Médio de Resposta (TMR):
+* **Sobrecarga em Situações Críticas:** Em momentos de crise, a necessidade de processar dezenas de variáveis simultâneas (vento, umidade, proximidade de ativos) gera o risco de paralisia por análise ou decisões subjetivas.
+* **Incerteza na Alocação de Recursos:** Frequentemente enfrenta o dilema de decidir entre o envio de uma equipe terrestre ou o acionamento de suporte aéreo sem ter dados concretos sobre a severidade real do foco.
+* **Pontos Cegos Logísticos:** A dependência de atualizações manuais sobre o status das estradas e o deslocamento das equipes gera incerteza sobre qual recurso realmente chegará primeiro ao local.
+* **Complexidade na Priorização:** Quando surgem focos simultâneos, a pressão para decidir qual incêndio "combater primeiro" é imensa, especialmente quando há risco de atingir áreas de preservação ambiental.
+
+#### **Necessidades e Objetivos Táticos**
+Para que William gerencie a central com maestria, ele precisa de:
+* **Cálculo de Rota Otimizada (Grafos):** Um sistema que processe o grafo florestal e entregue o trajeto mais rápido, considerando obstruções e condições das estradas.
+* **Recomendação de Modal e Base:** Sugestões automáticas de qual base está mais apta a responder e qual tipo de veículo (caminhão ou aeronave) é ideal para a severidade detectada.
+* **Ranking de Prioridade Objetiva:** Critérios claros e automatizados para triagem de ocorrências, focando na redução da área queimada e proteção de ativos valiosos.
+
+#### **Proposta de Valor: Como a Solução Transforma sua Realidade**
+O algoritmo de grafos e a inteligência de alocação funcionam como o "copiloto" tático de William:
+1.  **Redução da Fadiga Decisória:** O sistema apresenta a melhor opção de rota e recurso, permitindo que William foque na coordenação e comunicação com a equipe.
+2.  **Assertividade no Despacho:** Ao cruzar dados de severidade com a malha de recursos, o sistema garante que o suporte enviado seja proporcional à necessidade real do foco.
+3.  **Inteligência Geográfica:** Através do processamento de pesos e arestas no grafo, a solução evita que William envie equipes para caminhos obstruídos ou ineficientes.
+4.  **Padronização Operacional:** Garante que, independente do nível de estresse, a resposta tática siga os protocolos de segurança e eficiência da Suzano.
+
+
+---
 
 ### Persona: Suzana Carvalho
 
 <img src="../assets/persona03.jpg" style="margin: auto;" width="1024px">
 
-Suzana é uma brigadista florestal na linha de frente, cuja segurança e eficiência dependem das decisões de rota e alocação definidas pela central.
 
-**Dores:**
-1. Rotas que não consideram caminhões pesados, aumentando risco de atrasos.
-2. Apoio aéreo acionado tarde, deixando a equipe exposta.
-3. Falta de previsão objetiva de chegada das equipes, dificultando o planejamento em campo.
+*Figura 3: Suzana Carvalho, brigadista florestal, representando a linha de frente impactada pela solução.*
 
-**Necessidades:**
-1. Informação previa sobre recursos necessários e risco de propagação para ajustar a resposta.
-2. Dimensionamento correto da quantidade de brigadistas para evitar sobrecarga.
+Suzana Carvalho representa o braço operacional e a linha de frente do combate aos incêndios florestais. Como **Brigadista de Campo**, sua rotina envolve exposição direta a condições extremas e a necessidade de mobilidade rápida em terrenos complexos. Suzana é classificada como uma **"Persona de Impacto"**: embora ela não manipule os parâmetros do algoritmo, ela é a principal beneficiária da precisão das decisões tomadas na central. Para Suzana, a eficiência do sistema não é medida em códigos, mas na garantia de que ela terá uma rota de fuga segura e o suporte necessário para enfrentar as chamas.
 
-A solução consolida risco e severidade para recomendar rotas e recursos adequados, elevando a segurança da equipe em campo e a eficiência do combate.
+#### **Perfil e Comportamento Operacional**
+Suzana possui um perfil técnico voltado à execução e sobrevivência. Ela opera sob ordens diretas da central e sua confiança no comando é o que permite que ela avance em áreas críticas. Ela busca, acima de tudo, **previsibilidade**: saber que o caminhão vai passar pela estrada indicada e que o avião-pipa chegará no momento em que o fogo atingir o pico de severidade.
+
+#### **Análise de Pontos de Dor (Dores)**
+As dores de Suzana são riscos físicos reais gerados por falhas de planejamento:
+* **Vulnerabilidade Logística:** Frequentemente recebe orientações de trajetos que não consideram as limitações de veículos pesados, resultando em atoleiros ou necessidade de manobras arriscadas em vias estreitas.
+* **Exposição por Subestimativa:** Enfrenta riscos elevados quando a severidade de um foco é subestimada, chegando ao local sem o apoio aéreo ou reforços terrestres adequados para a magnitude do incêndio.
+* **Incerteza Tática:** A falta de uma estimativa precisa de chegada (ETA) de recursos adicionais dificulta sua tomada de decisão no local, forçando a equipe a escolher entre um ataque arriscado ou um recuo estratégico.
+
+#### **Necessidades e Objetivos de Campo**
+Para que Suzana execute seu trabalho com segurança e eficiência, ela depende de:
+* **Segurança na Navegação (Ref. US03):** Rotas validadas pelo algoritmo que garantam o acesso rápido e uma via de escape desobstruída caso o comportamento do fogo mude.
+* **Suporte Dimensionado (Ref. US04):** Garantia de que o poder de combate enviado (terra/ar) seja proporcional à severidade do incêndio desde o primeiro momento.
+* **Confiabilidade na Instrução:** Informações claras e baseadas em dados reais que mantenham a integridade da equipe durante todo o combate.
+
+#### **Proposta de Valor: Como a Solução Transforma sua Realidade**
+A solução funciona como um escudo tecnológico invisível para a linha de frente:
+1.  **Navegação de Precisão:** O algoritmo de grafos evita o envio de equipes para caminhos obstruídos, garantindo que o caminhão-pipa chegue ao destino sem incidentes mecânicos ou logísticos.
+2.  **Proteção Preventiva:** Ao automatizar a recomendação de aeronaves para focos críticos, o sistema garante que Suzana nunca enfrente um incêndio de alta severidade desamparada.
+3.  **Preservação da Equipe:** Menos tempo perdido em rotas erradas significa menos exaustão física e maior foco na tática de combate, elevando o padrão de segurança operacional.
+4.  **Feedback de Campo:** O sucesso das rotas calculadas é validado por ela, criando um ciclo onde a experiência humana de campo ajuda a ajustar os "pesos" do algoritmo para futuras operações.
+
+
+
+---
 
 ## 2. User Stories
 
@@ -62,8 +119,6 @@ As **User Stories** (Histórias de Usuário) são recursos fundamentais do UX De
 Para garantir a qualidade e a viabilidade técnica dessas necessidades, todas as **User Stories** foram validadas através do método **INVEST**. Esse processo de filtragem assegurou que cada requisito fosse escrito de forma independente, com valor de negócio claro e critérios que permitissem testes objetivos no algoritmo de grafos, evitando redundâncias e garantindo entregas ágeis.
 
 Abaixo, apresentamos as User Stories divididas por nossas personas estratégicas e operacionais.
-
----
 
 #### **Persona: Dilailson Ramon**
 **Papel:** Gestor Executivo  
