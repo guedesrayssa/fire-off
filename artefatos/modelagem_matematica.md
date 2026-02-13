@@ -254,6 +254,11 @@ $$
 
 respeitando todas as restrições do modelo.
 
+## Conclusão
+
+&ensp;A modelagem desenvolvida demonstra como um problema operacional complexo pode ser modelado matematicamente utilizando grafos para apoiar decisões críticas em tempo real. Ao separar o cálculo do risco da etapa de alocação, o modelo organiza a informação em duas etapas: primeiro sintetiza variáveis ambientais em uma métrica comparável e, em seguida, utiliza essa métrica em um calculo de custo para definir a melhor estratégia de alocação dos recursos, o que faz com que essa abordagem traga mais consistência para a tomada de decisão.
+&ensp;Embora o modelo dependa de parâmetros calibráveis e esteja sujeito a incertezas nos dados externos, ele estabelece uma base consistente, transparente e replicável para o planejamento de respostas a incêndios. Com ajustes futuros nos pesos e incorporação de dados históricos reais, a solução pode evoluir em precisão e robustez. Assim, evidenciando o potencial da nossa modelagem matemática do problema.
+
 ## Fontes
 
 - DATAROBOT. What are parametric models? Disponível em: https://www.datarobot.com/blog/what-are-parametric-models/. Acesso em: 03 fev. 2026.
