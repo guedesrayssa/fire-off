@@ -32,13 +32,6 @@ public class Recurso {
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
 
-    public List atualizar_brigadista() {
-        return null;
-    }
-    public List atualizar_localizacao() {
-        return null;
-    }
-
     public static void main(){
     }
 

@@ -9,15 +9,10 @@ import static org.junit.jupiter.api.Assertions.*;
 public class UnidadeProdutivaTest {
 
     private UnidadeProdutiva unidadeProdutiva;
-    private Fazenda fazenda;
 
     @BeforeEach
     public void setUp() {
-        UnidadeFlorestal uf = new UnidadeFlorestal(1, "SP", "UF São Paulo");
-        Nucleo nucleo = new Nucleo(1, "Núcleo Sul", uf);
-        fazenda = new Fazenda(1, "Fazenda Santa Rita", "12.345.678/0001-90", 
-            "Rodovia SP-100, km 45", nucleo);
-        unidadeProdutiva = new UnidadeProdutiva(1, "UP 001", fazenda);
+        unidadeProdutiva = new UnidadeProdutiva(1, "UP 001", 1);
     }
 
     @Test
@@ -26,16 +21,16 @@ public class UnidadeProdutivaTest {
         assertNotNull(unidadeProdutiva);
         assertEquals(1, unidadeProdutiva.getId());
         assertEquals("UP 001", unidadeProdutiva.getNome());
-        assertEquals(fazenda, unidadeProdutiva.getFazenda());
+        assertEquals(1, unidadeProdutiva.getIdFazenda());
     }
 
     @Test
     @DisplayName("Deve inicializar listas vazias")
     public void testListasVazias() {
-        assertNotNull(unidadeProdutiva.getInfosAmbientais());
-        assertNotNull(unidadeProdutiva.getFocos());
-        assertTrue(unidadeProdutiva.getInfosAmbientais().isEmpty());
-        assertTrue(unidadeProdutiva.getFocos().isEmpty());
+        assertNotNull(unidadeProdutiva.getIdInfosAmbientais());
+        assertNotNull(unidadeProdutiva.getIdFocos());
+        assertTrue(unidadeProdutiva.getIdInfosAmbientais().isEmpty());
+        assertTrue(unidadeProdutiva.getIdFocos().isEmpty());
     }
 
     @Test
@@ -53,56 +48,55 @@ public class UnidadeProdutivaTest {
     @Test
     @DisplayName("Deve retornar fazenda relacionada")
     public void testGetFazenda() {
-        assertEquals(fazenda, unidadeProdutiva.getFazenda());
-        assertEquals("Fazenda Santa Rita", unidadeProdutiva.getFazenda().getNome());
+        assertEquals(1, unidadeProdutiva.getIdFazenda());
     }
 
     @Test
     @DisplayName("Deve retornar lista de informações ambientais")
     public void testGetInfosAmbientais() {
-        assertNotNull(unidadeProdutiva.getInfosAmbientais());
-        assertEquals(0, unidadeProdutiva.getInfosAmbientais().size());
+        assertNotNull(unidadeProdutiva.getIdInfosAmbientais());
+        assertEquals(0, unidadeProdutiva.getIdInfosAmbientais().size());
     }
 
     @Test
     @DisplayName("Deve retornar lista de focos")
     public void testGetFocos() {
-        assertNotNull(unidadeProdutiva.getFocos());
-        assertEquals(0, unidadeProdutiva.getFocos().size());
+        assertNotNull(unidadeProdutiva.getIdFocos());
+        assertEquals(0, unidadeProdutiva.getIdFocos().size());
     }
 
     @Test
     @DisplayName("Deve criar unidade produtiva com nome diferente")
     public void testUnidadeProdutivaOutroNome() {
-        UnidadeProdutiva up2 = new UnidadeProdutiva(2, "UP 002", fazenda);
+        UnidadeProdutiva up2 = new UnidadeProdutiva(2, "UP 002", 1);
         assertEquals("UP 002", up2.getNome());
     }
 
     @Test
     @DisplayName("Deve criar múltiplas unidades produtivas para mesma fazenda")
     public void testMultiplasUnidadesProdutivas() {
-        UnidadeProdutiva up2 = new UnidadeProdutiva(2, "UP 002", fazenda);
-        UnidadeProdutiva up3 = new UnidadeProdutiva(3, "UP 003", fazenda);
+        UnidadeProdutiva up2 = new UnidadeProdutiva(2, "UP 002", 1);
+        UnidadeProdutiva up3 = new UnidadeProdutiva(3, "UP 003", 1);
         
-        assertEquals(fazenda, up2.getFazenda());
-        assertEquals(fazenda, up3.getFazenda());
+        assertEquals(1, up2.getIdFazenda());
+        assertEquals(1, up3.getIdFazenda());
     }
 
     @Test
     @DisplayName("Deve falhar com id invalido")
     public void testIdInvalido() {
-        assertThrows(IllegalArgumentException.class, () -> new UnidadeProdutiva(0, "UP 001", fazenda));
+        assertThrows(IllegalArgumentException.class, () -> new UnidadeProdutiva(0, "UP 001", 1));
     }
 
     @Test
     @DisplayName("Deve falhar com nome vazio")
     public void testNomeVazio() {
-        assertThrows(IllegalArgumentException.class, () -> new UnidadeProdutiva(1, " ", fazenda));
+        assertThrows(IllegalArgumentException.class, () -> new UnidadeProdutiva(1, " ", 1));
     }
 
     @Test
-    @DisplayName("Deve falhar com fazenda nula")
-    public void testFazendaNula() {
-        assertThrows(NullPointerException.class, () -> new UnidadeProdutiva(1, "UP 001", null));
+    @DisplayName("Deve falhar com id_fazenda invalido")
+    public void testIdFazendaInvalido() {
+        assertThrows(IllegalArgumentException.class, () -> new UnidadeProdutiva(1, "UP 001", 0));
     }
 }

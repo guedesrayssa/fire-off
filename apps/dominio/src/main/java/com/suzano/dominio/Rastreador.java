@@ -7,7 +7,8 @@ public class Rastreador {
     private int id;
     private double latitude;
     private double longitude;
-    private List<Recurso> recursos_disponiveis;
+    private int id_local;
+    private List<Integer> id_recursos_disponiveis;
 
     public Rastreador(int id, double latitude, double longitude, int id_local) {
         requirePositive("id", id);
@@ -17,17 +18,15 @@ public class Rastreador {
         this.id = id;
         this.latitude = latitude;
         this.longitude = longitude;
-        this.recursos_disponiveis = new ArrayList<>();
+        this.id_local = id_local;
+        this.id_recursos_disponiveis = new ArrayList<>();
     }
 
     public int getId() { return id; }
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
-    public List<Recurso> getRecursosDisponiveis() { return recursos_disponiveis; }
-
-    public List<Recurso> atualizar_disponibilidade() {
-        return recursos_disponiveis;
-    }
+    public int getIdLocal() { return id_local; }
+    public List<Integer> getIdRecursosDisponiveis() { return id_recursos_disponiveis; }
 
     private static void requirePositive(String field, int value) {
         if (value <= 0) {

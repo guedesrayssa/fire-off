@@ -29,8 +29,8 @@ public class RastreadorTest {
     @Test
     @DisplayName("Deve inicializar lista de recursos vazia")
     public void testRecursosDisponiveisVazio() {
-        assertNotNull(rastreador.getRecursosDisponiveis());
-        assertTrue(rastreador.getRecursosDisponiveis().isEmpty());
+        assertNotNull(rastreador.getIdRecursosDisponiveis());
+        assertTrue(rastreador.getIdRecursosDisponiveis().isEmpty());
     }
 
     @Test
@@ -52,17 +52,15 @@ public class RastreadorTest {
     }
 
     @Test
-    @DisplayName("Deve atualizar disponibilidade de recursos")
-    public void testAtualizarDisponibilidade() {
-        List<Recurso> recursos = rastreador.atualizar_disponibilidade();
-        assertNotNull(recursos);
-        assertTrue(recursos.isEmpty());
+    @DisplayName("Deve retornar ID do local")
+    public void testGetIdLocal() {
+        assertEquals(1, rastreador.getIdLocal());
     }
 
     @Test
     @DisplayName("Deve retornar lista de recursos disponíveis")
     public void testGetRecursosDisponiveis() {
-        List<Recurso> recursos = rastreador.getRecursosDisponiveis();
+        List<Integer> recursos = rastreador.getIdRecursosDisponiveis();
         assertNotNull(recursos);
         assertEquals(0, recursos.size());
     }

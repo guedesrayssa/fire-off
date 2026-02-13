@@ -11,9 +11,9 @@ public class InfosAmbientais {
     private String historico_incendios;
     private String historico_chuvas;
     private double ima;
-    private UnidadeProdutiva unidadeProdutiva;
+    private int id_unidade_produtiva;
 
-    public InfosAmbientais(int id, LocalDateTime data_coleta, String bioma, String topografia, String historico_temperatura, String historico_incendios, String historico_chuvas, double ima, UnidadeProdutiva unidadeProdutiva) {
+    public InfosAmbientais(int id, LocalDateTime data_coleta, String bioma, String topografia, String historico_temperatura, String historico_incendios, String historico_chuvas, double ima, int id_unidade_produtiva) {
         requirePositive("id", id);
         requireNonNull("data_coleta", data_coleta);
         requireNonBlank("bioma", bioma);
@@ -22,7 +22,7 @@ public class InfosAmbientais {
         requireNonBlank("historico_incendios", historico_incendios);
         requireNonBlank("historico_chuvas", historico_chuvas);
         requireNonNegative("ima", ima);
-        requireNonNull("unidadeProdutiva", unidadeProdutiva);
+        requirePositive("id_unidade_produtiva", id_unidade_produtiva);
         this.id = id;
         this.data_coleta = data_coleta;
         this.bioma = bioma;
@@ -31,7 +31,7 @@ public class InfosAmbientais {
         this.historico_incendios = historico_incendios;
         this.historico_chuvas = historico_chuvas;
         this.ima = ima;
-        this.unidadeProdutiva = unidadeProdutiva;
+        this.id_unidade_produtiva = id_unidade_produtiva;
     }
 
     public int getId() { return id; }
@@ -42,7 +42,7 @@ public class InfosAmbientais {
     public String getHistoricoIncendios() { return historico_incendios; }
     public String getHistoricoChuvas() { return historico_chuvas; }
     public double getIma() { return ima; }
-    public UnidadeProdutiva getUnidadeProdutiva() { return unidadeProdutiva; }
+    public int getIdUnidadeProdutiva() { return id_unidade_produtiva; }
 
     private static void requirePositive(String field, int value) {
         if (value <= 0) {

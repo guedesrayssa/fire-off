@@ -27,8 +27,8 @@ public class UnidadeFlorestalTest {
     @Test
     @DisplayName("Deve inicializar lista de núcleos vazia")
     public void testNucleosVazio() {
-        assertNotNull(unidadeFlorestal.getNucleos());
-        assertTrue(unidadeFlorestal.getNucleos().isEmpty());
+        assertNotNull(unidadeFlorestal.getIdNucleos());
+        assertTrue(unidadeFlorestal.getIdNucleos().isEmpty());
     }
 
     @Test
@@ -52,8 +52,8 @@ public class UnidadeFlorestalTest {
     @Test
     @DisplayName("Deve retornar lista de núcleos")
     public void testGetNucleos() {
-        assertNotNull(unidadeFlorestal.getNucleos());
-        assertEquals(0, unidadeFlorestal.getNucleos().size());
+        assertNotNull(unidadeFlorestal.getIdNucleos());
+        assertEquals(0, unidadeFlorestal.getIdNucleos().size());
     }
 
     @Test

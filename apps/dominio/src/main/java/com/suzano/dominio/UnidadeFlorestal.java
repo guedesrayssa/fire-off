@@ -7,7 +7,7 @@ public class UnidadeFlorestal {
     private int id;
     private String estado;
     private String nome;
-    private List<Nucleo> nucleos;
+    private List<Integer> id_nucleos;
 
     public UnidadeFlorestal(int id, String estado, String nome) {
         requirePositive("id", id);
@@ -16,13 +16,13 @@ public class UnidadeFlorestal {
         this.id = id;
         this.estado = estado;
         this.nome = nome;
-        this.nucleos = new ArrayList<>();
+        this.id_nucleos = new ArrayList<>();
     }
 
     public int getId() { return id; }
     public String getEstado() { return estado; }
     public String getNome() { return nome; }
-    public List<Nucleo> getNucleos() { return nucleos; }
+    public List<Integer> getIdNucleos() { return id_nucleos; }
 
     private static void requirePositive(String field, int value) {
         if (value <= 0) {

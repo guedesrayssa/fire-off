@@ -6,23 +6,23 @@ public class Report {
     private int id;
     private String tipo;
     private LocalDateTime timestamp;
-    private Ocorrencia ocorrencia;
+    private int id_ocorrencia;
 
-    public Report(int id, String tipo, LocalDateTime timestamp, Ocorrencia ocorrencia) {
+    public Report(int id, String tipo, LocalDateTime timestamp, int id_ocorrencia) {
         requirePositive("id", id);
         requireNonBlank("tipo", tipo);
         requireNonNull("timestamp", timestamp);
-        requireNonNull("ocorrencia", ocorrencia);
+        requirePositive("id_ocorrencia", id_ocorrencia);
         this.id = id;
         this.tipo = tipo;
         this.timestamp = timestamp;
-        this.ocorrencia = ocorrencia;
+        this.id_ocorrencia = id_ocorrencia;
     }
 
     public int getId() { return id; }
     public String getTipo() { return tipo; }
     public LocalDateTime getTimestamp() { return timestamp; }
-    public Ocorrencia getOcorrencia() { return ocorrencia; }
+    public int getIdOcorrencia() { return id_ocorrencia; }
 
     private static void requirePositive(String field, int value) {
         if (value <= 0) {

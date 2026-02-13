@@ -11,21 +11,16 @@ import java.time.LocalDateTime;
 public class FocoTest {
 
     private Foco foco;
-    private UnidadeProdutiva unidadeProdutiva;
+    private int idUnidadeProdutiva;
     private LocalDateTime timestamp;
 
     @BeforeEach
     public void setUp() {
         timestamp = LocalDateTime.of(2026, 2, 12, 10, 30);
+        idUnidadeProdutiva = 1;
         
-        UnidadeFlorestal uf = new UnidadeFlorestal(1, "SP", "UF São Paulo");
-        Nucleo nucleo = new Nucleo(1, "Núcleo Sul", uf);
-        Fazenda fazenda = new Fazenda(1, "Fazenda Teste", "12.345.678/0001-90", 
-            "Endereço Teste", nucleo);
-        unidadeProdutiva = new UnidadeProdutiva(1, "UP 001", fazenda);
-        
-        foco = new Foco(1, -23.5, -46.6, "alto", "ativo", 
-            timestamp, "copa", unidadeProdutiva);
+        foco = new Foco(1, -23.5, -46.6, "alto", Foco.Status.EM_ATENDIMENTO, 
+            timestamp, "copa", idUnidadeProdutiva);
     }
 
     @Test
@@ -37,7 +32,7 @@ public class FocoTest {
         assertEquals(-23.5, foco.getLatitude(), 0.01);
         assertEquals(-46.6, foco.getLongitude(), 0.01);
         assertEquals("alto", foco.getNivel());
-        assertEquals(unidadeProdutiva, foco.getUnidadeProdutiva());
+        assertEquals(idUnidadeProdutiva, foco.getIdUnidadeProdutiva());
     }
 
     @Test
@@ -49,39 +44,55 @@ public class FocoTest {
     @Test
     @DisplayName("Deve inicializar lista de recursos vazia")
     public void testRecursosVazio() {
-        assertNotNull(foco.getRecursosAtendimento());
-        assertTrue(foco.getRecursosAtendimento().isEmpty());
+        assertNotNull(foco.getIdRecursosAtendimento());
+        assertTrue(foco.getIdRecursosAtendimento().isEmpty());
     }
 
     @Test
     @DisplayName("Deve atualizar status")
     public void testAtualizarStatus() {
-        String status = foco.atualizar_status();
-        assertEquals("ativo", status);
+        Foco.Status statusAtualizado = foco.atualizar_status(Foco.Status.ENCERRADO);
+        assertEquals(Foco.Status.ENCERRADO, statusAtualizado);
+        assertEquals(Foco.Status.ENCERRADO, foco.getStatus());
     }
 
     @Test
     @DisplayName("Deve criar foco tipo rasteiro")
     public void testFocoTipoRasteiro() {
-        Foco focoRasteiro = new Foco(2, -23.5, -46.6, "medio", "ativo", 
-            timestamp, "rasteiro", unidadeProdutiva);
+        Foco focoRasteiro = new Foco(2, -23.5, -46.6, "medio", Foco.Status.EM_ATENDIMENTO, 
+            timestamp, "rasteiro", idUnidadeProdutiva);
         assertEquals("rasteiro", focoRasteiro.getTipoDeIncendio());
     }
 
     @Test
     @DisplayName("Deve criar foco tipo subterrâneo")
     public void testFocoTipoSubterraneo() {
-        Foco focoSubterraneo = new Foco(3, -23.5, -46.6, "baixo", "ativo", 
-            timestamp, "subterraneo", unidadeProdutiva);
+        Foco focoSubterraneo = new Foco(3, -23.5, -46.6, "baixo", Foco.Status.EM_ATENDIMENTO, 
+            timestamp, "subterraneo", idUnidadeProdutiva);
         assertEquals("subterraneo", focoSubterraneo.getTipoDeIncendio());
     }
 
     @Test
-    @DisplayName("Deve criar foco com status controlado")
-    public void testFocoStatusControlado() {
-        Foco focoControlado = new Foco(4, -23.5, -46.6, "medio", "controlado", 
-            timestamp, "copa", unidadeProdutiva);
-        assertEquals("controlado", focoControlado.getStatus());
+    @DisplayName("Deve criar foco com status encerrado")
+    public void testFocoStatusEncerrado() {
+        Foco focoEncerrado = new Foco(4, -23.5, -46.6, "medio", Foco.Status.ENCERRADO, 
+            timestamp, "copa", idUnidadeProdutiva);
+        assertEquals(Foco.Status.ENCERRADO, focoEncerrado.getStatus());
+    }
+
+    @Test
+    @DisplayName("Deve atualizar de EM_ATENDIMENTO para ENCERRADO")
+    public void testAtualizarParaEncerrado() {
+        foco.atualizar_status(Foco.Status.ENCERRADO);
+        assertEquals(Foco.Status.ENCERRADO, foco.getStatus());
+        assertNotNull(foco.getFinalizadoEm());
+    }
+
+    @Test
+    @DisplayName("Deve atualizar de EM_ATENDIMENTO para INICIADO")
+    public void testAtualizarParaIniciado() {
+        foco.atualizar_status(Foco.Status.INICIADO);
+        assertEquals(Foco.Status.INICIADO, foco.getStatus());
     }
 
     @Test
@@ -92,62 +103,61 @@ public class FocoTest {
         assertEquals(-23.5, foco.getLatitude(), 0.01);
         assertEquals(-46.6, foco.getLongitude(), 0.01);
         assertEquals("alto", foco.getNivel());
-        assertEquals(unidadeProdutiva, foco.getUnidadeProdutiva());
+        assertEquals(idUnidadeProdutiva, foco.getIdUnidadeProdutiva());
     }
 
     @Test
     @DisplayName("Deve falhar com id invalido")
     public void testIdInvalido() {
-        assertThrows(IllegalArgumentException.class, () -> new Foco(0, -23.5, -46.6, "alto", "ativo",
-            timestamp, "copa", unidadeProdutiva));
+        assertThrows(IllegalArgumentException.class, () -> new Foco(0, -23.5, -46.6, "alto", Foco.Status.EM_ATENDIMENTO,
+            timestamp, "copa", idUnidadeProdutiva));
     }
 
     @Test
     @DisplayName("Deve falhar com latitude invalida")
     public void testLatitudeInvalida() {
-        assertThrows(IllegalArgumentException.class, () -> new Foco(1, 120.0, -46.6, "alto", "ativo",
-            timestamp, "copa", unidadeProdutiva));
+        assertThrows(IllegalArgumentException.class, () -> new Foco(1, 120.0, -46.6, "alto", Foco.Status.EM_ATENDIMENTO,
+            timestamp, "copa", idUnidadeProdutiva));
     }
 
     @Test
     @DisplayName("Deve falhar com longitude invalida")
     public void testLongitudeInvalida() {
-        assertThrows(IllegalArgumentException.class, () -> new Foco(1, -23.5, 200.0, "alto", "ativo",
-            timestamp, "copa", unidadeProdutiva));
+        assertThrows(IllegalArgumentException.class, () -> new Foco(1, -23.5, 200.0, "alto", Foco.Status.EM_ATENDIMENTO,
+            timestamp, "copa", idUnidadeProdutiva));
     }
 
     @Test
     @DisplayName("Deve falhar com nivel vazio")
     public void testNivelVazio() {
-        assertThrows(IllegalArgumentException.class, () -> new Foco(1, -23.5, -46.6, " ", "ativo",
-            timestamp, "copa", unidadeProdutiva));
+        assertThrows(IllegalArgumentException.class, () -> new Foco(1, -23.5, -46.6, " ", Foco.Status.EM_ATENDIMENTO,
+            timestamp, "copa", idUnidadeProdutiva));
     }
 
     @Test
-    @DisplayName("Deve falhar com status vazio")
-    public void testStatusVazio() {
-        assertThrows(IllegalArgumentException.class, () -> new Foco(1, -23.5, -46.6, "alto", " ",
-            timestamp, "copa", unidadeProdutiva));
+    @DisplayName("Deve falhar com status nulo")
+    public void testStatusNulo() {
+        assertThrows(NullPointerException.class, () -> foco.atualizar_status(null));
     }
 
     @Test
     @DisplayName("Deve falhar com iniciado_em nulo")
     public void testIniciadoEmNulo() {
-        assertThrows(NullPointerException.class, () -> new Foco(1, -23.5, -46.6, "alto", "ativo",
-            null, "copa", unidadeProdutiva));
+        assertThrows(NullPointerException.class, () -> new Foco(1, -23.5, -46.6, "alto", Foco.Status.EM_ATENDIMENTO,
+            null, "copa", idUnidadeProdutiva));
     }
 
     @Test
     @DisplayName("Deve falhar com tipo_de_incendio vazio")
     public void testTipoDeIncendioVazio() {
-        assertThrows(IllegalArgumentException.class, () -> new Foco(1, -23.5, -46.6, "alto", "ativo",
-            timestamp, " ", unidadeProdutiva));
+        assertThrows(IllegalArgumentException.class, () -> new Foco(1, -23.5, -46.6, "alto", Foco.Status.EM_ATENDIMENTO,
+            timestamp, " ", idUnidadeProdutiva));
     }
 
     @Test
-    @DisplayName("Deve falhar com unidade produtiva nula")
-    public void testUnidadeProdutivaNula() {
-        assertThrows(NullPointerException.class, () -> new Foco(1, -23.5, -46.6, "alto", "ativo",
-            timestamp, "copa", null));
+    @DisplayName("Deve falhar com id_unidade_produtiva invalido")
+    public void testIdUnidadeProdutvivaInvalido() {
+        assertThrows(IllegalArgumentException.class, () -> new Foco(1, -23.5, -46.6, "alto", Foco.Status.EM_ATENDIMENTO,
+            timestamp, "copa", 0));
     }
 }

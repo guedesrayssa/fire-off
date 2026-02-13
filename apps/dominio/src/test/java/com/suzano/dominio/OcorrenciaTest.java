@@ -38,10 +38,10 @@ public class OcorrenciaTest {
     @Test
     @DisplayName("Deve inicializar listas vazias de focos e reports")
     public void testListasVazias() {
-        assertNotNull(ocorrencia.getFocos());
-        assertNotNull(ocorrencia.getReports());
-        assertTrue(ocorrencia.getFocos().isEmpty());
-        assertTrue(ocorrencia.getReports().isEmpty());
+        assertNotNull(ocorrencia.getIdFocos());
+        assertNotNull(ocorrencia.getIdReports());
+        assertTrue(ocorrencia.getIdFocos().isEmpty());
+        assertTrue(ocorrencia.getIdReports().isEmpty());
     }
 
     @Test

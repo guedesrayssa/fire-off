@@ -6,26 +6,26 @@ import java.util.List;
 public class UnidadeProdutiva {
     private int id;
     private String nome;
-    private Fazenda fazenda;
-    private List<InfosAmbientais> infosAmbientais;
-    private List<Foco> focos;
+    private int id_fazenda;
+    private List<Integer> id_infos_ambientais;
+    private List<Integer> id_focos;
 
-    public UnidadeProdutiva(int id, String nome, Fazenda fazenda) {
+    public UnidadeProdutiva(int id, String nome, int id_fazenda) {
         requirePositive("id", id);
         requireNonBlank("nome", nome);
-        requireNonNull("fazenda", fazenda);
+        requirePositive("id_fazenda", id_fazenda);
         this.id = id;
         this.nome = nome;
-        this.fazenda = fazenda;
-        this.infosAmbientais = new ArrayList<>();
-        this.focos = new ArrayList<>();
+        this.id_fazenda = id_fazenda;
+        this.id_infos_ambientais = new ArrayList<>();
+        this.id_focos = new ArrayList<>();
     }
 
     public int getId() { return id; }
     public String getNome() { return nome; }
-    public Fazenda getFazenda() { return fazenda; }
-    public List<InfosAmbientais> getInfosAmbientais() { return infosAmbientais; }
-    public List<Foco> getFocos() { return focos; }
+    public int getIdFazenda() { return id_fazenda; }
+    public List<Integer> getIdInfosAmbientais() { return id_infos_ambientais; }
+    public List<Integer> getIdFocos() { return id_focos; }
 
     private static void requirePositive(String field, int value) {
         if (value <= 0) {
@@ -39,12 +39,6 @@ public class UnidadeProdutiva {
         }
         if (value.trim().isEmpty()) {
             throw new IllegalArgumentException(field + " nao pode ser vazio");
-        }
-    }
-
-    private static void requireNonNull(String field, Object value) {
-        if (value == null) {
-            throw new NullPointerException(field + " nao pode ser nulo");
         }
     }
 }

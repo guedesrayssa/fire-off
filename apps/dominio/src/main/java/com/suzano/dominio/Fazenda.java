@@ -9,29 +9,29 @@ public class Fazenda {
     private String nome;
     private String cnpj;
     private String endereco;
-    private Nucleo nucleo;
-    private List<UnidadeProdutiva> unidadesProdutivas;
+    private int id_nucleo;
+    private List<Integer> id_unidades_produtivas;
 
-    public Fazenda(int id, String nome, String cnpj, String endereco, Nucleo nucleo) {
+    public Fazenda(int id, String nome, String cnpj, String endereco, int id_nucleo) {
         requirePositive("id", id);
         requireNonBlank("nome", nome);
         requireNonBlank("cnpj", cnpj);
         requireNonBlank("endereco", endereco);
-        requireNonNull("nucleo", nucleo);
+        requirePositive("id_nucleo", id_nucleo);
         this.id = id;
         this.nome = nome;
         this.cnpj = cnpj;
         this.endereco = endereco;
-        this.nucleo = nucleo;
-        this.unidadesProdutivas = new ArrayList<>();
+        this.id_nucleo = id_nucleo;
+        this.id_unidades_produtivas = new ArrayList<>();
     }
 
     public int getId() { return id; }
     public String getNome() { return nome; }
     public String getCnpj() { return cnpj; }
     public String getEndereco() { return endereco; }
-    public Nucleo getNucleo() { return nucleo; }
-    public List<UnidadeProdutiva> getUnidadesProdutivas() { return unidadesProdutivas; }
+    public int getIdNucleo() { return id_nucleo; }
+    public List<Integer> getIdUnidadesProdutivas() { return id_unidades_produtivas; }
 
     private static void requirePositive(String field, int value) {
         if (value <= 0) {
@@ -45,12 +45,6 @@ public class Fazenda {
         }
         if (value.trim().isEmpty()) {
             throw new IllegalArgumentException(field + " nao pode ser vazio");
-        }
-    }
-
-    private static void requireNonNull(String field, Object value) {
-        if (value == null) {
-            throw new NullPointerException(field + " nao pode ser nulo");
         }
     }
 }

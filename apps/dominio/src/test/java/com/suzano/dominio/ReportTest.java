@@ -11,15 +11,12 @@ import java.time.LocalDateTime;
 public class ReportTest {
 
     private Report report;
-    private Ocorrencia ocorrencia;
     private LocalDateTime timestamp;
 
     @BeforeEach
     public void setUp() {
         timestamp = LocalDateTime.of(2026, 2, 12, 10, 30);
-        ocorrencia = new Ocorrencia(1, "Incêndio Fazenda A", "aberta", 
-            timestamp, 5, -23.5, -46.6, "alto", 1);
-        report = new Report(1, "0800", timestamp, ocorrencia);
+        report = new Report(1, "0800", timestamp, 1);
     }
 
     @Test
@@ -29,7 +26,7 @@ public class ReportTest {
         assertEquals(1, report.getId());
         assertEquals("0800", report.getTipo());
         assertEquals(timestamp, report.getTimestamp());
-        assertEquals(ocorrencia, report.getOcorrencia());
+        assertEquals(1, report.getIdOcorrencia());
     }
 
     @Test
@@ -51,53 +48,52 @@ public class ReportTest {
     }
 
     @Test
-    @DisplayName("Deve retornar ocorrência relacionada")
-    public void testGetOcorrencia() {
-        assertEquals(ocorrencia, report.getOcorrencia());
-        assertEquals(1, report.getOcorrencia().getId());
+    @DisplayName("Deve retornar ID da ocorrência relacionada")
+    public void testGetIdOcorrencia() {
+        assertEquals(1, report.getIdOcorrencia());
     }
 
     @Test
     @DisplayName("Deve criar report do tipo câmera")
     public void testReportTipoCamera() {
-        Report reportCamera = new Report(2, "camera", timestamp, ocorrencia);
+        Report reportCamera = new Report(2, "camera", timestamp, 1);
         assertEquals("camera", reportCamera.getTipo());
     }
 
     @Test
     @DisplayName("Deve criar report do tipo satélite")
     public void testReportTipoSatelite() {
-        Report reportSatelite = new Report(3, "satelite", timestamp, ocorrencia);
+        Report reportSatelite = new Report(3, "satelite", timestamp, 1);
         assertEquals("satelite", reportSatelite.getTipo());
     }
 
     @Test
     @DisplayName("Deve falhar com id invalido")
     public void testIdInvalido() {
-        assertThrows(IllegalArgumentException.class, () -> new Report(0, "0800", timestamp, ocorrencia));
+        assertThrows(IllegalArgumentException.class, () -> new Report(0, "0800", timestamp, 1));
     }
 
     @Test
     @DisplayName("Deve falhar com tipo nulo")
     public void testTipoNulo() {
-        assertThrows(NullPointerException.class, () -> new Report(1, null, timestamp, ocorrencia));
+        assertThrows(NullPointerException.class, () -> new Report(1, null, timestamp, 1));
     }
 
     @Test
     @DisplayName("Deve falhar com tipo vazio")
     public void testTipoVazio() {
-        assertThrows(IllegalArgumentException.class, () -> new Report(1, " ", timestamp, ocorrencia));
+        assertThrows(IllegalArgumentException.class, () -> new Report(1, " ", timestamp, 1));
     }
 
     @Test
     @DisplayName("Deve falhar com timestamp nulo")
     public void testTimestampNulo() {
-        assertThrows(NullPointerException.class, () -> new Report(1, "0800", null, ocorrencia));
+        assertThrows(NullPointerException.class, () -> new Report(1, "0800", null, 1));
     }
 
     @Test
-    @DisplayName("Deve falhar com ocorrencia nula")
-    public void testOcorrenciaNula() {
-        assertThrows(NullPointerException.class, () -> new Report(1, "0800", timestamp, null));
+    @DisplayName("Deve falhar com id_ocorrencia inválido")
+    public void testIdOcorrenciaInvalido() {
+        assertThrows(IllegalArgumentException.class, () -> new Report(1, "0800", timestamp, 0));
     }
 }

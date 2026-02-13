@@ -11,21 +11,14 @@ import java.time.LocalDateTime;
 public class InfosAmbientaisTest {
 
     private InfosAmbientais infosAmbientais;
-    private UnidadeProdutiva unidadeProdutiva;
     private LocalDateTime dataColeta;
 
     @BeforeEach
     public void setUp() {
         dataColeta = LocalDateTime.of(2026, 2, 12, 10, 30);
         
-        UnidadeFlorestal uf = new UnidadeFlorestal(1, "SP", "UF São Paulo");
-        Nucleo nucleo = new Nucleo(1, "Núcleo Sul", uf);
-        Fazenda fazenda = new Fazenda(1, "Fazenda Santa Rita", "12.345.678/0001-90", 
-            "Rodovia SP-100, km 45", nucleo);
-        unidadeProdutiva = new UnidadeProdutiva(1, "UP 001", fazenda);
-        
         infosAmbientais = new InfosAmbientais(1, dataColeta, "Cerrado", "plano", 
-            "temp_historico", "incendios_historico", "chuvas_historico", 0.8, unidadeProdutiva);
+            "temp_historico", "incendios_historico", "chuvas_historico", 0.8, 1);
     }
 
     @Test
@@ -40,7 +33,7 @@ public class InfosAmbientaisTest {
         assertEquals("incendios_historico", infosAmbientais.getHistoricoIncendios());
         assertEquals("chuvas_historico", infosAmbientais.getHistoricoChuvas());
         assertEquals(0.8, infosAmbientais.getIma(), 0.0001);
-        assertEquals(unidadeProdutiva, infosAmbientais.getUnidadeProdutiva());
+        assertEquals(1, infosAmbientais.getIdUnidadeProdutiva());
     }
 
     @Test
@@ -94,7 +87,7 @@ public class InfosAmbientaisTest {
     @Test
     @DisplayName("Deve retornar unidade produtiva relacionada")
     public void testGetUnidadeProdutiva() {
-        assertEquals(unidadeProdutiva, infosAmbientais.getUnidadeProdutiva());
+        assertEquals(1, infosAmbientais.getIdUnidadeProdutiva());
     }
 
     @Test
@@ -102,7 +95,7 @@ public class InfosAmbientaisTest {
     public void testBiomaMataAtlantica() {
         InfosAmbientais infosMataAtlantica = new InfosAmbientais(2, dataColeta, 
             "Mata Atlântica", "montanhoso", "temp_historico", "incendios_historico", 
-            "chuvas_historico", 0.6, unidadeProdutiva);
+            "chuvas_historico", 0.6, 1);
         assertEquals("Mata Atlântica", infosMataAtlantica.getBioma());
     }
 
@@ -111,7 +104,7 @@ public class InfosAmbientaisTest {
     public void testImaAlto() {
         InfosAmbientais infosImaAlto = new InfosAmbientais(3, dataColeta, "Cerrado", 
             "plano", "temp_historico", "incendios_historico", "chuvas_historico", 
-            0.95, unidadeProdutiva);
+            0.95, 1);
         assertEquals(0.95, infosImaAlto.getIma(), 0.0001);
     }
 
@@ -120,7 +113,7 @@ public class InfosAmbientaisTest {
     public void testTopografiaMontanhosa() {
         InfosAmbientais infosMontanha = new InfosAmbientais(4, dataColeta, "Cerrado", 
             "montanhoso", "temp_historico", "incendios_historico", "chuvas_historico", 
-            0.7, unidadeProdutiva);
+            0.7, 1);
         assertEquals("montanhoso", infosMontanha.getTopografia());
     }
 
@@ -128,62 +121,62 @@ public class InfosAmbientaisTest {
     @DisplayName("Deve falhar com id invalido")
     public void testIdInvalido() {
         assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(0, dataColeta, "Cerrado",
-            "plano", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, unidadeProdutiva));
+            "plano", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, 1));
     }
 
     @Test
     @DisplayName("Deve falhar com data de coleta nula")
     public void testDataColetaNula() {
         assertThrows(NullPointerException.class, () -> new InfosAmbientais(1, null, "Cerrado",
-            "plano", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, unidadeProdutiva));
+            "plano", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, 1));
     }
 
     @Test
     @DisplayName("Deve falhar com bioma vazio")
     public void testBiomaVazio() {
         assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, " ",
-            "plano", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, unidadeProdutiva));
+            "plano", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, 1));
     }
 
     @Test
     @DisplayName("Deve falhar com topografia vazia")
     public void testTopografiaVazia() {
         assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, "Cerrado",
-            " ", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, unidadeProdutiva));
+            " ", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, 1));
     }
 
     @Test
     @DisplayName("Deve falhar com historico de temperatura vazio")
     public void testHistoricoTemperaturaVazio() {
         assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, "Cerrado",
-            "plano", " ", "incendios_historico", "chuvas_historico", 0.8, unidadeProdutiva));
+            "plano", " ", "incendios_historico", "chuvas_historico", 0.8, 1));
     }
 
     @Test
     @DisplayName("Deve falhar com historico de incendios vazio")
     public void testHistoricoIncendiosVazio() {
         assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, "Cerrado",
-            "plano", "temp_historico", " ", "chuvas_historico", 0.8, unidadeProdutiva));
+            "plano", "temp_historico", " ", "chuvas_historico", 0.8, 1));
     }
 
     @Test
     @DisplayName("Deve falhar com historico de chuvas vazio")
     public void testHistoricoChuvasVazio() {
         assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, "Cerrado",
-            "plano", "temp_historico", "incendios_historico", " ", 0.8, unidadeProdutiva));
+            "plano", "temp_historico", "incendios_historico", " ", 0.8, 1));
     }
 
     @Test
     @DisplayName("Deve falhar com IMA negativo")
     public void testImaNegativo() {
         assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, "Cerrado",
-            "plano", "temp_historico", "incendios_historico", "chuvas_historico", -0.1, unidadeProdutiva));
+            "plano", "temp_historico", "incendios_historico", "chuvas_historico", -0.1, 1));
     }
 
     @Test
-    @DisplayName("Deve falhar com unidade produtiva nula")
-    public void testUnidadeProdutivaNula() {
-        assertThrows(NullPointerException.class, () -> new InfosAmbientais(1, dataColeta, "Cerrado",
-            "plano", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, null));
+    @DisplayName("Deve falhar com id_unidade_produtiva invalido")
+    public void testIdUnidadeProditivaInvalido() {
+        assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, "Cerrado",
+            "plano", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, 0));
     }
 }

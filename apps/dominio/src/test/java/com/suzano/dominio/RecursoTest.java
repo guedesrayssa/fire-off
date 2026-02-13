@@ -66,20 +66,6 @@ public class RecursoTest {
     }
 
     @Test
-    @DisplayName("Deve atualizar brigadistas")
-    public void testAtualizarBrigadista() {
-        List resultado = recurso.atualizar_brigadista();
-        assertNull(resultado);
-    }
-
-    @Test
-    @DisplayName("Deve atualizar localização")
-    public void testAtualizarLocalizacao() {
-        List resultado = recurso.atualizar_localizacao();
-        assertNull(resultado);
-    }
-
-    @Test
     @DisplayName("Deve criar recurso com 5 brigadistas")
     public void testRecursoPoucosBrigadistas() {
         Recurso recursoPequeno = new Recurso(2, 5, "3km", 10, -23.5, -46.6);

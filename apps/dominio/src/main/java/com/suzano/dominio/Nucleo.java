@@ -6,23 +6,23 @@ import java.util.List;
 public class Nucleo {
     private int id;
     private String nome;
-    private UnidadeFlorestal unidade;
-    private List<Fazenda> fazendas;
+    private int id_unidade_florestal;
+    private List<Integer> id_fazendas;
 
-    public Nucleo(int id, String nome, UnidadeFlorestal unidade) {
+    public Nucleo(int id, String nome, int id_unidade_florestal) {
         requirePositive("id", id);
         requireNonBlank("nome", nome);
-        requireNonNull("unidade", unidade);
+        requirePositive("id_unidade_florestal", id_unidade_florestal);
         this.id = id;
         this.nome = nome;
-        this.unidade = unidade;
-        this.fazendas = new ArrayList<>();
+        this.id_unidade_florestal = id_unidade_florestal;
+        this.id_fazendas = new ArrayList<>();
     }
 
     public int getId() { return id; }
     public String getNome() { return nome; }
-    public UnidadeFlorestal getUnidade() { return unidade; }
-    public List<Fazenda> getFazendas() { return fazendas; }
+    public int getIdUnidadeFlorestal() { return id_unidade_florestal; }
+    public List<Integer> getIdFazendas() { return id_fazendas; }
 
     private static void requirePositive(String field, int value) {
         if (value <= 0) {
@@ -36,12 +36,6 @@ public class Nucleo {
         }
         if (value.trim().isEmpty()) {
             throw new IllegalArgumentException(field + " nao pode ser vazio");
-        }
-    }
-
-    private static void requireNonNull(String field, Object value) {
-        if (value == null) {
-            throw new NullPointerException(field + " nao pode ser nulo");
         }
     }
 }

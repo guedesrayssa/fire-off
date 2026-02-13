@@ -15,8 +15,8 @@ public class Ocorrencia {
     private double longitude;
     private String nivel;
     private int id_fazenda;
-    private List<Foco> focos;
-    private List<Report> reports;
+    private List<Integer> id_focos;
+    private List<Integer> id_reports;
 
     public Ocorrencia(int id, String nome, String status, LocalDateTime iniciado_em, int count_reports, double latitude, double longitude, String nivel, int id_fazenda) {
         requirePositive("id", id);
@@ -37,8 +37,8 @@ public class Ocorrencia {
         this.longitude = longitude;
         this.nivel = nivel;
         this.id_fazenda = id_fazenda;
-        this.focos = new ArrayList<>();
-        this.reports = new ArrayList<>();
+        this.id_focos = new ArrayList<>();
+        this.id_reports = new ArrayList<>();
     }
 
     public int calcularDistancia() {
@@ -55,8 +55,8 @@ public class Ocorrencia {
     public double getLongitude() { return longitude; }
     public String getNivel() { return nivel; }
     public int getIdFazenda() { return id_fazenda; }
-    public List<Foco> getFocos() { return focos; }
-    public List<Report> getReports() { return reports; }
+    public List<Integer> getIdFocos() { return id_focos; }
+    public List<Integer> getIdReports() { return id_reports; }
 
     private static void requirePositive(String field, int value) {
         if (value <= 0) {
