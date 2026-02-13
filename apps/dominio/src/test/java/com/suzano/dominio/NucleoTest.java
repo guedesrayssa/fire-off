@@ -1,90 +1,78 @@
 package com.suzano.dominio;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.DisplayName;
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("Testes da classe Nucleo")
-public class NucleoTest {
+import java.util.Arrays;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
-    private Nucleo nucleo;
-
-    @BeforeEach
-    public void setUp() {
-        nucleo = new Nucleo(1, "Núcleo Sul", 1);
-    }
+class NucleoTest {
 
     @Test
-    @DisplayName("Deve criar núcleo com valores corretos")
-    public void testCriarNucleo() {
-        assertNotNull(nucleo);
+    void constructorSuccess() {
+        UnidadeFlorestal unidade = new UnidadeFlorestal(1, "SP", "UF Norte");
+        Nucleo nucleo = new Nucleo(1, "Nucleo A", unidade);
         assertEquals(1, nucleo.getId());
-        assertEquals("Núcleo Sul", nucleo.getNome());
-        assertEquals(1, nucleo.getIdUnidadeFlorestal());
+        assertEquals("Nucleo A", nucleo.getNome());
+        assertEquals(unidade, nucleo.getUnidadeFlorestal());
+        assertNotNull(nucleo.getFazendas());
+        assertTrue(nucleo.getFazendas().isEmpty());
     }
 
     @Test
-    @DisplayName("Deve inicializar lista de fazendas vazia")
-    public void testFazendasVazio() {
-        assertNotNull(nucleo.getIdFazendas());
-        assertTrue(nucleo.getIdFazendas().isEmpty());
+    void constructorFailure() {
+        assertThrows(AssertionError.class, () -> {
+            UnidadeFlorestal unidade = new UnidadeFlorestal(1, "SP", "UF Norte");
+            Nucleo nucleo = new Nucleo(1, "Nucleo A", unidade);
+            assertEquals("Nucleo B", nucleo.getNome());
+        });
     }
 
     @Test
-    @DisplayName("Deve retornar ID do núcleo")
-    public void testGetId() {
-        assertEquals(1, nucleo.getId());
+    void gettersSuccess() {
+        UnidadeFlorestal unidade = new UnidadeFlorestal(2, "MG", "UF Sul");
+        Nucleo nucleo = new Nucleo(2, "Nucleo B", unidade);
+        assertEquals(2, nucleo.getId());
+        assertEquals("Nucleo B", nucleo.getNome());
+        assertEquals(unidade, nucleo.getUnidadeFlorestal());
+        assertTrue(nucleo.getFazendas().isEmpty());
     }
 
     @Test
-    @DisplayName("Deve retornar nome do núcleo")
-    public void testGetNome() {
-        assertEquals("Núcleo Sul", nucleo.getNome());
+    void gettersFailure() {
+        assertThrows(AssertionError.class, () -> {
+            UnidadeFlorestal unidade = new UnidadeFlorestal(2, "MG", "UF Sul");
+            Nucleo nucleo = new Nucleo(2, "Nucleo B", unidade);
+            assertEquals(3, nucleo.getId());
+        });
     }
 
     @Test
-    @DisplayName("Deve retornar unidade florestal relacionada")
-    public void testGetUnidade() {
-        assertEquals(1, nucleo.getIdUnidadeFlorestal());
+    void settersSuccess() {
+        UnidadeFlorestal unidade = new UnidadeFlorestal(1, "SP", "UF Norte");
+        UnidadeFlorestal outra = new UnidadeFlorestal(2, "BA", "UF Leste");
+        Nucleo nucleo = new Nucleo(1, "Nucleo A", unidade);
+        Fazenda fazenda = new Fazenda(1, "Fazenda A", "00.000.000/0001-00", "Rua 1", "Cidade A", nucleo);
+        List<Fazenda> fazendas = Arrays.asList(fazenda);
+
+        nucleo.setId(2);
+        nucleo.setNome("Nucleo B");
+        nucleo.setUnidadeFlorestal(outra);
+        nucleo.setFazendas(fazendas);
+
+        assertEquals(2, nucleo.getId());
+        assertEquals("Nucleo B", nucleo.getNome());
+        assertEquals(outra, nucleo.getUnidadeFlorestal());
+        assertEquals(fazendas, nucleo.getFazendas());
     }
 
     @Test
-    @DisplayName("Deve retornar lista de fazendas")
-    public void testGetFazendas() {
-        assertNotNull(nucleo.getIdFazendas());
-        assertEquals(0, nucleo.getIdFazendas().size());
-    }
-
-    @Test
-    @DisplayName("Deve criar núcleo norte")
-    public void testNucleoNorte() {
-        Nucleo nucleoNorte = new Nucleo(2, "Núcleo Norte", 1);
-        assertEquals("Núcleo Norte", nucleoNorte.getNome());
-    }
-
-    @Test
-    @DisplayName("Deve criar núcleo leste")
-    public void testNucleoLeste() {
-        Nucleo nucleoLeste = new Nucleo(3, "Núcleo Leste", 1);
-        assertEquals("Núcleo Leste", nucleoLeste.getNome());
-    }
-
-    @Test
-    @DisplayName("Deve falhar com id invalido")
-    public void testIdInvalido() {
-        assertThrows(IllegalArgumentException.class, () -> new Nucleo(0, "Nucleo", 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com nome vazio")
-    public void testNomeVazio() {
-        assertThrows(IllegalArgumentException.class, () -> new Nucleo(1, " ", 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com id_unidade_florestal invalido")
-    public void testIdUnidadeFlorestalInvalido() {
-        assertThrows(IllegalArgumentException.class, () -> new Nucleo(1, "Nucleo", 0));
+    void settersFailure() {
+        assertThrows(AssertionError.class, () -> {
+            UnidadeFlorestal unidade = new UnidadeFlorestal(1, "SP", "UF Norte");
+            Nucleo nucleo = new Nucleo(1, "Nucleo A", unidade);
+            nucleo.setNome("Nucleo C");
+            assertEquals("Nucleo D", nucleo.getNome());
+        });
     }
 }

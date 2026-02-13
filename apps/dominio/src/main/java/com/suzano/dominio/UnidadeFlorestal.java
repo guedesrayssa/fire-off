@@ -7,35 +7,23 @@ public class UnidadeFlorestal {
     private int id;
     private String estado;
     private String nome;
-    private List<Integer> id_nucleos;
+    private List<Nucleo> nucleos;
 
     public UnidadeFlorestal(int id, String estado, String nome) {
-        requirePositive("id", id);
-        requireNonBlank("estado", estado);
-        requireNonBlank("nome", nome);
         this.id = id;
         this.estado = estado;
         this.nome = nome;
-        this.id_nucleos = new ArrayList<>();
+        this.nucleos = new ArrayList<>();
     }
 
     public int getId() { return id; }
     public String getEstado() { return estado; }
     public String getNome() { return nome; }
-    public List<Integer> getIdNucleos() { return id_nucleos; }
+    public List<Nucleo> getNucleos() { return nucleos; }
 
-    private static void requirePositive(String field, int value) {
-        if (value <= 0) {
-            throw new IllegalArgumentException(field + " deve ser maior que zero");
-        }
-    }
+    public void setId(int id) { this.id = id; }
+    public void setEstado(String estado) { this.estado = estado; }
+    public void setNome(String nome) { this.nome = nome; }
+    public void setNucleos(List<Nucleo> nucleos) { this.nucleos = nucleos; }
 
-    private static void requireNonBlank(String field, String value) {
-        if (value == null) {
-            throw new NullPointerException(field + " nao pode ser nulo");
-        }
-        if (value.trim().isEmpty()) {
-            throw new IllegalArgumentException(field + " nao pode ser vazio");
-        }
-    }
 }

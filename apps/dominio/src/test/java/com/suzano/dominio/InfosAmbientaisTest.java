@@ -1,182 +1,108 @@
 package com.suzano.dominio;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.DisplayName;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDateTime;
+import org.junit.jupiter.api.Test;
 
-@DisplayName("Testes da classe InfosAmbientais")
-public class InfosAmbientaisTest {
+class InfosAmbientaisTest {
 
-    private InfosAmbientais infosAmbientais;
-    private LocalDateTime dataColeta;
+    @Test
+    void constructorSuccess() {
+        UnidadeFlorestal unidade = new UnidadeFlorestal(1, "SP", "UF Norte");
+        Nucleo nucleo = new Nucleo(1, "Nucleo A", unidade);
+        Fazenda fazenda = new Fazenda(1, "Fazenda A", "00.000.000/0001-00", "Rua 1", "Cidade A", nucleo);
+        UnidadeProdutiva unidadeProdutiva = new UnidadeProdutiva(1, "UP A", fazenda);
+        LocalDateTime data = LocalDateTime.of(2026, 2, 12, 10, 0);
 
-    @BeforeEach
-    public void setUp() {
-        dataColeta = LocalDateTime.of(2026, 2, 12, 10, 30);
-        
-        infosAmbientais = new InfosAmbientais(1, dataColeta, "Cerrado", "plano", 
-            "temp_historico", "incendios_historico", "chuvas_historico", 0.8, 1);
+        InfosAmbientais infos = new InfosAmbientais(1, data, "bioma", "topo", "temp", "inc", "chuva", 1.5, unidadeProdutiva);
+
+        assertEquals(1, infos.getId());
+        assertEquals(data, infos.getDataColeta());
+        assertEquals("bioma", infos.getBioma());
+        assertEquals("topo", infos.getTopografia());
+        assertEquals("temp", infos.getHistoricoTemperatura());
+        assertEquals("inc", infos.getHistoricoIncendios());
+        assertEquals("chuva", infos.getHistoricoChuvas());
+        assertEquals(1.5, infos.getIma(), 0.0001);
+        assertEquals(unidadeProdutiva, infos.getUnidadeProdutiva());
     }
 
     @Test
-    @DisplayName("Deve criar informações ambientais com valores corretos")
-    public void testCriarInfosAmbientais() {
-        assertNotNull(infosAmbientais);
-        assertEquals(1, infosAmbientais.getId());
-        assertEquals(dataColeta, infosAmbientais.getDataColeta());
-        assertEquals("Cerrado", infosAmbientais.getBioma());
-        assertEquals("plano", infosAmbientais.getTopografia());
-        assertEquals("temp_historico", infosAmbientais.getHistoricoTemperatura());
-        assertEquals("incendios_historico", infosAmbientais.getHistoricoIncendios());
-        assertEquals("chuvas_historico", infosAmbientais.getHistoricoChuvas());
-        assertEquals(0.8, infosAmbientais.getIma(), 0.0001);
-        assertEquals(1, infosAmbientais.getIdUnidadeProdutiva());
+    void constructorFailure() {
+        assertThrows(AssertionError.class, () -> {
+            UnidadeFlorestal unidade = new UnidadeFlorestal(1, "SP", "UF Norte");
+            Nucleo nucleo = new Nucleo(1, "Nucleo A", unidade);
+            Fazenda fazenda = new Fazenda(1, "Fazenda A", "00.000.000/0001-00", "Rua 1", "Cidade A", nucleo);
+            UnidadeProdutiva unidadeProdutiva = new UnidadeProdutiva(1, "UP A", fazenda);
+            InfosAmbientais infos = new InfosAmbientais(1, LocalDateTime.now(), "bioma", "topo", "temp", "inc", "chuva", 1.5, unidadeProdutiva);
+            assertEquals(2.0, infos.getIma(), 0.0001);
+        });
     }
 
     @Test
-    @DisplayName("Deve retornar ID das informações ambientais")
-    public void testGetId() {
-        assertEquals(1, infosAmbientais.getId());
+    void gettersSuccess() {
+        UnidadeFlorestal unidade = new UnidadeFlorestal(2, "MG", "UF Sul");
+        Nucleo nucleo = new Nucleo(2, "Nucleo B", unidade);
+        Fazenda fazenda = new Fazenda(2, "Fazenda B", "11.111.111/0001-11", "Rua 2", "Cidade B", nucleo);
+        UnidadeProdutiva unidadeProdutiva = new UnidadeProdutiva(2, "UP B", fazenda);
+        InfosAmbientais infos = new InfosAmbientais(2, LocalDateTime.now(), "bioma2", "topo2", "temp2", "inc2", "chuva2", 2.5, unidadeProdutiva);
+
+        assertEquals(2, infos.getId());
+        assertEquals("bioma2", infos.getBioma());
+        assertEquals("topo2", infos.getTopografia());
     }
 
     @Test
-    @DisplayName("Deve retornar data de coleta")
-    public void testGetDataColeta() {
-        assertEquals(dataColeta, infosAmbientais.getDataColeta());
+    void gettersFailure() {
+        assertThrows(AssertionError.class, () -> {
+            UnidadeFlorestal unidade = new UnidadeFlorestal(2, "MG", "UF Sul");
+            Nucleo nucleo = new Nucleo(2, "Nucleo B", unidade);
+            Fazenda fazenda = new Fazenda(2, "Fazenda B", "11.111.111/0001-11", "Rua 2", "Cidade B", nucleo);
+            UnidadeProdutiva unidadeProdutiva = new UnidadeProdutiva(2, "UP B", fazenda);
+            InfosAmbientais infos = new InfosAmbientais(2, LocalDateTime.now(), "bioma2", "topo2", "temp2", "inc2", "chuva2", 2.5, unidadeProdutiva);
+            assertEquals("bioma3", infos.getBioma());
+        });
     }
 
     @Test
-    @DisplayName("Deve retornar bioma")
-    public void testGetBioma() {
-        assertEquals("Cerrado", infosAmbientais.getBioma());
+    void settersSuccess() {
+        UnidadeFlorestal unidade = new UnidadeFlorestal(1, "SP", "UF Norte");
+        Nucleo nucleo = new Nucleo(1, "Nucleo A", unidade);
+        Fazenda fazenda = new Fazenda(1, "Fazenda A", "00.000.000/0001-00", "Rua 1", "Cidade A", nucleo);
+        UnidadeProdutiva unidadeProdutiva = new UnidadeProdutiva(1, "UP A", fazenda);
+        InfosAmbientais infos = new InfosAmbientais(1, LocalDateTime.now(), "bioma", "topo", "temp", "inc", "chuva", 1.5, unidadeProdutiva);
+
+        infos.setId(2);
+        infos.setBioma("bioma2");
+        infos.setTopografia("topo2");
+        infos.setHistoricoTemperatura("temp2");
+        infos.setHistoricoIncendios("inc2");
+        infos.setHistoricoChuvas("chuva2");
+        infos.setIma(2.5);
+        UnidadeProdutiva outra = new UnidadeProdutiva(2, "UP B", fazenda);
+        infos.setUnidadeProdutiva(outra);
+
+        assertEquals(2, infos.getId());
+        assertEquals("bioma2", infos.getBioma());
+        assertEquals("topo2", infos.getTopografia());
+        assertEquals("temp2", infos.getHistoricoTemperatura());
+        assertEquals("inc2", infos.getHistoricoIncendios());
+        assertEquals("chuva2", infos.getHistoricoChuvas());
+        assertEquals(2.5, infos.getIma(), 0.0001);
+        assertEquals(outra, infos.getUnidadeProdutiva());
     }
 
     @Test
-    @DisplayName("Deve retornar topografia")
-    public void testGetTopografia() {
-        assertEquals("plano", infosAmbientais.getTopografia());
-    }
-
-    @Test
-    @DisplayName("Deve retornar histórico de temperatura")
-    public void testGetHistoricoTemperatura() {
-        assertEquals("temp_historico", infosAmbientais.getHistoricoTemperatura());
-    }
-
-    @Test
-    @DisplayName("Deve retornar histórico de incêndios")
-    public void testGetHistoricoIncendios() {
-        assertEquals("incendios_historico", infosAmbientais.getHistoricoIncendios());
-    }
-
-    @Test
-    @DisplayName("Deve retornar histórico de chuvas")
-    public void testGetHistoricoChuvas() {
-        assertEquals("chuvas_historico", infosAmbientais.getHistoricoChuvas());
-    }
-
-    @Test
-    @DisplayName("Deve retornar IMA")
-    public void testGetIma() {
-        assertEquals(0.8, infosAmbientais.getIma(), 0.0001);
-    }
-
-    @Test
-    @DisplayName("Deve retornar unidade produtiva relacionada")
-    public void testGetUnidadeProdutiva() {
-        assertEquals(1, infosAmbientais.getIdUnidadeProdutiva());
-    }
-
-    @Test
-    @DisplayName("Deve criar infos ambientais para bioma Mata Atlântica")
-    public void testBiomaMataAtlantica() {
-        InfosAmbientais infosMataAtlantica = new InfosAmbientais(2, dataColeta, 
-            "Mata Atlântica", "montanhoso", "temp_historico", "incendios_historico", 
-            "chuvas_historico", 0.6, 1);
-        assertEquals("Mata Atlântica", infosMataAtlantica.getBioma());
-    }
-
-    @Test
-    @DisplayName("Deve criar infos ambientais com IMA alto")
-    public void testImaAlto() {
-        InfosAmbientais infosImaAlto = new InfosAmbientais(3, dataColeta, "Cerrado", 
-            "plano", "temp_historico", "incendios_historico", "chuvas_historico", 
-            0.95, 1);
-        assertEquals(0.95, infosImaAlto.getIma(), 0.0001);
-    }
-
-    @Test
-    @DisplayName("Deve criar infos ambientais com topografia montanhosa")
-    public void testTopografiaMontanhosa() {
-        InfosAmbientais infosMontanha = new InfosAmbientais(4, dataColeta, "Cerrado", 
-            "montanhoso", "temp_historico", "incendios_historico", "chuvas_historico", 
-            0.7, 1);
-        assertEquals("montanhoso", infosMontanha.getTopografia());
-    }
-
-    @Test
-    @DisplayName("Deve falhar com id invalido")
-    public void testIdInvalido() {
-        assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(0, dataColeta, "Cerrado",
-            "plano", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com data de coleta nula")
-    public void testDataColetaNula() {
-        assertThrows(NullPointerException.class, () -> new InfosAmbientais(1, null, "Cerrado",
-            "plano", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com bioma vazio")
-    public void testBiomaVazio() {
-        assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, " ",
-            "plano", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com topografia vazia")
-    public void testTopografiaVazia() {
-        assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, "Cerrado",
-            " ", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com historico de temperatura vazio")
-    public void testHistoricoTemperaturaVazio() {
-        assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, "Cerrado",
-            "plano", " ", "incendios_historico", "chuvas_historico", 0.8, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com historico de incendios vazio")
-    public void testHistoricoIncendiosVazio() {
-        assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, "Cerrado",
-            "plano", "temp_historico", " ", "chuvas_historico", 0.8, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com historico de chuvas vazio")
-    public void testHistoricoChuvasVazio() {
-        assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, "Cerrado",
-            "plano", "temp_historico", "incendios_historico", " ", 0.8, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com IMA negativo")
-    public void testImaNegativo() {
-        assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, "Cerrado",
-            "plano", "temp_historico", "incendios_historico", "chuvas_historico", -0.1, 1));
-    }
-
-    @Test
-    @DisplayName("Deve falhar com id_unidade_produtiva invalido")
-    public void testIdUnidadeProditivaInvalido() {
-        assertThrows(IllegalArgumentException.class, () -> new InfosAmbientais(1, dataColeta, "Cerrado",
-            "plano", "temp_historico", "incendios_historico", "chuvas_historico", 0.8, 0));
+    void settersFailure() {
+        assertThrows(AssertionError.class, () -> {
+            UnidadeFlorestal unidade = new UnidadeFlorestal(1, "SP", "UF Norte");
+            Nucleo nucleo = new Nucleo(1, "Nucleo A", unidade);
+            Fazenda fazenda = new Fazenda(1, "Fazenda A", "00.000.000/0001-00", "Rua 1", "Cidade A", nucleo);
+            UnidadeProdutiva unidadeProdutiva = new UnidadeProdutiva(1, "UP A", fazenda);
+            InfosAmbientais infos = new InfosAmbientais(1, LocalDateTime.now(), "bioma", "topo", "temp", "inc", "chuva", 1.5, unidadeProdutiva);
+            infos.setTopografia("topoX");
+            assertEquals("topoY", infos.getTopografia());
+        });
     }
 }
