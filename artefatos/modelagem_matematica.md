@@ -11,6 +11,9 @@
   - [d) Tomada de Decisão](#d-tomada-de-decisão)
   - [e) Limitações do Problema](#e-limitações-do-problema)
   - [f) Por que duas abordagens diferentes?](#f-por-que-duas-abordagens-diferentes)
+- [2. Representação do Problema em Grafo](#2-representação-do-problema-em-grafo)
+  - [a) Representação do Problema Grafo](#a-representação-do-problema-grafo)
+  - [b) Representação da Solução em Grafo](#b-representação-da-solução-em-grafo)
 - [Fontes](#fontes)
 
 ## 1. Estrutura da Modelagem Matemática
@@ -183,6 +186,73 @@ $$x_{ij} \in \{0, 1\}$$
 - **Alocação**: aqui temos entidades concretas (recursos, ocorrências) e relações entre elas (quem pode atender quem, a que custo). Grafo bipartido é a representação mais natural e a solução é escolher quais arestas ativar.
 
 &ensp;Os dois modelos se conectam de forma bem natural: o primeiro calcula o risco $R_j$, que alimenta o segundo no cálculo do custo $C_{ij}$.
+
+## 2. Representação do Problema em Grafo
+
+### a) Representação do Problema Grafo
+
+<div align="center">
+
+<p>Figura X - Representação do problema em grafo </p>
+
+<img src="../artefatos/visao_geral.png" width="80%">
+
+<p>Fonte: material produzido pelos autores (2026).</p>
+
+</div>
+
+&ensp;A primeira imagem apresenta um grafo bipartido que modela o problema de alocação de recursos para combate a incêndios.
+
+&ensp;No lado esquerdo, vemos a visão geral dos custos ($C_{ij}$). Os nós à esquerda representam os recursos disponíveis (brigadas, caminhões e aeronave) e os nós à direita representam as ocorrências de incêndio. Cada aresta conecta um recurso a uma ocorrência possível de atendimento.
+
+As cores das arestas indicam o custo de alocação:
+
+- Tons mais esverdeados indicam custos menores.
+- Tons mais avermelhados indicam custos maiores.
+- Os valores numéricos exibidos nas arestas correspondem ao custo $C_{ij}$ calculado para cada possível envio de recurso.
+
+&ensp;O tamanho e a intensidade da cor dos nós das ocorrências variam conforme o nível de risco: quanto maior o risco, maior e mais intenso é o nó vermelho. Recursos indisponíveis aparecem em cinza, indicando que não podem ser utilizados na solução. E cada aresta mostra o custo calculado do deslocamento do recurso $i$ até a ocorrência $j$.
+
+&ensp;Assim, a imagem representa tanto o espaço completo de decisões possíveis quanto a solução ótima escolhida pelo modelo matemático.
+
+### b) Representação da Solução em Grafo
+
+<div align="center">
+  <p>Figura X - Representação da solução em grafo </p><br/>
+  <img src="../artefatos/solucao.png" width="80%">
+  <p>Fonte: material produzido pelos autores (2026).</p></br>
+</div>
+
+&ensp;A segunda imagem apresenta exclusivamente a solução otimizada encontrada pelo modelo. Apenas as arestas pertencentes à solução aparecem destacadas em verde.
+
+&ensp;Os nós à esquerda representam os recursos, e os nós à direita representam as ocorrências. As arestas verdes indicam as alocações efetivamente realizadas, ou seja, aquelas para as quais a variável de decisão $x_{ij} = 1$.
+
+Na solução exibida:
+
+- A Brigada Alpha foi alocada ao Foco Industrial.
+- O Caminhão 01 foi alocado ao Foco Serra.
+- A Aeronave H1 foi alocada ao Foco Vale.
+
+Cada aresta mostra:
+
+- $T_{ij}$: tempo estimado de resposta em minutos.
+- $C_{ij}$: custo associado à alocação.
+
+O custo total da solução é 114.32, correspondente à soma dos custos individuais das alocações escolhidas.
+
+A solução é factível porque:
+
+- Nenhum recurso indisponível foi utilizado.
+- Nenhum recurso atende mais de uma ocorrência.
+- Todas as ocorrências recebem pelo menos um recurso.
+
+Ela é ótima porque minimiza:
+
+$$
+\min Z = \sum_{i \in I} \sum_{j \in J} C_{ij} x_{ij}
+$$
+
+respeitando todas as restrições do modelo.
 
 ## Fontes
 
