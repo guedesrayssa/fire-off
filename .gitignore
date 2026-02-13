@@ -1,51 +1,51 @@
 # Prerequisites
+*.d
 
-\*.d
-
-# Compiled Object files
-
-_.slo
-_.lo
-_.o
-_.obj
+# Compiled Object Files
+*.slo
+*.lo
+*.o
+*.obj
 
 # Precompiled Headers
+*.gch
+*.pch
 
-_.gch
-_.pch
+# Compiled Dynamic Libraries
+*.so
+*.dylib
+*.dll
 
-# Compiled Dynamic libraries
+# Fortran Module Files
+*.mod
+*.smod
 
-_.so
-_.dylib
-\*.dll
-
-# Fortran module files
-
-_.mod
-_.smod
-
-# Compiled Static libraries
-
-_.lai
-_.la
-_.a
-_.lib
+# Compiled Static Libraries
+*.lai
+*.la
+*.a
+*.lib
 
 # Executables
+*.exe
+*.out
+*.app
 
-_.exe
-_.out
-\*.app
+# Environment files
+*.env
+.env
+.idea
 
-# Uns extras ai
-
-\*.env
+# Node dependencies
+node_modules/
 package-lock.json
-node_modules
+
+# Build outputs
 dist/
 coverage/
-logs
-npm-debug.log\*
-pidslib-cov
-coverage
+
+# Logs
+logs/
+npm-debug.log*
+pids
+lib-cov/
