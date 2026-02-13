@@ -11,6 +11,9 @@
   - [d) Tomada de Decisão](#d-tomada-de-decisão)
   - [e) Limitações do Problema](#e-limitações-do-problema)
   - [f) Por que duas abordagens diferentes?](#f-por-que-duas-abordagens-diferentes)
+- [2. Representação do Problema em Grafo](#2-representação-do-problema-em-grafo)
+  - [a) Representação do Problema Grafo](#a-representação-do-problema-grafo)
+  - [b) Representação da Solução em Grafo](#b-representação-da-solução-em-grafo)
 - [Fontes](#fontes)
 
 ## 1. Estrutura da Modelagem Matemática
@@ -198,9 +201,9 @@ $$x_{ij} \in \{0, 1\}$$
 
 </div>
 
-A primeira imagem apresenta um grafo bipartido que modela o problema de alocação de recursos para combate a incêndios.
+&ensp;A primeira imagem apresenta um grafo bipartido que modela o problema de alocação de recursos para combate a incêndios.
 
-No lado esquerdo, vemos a visão geral dos custos ($C_{ij}$). Os nós à esquerda representam os recursos disponíveis (brigadas, caminhões e aeronave) e os nós à direita representam as ocorrências de incêndio. Cada aresta conecta um recurso a uma ocorrência possível de atendimento.
+&ensp;No lado esquerdo, vemos a visão geral dos custos ($C_{ij}$). Os nós à esquerda representam os recursos disponíveis (brigadas, caminhões e aeronave) e os nós à direita representam as ocorrências de incêndio. Cada aresta conecta um recurso a uma ocorrência possível de atendimento.
 
 As cores das arestas indicam o custo de alocação:
 
@@ -208,25 +211,21 @@ As cores das arestas indicam o custo de alocação:
 - Tons mais avermelhados indicam custos maiores.
 - Os valores numéricos exibidos nas arestas correspondem ao custo $C_{ij}$ calculado para cada possível envio de recurso.
 
-O tamanho e a intensidade da cor dos nós das ocorrências variam conforme o nível de risco: quanto maior o risco, maior e mais intenso é o nó vermelho. Recursos indisponíveis aparecem em cinza, indicando que não podem ser utilizados na solução. E cada aresta mostra o custo calculado do deslocamento do recurso $i$ até a ocorrência $j$.
+&ensp;O tamanho e a intensidade da cor dos nós das ocorrências variam conforme o nível de risco: quanto maior o risco, maior e mais intenso é o nó vermelho. Recursos indisponíveis aparecem em cinza, indicando que não podem ser utilizados na solução. E cada aresta mostra o custo calculado do deslocamento do recurso $i$ até a ocorrência $j$.
 
-Assim, a imagem representa tanto o espaço completo de decisões possíveis quanto a solução ótima escolhida pelo modelo matemático.
+&ensp;Assim, a imagem representa tanto o espaço completo de decisões possíveis quanto a solução ótima escolhida pelo modelo matemático.
 
 ### b) Representação da Solução em Grafo
 
 <div align="center">
-
-<p>Figura X - Representação da solução em grafo </p>
-
-<img src="../artefatos/solucao.png" width="80%">
-
-<p>Fonte: material produzido pelos autores (2026).</p>
-
+  <p>Figura X - Representação da solução em grafo </p><br/>
+  <img src="../artefatos/solucao.png" width="80%">
+  <p>Fonte: material produzido pelos autores (2026).</p></br>
 </div>
 
-A segunda imagem apresenta exclusivamente a solução otimizada encontrada pelo modelo. Apenas as arestas pertencentes à solução aparecem destacadas em verde.
+&ensp;A segunda imagem apresenta exclusivamente a solução otimizada encontrada pelo modelo. Apenas as arestas pertencentes à solução aparecem destacadas em verde.
 
-Os nós à esquerda representam os recursos, e os nós à direita representam as ocorrências. As arestas verdes indicam as alocações efetivamente realizadas, ou seja, aquelas para as quais a variável de decisão $x_{ij} = 1$.
+&ensp;Os nós à esquerda representam os recursos, e os nós à direita representam as ocorrências. As arestas verdes indicam as alocações efetivamente realizadas, ou seja, aquelas para as quais a variável de decisão $x_{ij} = 1$.
 
 Na solução exibida:
 
@@ -258,5 +257,3 @@ respeitando todas as restrições do modelo.
 ## Fontes
 
 - DATAROBOT. What are parametric models? Disponível em: https://www.datarobot.com/blog/what-are-parametric-models/. Acesso em: 03 fev. 2026.
-
-
