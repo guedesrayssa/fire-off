@@ -5,8 +5,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.List;
-
 @DisplayName("Testes da classe Recurso")
 public class RecursoTest {
 

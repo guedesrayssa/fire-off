@@ -1,7 +1,5 @@
 package com.suzano.dominio;
 
-import java.util.List;
-
 public class Recurso {
     private int id_recurso;
     private int brigadistas;
