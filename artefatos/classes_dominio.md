@@ -123,31 +123,104 @@ Requisitos:
 - Java 17 instalado
 - Maven instalado
 
-Instalação (para Linux/Ubuntu):
+#### 4.0.1 Instalação - macOS
+
+Usando Homebrew:
+
+```bash
+brew install openjdk@17 maven
+```
+
+Configure o Java 17 como padrão (adicione ao `.zshrc` ou `.bash_profile`):
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export PATH=$JAVA_HOME/bin:$PATH
+```
+
+Ou configure temporariamente apenas para a sessão atual:
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+```
+
+#### 4.0.2 Instalação - Windows
+
+**Opção 1: Usando Chocolatey**
+
+No PowerShell como administrador:
+
+```powershell
+choco install openjdk17 maven
+```
+
+**Opção 2: Instalação manual**
+
+1. Baixe o Java 17 JDK de: https://adoptium.net/
+2. Baixe o Maven de: https://maven.apache.org/download.cgi
+3. Configure as variáveis de ambiente:
+   - `JAVA_HOME`: caminho do JDK (ex: `C:\Program Files\Java\jdk-17`)
+   - `MAVEN_HOME`: caminho do Maven (ex: `C:\apache-maven-3.9.12`)
+   - Adicione ao `PATH`: `%JAVA_HOME%\bin` e `%MAVEN_HOME%\bin`
+
+#### 4.0.3 Instalação - Linux/Ubuntu
 
 ```bash
 sudo apt-get update
 sudo apt-get install -y openjdk-17-jdk maven
 ```
 
-Comandos:
+#### 4.0.4 Comandos para rodar os testes
+
+Navegue até o diretório do projeto:
 
 ```bash
 cd apps/dominio
 ```
 
+Verifique se Maven está instalado corretamente:
+
 ```bash
 mvn -version
 ```
+
+Execute todos os testes:
 
 ```bash
 mvn test
 ```
 
-Para limpar e executar novamente os testes:
+Limpe os arquivos compilados e execute os testes novamente:
 
 ```bash
 mvn clean test
+```
+
+#### 4.0.5 Rodando testes específicos
+
+Execute uma classe de teste específica:
+
+```bash
+mvn test -Dtest=FazendaTest
+```
+
+Execute múltiplas classes:
+
+```bash
+mvn test -Dtest=FazendaTest,FocoTest,RecursoTest
+```
+
+Execute um método específico:
+
+```bash
+mvn test -Dtest=FazendaTest#testGetId
+```
+
+Execute usando padrões (wildcards):
+
+```bash
+# Todos os testes de classes que começam com "Unidade"
+mvn test -Dtest=Unidade*
 ```
 
 ### 4.1 Report
