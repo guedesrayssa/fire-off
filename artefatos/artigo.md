@@ -1,7 +1,7 @@
 ---
-Título: 
+Título:
 Autores: Davi Duarte, Francisco Filho, Kethlen Martins, Leunam Sousa, Luiz Felipe Hinuy, Marcus Valente, Rayssa Guedes, Yuri Boczar
-Data: 
+Data:
 Resumo:
 ---
 
@@ -23,6 +23,7 @@ _A escrever._
 _To be written._
 
 # 1. Introdução
+O presente trabalho tem como base o desafio de apoiar a tomada de decisão operacional em áreas sob responsabilidade da empresa Suzano S.A., com foco na alocação eficiente de recursos para combate a focos de incêndios florestais. Nesse contexto, dado um conjunto de rastreadores (base com equipamento e brigadistas), busca-se determinar qual rastreador deve disponibilizar recursos para cada foco de incêndio, segundo uma série de pesos e critérios definidos no algoritmo. Para isso, utiliza-se uma base de dados da Suzano, contendo informações sobre as ocorrências e os recursos disponíveis para combatê-las, a partir da qual, por meio de técnicas de análise de grafos, é construída a decisão de alocação de recursos. Nas seções seguintes, serão apresentados em maior detalhe os dados, os métodos empregados e os resultados preliminares obtidos
 
 # 2. Materiais e Métodos
 
