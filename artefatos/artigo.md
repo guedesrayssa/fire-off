@@ -28,18 +28,27 @@ _To be written._
 
 # 3. Trabalhos relacionados
 
+Resumo do artigo lido hoje
+
+Graph Theory Applications in Optimizing Emergency Response Logistics
+
+O artigo traz a avaliação de diferentes teoria dos grafos e algoritmos para otimização de respostas a emergências. Não promete ser um artigo específico a algum campo do conhecimento ou aplicação, mas traz as bases necessárias para aprofundamentos.
+
+Traz um breve caso de estudo sobre a distribuição de vacinas da Covid-19, que modifica o algoritmo de Dijkstra para incluir “real-time data on traffic conditions and route availability".
+
+Seu principal objetivo é analisar modelagens que utilizam grafos para otimizar logística de resposta a incidentes e emergências e compará-las às abordagens tradicionais, de forma a provar que as otimizações com grafos melhoram o uso/alocação de recursos, o tempo de resposta e os custos operacionais.
+
+Na sua modelagem matemática, utiliza variável binária para denotar se uma aresta foi escolhida como melhor caminho ou não.
+
+No campo da pesquisa operacional, apresenta e formula matematicamente os problemas de shortest path, maximum flow e minimum spanning tree.
+
+Identifica a utilização de grafos e otimizações nos seguintes escopos: route optimization, resource allocation, and dynamic network adaptation.
+
+
 # 4. Resultados e evidências finais
 
 # 5. Conclusão final e discussão
 
 # 6. Referências bibliográficas
-
-https://matematicaindustrial.saomateus.ufes.br/sites/matematicaindustrial.saomateus.ufes.br/files/field/anexo/2023-tcc_wisley_kenede.pdf
-
-https://repositorio.unichristus.edu.br/jspui/bitstream/123456789/1188/1/Larissa%20Ferreira%20de%20Souza.pdf
-
-https://repositorio.ufmg.br/items/3b4ea79b-c0bc-4432-a7d4-d6f0133dcb3c
-
-https://poscienciaflorestal.ufv.br/wp-content/uploads/2024/10/Tese_Mariana_Futia_Taquetti.pdf
 
 https://www.ijcai.org/Proceedings/2020/0596.pdf
