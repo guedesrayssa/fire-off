@@ -18,7 +18,30 @@
    * Incluir (dem_{j,t}) (demanda por tipo)
    * Talvez ajustar definição de tempo e risco
 
-2. Seção que Justifica a Combinação Tempo/Risco
+2. Função Objetivo
+   * Remover forma ( \alpha T + \beta / R )
+   * Atualizar para:
+     * ( \alpha T - \beta R )
+     * ou versão normalizada ( \alpha \hat T + \beta(1-\hat R) )
+
+3. Seção que Justifica a Combinação Tempo/Risco
    * Atualizar explicação matemática
    * Justificar linearidade
    * Explicar vantagem sobre (1/R)
+
+4. Adicionar seção de Normalização
+   * Inserir definição formal de normalização
+   * Justificar necessidade (escala diferente das variáveis)
+
+5. Representação em Grafo
+   * Atualizar diagrama conceitual
+   * Explicar que agora é um Problema de Fluxo de Custo Mínimo
+   * Ajustar descrição das arestas (capacidade e custo unitário)
+
+6. Classificação do Problema
+   * Atualizar para: “Problema de Fluxo de Custo Mínimo”
+   * Remover qualquer referência a “programação binária”
+
+7. Seção de Complexidade (achei legal citar)
+   * Atualizar implicações computacionais
+   * Destacar redução de nós e variáveis
