@@ -17,3 +17,8 @@
    * Incluir (S_{i,t}) (quantidade disponível por conjunto de recurso)
    * Incluir (dem_{j,t}) (demanda por tipo)
    * Talvez ajustar definição de tempo e risco
+
+2. Seção que Justifica a Combinação Tempo/Risco
+   * Atualizar explicação matemática
+   * Justificar linearidade
+   * Explicar vantagem sobre (1/R)
