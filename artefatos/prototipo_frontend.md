@@ -1,6 +1,10 @@
 # Protótipo de Frontend
 
-Este documento consolida o protótipo de interface do usuário (UI) e a experiência do usuário (UX) para a solução de resposta a incêndios florestais da Suzano S.A., incluindo wireframes, guia de estilo e protótipos de alta fidelidade para desktop e mobile.
+&ensp;Este documento consolida o protótipo de interface do usuário (UI) e a experiência do usuário (UX) para a solução de resposta a incêndios florestais da Suzano S.A., incluindo wireframes, guia de estilo e protótipos de alta fidelidade para desktop e mobile.
+
+&ensp;Todo o conteúdo desse documento pode ser encontrado no Figma, onde estão disponíveis os arquivos de design, protótipos interativos e recursos visuais utilizados na construção da interface.
+
+[Link para o Figma](https://www.figma.com/design/JFjZjkl2iFuyBXWV0LsmBg/FireOff?node-id=164-296&t=ql9XuVXBzzMNgn5v-1)
 
 ## Sumário
 
@@ -8,16 +12,14 @@ Este documento consolida o protótipo de interface do usuário (UI) e a experiê
    - 1.1 [Desktop](#11-desktop)
    - 1.2 [Mobile](#12-mobile)
 2. [Guia de Estilo](#2-guia-de-estilo)
-   - 2.1 [Paleta de Cores](#21-paleta-de-cores)
-   - 2.2 [Tipografia](#22-tipografia)
-    - 2.3 [Padrões de Layout](#23-padrões-de-layout)
+   - 2.1 [Paleta de Cores e Tipografia](#21-paleta-de-cores-e-tipografia)
 3. [Protótipo de Alta Fidelidade](#3-protótipo-de-alta-fidelidade)
    - 3.1 [Desktop](#31-desktop)
    - 3.2 [Mobile](#32-mobile)
 
 ## 1. Wireframes
 
-Os wireframes apresentam a estrutura básica e o fluxo das principais telas da aplicação, sem detalhes visuais, focando na disposição dos elementos e na navegação.
+&ensp;Os wireframes apresentam a estrutura básica e o fluxo das principais telas da aplicação, sem detalhes visuais, focando na disposição dos elementos e na navegação.
 
 ### 1.1 Desktop
 
@@ -52,7 +54,7 @@ Os wireframes apresentam a estrutura básica e o fluxo das principais telas da a
 
 O guia de estilo define os padrões visuais e comportamentais que garantem consistência e usabilidade em toda a aplicação.
 
-### 2.1 Paleta de Cores
+### 2.1 Paleta de Cores e Tipografia
 
 &ensp;A paleta de cores foi escolhida com base em princípios de acessibilidade e na identidade visual da Suzano, considerando o contexto crítico de resposta a incêndios.
 
