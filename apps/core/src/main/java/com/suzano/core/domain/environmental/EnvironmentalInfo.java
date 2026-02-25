@@ -331,25 +331,4 @@ public class EnvironmentalInfo {
         return "Muito Baixo";
     }
 
-    @Override
-    public String toString() {
-        return String.format("EnvironmentalInfo[bioma=%s, risco=%.2f (%s)]",
-                biome != null ? biome.getDisplayName() : "N/A",
-                calculateFireRiskIndex(),
-                getRiskDescription());
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof EnvironmentalInfo that)) return false;
-        return Objects.equals(collectionDate, that.collectionDate)
-                && biome == that.biome
-                && topography == that.topography;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(collectionDate, biome, topography);
-    }
 }
