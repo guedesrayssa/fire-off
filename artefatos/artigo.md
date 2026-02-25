@@ -34,3 +34,7 @@ O presente trabalho tem como base o desafio de apoiar a tomada de decisão opera
 # 5. Conclusão final e discussão
 
 # 6. Referências bibliográficas
+
+BHATTARAI, Sudhan; SONG, Jae‑Dong. Multistage stochastic programming for integrated network optimization in hurricane relief logistics and evacuation planning. Networks, Hoboken, v. 00, n. 00, p. 1‑32, 2024. Disponível em: https://onlinelibrary.wiley.com/doi/full/10.1002/net.22249. Acesso em: 23 fev. 2026.
+
+FIGUEREDO, Pedro Jorge de Abreu. O problema de alocação de pontos de controle. 2025. 138 f. Tese (Doutorado em Ciência da Computação) – Universidade Federal do Ceará, Centro de Ciências, Programa de Pós‑Graduação em Ciência da Computação, Fortaleza, 2025. Disponível em: https://repositorio.ufc.br/bitstream/riufc/83956/3/2025_tese_pjafigueredo.pdf. Acesso em: 20 fev. 2026.
