@@ -1,0 +1,89 @@
+package com.suzano.core.enums;
+
+/**
+ * Status de uma ocorrência (Incident) que pode conter múltiplos focos de incêndio.
+ * Representa o estado atual do incidente no ciclo de atendimento.
+ *
+ * @author Grupo 04
+ * @version 0.2
+ * @since Sprint 2
+ */
+public enum IncidentStatus {
+    /**
+     * Ocorrência foi aberta mas a resposta ainda não começou.
+     */
+    OPEN("Aberta", "Ocorrência registrada, aguardando atendimento"),
+
+    /**
+     * Operações de resposta estão em andamento.
+     */
+    IN_PROGRESS("Em Andamento", "Operações de resposta ativas"),
+
+    /**
+     * Todos os focos foram controlados/extintos.
+     */
+    RESOLVED("Resolvida", "Todos os focos controlados, limpeza em andamento"),
+
+    /**
+     * Ocorrência foi oficialmente encerrada e documentada.
+     */
+    CLOSED("Encerrada", "Ocorrência encerrada e documentada");
+
+    private final String displayName;
+    private final String description;
+
+    IncidentStatus(String displayName, String description) {
+        this.displayName = displayName;
+        this.description = description;
+    }
+
+    /**
+     * Retorna o nome de exibição do status.
+     *
+     * @return nome amigável em português
+     */
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    /**
+     * Retorna a descrição detalhada do status.
+     *
+     * @return descrição do status
+     */
+    public String getDescription() {
+        return description;
+    }
+
+    /**
+     * Verifica se este status representa uma ocorrência ativa.
+     *
+     * @return true se a ocorrência está ativa
+     */
+    public boolean isActive() {
+        return this == OPEN || this == IN_PROGRESS;
+    }
+
+    /**
+     * Verifica se este status permite adicionar novos focos.
+     *
+     * @return true se novos focos podem ser adicionados
+     */
+    public boolean canAddFireSpots() {
+        return this == OPEN || this == IN_PROGRESS;
+    }
+
+    /**
+     * Retorna o próximo status lógico na progressão.
+     *
+     * @return o próximo status, ou null se já estiver no status final
+     */
+    public IncidentStatus next() {
+        return switch (this) {
+            case OPEN -> IN_PROGRESS;
+            case IN_PROGRESS -> RESOLVED;
+            case RESOLVED -> CLOSED;
+            case CLOSED -> null;
+        };
+    }
+}
