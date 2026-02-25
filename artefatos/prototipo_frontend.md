@@ -56,18 +56,27 @@ O guia de estilo define os padrões visuais e comportamentais que garantem consi
 
 &ensp;A paleta de cores foi escolhida com base em princípios de acessibilidade e na identidade visual da Suzano, considerando o contexto crítico de resposta a incêndios.
 
+&ensp;Foram utilizadas as seguintes cores:
 
-### 2.2 Tipografia
+- **Azul Escuro Principal (#1B2431)**: Cor primária usada em fundos e elementos de navegação, proporcionando uma base sólida e profissional.
+- **Azul Escuro Secundário (#202C3F)**: Variação da cor primária, utilizada para criar contraste e hierarquia visual.
+- **Verde Azulado (#007F74)**: Cor de destaque para elementos interativos e widgets importantes, alinhada com a identidade Suzano.
+- **Verde Claro (#3AFF8F)**: Cor de ênfase (Call to Action - CTA) para alertas, botões de ação e notificações críticas, garantindo alta visibilidade.
+- **Cinza Claro (#F7F7F7)**: Cor de texto para áreas escuras, proporcionando contraste adequado e legibilidade.
+- **Cinza Médio (#4D5358)**: Cor complementar utilizada em elementos secundários e bordas.
 
-&ensp;A tipografia foi selecionada para garantir legibilidade em diferentes tamanhos e contextos de uso.
+<div align="center">
+  <sub>Figura x: Paleta de Cores</sub><br>
+  <img src="../assets/paleta-cores.png" alt="Paleta de Cores" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
 
+&ensp;A tipografia foi selecionada para garantir legibilidade em diferentes tamanhos e contextos de uso. A fonte escolhida é a **"Poppins"**, que oferece uma boa legibilidade e um estilo moderno, alinhado com a identidade visual da Suzano.
 
+- **Poppins Regular**: Utilizada para textos corpo e conteúdo geral.
+- **Poppins Medium**: Aplicada em subtítulos e elementos de navegação.
+- **Poppins SemiBold**: Reservada para títulos, cabeçalhos e botões de ação.
 
-### 2.3 Padrões de Layout
-
-&ensp;Padrões de organização de conteúdo que garantem consistência e facilidade de uso.
-
-- **Grid system:** Sistema de 12 colunas responsivo
 
 ## 3. Protótipo de Alta Fidelidade
 
