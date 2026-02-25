@@ -21,7 +21,26 @@ Os wireframes apresentam a estrutura básica e o fluxo das principais telas da a
 
 ### 1.1 Desktop
 
-&ensp;Os wireframes de desktop foram desenvolvidos para resolução padrão de 1920x1080 pixels, considerando o uso em estações de trabalho de operadores de resposta a incêndios.
+&ensp;Os wireframes de desktop foram desenvolvidos para resolução padrão de 1440x1024 pixels, considerando o uso em ambientes de trabalho de escritório dos operadores. Além de um grid de 12 colunas, os wireframes incluem elementos como menus de navegação, painéis de controle e áreas de visualização de dados.
+
+<div align="center">
+  <sub>Figura 1: Tela Login - Wireframe</sub><br>
+  <img src="../assets/tela-login-wr.png" alt="Wireframe da Tela de Login" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+
+<div align="center">
+  <sub>Figura 1: Tela Inicial - Wireframe</sub><br>
+  <img src="../assets/tela-inicial-wr.png" alt="Wireframe da Tela Inicial" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+<div align="center">
+  <sub>Figura 1: Tela Recursos - Wireframe</sub><br>
+  <img src="../assets/tela-recursos-wr.png" alt="Wireframe da Tela de Recursos" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
 
 
 ### 1.2 Mobile
