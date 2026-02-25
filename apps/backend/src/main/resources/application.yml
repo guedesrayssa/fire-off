@@ -1,0 +1,60 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: fire-allocation-backend
+
+  # H2 Database Configuration (Relational)
+  datasource:
+    url: jdbc:h2:mem:firedb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+# Neo4j Configuration (Graph Database)
+neo4j:
+  uri: bolt://localhost:7687
+  username: neo4j
+  password: password
+  enabled: false  # Desabilitado por padrão, habilitar quando Neo4j estiver disponível
+
+# Allocation Algorithm Configuration
+allocation:
+  algorithm: MCF-Binary  # Opções: Greedy, MCF-Binary, MCF-Aggregated
+  k-nearest: 200
+  cost:
+    alpha: 2.0
+    beta: 1.0
+    altitude-weight: 0.005
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.suzano: DEBUG
+    org.springframework.web: INFO
