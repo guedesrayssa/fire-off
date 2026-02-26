@@ -25,20 +25,22 @@ import java.util.UUID;
  * deslocamento até as ocorrências. Como os recursos estão próximos entre si,
  * essa aproximação é razoável e simplifica muito o grafo.
  * <p>
- * O algoritmo de agrupamento ainda não está definido. Algumas opções incluem: <p>
- * - Agrupamento por grade espacial (dividir o mapa em células) <p>
- * - K-means ou DBSCAN para clustering baseado em densidade <p>
- * - Agrupamento por distância máxima entre recursos <p>
- * - Uso de estruturas espaciais como R-tree ou quadtree <p>
+ * O algoritmo de agrupamento ainda não está definido. Algumas opções incluem:
+ * <ul>
+ *   <li>Agrupamento por grade espacial (dividir o mapa em células)</li>
+ *   <li>K-means ou DBSCAN para clustering baseado em densidade</li>
+ *   <li>Agrupamento por distância máxima entre recursos</li>
+ *   <li>Uso de estruturas espaciais como R-tree ou quadtree</li>
+ * </ul>
  * <p>
  * Esta classe é imutável após construção e deve ser gerada pelo algoritmo
  * de clustering antes de cada execução do MCMF.
  *
  * @author Grupo 04
  * @version 0.2
- * @since Sprint 2
  * @see Resource
  * @see ResourceType
+ * @since Sprint 2
  */
 public class DynamicResourceCluster {
 
@@ -52,19 +54,19 @@ public class DynamicResourceCluster {
     /**
      * Cria um novo cluster de recursos.
      *
-     * @param id identificador único do cluster
-     * @param type tipo dos recursos agrupados (todos devem ser do mesmo tipo)
-     * @param centroid ponto central do cluster (média das localizações)
-     * @param resourceCount quantidade de recursos no cluster
-     * @param averageSpeedKmh velocidade média dos recursos em km/h
+     * @param id                             identificador único do cluster
+     * @param type                           tipo dos recursos agrupados (todos devem ser do mesmo tipo)
+     * @param centroid                       ponto central do cluster (média das localizações)
+     * @param resourceCount                  quantidade de recursos no cluster
+     * @param averageSpeedKmh                velocidade média dos recursos em km/h
      * @param averageMobilizationTimeMinutes tempo médio de mobilização em minutos
      */
     public DynamicResourceCluster(String id,
-                                   ResourceType type,
-                                   GeoPoint centroid,
-                                   int resourceCount,
-                                   double averageSpeedKmh,
-                                   double averageMobilizationTimeMinutes) {
+                                  ResourceType type,
+                                  GeoPoint centroid,
+                                  int resourceCount,
+                                  double averageSpeedKmh,
+                                  double averageMobilizationTimeMinutes) {
         this.id = Objects.requireNonNull(id, "ID não pode ser nulo");
         this.type = Objects.requireNonNull(type, "Tipo não pode ser nulo");
         this.centroid = Objects.requireNonNull(centroid, "Centróide não pode ser nulo");
@@ -88,32 +90,32 @@ public class DynamicResourceCluster {
     /**
      * Cria um cluster com UUID gerado automaticamente.
      *
-     * @param type tipo dos recursos
-     * @param centroid ponto central
-     * @param resourceCount quantidade de recursos
-     * @param averageSpeedKmh velocidade média
+     * @param type                           tipo dos recursos
+     * @param centroid                       ponto central
+     * @param resourceCount                  quantidade de recursos
+     * @param averageSpeedKmh                velocidade média
      * @param averageMobilizationTimeMinutes tempo de mobilização médio
      */
     public DynamicResourceCluster(ResourceType type,
-                                   GeoPoint centroid,
-                                   int resourceCount,
-                                   double averageSpeedKmh,
-                                   double averageMobilizationTimeMinutes) {
+                                  GeoPoint centroid,
+                                  int resourceCount,
+                                  double averageSpeedKmh,
+                                  double averageMobilizationTimeMinutes) {
         this(UUID.randomUUID().toString(), type, centroid, resourceCount,
-             averageSpeedKmh, averageMobilizationTimeMinutes);
+                averageSpeedKmh, averageMobilizationTimeMinutes);
     }
 
     /**
      * Cria um cluster usando os parâmetros padrão do tipo de recurso.
      *
-     * @param type tipo dos recursos
-     * @param centroid ponto central
+     * @param type          tipo dos recursos
+     * @param centroid      ponto central
      * @param resourceCount quantidade de recursos
      */
     public DynamicResourceCluster(ResourceType type, GeoPoint centroid, int resourceCount) {
         this(type, centroid, resourceCount,
-             type.getAverageSpeedKmh(),
-             type.getMobilizationTimeMinutes());
+                type.getAverageSpeedKmh(),
+                type.getMobilizationTimeMinutes());
     }
 
     /**
@@ -211,7 +213,7 @@ public class DynamicResourceCluster {
      * Verifica se o cluster consegue atingir o destino dentro do tempo limite.
      *
      * @param destination ponto de destino
-     * @param maxMinutes tempo máximo em minutos
+     * @param maxMinutes  tempo máximo em minutos
      * @return true se consegue chegar a tempo
      */
     public boolean canReachWithin(GeoPoint destination, double maxMinutes) {

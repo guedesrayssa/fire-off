@@ -12,33 +12,31 @@ public enum ResourceType {
     /**
      * Brigada terrestre de combate a incêndio (pessoal a pé).
      */
-    BRIGADE("Brigada", 40.0, 20, 0.40),
+    BRIGADE("Brigada", 40.0, 20),
 
     /**
      * Caminhão-pipa com tanque de água e equipamento de bombeamento.
      */
-    TRUCK("Caminhão-Pipa", 70.0, 10, 0.30),
+    TRUCK("Caminhão-Pipa", 70.0, 10),
 
     /**
      * Veículo 4x4 para resposta rápida em terreno difícil.
      */
-    VEHICLE_4X4("Veículo 4x4", 50.0, 10, 0.20),
+    VEHICLE_4X4("Veículo 4x4", 50.0, 10),
 
     /**
      * Aeronave (helicóptero ou avião) para combate aéreo a incêndio.
      */
-    AIRCRAFT("Aeronave", 250.0, 30, 0.10);
+    AIRCRAFT("Aeronave", 250.0, 30);
 
     private final String displayName;
     private final double averageSpeedKmh;
     private final int mobilizationTimeMinutes;
-    private final double distributionRatio;
 
-    ResourceType(String displayName, double averageSpeedKmh, int mobilizationTimeMinutes, double distributionRatio) {
+    ResourceType(String displayName, double averageSpeedKmh, int mobilizationTimeMinutes) {
         this.displayName = displayName;
         this.averageSpeedKmh = averageSpeedKmh;
         this.mobilizationTimeMinutes = mobilizationTimeMinutes;
-        this.distributionRatio = distributionRatio;
     }
 
     /**
@@ -66,15 +64,6 @@ public enum ResourceType {
      */
     public int getMobilizationTimeMinutes() {
         return mobilizationTimeMinutes;
-    }
-
-    /**
-     * Retorna a proporção típica de distribuição em uma frota (soma 1.0 entre todos os tipos).
-     *
-     * @return proporção de distribuição
-     */
-    public double getDistributionRatio() {
-        return distributionRatio;
     }
 
     /**

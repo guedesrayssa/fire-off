@@ -1,5 +1,6 @@
 package com.suzano.core.domain.resource;
 
+import com.suzano.core.domain.fire.Incident;
 import com.suzano.core.enums.OperationalStatus;
 import com.suzano.core.enums.ResourceType;
 import com.suzano.core.geo.GeoPoint;
@@ -23,10 +24,10 @@ import java.util.UUID;
  *
  * @author Grupo 04
  * @version 0.2
- * @since Sprint 2
  * @see DynamicResourceCluster
  * @see ResourceType
  * @see OperationalStatus
+ * @since Sprint 2
  */
 public class Resource {
 
@@ -34,25 +35,20 @@ public class Resource {
     private String name;
     private ResourceType type;
     private OperationalStatus status;
+    private Incident assignedIncident;
     private GeoPoint location;
-    private double speedKmh;
-    private int mobilizationTimeMinutes;
-    private int crewSize;
     private Instant lastStatusChange;
-    private String notes;
 
     /**
      * Cria um novo recurso com ID e tipo especificados.
      *
-     * @param id identificador único do recurso
+     * @param id   identificador único do recurso
      * @param type tipo do recurso
      */
     public Resource(String id, ResourceType type) {
         this.id = Objects.requireNonNull(id, "ID não pode ser nulo");
         this.type = Objects.requireNonNull(type, "Tipo não pode ser nulo");
         this.status = OperationalStatus.AVAILABLE;
-        this.speedKmh = type.getAverageSpeedKmh();
-        this.mobilizationTimeMinutes = type.getMobilizationTimeMinutes();
         this.lastStatusChange = Instant.now();
     }
 
@@ -68,7 +64,7 @@ public class Resource {
     /**
      * Cria um recurso com tipo e localização.
      *
-     * @param type tipo do recurso
+     * @param type     tipo do recurso
      * @param location localização geográfica
      */
     public Resource(ResourceType type, GeoPoint location) {
@@ -115,6 +111,42 @@ public class Resource {
     }
 
     /**
+     * Define o status operacional do recurso.
+     *
+     * @param status novo status operacional
+     */
+    public void setStatus(OperationalStatus status) {
+        this.status = status;
+    }
+
+    /**
+     * Retorna a ocorrência atualmente atribuída ao recurso, ou null se não estiver
+     *
+     * @return ocorrência atribuída ou null
+     */
+    public Incident getAssignedIncident() {
+        return assignedIncident;
+    }
+
+    /**
+     * Define a ocorrência atribuída ao recurso. Pode ser null para indicar que o recurso
+     *
+     * @param assignedIncident ocorrência atribuída ou null para desatribuir
+     */
+    public void setAssignedIncident(Incident assignedIncident) {
+        this.assignedIncident = assignedIncident;
+    }
+
+    /**
+     * Define o momento da última mudança de status. Normalmente atualizado automaticamente
+     *
+     * @param lastStatusChange timestamp da última mudança de status
+     */
+    public void setLastStatusChange(Instant lastStatusChange) {
+        this.lastStatusChange = lastStatusChange;
+    }
+
+    /**
      * Define o tipo do recurso.
      *
      * @param type tipo do recurso
@@ -151,93 +183,12 @@ public class Resource {
     }
 
     /**
-     * Retorna a velocidade média do recurso em km/h.
-     *
-     * @return velocidade em km/h
-     */
-    public double getSpeedKmh() {
-        return speedKmh;
-    }
-
-    /**
-     * Define a velocidade média do recurso.
-     *
-     * @param speedKmh velocidade em km/h (deve ser positiva)
-     */
-    public void setSpeedKmh(double speedKmh) {
-        if (speedKmh <= 0) {
-            throw new IllegalArgumentException("Velocidade deve ser positiva");
-        }
-        this.speedKmh = speedKmh;
-    }
-
-    /**
-     * Retorna o tempo de mobilização do recurso em minutos.
-     *
-     * @return tempo em minutos
-     */
-    public int getMobilizationTimeMinutes() {
-        return mobilizationTimeMinutes;
-    }
-
-    /**
-     * Define o tempo de mobilização do recurso.
-     *
-     * @param mobilizationTimeMinutes tempo em minutos (não negativo)
-     */
-    public void setMobilizationTimeMinutes(int mobilizationTimeMinutes) {
-        if (mobilizationTimeMinutes < 0) {
-            throw new IllegalArgumentException("Tempo de mobilização não pode ser negativo");
-        }
-        this.mobilizationTimeMinutes = mobilizationTimeMinutes;
-    }
-
-    /**
-     * Retorna o tamanho da equipe.
-     *
-     * @return número de pessoas na equipe
-     */
-    public int getCrewSize() {
-        return crewSize;
-    }
-
-    /**
-     * Define o tamanho da equipe.
-     *
-     * @param crewSize número de pessoas (não negativo)
-     */
-    public void setCrewSize(int crewSize) {
-        if (crewSize < 0) {
-            throw new IllegalArgumentException("Tamanho da equipe não pode ser negativo");
-        }
-        this.crewSize = crewSize;
-    }
-
-    /**
      * Retorna o momento da última mudança de status.
      *
      * @return timestamp da última mudança
      */
     public Instant getLastStatusChange() {
         return lastStatusChange;
-    }
-
-    /**
-     * Retorna as notas sobre o recurso.
-     *
-     * @return notas ou null
-     */
-    public String getNotes() {
-        return notes;
-    }
-
-    /**
-     * Define as notas sobre o recurso.
-     *
-     * @param notes notas
-     */
-    public void setNotes(String notes) {
-        this.notes = notes;
     }
 
     // Métodos de operação
@@ -341,6 +292,24 @@ public class Resource {
     }
 
     /**
+     * Retorna a velocidade média de deslocamento do recurso em km/h.
+     *
+     * @return velocidade média em km/h
+     */
+    public double getAverageSpeedKmh() {
+        return type.getAverageSpeedKmh();
+    }
+
+    /**
+     * Retorna o tempo de mobilização do recurso em minutos.
+     *
+     * @return tempo de mobilização em minutos
+     */
+    public double getMobilizationTimeMinutes() {
+        return type.getMobilizationTimeMinutes();
+    }
+
+    /**
      * Estima o tempo de resposta até um destino em minutos.
      * Inclui tempo de mobilização mais tempo de deslocamento.
      *
@@ -352,19 +321,19 @@ public class Resource {
         if (location == null) {
             throw new IllegalStateException("Localização do recurso não definida");
         }
+
         double distanceKm = location.distanceTo(destination);
-        double travelTimeMinutes = (distanceKm / speedKmh) * 60;
-        return mobilizationTimeMinutes + travelTimeMinutes;
+        return type.estimateTravelTimeMinutes(distanceKm);
     }
 
     /**
      * Verifica se o recurso consegue chegar ao destino dentro do tempo limite.
      *
      * @param destination ponto de destino
-     * @param maxMinutes tempo máximo em minutos
+     * @param maxMinutes  tempo máximo em minutos
      * @return true se consegue chegar a tempo
      */
-    public boolean canReachWithin(GeoPoint destination, double maxMinutes) {
+    public boolean canReachWithin(GeoPoint destination, int maxMinutes) {
         return estimateResponseTimeMinutes(destination) <= maxMinutes;
     }
 
@@ -399,11 +368,4 @@ public class Resource {
         return Objects.hash(id);
     }
 
-    @Override
-    public String toString() {
-        return String.format("Resource[%s, %s, %s]",
-                name != null ? name : id.substring(0, Math.min(8, id.length())),
-                type,
-                status);
-    }
 }

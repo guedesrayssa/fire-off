@@ -2,11 +2,7 @@ package com.suzano.core.domain.organization;
 
 import com.suzano.core.geo.GeoPoint;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Unidade Florestal - Raiz organizacional em nível estadual.
@@ -18,7 +14,9 @@ import java.util.UUID;
  */
 public class ForestUnit {
 
-    private final String id;
+    // Por enquanto o int é gerado aleatoriamente, mas num cenário real isso seria gerenciado por um sistema de persistência
+    // por exemplo o AUTO_INCREMENT do banco de dados.
+    private final int id;
     private String name;
     private String state;
     private GeoPoint centerLocation;
@@ -28,12 +26,12 @@ public class ForestUnit {
     /**
      * Cria uma nova UnidadeFlorestal com as propriedades especificadas.
      *
-     * @param id identificador único
-     * @param name nome da unidade
+     * @param id    identificador único
+     * @param name  nome da unidade
      * @param state estado da federação
      */
-    public ForestUnit(String id, String name, String state) {
-        this.id = Objects.requireNonNull(id, "ID não pode ser nulo");
+    public ForestUnit(int id, String name, String state) {
+        this.id = id;
         this.name = Objects.requireNonNull(name, "Nome não pode ser nulo");
         this.state = state;
         this.nuclei = new ArrayList<>();
@@ -42,11 +40,11 @@ public class ForestUnit {
     /**
      * Cria uma nova UnidadeFlorestal com UUID gerado automaticamente.
      *
-     * @param name nome da unidade
+     * @param name  nome da unidade
      * @param state estado da federação
      */
     public ForestUnit(String name, String state) {
-        this(UUID.randomUUID().toString(), name, state);
+        this(new Random().nextInt(100000), name, state);
     }
 
     /**
@@ -54,7 +52,7 @@ public class ForestUnit {
      *
      * @return ID da unidade
      */
-    public String getId() {
+    public int getId() {
         return id;
     }
 
@@ -156,20 +154,6 @@ public class ForestUnit {
     }
 
     /**
-     * Remove um núcleo desta unidade florestal.
-     *
-     * @param nucleus núcleo a remover
-     * @return true se removido com sucesso
-     */
-    public boolean removeNucleus(Nucleus nucleus) {
-        if (nuclei.remove(nucleus)) {
-            nucleus.setForestUnit(null);
-            return true;
-        }
-        return false;
-    }
-
-    /**
      * Retorna o número total de fazendas em todos os núcleos.
      *
      * @return contagem de fazendas
@@ -217,8 +201,4 @@ public class ForestUnit {
         return Objects.hash(id);
     }
 
-    @Override
-    public String toString() {
-        return String.format("ForestUnit[%s, %s, nucleos=%d]", name, state, nuclei.size());
-    }
 }
