@@ -45,9 +45,7 @@
 </div>
 
 
-### 1.2 Mobile
 
-&ensp;Os wireframes de mobile foram desenvolvidos para resolução padrão de 375x812 pixels, considerando o uso em dispositivos portáteis para equipes em campo.
 
 
 ## 2. Guia de Estilo
@@ -89,8 +87,5 @@ Os protótipos de alta fidelidade apresentam a interface finalizada, incluindo c
 &ensp;O protótipo de desktop apresenta a interface completa com todo o detalhamento visual. As principais telas incluem:
 
 
-### 3.2 Mobile
 
-&ensp;O protótipo de mobile apresenta a interface otimizada para dispositivos portáteis, com navegação simplificada e elementos ampliados para melhor usabilidade em campo.
 
-e
