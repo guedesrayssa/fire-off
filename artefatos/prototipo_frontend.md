@@ -4,26 +4,26 @@
 
 &ensp;Todo o conteúdo desse documento pode ser encontrado no Figma, onde estão disponíveis os arquivos de design, protótipos interativos e recursos visuais utilizados na construção da interface.
 
-[Link para o Figma](https://www.figma.com/design/JFjZjkl2iFuyBXWV0LsmBg/FireOff?node-id=164-296&t=ql9XuVXBzzMNgn5v-1)
+[[Link para o Figma]](https://www.figma.com/design/JFjZjkl2iFuyBXWV0LsmBg/FireOff?node-id=164-296&t=ql9XuVXBzzMNgn5v-1)
 
 ## Sumário
 
 1. [Wireframes](#1-wireframes)
-   - 1.1 [Desktop](#11-desktop)
-   - 1.2 [Mobile](#12-mobile)
 2. [Guia de Estilo](#2-guia-de-estilo)
    - 2.1 [Paleta de Cores e Tipografia](#21-paleta-de-cores-e-tipografia)
 3. [Protótipo de Alta Fidelidade](#3-protótipo-de-alta-fidelidade)
-   - 3.1 [Desktop](#31-desktop)
-   - 3.2 [Mobile](#32-mobile)
+    - [Tela de Login](#tela-de-login)
+    - [Tela Inicial](#tela-inicial)
+      - [Visualização do Operador de Monitoramento](#visualização-do-operador-de-monitoramento)
+      - [Visualização do Gestor Executivo](#visualização-do-gestor-executivo)
+    - [Tela de Ocorrências](#tela-de-ocorrências)
+4. [Fluxos de Usabilidade Interativos](#4-fluxos-de-usabilidade-interativos)
 
 ## 1. Wireframes
 
 &ensp;Os wireframes apresentam a estrutura básica e o fluxo das principais telas da aplicação, sem detalhes visuais, focando na disposição dos elementos e na navegação.
 
-### 1.1 Desktop
-
-&ensp;Os wireframes de desktop foram desenvolvidos para resolução padrão de 1440x1024 pixels, considerando o uso em ambientes de trabalho de escritório dos operadores. Além de um grid de 12 colunas, os wireframes incluem elementos como menus de navegação, painéis de controle e áreas de visualização de dados.
+&ensp;Os wireframes de desktop foram desenvolvidos para resolução padrão de 1440x1024 pixels, considerando o uso em ambientes de trabalho de escritório dos operadores. Além de um grid de 12 colunas.
 
 <div align="center">
   <sub>Figura 1: Tela Login - Wireframe</sub><br>
@@ -43,10 +43,6 @@
   <img src="../assets/tela-recursos-wr.png" alt="Wireframe da Tela de Recursos" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
-
-
-
-
 
 ## 2. Guia de Estilo
 
@@ -120,7 +116,7 @@ A tela de ocorrências apresenta uma lista expandida (ou quadro, podendo ser tro
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
+## 4. Fluxos de Usabilidade Interativos
 
-
-
+&ensp;Esta seção apresenta 3 fluxos de usabilidade que representam as principais User Stories mapeadas no documento de **Entendimento de UX**. Cada fluxo detalha a jornada do usuário desde o início da interação até a conclusão da tarefa, demonstrando como o sistema atende às necessidades operacionais e estratégicas da Suzano.
 
