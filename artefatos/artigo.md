@@ -215,7 +215,12 @@ Identifica a utilização de grafos e otimizações nos seguintes escopos: route
 
 &emsp;O grande diferencial do sistema é o uso de um tipo de combustível "padrão", permitindo uma escala de risco uniforme em vastas áreas geográficas. Entre as limitações, aponta-se a dependência de observações meteorológicas pontuais e a necessidade de calibrações para combustíveis que divergem do padrão estabelecido. Este artigo fornece a base científica para o "fator de risco" do projeto, oferecendo os componentes necessários para o modelo paramétrico que calcula a gravidade das ocorrências.
 
-## 3.X Revisão do trabalho relacionado 2: 
+## 3.X Revisão do trabalho relacionado 2: Improving wildfire management outcomes: shifting the paradigm of wildfire from simple to complex risk (Essen et al.)
+
+&emsp;Essen et al. propõem uma crítica ao paradigma tradicional de gestão de incêndios, defendendo a transição de uma visão de "risco simples" para uma de "risco complexo" socioecológico. O trabalho é um artigo de revisão e análise teórica focado em políticas e práticas de governança. A hipótese central é que o foco excessivo em supressão técnica ignora a necessidade de coexistência com o fogo, o que acaba por aumentar o risco catastrófico a longo prazo. Os resultados identificam princípios para a gestão complexa, incluindo a pluralidade de conhecimento, equidade na distribuição de recursos e reequilíbrio entre prevenção e resposta. 
+
+&emsp;O diferencial é o questionamento do monopólio técnico dos especialistas, defendendo a legitimidade social como parte da eficácia do manejo. Como limitação, reconhece-se que abordagens de risco complexo são mais demoradas e exigem negociações intensas entre diversos atores. Este artigo oferece uma perspectiva crítica para o projeto, alertando que a definição dos pesos no seu modelo de risco deve considerar múltiplos sistemas de conhecimento para aumentar a eficácia real da resposta.
+
 
 
 
