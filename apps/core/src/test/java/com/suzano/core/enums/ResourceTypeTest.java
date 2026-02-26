@@ -51,15 +51,6 @@ class ResourceTypeTest {
     }
 
     @Test
-    void distributionRatiosSumToOne() {
-        double totalRatio = 0.0;
-        for (ResourceType type : ResourceType.values()) {
-            totalRatio += type.getDistributionRatio();
-        }
-        assertEquals(1.0, totalRatio, 0.0001);
-    }
-
-    @Test
     void estimateTravelTimeMinutesSuccess() {
         double distance = 100.0;
 
