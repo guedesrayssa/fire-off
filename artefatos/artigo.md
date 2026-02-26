@@ -216,4 +216,6 @@ Identifica a utilização de grafos e otimizações nos seguintes escopos: route
 
 # 6. Referências bibliográficas
 
-https://www.ijcai.org/Proceedings/2020/0596.pdf
+DYKES, T. Personas Make Users Memorable. Nielsen Norman Group, 23 out. 2025. Disponível em: <https://www.nngroup.com/articles/persona/>. Acesso em: 26 fev. 2026
+
+Pernice, K. UX Prototypes: Low Fidelity vs. High Fidelity. Nielsen Norman Group, 18 dez. 2016. Disponível em: <https://www.nngroup.com/articles/ux-prototype-hi-lo-fidelity/>. Acesso em: 26 fev. 2026
