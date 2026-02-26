@@ -82,9 +82,44 @@ O guia de estilo define os padrões visuais e comportamentais que garantem consi
 
 Os protótipos de alta fidelidade apresentam a interface finalizada, incluindo cores, tipografia, elementos visuais e comportamentos interativos.
 
-### 3.1 Desktop
+### Tela de Login
 
-&ensp;O protótipo de desktop apresenta a interface completa com todo o detalhamento visual. As principais telas incluem:
+<div align="center">
+  <sub>Figura x: Tela de Login - Protótipo de Alta Fidelidade</sub><br>
+  <img src="../assets/tela-login-pr.png" alt="tela-login-pr" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+### Tela Inicial
+
+A tela inicial foi dividida em duas visualizações diferentes, uma mais técnica destinada ao operador de monitoramento e outra mais simplificada para o gestor executivo, cada uma com seus respectivos elementos e funcionalidades adaptados às necessidades de cada perfil de usuário.
+
+#### Visualização do Operador de Monitoramento
+
+<div align="center">
+  <sub>Figura x: Tela Inicial - Operador de Monitoramento</sub><br>
+  <img src="../assets/tela-inicial-operador.png" alt="Tela Inicial - Operador de Monitoramento" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+#### Visualização do Gestor Executivo
+
+<div align="center">
+  <sub>Figura x: Tela Inicial - Gestor Executivo</sub><br>
+  <img src="../assets/tela-inicial-executivo.png" alt="Tela Inicial - Gestor Executivo" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+### Tela de Ocorrências
+
+A tela de ocorrências apresenta uma lista expandida (ou quadro, podendo ser trocado o modo de vizualização) detalhada dos incidentes registrados, com informações como localização, status, recursos alocados e tempo de resposta. A interface é projetada para facilitar a rápida identificação e priorização das ocorrências, utilizando cores para indicar a gravidade e o status de cada incidente.
+
+<div align="center">
+  <sub>Figura x: Tela de Ocorrências</sub><br>
+  <img src="../assets/tela-ocorrencias-pr.png" alt="Tela de Ocorrências" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
 
 
 
