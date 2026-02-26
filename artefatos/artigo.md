@@ -209,6 +209,17 @@ No campo da pesquisa operacional, apresenta e formula matematicamente os problem
 
 Identifica a utilização de grafos e otimizações nos seguintes escopos: route optimization, resource allocation, and dynamic network adaptation.
 
+## 3.X Revisão do trabalho relacionado 1: Development and structure of the Canadian Forest Fire Weather Index System (Van Wagner)
+
+&emsp;Van Wagner detalha o desenvolvimento do Sistema de Índice de Perigo de Incêndio Florestal Canadense (FWI), voltado para a quantificação do risco de incêndio com base em variáveis meteorológicas. A metodologia empregada é a de um relatório técnico descritivo fundamentado em décadas de experimentos de campo e modelagem física da umidade de combustíveis. O autor estabelece a hipótese de que o perigo de incêndio pode ser estimado universalmente através de leituras meteorológicas padrão, como temperatura, umidade, vento e chuva. Os resultados consolidaram-se em índices de umidade e comportamento do fogo, como o FFMC e o DMC, que se tornaram padrões internacionais.
+
+&emsp;O grande diferencial do sistema é o uso de um tipo de combustível "padrão", permitindo uma escala de risco uniforme em vastas áreas geográficas. Entre as limitações, aponta-se a dependência de observações meteorológicas pontuais e a necessidade de calibrações para combustíveis que divergem do padrão estabelecido. Este artigo fornece a base científica para o "fator de risco" do projeto, oferecendo os componentes necessários para o modelo paramétrico que calcula a gravidade das ocorrências.
+
+## 3.X Revisão do trabalho relacionado 2: 
+
+
+
+
 
 # 4. Resultados e evidências finais
 
