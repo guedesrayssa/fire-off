@@ -15,12 +15,11 @@ class ReportSourceTest {
 
     @Test
     void allValuesExist() {
-        assertEquals(6, ReportSource.values().length);
+        assertEquals(5, ReportSource.values().length);
         assertNotNull(ReportSource.SATELLITE);
         assertNotNull(ReportSource.TOWER);
         assertNotNull(ReportSource.PATROL);
         assertNotNull(ReportSource.CITIZEN);
-        assertNotNull(ReportSource.SENSOR);
         assertNotNull(ReportSource.AIRCRAFT);
     }
 
@@ -30,7 +29,6 @@ class ReportSourceTest {
         assertEquals("Torre de Vigilância", ReportSource.TOWER.getDisplayName());
         assertEquals("Patrulha", ReportSource.PATROL.getDisplayName());
         assertEquals("Cidadão", ReportSource.CITIZEN.getDisplayName());
-        assertEquals("Sensor IoT", ReportSource.SENSOR.getDisplayName());
         assertEquals("Vigilância Aérea", ReportSource.AIRCRAFT.getDisplayName());
     }
 
@@ -48,7 +46,6 @@ class ReportSourceTest {
         assertFalse(ReportSource.TOWER.isAutomated());
         assertFalse(ReportSource.PATROL.isAutomated());
         assertFalse(ReportSource.CITIZEN.isAutomated());
-        assertTrue(ReportSource.SENSOR.isAutomated());
         assertFalse(ReportSource.AIRCRAFT.isAutomated());
     }
 
@@ -58,7 +55,6 @@ class ReportSourceTest {
         assertTrue(ReportSource.TOWER.isHuman());
         assertTrue(ReportSource.PATROL.isHuman());
         assertTrue(ReportSource.CITIZEN.isHuman());
-        assertFalse(ReportSource.SENSOR.isHuman());
         assertTrue(ReportSource.AIRCRAFT.isHuman());
     }
 
@@ -84,7 +80,6 @@ class ReportSourceTest {
         assertEquals(0.95, ReportSource.TOWER.getBaseConfidence(), 0.001);
         assertEquals(0.90, ReportSource.PATROL.getBaseConfidence(), 0.001);
         assertEquals(0.70, ReportSource.CITIZEN.getBaseConfidence(), 0.001);
-        assertEquals(0.80, ReportSource.SENSOR.getBaseConfidence(), 0.001);
         assertEquals(0.95, ReportSource.AIRCRAFT.getBaseConfidence(), 0.001);
     }
 
@@ -95,7 +90,6 @@ class ReportSourceTest {
         assertFalse(ReportSource.TOWER.requiresVerification()); // 0.95
         assertFalse(ReportSource.PATROL.requiresVerification()); // 0.90
         assertTrue(ReportSource.CITIZEN.requiresVerification()); // 0.70
-        assertFalse(ReportSource.SENSOR.requiresVerification()); // 0.80
         assertFalse(ReportSource.AIRCRAFT.requiresVerification()); // 0.95
     }
 
@@ -105,7 +99,6 @@ class ReportSourceTest {
         assertEquals(ReportSource.TOWER, ReportSource.valueOf("TOWER"));
         assertEquals(ReportSource.PATROL, ReportSource.valueOf("PATROL"));
         assertEquals(ReportSource.CITIZEN, ReportSource.valueOf("CITIZEN"));
-        assertEquals(ReportSource.SENSOR, ReportSource.valueOf("SENSOR"));
         assertEquals(ReportSource.AIRCRAFT, ReportSource.valueOf("AIRCRAFT"));
     }
 

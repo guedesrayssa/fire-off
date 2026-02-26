@@ -154,12 +154,10 @@ class FireReportTest {
         GeoPoint location = new GeoPoint(-23.5, -46.6);
 
         FireReport satelliteReport = new FireReport(ReportSource.SATELLITE, location);
-        FireReport sensorReport = new FireReport(ReportSource.SENSOR, location);
         FireReport towerReport = new FireReport(ReportSource.TOWER, location);
         FireReport patrolReport = new FireReport(ReportSource.PATROL, location);
 
         assertTrue(satelliteReport.isAutomatedSource());
-        assertTrue(sensorReport.isAutomatedSource());
         assertFalse(towerReport.isAutomatedSource());
         assertFalse(patrolReport.isAutomatedSource());
     }

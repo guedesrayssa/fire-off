@@ -14,7 +14,7 @@ import java.util.UUID;
  * esta classe representa um conjunto de recursos próximos e do mesmo tipo
  * agregado num único nó.
  * <p>
- * A ideia é simples: antes de rodar o algoritmo de Min-Cost Max-Flow, um
+ * A ideia é simples: antes de rodar o algoritmo de Min-Cost Flow, um
  * passo de pré-processamento agrupa recursos que estão geograficamente
  * próximos e compartilham o mesmo tipo. Cada cluster vira um nó no grafo
  * com capacidade igual à quantidade de recursos agrupados. Isso transforma
@@ -34,7 +34,7 @@ import java.util.UUID;
  * </ul>
  * <p>
  * Esta classe é imutável após construção e deve ser gerada pelo algoritmo
- * de clustering antes de cada execução do MCMF.
+ * de clustering antes de cada execução do MCF (Min-Cost Flow).
  *
  * @author Grupo 04
  * @version 0.2
