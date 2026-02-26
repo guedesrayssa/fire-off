@@ -304,26 +304,47 @@ $$x_{i,j,t} \geq 0 \quad \forall i \in I, \forall j \in J, \forall t \in T$$
 
 ## 9. Representação como Problema de Fluxo
 
-&ensp;O problema pode ser representado como um grafo dirigido formado pelos seguintes componentes:
+&ensp;A formulação algébrica do modelo (restrições nas seções anteriores) é **estruturalmente equivalente** a um problema de fluxo de custo mínimo. Essa equivalência permite a aplicação de algoritmos especializados muito eficientes, mesmo sem uma representação explícita em rede.
+
+### 9.1. Estrutura Conceitual em Rede
+
+&ensp;Conceitualmente, o problema pode ser visualizado como um grafo dirigido com os seguintes componentes:
 
 **Nós**:
-- Um nó "fonte" única
 - Nós intermediários representando pares (rastreador $i$, tipo $t$)
 - Nós representando ocorrências $j$
-- Um nó "sumidouro" único
 
 **Arestas**:
-- Da fonte para cada par $(i, t)$: capacidade igual a $S_{i,t}$ (quantidade disponível), custo zero
-- De cada par $(i, t)$ para cada ocorrência $j$: capacidade ilimitada, custo unitário $c_{i,j,t}$
-- De cada ocorrência $j$ para o sumidouro: capacidade igual a $\sum_i S_{i,t}$ (suficiente para satisfazer demanda), custo zero
+- De cada par $(i, t)$ para cada ocorrência $j$: capacidade ilimitada, custo unitário $c_{i,j,t}$, fluxo $x_{i,j,t}$
 
-&ensp;Essa estrutura torna a rede um **Problema de Fluxo de Custo Mínimo clássico**, caracterizado por:
+&ensp;A estrutura é caracterizada como um **Problema de Fluxo de Custo Mínimo** por:
 
-- Linearidade: a função objetivo é linear nas variáveis de fluxo
-- Conservação: em cada nó (exceto fonte e sumidouro), o fluxo que entra é igual ao que sai
-- Capacidades: as arestas possuem limites de fluxo bem definidos
+- **Linearidade**: a função objetivo é linear nas variáveis de fluxo
+- **Restrições de Capacidade**: em cada rastreador, $\sum_{j} x_{i,j,t} \leq S_{i,t}$
+- **Restrições de Demanda**: em cada ocorrência, $\sum_{i} x_{i,j,t} \geq dem_{j,t}$
+- **Não-negatividade**: $x_{i,j,t} \geq 0$
 
-&ensp;Problemas dessa classe podem ser resolvidos eficientemente através de algoritmos especializados em teoria de redes.
+### 9.2. Conservação de Fluxo (Interpretação Implícita)
+
+&ensp;Embora o modelo não inclua nós intermediários que explicitamente conservem fluxo, a estrutura é equivalente. Podemos interpretar implicitamente:
+
+**Fluxo saindo de cada par (rastreador, tipo)**:
+$$\sum_{j \in J} x_{i,j,t} \leq S_{i,t} \quad \forall i, t$$
+
+**Fluxo chegando a cada ocorrência**:
+$$\sum_{i \in I} x_{i,j,t} \geq dem_{j,t} \quad \forall j, t$$
+
+&ensp;Essa estrutura garante que o fluxo está bem definido e balanceado dentro das restrições operacionais.
+
+### 9.3. Propriedade de Integralidade
+
+&ensp;Uma propriedade importante dos problemas de fluxo em redes com capacidades inteiras é a **integralidade**: se todas as capacidades e demandas forem valores inteiros, então existe uma solução ótima com fluxo inteiro.
+
+&ensp;Em nosso contexto:
+- $S_{i,t}$ (capacidade de recursos em cada rastreador) é inteira
+- $dem_{j,t}$ (demanda de cada ocorrência) é inteira
+
+&ensp;Portanto, **a solução ótima terá $x_{i,j,t}$ inteiros**, garantindo que a alocação não resulte em frações de recursos (exemplo: não enviar "1.7 caminhões"). Essa propriedade é garantida automaticamente pelo algoritmo de fluxo.
 
 ## 10. Representação em Grafo
 
@@ -349,17 +370,30 @@ $$x_{i,j,t} \geq 0 \quad \forall i \in I, \forall j \in J, \forall t \in T$$
 
 &ensp;A reformulação do modelo de variáveis binárias para fluxo contínuo traz ganhos substanciais em eficiência computacional:
 
-### Redução de Dimensionalidade
+### Redução de Dimensionalidade e Natureza do Problema
+
+&ensp;A mudança de formulação traz implicações importantes na estrutura do problema:
 
 **Formulação Anterior (Binária)**:
-- Número de variáveis: $|I| \times |J|$ (uma variável binária por recurso e ocorrência)
-- Se há 100 recursos e 50 ocorrências: 5.000 variáveis binárias
-- Problema de programação inteira: NP-completo
+- Variáveis: $x_{ij} \in \{0, 1\}$ para cada alocação possível
+- Se há $n$ recursos individuais e $m$ ocorrências: até $n \times m$ variáveis binárias
+- Exemplo: 100 recursos + 50 ocorrências = 5.000 variáveis binárias
+- Complexidade: exponencial no pior caso
 
-**Formulação Atual (Fluxo)**:
-- Número de variáveis: $|I| \times |J| \times |T|$ (fluxo para cada combinação rastreador, ocorrência, tipo)
-- Se há 10 rastreadores, 50 ocorrências e 5 tipos: 2.500 variáveis contínuas
-- Mesmo com mais dimensões, modela realidade agregada e permite algoritmos polinomiais
+**Formulação Atual (Fluxo Contínuo com Integralidade Garantida)**:
+- Variáveis: $x_{i,j,t} \geq 0$ contínuas para cada $(rastreador, ocorrência, tipo)$
+- Se há $|I|$ rastreadores, $|J|$ ocorrências e $|T|$ tipos: $|I| \times |J| \times |T|$ variáveis
+- Exemplo: 10 rastreadores + 50 ocorrências + 5 tipos = 2.500 variáveis
+- Estrutura: Problema de Fluxo de Custo Mínimo
+- Complexidade: polinomial, resolvível em tempo prático para instâncias grandes
+
+### Ganhos de Eficiência Prática
+
+**Escalabilidade**:
+
+- Problemas anteriores com 100 recursos e 50 incêndios eram computacionalmente desafiadores
+- Com modelagem de fluxo, é viável escalar para centenas de rastreadores, milhares de ocorrências
+- Permite reavalição em tempo real: reotimizar a cada 5-10 minutos conforme novos dados chegam
 
 ## Fontes
 
