@@ -89,3 +89,15 @@ O **Network Simplex** é uma adaptação altamente otimizada do algoritmo Simple
     * Menos intuitivo para "rastrear" o despacho individual de cada veículo durante a execução, pois ele foca no resultado final do sistema.
     * Não retorna o melhor trajeto
 
+### Análise e Justificativa de Escolha: Network Simplex vs. SSP
+
+Ambos os algoritmos analisados são soluções robustas para o problema de Fluxo de Custo Mínimo (MCNF). Contudo, a escolha final é determinada pelas especificidades do escopo da Suzano. 
+
+O problema em questão caracteriza-se como um grafo bipartido de transporte, onde o objetivo primordial é a distribuição eficiente de fluxos entre nós de oferta (agrupamentos de recursos) e nós de demanda (requisitos dos focos de incêndio).
+
+Após a análise comparativa, o **Network Simplex** foi selecionado como o algoritmo ideal para o projeto, destacando-se nos seguintes critérios:
+
+* **Eficiência Computacional:** Em problemas de transporte e grafos bipartidos, o Network Simplex apresenta um tempo de execução superior, resolvendo a matriz de custos de forma global em menos iterações.
+* **Escalabilidade:** O algoritmo demonstra maior estabilidade e performance ao lidar com grandes volumes de dados e múltiplas categorias de recursos simultaneamente.
+* **Otimização Global:** Enquanto o SSP foca no incremento por unidade, o Network Simplex otimiza o sistema como um todo, garantindo o custo mínimo absoluto para a operação de despacho.
+* **Conformidade com o Output:** Como o requisito central é a definição de "origem-destino" do fluxo (quem sai de onde e para onde entra), o Simplex entrega a matriz de atribuição de forma direta e otimizada.
