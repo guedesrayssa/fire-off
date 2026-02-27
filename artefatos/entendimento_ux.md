@@ -63,13 +63,13 @@ A rotina de William é desafiada por obstáculos que comprometem o Tempo Médio 
 
 #### **Necessidades e Objetivos Táticos**
 Para que William gerencie a central com maestria, ele precisa de:
-* **Cálculo de Rota Otimizada (Grafos):** Um sistema que processe o grafo florestal e entregue o trajeto mais rápido, considerando obstruções e condições das estradas.
+* **Alocação Otimizada (Grafos):** Um sistema que processe o grafo de recursos e ocorrências, recomendando qual recurso enviar para cada foco com base em tempo estimado e custo.
 * **Recomendação de Modal e Base:** Sugestões automáticas de qual base está mais apta a responder e qual tipo de veículo (caminhão ou aeronave) é ideal para a severidade detectada.
 * **Ranking de Prioridade Objetiva:** Critérios claros e automatizados para triagem de ocorrências, focando na redução da área queimada e proteção de ativos valiosos.
 
 #### **Proposta de Valor: Como a Solução Transforma sua Realidade**
 O algoritmo de grafos e a inteligência de alocação funcionam como o "copiloto" tático de William:
-1.  **Redução da Fadiga Decisória:** O sistema apresenta a melhor opção de rota e recurso, permitindo que William foque na coordenação e comunicação com a equipe.
+1.  **Redução da Fadiga Decisória:** O sistema apresenta a melhor opção de alocação de recursos, permitindo que William foque na coordenação e comunicação com a equipe.
 2.  **Assertividade no Despacho:** Ao cruzar dados de severidade com a malha de recursos, o sistema garante que o suporte enviado seja proporcional à necessidade real do foco.
 3.  **Inteligência Geográfica:** Através do processamento de pesos e arestas no grafo, a solução evita que William envie equipes para caminhos obstruídos ou ineficientes.
 4.  **Padronização Operacional:** Garante que, independente do nível de estresse, a resposta tática siga os protocolos de segurança e eficiência da Suzano.
@@ -84,7 +84,7 @@ O algoritmo de grafos e a inteligência de alocação funcionam como o "copiloto
 
 *Figura 3: Suzana Carvalho, brigadista florestal, representando a linha de frente impactada pela solução.*
 
-Suzana Carvalho representa o braço operacional e a linha de frente do combate aos incêndios florestais. Como **Brigadista de Campo**, sua rotina envolve exposição direta a condições extremas e a necessidade de mobilidade rápida em terrenos complexos. Suzana é classificada como uma **"Persona de Impacto"**: embora ela não manipule os parâmetros do algoritmo, ela é a principal beneficiária da precisão das decisões tomadas na central. Para Suzana, a eficiência do sistema não é medida em códigos, mas na garantia de que ela terá uma rota de fuga segura e o suporte necessário para enfrentar as chamas.
+Suzana Carvalho representa o braço operacional e a linha de frente do combate aos incêndios florestais. Como **Brigadista de Campo**, sua rotina envolve exposição direta a condições extremas e a necessidade de mobilidade rápida em terrenos complexos. Suzana é classificada como uma **"Persona de Impacto"**: embora ela não manipule os parâmetros do algoritmo, ela é a principal beneficiária da precisão das decisões tomadas na central. Para Suzana, a eficiência do sistema não é medida em códigos, mas na garantia de que ela terá o suporte adequado e proporcional à gravidade do foco para enfrentar as chamas.
 
 #### **Perfil e Comportamento Operacional**
 Suzana possui um perfil técnico voltado à execução e sobrevivência. Ela opera sob ordens diretas da central e sua confiança no comando é o que permite que ela avance em áreas críticas. Ela busca, acima de tudo, **previsibilidade**: saber que o caminhão vai passar pela estrada indicada e que o avião-pipa chegará no momento em que o fogo atingir o pico de severidade.
@@ -97,16 +97,16 @@ As dores de Suzana são riscos físicos reais gerados por falhas de planejamento
 
 #### **Necessidades e Objetivos de Campo**
 Para que Suzana execute seu trabalho com segurança e eficiência, ela depende de:
-* **Segurança na Navegação (Ref. US03):** Rotas validadas pelo algoritmo que garantam o acesso rápido e uma via de escape desobstruída caso o comportamento do fogo mude.
+* **Tempo de Resposta Otimizado (Ref. US03):** Alocação baseada em tempo estimado de chegada, garantindo que os recursos mais rápidos sejam priorizados.
 * **Suporte Dimensionado (Ref. US04):** Garantia de que o poder de combate enviado (terra/ar) seja proporcional à severidade do incêndio desde o primeiro momento.
 * **Confiabilidade na Instrução:** Informações claras e baseadas em dados reais que mantenham a integridade da equipe durante todo o combate.
 
 #### **Proposta de Valor: Como a Solução Transforma sua Realidade**
 A solução funciona como um escudo tecnológico invisível para a linha de frente:
-1.  **Navegação de Precisão:** O algoritmo de grafos evita o envio de equipes para caminhos obstruídos, garantindo que o caminhão-pipa chegue ao destino sem incidentes mecânicos ou logísticos.
+1.  **Alocação Inteligente:** O algoritmo de otimização recomenda os recursos mais adequados para cada ocorrência, considerando tempo de chegada e gravidade do foco.
 2.  **Proteção Preventiva:** Ao automatizar a recomendação de aeronaves para focos críticos, o sistema garante que Suzana nunca enfrente um incêndio de alta severidade desamparada.
-3.  **Preservação da Equipe:** Menos tempo perdido em rotas erradas significa menos exaustão física e maior foco na tática de combate, elevando o padrão de segurança operacional.
-4.  **Feedback de Campo:** O sucesso das rotas calculadas é validado por ela, criando um ciclo onde a experiência humana de campo ajuda a ajustar os "pesos" do algoritmo para futuras operações.
+3.  **Dimensionamento Adequado:** O suporte enviado é proporcional à gravidade do foco, evitando que a equipe chegue sem recursos suficientes.
+4.  **Feedback de Campo:** O sucesso das alocações recomendadas é validado por ela, criando um ciclo onde a experiência humana de campo ajuda a ajustar os parâmetros do modelo para futuras operações.
 
 
 
@@ -133,26 +133,27 @@ Abaixo, apresentamos as User Stories divididas por nossas personas estratégicas
 
 #### **Persona: William Santos**
 **Papel:** Gestor de Monitoramento  
-**Objetivo:** Agilidade tática, otimização de rotas e segurança operacional.
+**Objetivo:** Agilidade tática, otimização de alocação e eficiência operacional.
 
 | ID | Descrição da História (User Story) | Critérios de Aceite | Indicador de Sucesso (KPI) |
 | :--- | :--- | :--- | :--- |
-| **US03** | **Como** gestor, **quero** que o algoritmo calcule a rota mais rápida no grafo, **para** fornecer um caminho preciso e seguro à equipe de campo. | • Processar pesos das vias (distância/qualidade).<br>• Contornar nós (vias) marcados como obstruídos. | **TMR:** Redução no Tempo Médio de Resposta ao foco de incêndio. |
-| **US04** | **Como** gestor, **quero** recomendações de modais (avião/caminhão) baseadas na severidade, **para** garantir suporte adequado à brigada. | • Cruzar severidade do foco vs. raio de alcance.<br>• Indicar qual recurso deve ser priorizado. | **Assertividade:** Reduzir a necessidade de reforços extras após o início do combate. |
-| **US05** | **Como** gestor, **quero** que o algoritmo classifique a ordem de atendimento em múltiplos focos, **para** proteger áreas críticas primeiro. | • Ranking por variáveis de vento, clima e bioma.<br>• Priorizar áreas de preservação ambiental. | **Área Preservada:** Menor perda de hectares em incidentes simultâneos. |
-| **US06** | **Como** gestor, **quero** recomendações de alocação baseadas na demanda total, **para** não desfalcar regiões sensíveis. | • Analisar inventário de frota em tempo real.<br>• Validar distribuição geográfica dos recursos. | **Disponibilidade:** Manter reservas estratégicas para novas emergências. |
+| **US03** | **Como** gestor de monitoramento, **quero** visualizar a lista de ocorrências não atendidas ordenadas por prioridade, **para** identificar rapidamente quais focos precisam de atenção imediata. | • Exibir lista com: ID, localização (estado/fazenda), nível de severidade e tempo de atividade.<br>• Ordenar por nível de severidade (maior primeiro).<br>• Destacar visualmente ocorrências críticas (nível 4 e 5). | **TMR:** Redução no Tempo Médio de Resposta ao foco de incêndio. |
+| **US04** | **Como** gestor de monitoramento, **quero** ver os recursos sugeridos pelo sistema para cada ocorrência, **para** agilizar o despacho com a combinação adequada de equipamentos. | • Exibir sugestão no formato: "Nx Tipo" (ex: "1x Aeronave, 2x Caminhões, 1x 4x4").<br>• Mostrar bases sugeridas para cada recurso.<br>• Permitir aceitar ou ajustar a sugestão antes de confirmar. | **Assertividade:** Reduzir necessidade de reforços extras após início do combate. |
+| **US05** | **Como** gestor de monitoramento, **quero** visualizar o nível de severidade de cada ocorrência em uma escala visual de 1 a 5, **para** priorizar o atendimento das mais críticas. | • Exibir nível de severidade com indicador visual (cores: verde → amarelo → laranja → vermelho → vermelho escuro).<br>• Calcular severidade com base em variáveis ambientais (vento, umidade, temperatura, bioma).<br>• Atualizar automaticamente quando condições mudarem. | **Área Preservada:** Menor perda de hectares em incidentes simultâneos. |
+| **US06** | **Como** gestor de monitoramento, **quero** visualizar no mapa os focos ativos e os recursos disponíveis, **para** ter uma visão geográfica da situação operacional. | • Exibir focos no mapa com ícones coloridos por nível de severidade.<br>• Mostrar bases com recursos disponíveis (aviões, helicópteros, caminhões, 4x4).<br>• Permitir filtrar por camadas: focos, recursos disponíveis, recursos em uso. | **Disponibilidade:** Garantir visibilidade do inventário para decisões rápidas. |
+| **US07** | **Como** gestor de monitoramento, **quero** acompanhar o status das ocorrências em um quadro Kanban, **para** ter visão clara do fluxo de atendimento. | • Organizar ocorrências em colunas: Pendentes, Em andamento, Finalizadas.<br>• Exibir cards com: nível, ID, localização e recursos sugeridos.<br>• Permitir alternar entre visualização em quadro e lista. | **Fluxo Operacional:** Acompanhar progressão das ocorrências em tempo real. |
 
 ---
 
 #### **Persona de Impacto: Suzana Carvalho**
-Embora Suzana seja a usuária final da informação, ela é classificada como uma **Persona de Impacto**. Devido ao escopo do projeto estar concentrado na inteligência de *back-end* (processamento de grafos e lógica de decisão), ela não interage diretamente com a interface do software. 
 
-No entanto, o valor do projeto é materializado através da segurança e eficácia do seu trabalho:
+Embora Suzana seja a usuária final da informação, ela é classificada como uma **Persona de Impacto**. Devido ao escopo do projeto estar concentrado na inteligência de *back-end* (otimização de alocação e lógica de decisão), ela não interage diretamente com a interface do software.
 
-* **Segurança na Navegação (Ref. US03):** O algoritmo de grafos evita que Suzana e sua equipe entrem em vias sem saída ou estradas onde o caminhão-pipa não conseguiria manobrar, reduzindo o risco de ficarem encurralados pelo fogo.
-* **Eficiência no Combate (Ref. US04):** Ao garantir que o suporte (aéreo ou terrestre) seja enviado simultaneamente à sua partida, o sistema evita que Suzana chegue a um foco de alta intensidade e tenha que recuar por falta de recursos, protegendo sua integridade física.
-* **Confiança no Comando:** A precisão das recomendações geradas pelo sistema aumenta a confiança da equipe de campo nas instruções recebidas via rádio pela central de monitoramento.
+No entanto, o valor do projeto é materializado através da eficácia do seu trabalho:
 
-> O sucesso das rotas e alocações calculadas pelo algoritmo é validado pelo feedback de campo da Suzana, criando um ciclo de melhoria contínua nos pesos das arestas (vias) do nosso grafo florestal.
+* **Dimensionamento Adequado (Ref. US04):** O sistema sugere a combinação correta de recursos (aeronaves, caminhões, 4x4) para cada ocorrência, evitando que a equipe chegue a um incêndio de alta intensidade sem equipamento suficiente.
+* **Priorização Objetiva (Ref. US03 e US05):** A lista de ocorrências ordenada por severidade e o indicador visual de risco garantem que focos críticos recebam atenção primeiro, direcionando as brigadas para onde são mais necessárias.
+* **Confiança no Comando:** A padronização das sugestões de alocação aumenta a confiabilidade das instruções recebidas via rádio pela central de monitoramento.
 
+> O sucesso das alocações recomendadas pode ser validado pelo feedback de campo, criando um ciclo de melhoria contínua nos parâmetros do modelo.
 ---
