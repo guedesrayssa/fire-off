@@ -133,12 +133,12 @@ Tendo as personas mais claras, foram criadas listas de atividades que um usuári
 
 | ID | Persona | Descrição da História (User Story) | Critérios de Aceite | Indicador de Sucesso (KPI) |
 | :--- | :--- | :--- | :--- | :--- |
-| **US01** | Gestor executivo | **Como** gestor executivo, **quero** visualizar a alocação de todos os recursos em tempo real, **para** avaliar a eficiência do uso da frota e ativos. | • Listar recursos vinculados a IDs de ocorrência.<br>• Identificar status (em combate/em base).<br>• Exibir percentual de uso da frota total. | **Taxa de Ociosidade:** Reduzir o tempo de recursos de alto custo parados sem justificativa. |
-| **US02** | Gestor executivo | **Como** gestor executivo, **quero** consultar dados históricos e decisões do algoritmo, **para** justificar investimentos e auditar resultados estratégicos. | • Gerar logs de recomendações do algoritmo.<br>• Exportar relatórios por período (mensal/anual).<br>• Comparar sugestão do sistema vs. decisão real. | **ROI de Prevenção:** Comprovar a redução de custos operacionais via inteligência de dados. |
-| **US03** | Gestor de monitoramento | **Como** gestor, **quero** que o algoritmo calcule a rota mais rápida no grafo, **para** fornecer um caminho preciso e seguro à equipe de campo. | • Processar pesos das vias (distância/qualidade).<br>• Contornar nós (vias) marcados como obstruídos. | **TMR:** Redução no Tempo Médio de Resposta ao foco de incêndio. |
-| **US04** | Gestor de monitoramento | **Como** gestor, **quero** recomendações de modais (avião/caminhão) baseadas na severidade, **para** garantir suporte adequado à brigada. | • Cruzar severidade do foco vs. raio de alcance.<br>• Indicar qual recurso deve ser priorizado. | **Assertividade:** Reduzir a necessidade de reforços extras após o início do combate. |
-| **US05** | Gestor de monitoramento | **Como** gestor, **quero** que o algoritmo classifique a ordem de atendimento em múltiplos focos, **para** proteger áreas críticas primeiro. | • Ranking por variáveis de vento, clima e bioma.<br>• Priorizar áreas de preservação ambiental. | **Área Preservada:** Menor perda de hectares em incidentes simultâneos. |
-| **US06** | Gestor de monitoramento | **Como** gestor, **quero** recomendações de alocação baseadas na demanda total, **para** não desfalcar regiões sensíveis. | • Analisar inventário de frota em tempo real.<br>• Validar distribuição geográfica dos recursos. | **Disponibilidade:** Manter reservas estratégicas para novas emergências. |
+| **US01** | Gestor executivo | Como gestor executivo, quero visualizar a alocação de todos os recursos em tempo real, para avaliar a eficiência do uso da frota e ativos. | • Listar recursos vinculados a IDs de ocorrência.<br>• Identificar status (em combate/em base).<br>• Exibir percentual de uso da frota total. | **Taxa de Ociosidade:** Reduzir o tempo de recursos de alto custo parados sem justificativa. |
+| **US02** | Gestor executivo | Como gestor executivo, quero consultar dados históricos e decisões do algoritmo, para justificar investimentos e auditar resultados estratégicos. | • Gerar logs de recomendações do algoritmo.<br>• Exportar relatórios por período (mensal/anual).<br>• Comparar sugestão do sistema vs. decisão real. | **ROI de Prevenção:** Comprovar a redução de custos operacionais via inteligência de dados. |
+| **US03** | Gestor de monitoramento | Como gestor de monitoramento, quero visualizar a lista de ocorrências não atendidas ordenadas por prioridade, para identificar rapidamente quais focos precisam de atenção imediata. | • Processar pesos das vias (distância/qualidade).<br>• Contornar nós (vias) marcados como obstruídos. | **TMR:** Redução no Tempo Médio de Resposta ao foco de incêndio. |
+| **US04** | Gestor de monitoramento | Como gestor de monitoramento, quero ver os recursos sugeridos pelo sistema para cada ocorrência, para agilizar o despacho com a combinação adequada de equipamentos. | • Cruzar severidade do foco vs. raio de alcance.<br>• Indicar qual recurso deve ser priorizado. | **Assertividade:** Reduzir a necessidade de reforços extras após o início do combate. |
+| **US05** | Gestor de monitoramento | Como gestor de monitoramento, quero visualizar o nível de severidade de cada ocorrência em uma escala visual de 1 a 5, para priorizar o atendimento das mais críticas. | • Ranking por variáveis de vento, clima e bioma.<br>• Priorizar áreas de preservação ambiental. | **Área Preservada:** Menor perda de hectares em incidentes simultâneos. |
+| **US06** | Gestor de monitoramento | Como gestor de monitoramento, quero visualizar no mapa os focos ativos e os recursos disponíveis, para ter uma visão geográfica da situação operacional. | • Analisar inventário de frota em tempo real.<br>• Validar distribuição geográfica dos recursos. | **Disponibilidade:** Manter reservas estratégicas para novas emergências. |
 
 Após a definição das User Stories, iniciou-se o processo de concepção e desenvolvimento da interface do aplicativo. Essa etapa envolveu a criação dos wireframe correspondentes às principais features, permitindo visualizar a estrutura e o fluxo das telas. Em seguida, foi elaborado um protótipo de alta fidelidade, que representou de forma detalhada a experiência final do usuário, servindo como base para validação. Por fim, foi feita a implementação do front-end em código, traduzindo o protótipo em interfaces funcionais e interativas, assegurando a coerência visual, a navegabilidade e a fidelidade às necessidades identificadas nas etapas anteriores do projeto.
 
@@ -150,9 +150,79 @@ Tendo em vista o problema abordado, foi construída a prova de conceito que repr
 
 Nesta etapa, o problema de alocação de recursos para combate a incêndios florestais foi formalizado como um problema de otimização em grafos. A modelagem foi estruturada em duas camadas complementares: (i) um modelo paramétrico para cálculo do fator de risco das ocorrências e (ii) um modelo de otimização em rede bipartida para definição da alocação ótima dos recursos disponíveis. A escolha dessa abordagem se deve à necessidade de transformar um processo decisório originalmente subjetivo em um procedimento sistemático, reprodutível e orientado por dados. A representação em grafo permite capturar explicitamente as relações entre recursos e ocorrências, enquanto a função de custo incorpora simultaneamente critérios de tempo de resposta e criticidade do evento.
 
-### Modelo paramétrico
+### Definição formal e modelo paramétrico
+
+O problema consiste na alocação ótima de recursos operacionais disponíveis em bases geolocalizadas para ocorrências, considerando simultaneamente o tempo de deslocamento e o nível de risco associado a cada ocorrência. Nesta formulação, os recursos são agregados por base de origem (posição geográfica) e tipo de recurso (brigada, caminhão, aeronave, etc). Cada nó do modelo representa um conjunto homogêneo de recursos do mesmo tipo e mesma localização. 
+
+O objetivo é determinar quantos recursos de cada tipo devem ser enviados de cada rastreador para cada ocorrência, minimizando um custo composto por tempo de deslocamento (penalizando demora) e prioridade de risco (recompensando alocações para incêndios de maior risco). A formulação resultante caracteriza um Problema de Fluxo de Custo Mínimo (Minimum Cost Flow). Esse tipo de problema possui estrutura especial que permite sua resolução eficiente através de algoritmos clássicos da teoria de redes.
+
+Dessa forma, foram utilizados dois modelos na construção final: um calcula o nível de risco de cada ocorrência a partir das informações ambientais do local em que o incêncio ocorre e alimenta o próximo, que faz o cálculo final do custo unitário de alocação.
+
+**Conjuntos e parâmetros**
+
+Os conjuntos que compõem o modelo são:
+
+- Conjunto de bases (posições geográficas onde os recursos estão baseados).
+- Conjunto de tipos de recurso (brigadas, caminhões, aeronaves, etc).
+- Conjunto de ocorrências de incêndio.
+
+As variáveis de entrada ou parâmetros utilizados são:
+
+- $S_{i,t}$ - Quantidade disponível do recurso tipo $t$ no rastreador $i$
+- $dem_{j,t}$ - Demanda mínima do recurso tipo $t$ na ocorrência $j$
+- $T_{i,j,t}$ - Tempo estimado de deslocamento (horas) do recurso tipo $t$ do rastreador $i$ até a ocorrência $j$
+- $R_j$ - Nível de risco da ocorrência $j$ (escala 0 a 5), calculado através do modelo paramétrico de risco descrito na seção anterior, combinando variáveis ambientais através de uma média ponderada.
+
+**Variável de decisão**
+
+A variável de decisão do modelo é a quantidade (número) do recurso tipo $t$ enviada do rastreador $i$ para a ocorrência $j$:
+
+$$x_{i,j,t} \geq 0$$
+
+**Função objetivo**
+
+função objetivo global minimiza o custo total de todas as alocações:
+
+$$\min Z = \sum_{i \in I} \sum_{j \in J} \sum_{t \in T} c_{i,j,t} \cdot x_{i,j,t}$$
+
+É necessário definir também o custo unitário de alocação como:
+
+$$c_{i,j,t} = \alpha \cdot \hat{T}_{i,j,t} + \beta \cdot (1 - \hat{R}_j)$$
+
+Sendo:
+
+- $\alpha \cdot \hat{T}_{i,j,t}$ : penalidade por tempo de deslocamento. Quanto maior o tempo normalizado, maior o custo. O peso $\alpha$ ajusta a importância relativa do tempo.
+- $\beta \cdot (1 - \hat{R}_j)$ : penalidade por risco baixo. Como $\hat{R}_j$ varia de 0 a 1, o termo $(1 - \hat{R}_j)$ varia de 1 a 0. Ocorrências de alto risco (próximas a 1) recebem custo baixo, incentivando alocação prioritária.
+- Os parâmetros $\alpha$ e $\beta$ são pesos de política operacional que ajustam a prioridade relativa entre tempo e risco.
+
+**Restrições**
+
+O modelo deve respeitar as seguintes restrições operacionais:
+
+- Capacidade das bases: a quantidade total de recursos tipo $t$ enviados da base $i$ para todas as ocorrências não pode exceder a quantidade disponível $S_{i,t}$. Nenhuma base pode enviar mais recursos do que possui.
+- Atendimento mínimo da demanda: para cada ocorrência $j$ e cada tipo de recurso $t$, a quantidade total recebida de todas as bases deve ser no mínimo igual à demanda mínima estabelecida. Toda ocorrência deve ser atendida adequadamente com os recursos necessários. Recursos excedentes podem permanecer ociosos ou serem direcionados a outras prioridades.
+- Não negatividade: as variáveis de decisão não podem ser negativas. Uma quantidade negativa de recursos enviados não faz sentido do ponto de vista operacional.
+
 
 ### Representação do problema em grafo
+
+Seja G = (V, E) um grafo com nós V e arestas E, no qual os vértices representam as bases e ocorrências de incêndio e as arestas representam as rotas em potencial para alocação de recursos entre as bases e os focos de fogo. Foi constuído um grafo bipartido, ou seja, um grafo no qual seus vértices podem ser divididos em 2 classes e suas arestas têm extremidades nas duas classes diferentes. Nesse caso, denota-se:
+
+- Lado esquerdo: nós agregados representando pares (rastreador, tipo). Por exemplo, "Brigadas do Rastreador A", "Caminhões do Rastreador B", etc.
+- Lado direito: nós representando ocorrências de incêndio.
+- Arestas: cada aresta conecta um par (rastreador, tipo) a uma ocorrência possível, com peso representando o custo unitário c_{i,j,t}.
+
+Visto que o objetivo da modelagem é minimizar o custo unitário de alocação, o grafo é direcionado e com pesos, e aplicações de solução utilizando o grafo construído buscam diminuir o peso de cada aresta e encontrar a melhor alocação dos recursos dos vértices do lado esquerdo para os vértices do lado direito.
+
+<div align="center">
+
+<p>Figura X - Representação do problema em grafo </p>
+
+<img src="../artefatos/visao_geral.png" width="80%">
+
+<p>Fonte: material produzido pelos autores (2026).</p>
+
+</div>
 
 ### Algoritmos aplicados
 Para resolver o problema de alocação de recursos via Fluxo de Custo Mínimo (MCNF) em grafo bipartido, foram selecionados dois algoritmos clássicos, sendo eles, Successive Shortest Path (SSP) e Network Simplex. Ambos buscam eficiência mas se diferem em abordagem e escalabilidade para o contexto de alocação de recursos, onde há focos simultâneos e recursos heterogêneos.
@@ -183,11 +253,27 @@ Entre as principais funcionalidades implementadas, destacam-se: (i) registro e a
 
 Inicialmente, foi desenvolvido um protótipo de baixa fidelidade da interface do usuário. Conforme o Nielsen Norman Group, um protótipo de baixa fidelidade ou wireframe é uma possível interface que pode ser testada com usuários antes do desenvolvimento e implementação da solução final. Utilizar e testar wireframes permite identificar erros e problemas na experiência do usuário com rapidez e pouco custo, vantagens impossíveis no desenvolvimento da versão final do front-end.
 
-[foto do wireframe]
+<div align="center">
+
+<p>Figura X - Wireframe</p>
+
+<img src="../assets/wireframe.jpeg" width="80%">
+
+<p>Fonte: material produzido pelos autores (2026).</p>
+
+</div>
 
 Depois, desenvolveu-se um protótipo de alta fidelidade, mais próximo da implementação final e com fluxos testáveis. O objetivo principal era entender o comportamento do sistema e de users em cenários realistas, a fim de descobrir possíveis dificuldades ao utilizar a solução. 
 
-[foto do protótipo de alta]
+<div align="center">
+
+<p>Figura X - Wireframe</p>
+
+<img src="../assets/prototipo-alta.jpeg" width="80%">
+
+<p>Fonte: material produzido pelos autores (2026).</p>
+
+</div>
 
 Após a validação com stakeholders, o desenvolvimento da interface foi feito com as ferramentas React e Next.js. React é um framework altamente utilizado para a construção de interfaces por facilitar a criação de componentes reutilizáveis e dinâmicos, enquanto o Next.js é um framework do React conhecido por facilitar o desenvolvimento de aplicações web com renderização server-side, roteamento de APIs e melhor performance em ambientes para escalabilidade.
 
