@@ -30,107 +30,97 @@ Nessa seção, buscou-se descrever quais foram os materiais utilizados ao longo 
 
 ## 2.1 Identificação do problema
 
-O problema identificado foi a má utilização e alocação dos recursos para resposta a emergências florestais causado pela escolha manual e subjetiva dos operadores do Centro de Operações em Incêndios (COI) sobre a origem dos recursos assim que uma ocorrência de incêndio é identificada. É importante considerar a operação e o fluxo de decisões que a COI toma no dia a dia em situações de emergência:
+O problema identificado se refere à má alocação de recursos para resposta a emergências florestais, decorrente da escolha manual e subjetiva feita pelos operadores do Centro de Operações em Incêndios (COI) quanto à origem dos recursos assim que uma ocorrência de incêndio é identificada. É importante considerar o fluxo operacional e as decisões cotidianas tomadas pela COI em situações de emergência:
 
-Um possível incêndio é identificado pelo COI pelos meios de denúncia (como mensagens do Whatsapp ou ligações) ou sensores próprios.
-O COI aciona um dos rastreadores (bases operacionais onde brigadistas estão de prontidão e recursos como veículos e ferramentas estão guardados).
-O rastreador envia seu primeiro recurso, um veículo 4x4 com um líder florestal e uma equipe de identificação.
-O líder florestal, após o primeiro contato com o incidente, decide quantos recursos a mais aquela ocorrência demanda e aciona o COI.
-Ao receber a informação da quantidade de recursos necessários, o COI decide de quais rastreadores esses recursos sairão e os aciona.
+- Um possível incêndio é identificado pelo COI pelos meios de denúncia (como mensagens do Whatsapp ou ligações) ou sensores próprios.
+- O COI aciona um dos rastreadores (bases operacionais onde brigadistas estão de prontidão e recursos como veículos e ferramentas estão guardados).
+- O rastreador envia seu primeiro recurso, um veículo 4x4 com um líder florestal e uma equipe de identificação.
+- O líder florestal, após o primeiro contato com o incidente, avalia a demanda adicional de recursos e aciona o COI.
+- Ao receber a informação da quantidade de recursos necessários, o COI decide de quais rastreadores esses recursos sairão e os aciona.
 
 Dessa forma, os principais aspectos da operação atual que geram atrasos e possíveis erros são a escolha subjetiva do número de recursos por parte do líder florestal e a decisão de alocação desses bens sem padronização ou baseada em dados anteriores. Essas etapas abrem espaço para possíveis erros de cálculo e erros humanos, os quais podem ter prejuízo altamente significativo no cenário de emergências e incêndios florestais.
 
-## 2.1.1 Domínio do negócio [Modelagem do domínio]
+## 2.1.1 Domínio do negócio
 
-Para entendimento do contexto total do problema e melhor representação das entidades participantes, foi escolhido o método de modelagem do domínio por meio de classes. O domínio do negócio, e consequentemente do problema, é o próprio contexto em que os impasses acontecem, quem são as pessoas ou organizações envolvidas, suas relações e restrições. As classes são uma forma de abstração na qual se entende uma entidade a partir de suas características e comportamentos, agora chamados de atributos e métodos respectivamente.
+Para entendimento do contexto total do problema e melhor representação das entidades participantes, foi escolhido o método de modelagem do domínio por meio de classes. O domínio do negócio, e consequentemente do problema, abrange o contexto dos impasses operacionais, os participantes (pessoas ou organizações), suas relações e restrições. As classes são uma forma de abstração na qual se entende uma entidade a partir de suas características e comportamentos, agora chamados de atributos e métodos respectivamente.
 
 Para o problema identificado, foram criadas 10 classes dentro do domínio com o objetivo de representar de forma fidedigna a realidade: 
 
-- Unidade florestal, Núcleo, Fazenda e Unidade produtiva: classes que representam as diferentes abrangências e classificações de territórios nas quais as áreas florestais estão inseridas.
-- Ocorrência e foco: classes que representam as características de um ou mais incêndios, sendo uma ocorrência a representação de um ou mais focos de incêndio que acontecem em uma fazenda em determinado tempo.
-- Rastreador e recurso: classes que representam os veículos e ferramentas à disposição das equipes de resposta a incidentes e os locais onde esses recursos estão armazenados.
-- Report: classe que representa os avisos recebidos pelo COI via denúncias ou sensores próprios e que têm peso na identificação e na classificação de risco de ocorrências.
-- Informações ambientais: classe que representa os aspectos físicos de uma unidade produtiva e que têm peso na classificação de risco de ocorrências, como altitude, bioma e histórico de incêndios.
+- ForestUnit (Unidade Florestal), Nucleus (Núcleo), Farm (Fazenda) e ProductiveUnit (Unidade Produtiva): classes que representam as diferentes abrangências e classificações de territórios nas quais as áreas florestais estão inseridas.
+- Incident (Ocorrência): classe que representa as características ciclo de vida de um incidente de incêndio em uma fazenda.
+- BaseStation (Estação Base) e Resource (Recurso): classes que representam os locais onde esses recursos estão armazenados e os veículos e ferramentas à disposição das equipes de resposta a incidentes respectivamente.
+- FireReport (Reporte de Incêndio): classe que representa os avisos recebidos pelo COI via denúncias ou sensores próprios e que têm peso na identificação e na classificação de risco de ocorrências.
+- EnvironmentalInfo (Informações Ambientais): classe que representa os aspectos físicos de uma unidade produtiva e que têm peso na classificação de risco de ocorrências, como altitude, bioma e histórico de incêndios.
 
 Essas classes foram descritas mais detalhadamente abaixo, com maior explanação sobre seus atributos e métodos:
 
-### Unidade florestal
+### ForestUnit (Unidade Florestal)
 
-A classe Unidade Florestal representa a maior divisão territorial considerada no domínio do problema. Seu principal objetivo é agrupar regiões operacionais amplas sob uma mesma estrutura administrativa, permitindo a organização hierárquica das áreas monitoradas.
+A classe ForestUnit representa a maior divisão territorial considerada no domínio do problema. Seu principal objetivo é agrupar regiões operacionais amplas sob uma mesma estrutura administrativa, permitindo a organização hierárquica das áreas monitoradas.
 
 Entre seus principais atributos estão o identificador da unidade, a região geográfica e a lista de núcleos associados. Como comportamento esperado, a classe permite o gerenciamento dos núcleos pertencentes à unidade, facilitando consultas agregadas e análises em nível macro.
 
-### Núcleo
+### Nucleus (Núcleo)
 
-A classe Núcleo representa uma subdivisão operacional da unidade florestal, responsável por agrupar fazendas de uma mesma região logística.
+A classe Nucleus representa uma subdivisão operacional da unidade florestal, responsável por agrupar fazendas de uma mesma região logística.
 
 Seus atributos incluem identificação do núcleo, referência à unidade florestal pai e coleção de fazendas vinculadas. Como principais métodos esperados, destacam-se operações de inclusão, remoção e consulta de fazendas, permitindo a organização intermediária do território.
 
 Essa camada é importante para refletir a estrutura real de gestão das áreas florestais.
 
-### Fazenda
+### Farm (Fazenda)
 
-A classe Fazenda modela propriedades rurais que compõem a malha monitorada. Cada fazenda possui identificação única (como CNPJ ou código interno), localização geográfica e vínculo com um núcleo.
+A classe Farm modela propriedades rurais que compõem a malha monitorada. Cada fazenda possui identificação única (como CNPJ ou código interno), localização geográfica e vínculo com um núcleo.
 
 Seu papel no domínio é servir como contêiner das unidades produtivas e como referência espacial para a ocorrência de incêndios. Entre os comportamentos esperados estão a gestão das unidades produtivas associadas e a disponibilização de informações cadastrais da propriedade.
 
-### Unidade produtiva
+### ProductiveUnit (Unidade Produtiva)
 
-A classe Unidade Produtiva representa a menor divisão territorial operacional relevante para o modelo. É nela que efetivamente ocorrem os focos de incêndio e onde se concentram as variáveis ambientais utilizadas no cálculo de risco.
+A classe ProductiveUnit representa a menor divisão territorial operacional relevante para o modelo. É nela que efetivamente ocorrem os focos de incêndio e onde se concentram as variáveis ambientais utilizadas no cálculo de risco.
 
 Seus atributos incluem identificação da área, geometria ou coordenadas, vínculo com a fazenda e conjunto de informações ambientais associadas. Entre os métodos esperados estão operações de consulta espacial e acesso ao histórico ambiental.
 
 Essa classe é fundamental para granularidade da análise de risco.
 
-### Ocorrência
+### Incident (Ocorrência)
 
-A classe Ocorrência representa o evento de incêndio em nível gerencial, funcionando como agregadora de múltiplos focos e reports relacionados.
+A classe Incident representa o evento de incêndio em nível gerencial, funcionando como agregadora de eports relacionados.
 
 Entre seus principais atributos estão identificador, status da ocorrência, nível de severidade, quantidade de reports associados e referência à fazenda onde ocorre. Seus comportamentos incluem abertura, atualização e encerramento da ocorrência, além do cálculo de métricas auxiliares como contagem de reports.
 
 No modelo matemático, a ocorrência é a entidade que recebe a pontuação de risco.
 
-### Foco
+### BaseStation (Estação Base)
 
-A classe Foco representa pontos específicos onde há presença ativa de fogo dentro de uma unidade produtiva. Uma ocorrência pode conter múltiplos focos simultâneos.
-
-Seus atributos incluem coordenadas geográficas, tipo de incêndio, timestamps de detecção e status de combate. Como comportamento esperado, destaca-se o cálculo de distância até recursos ou bases operacionais, informação relevante para a etapa de otimização.
-
-O foco fornece a granularidade espacial necessária para decisões táticas.
-
-### Rastreador
-
-A classe Rastreador representa as bases operacionais onde os recursos ficam posicionados em estado de prontidão.
+A classe BaseStation representa as bases operacionais onde os recursos ficam posicionados em estado de prontidão.
 
 Entre seus atributos estão identificação da base, coordenadas fixas e lista de recursos disponíveis. Seus métodos incluem atualização de disponibilidade e consulta do inventário local.
 
 No contexto do problema, o rastreador funciona como origem logística dos recursos utilizados na resposta aos incêndios.
 
-### Recurso
+### Resource (Recurso)
 
-A classe Recurso modela os ativos físicos utilizados no combate aos incêndios, como brigadas, veículos terrestres e aeronaves.
+A classe Resource modela os ativos físicos utilizados no combate aos incêndios, como brigadas, veículos terrestres e aeronaves.
 
 Seus atributos principais incluem tipo do recurso, localização base, velocidade média, tempo de mobilização, capacidade operacional e status de disponibilidade. Entre os métodos esperados estão atualização de localização, alteração de disponibilidade e consulta de capacidade.
 
 Essa classe é central para a modelagem do grafo de alocação.
 
-### Report
+### FireReport (Reporte de Incêndio)
 
-A classe Report representa os registros de alerta recebidos pelo COI por diferentes canais, como sensores, chamadas telefônicas ou mensagens.
+A classe FireReport representa os registros de alerta recebidos pelo COI por diferentes canais, como sensores, chamadas telefônicas ou mensagens.
 
 Seus atributos incluem identificador, fonte do reporte, timestamp e ocorrência associada. Seu papel é alimentar o processo de detecção e priorização de incidentes, permitindo que múltiplos reports aumentem a confiabilidade da ocorrência.
 
-### Informações ambientais
+### EnvironmentalInfo (Informações Ambientais)
 
-A classe Informações Ambientais armazena variáveis físicas e históricas que influenciam o risco de incêndio em uma unidade produtiva.
+A classe EnvironmentalInfo armazena variáveis físicas e históricas que influenciam o risco de incêndio em uma unidade produtiva.
 
-Entre os atributos estão temperatura, umidade, velocidade e direção do vento, altitude, bioma, histórico de incêndios e histórico de chuvas. Seus métodos incluem atualização periódica dos dados e disponibilização das variáveis para o cálculo do fator de risco.
-
-Essa classe é a principal fonte de dados para o modelo paramétrico de risco.
+Entre os atributos estão temperatura, umidade, velocidade e direção do vento, altitude, bioma, histórico de incêndios e histórico de chuvas. Seus métodos incluem atualização periódica dos dados e disponibilização das variáveis para o cálculo do fator de risco. Essa classe é a principal fonte de dados para o modelo paramétrico de risco.
 
 Após a modelagem das classes com seus atributos e métodos principais esperados, foi feita a implementação das mesmas entidades em Java seguindo os princípios da Programação Orientada a Objetos (POO). Esse paradigma computacional compreende a abstração da realidade também se utilizando de classes com atributos e métodos, de maneira que funcionam como moldes para objetos concretos e facilitam a manutenção do código. Dessa forma, o domínio passou a ser representado também computacionalmente.
 
-## 2.1.2 Entendimento do usuário [Personas e user stories]
+## 2.1.2 Entendimento do usuário
 
 Durante o entendimento do contexto, fez-se necessário entender quais stakeholders seriam impactados pela solução proposta e quais seriam usuários diretos da prova de conceito. Baseado nisso, foi feita a distinção de persona, sendo a representação de um stakeholder que utilizaria direta e ativamente a solução de modo a facilitar o desenvolvimento centrado no usuário.
 
