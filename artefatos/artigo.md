@@ -219,7 +219,7 @@ Identifica a utilização de grafos e otimizações nos seguintes escopos: route
 
 &emsp;Essen et al. propõem uma crítica ao paradigma tradicional de gestão de incêndios, defendendo a transição de uma visão de "risco simples" para uma de "risco complexo" socioecológico. O trabalho é um artigo de revisão e análise teórica focado em políticas e práticas de governança. A hipótese central é que o foco excessivo em supressão técnica ignora a necessidade de coexistência com o fogo, o que acaba por aumentar o risco catastrófico a longo prazo. Os resultados identificam princípios para a gestão complexa, incluindo a pluralidade de conhecimento, equidade na distribuição de recursos e reequilíbrio entre prevenção e resposta. 
 
-&emsp;O diferencial é o questionamento do monopólio técnico dos especialistas, defendendo a legitimidade social como parte da eficácia do manejo. Como limitação, reconhece-se que abordagens de risco complexo são mais demoradas e exigem negociações intensas entre diversos atores. Este artigo oferece uma perspectiva crítica para o projeto, alertando que a definição dos pesos no seu modelo de risco deve considerar múltiplos sistemas de conhecimento para aumentar a eficácia real da resposta.
+&emsp;O diferencial é o questionamento do monopólio técnico dos especialistas, defendendo a legitimidade social como parte da eficácia do manejo. Como limitação, reconhece-se que abordagens de risco complexo são mais demoradas e exigem negociações intensas entre diversos atores. Este artigo oferece uma perspectiva crítica para o projeto, alertando que a definição dos pesos no modelo de risco deve considerar múltiplos sistemas de conhecimento para aumentar a eficácia real da resposta.
 
 ## 3.X Tabela Comparativa (Benchmark)
 
