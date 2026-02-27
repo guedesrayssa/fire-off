@@ -17,7 +17,14 @@
      - [Visualização do Operador de Monitoramento](#visualização-do-operador-de-monitoramento)
      - [Visualização do Gestor Executivo](#visualização-do-gestor-executivo)
    - [Tela de Ocorrências](#tela-de-ocorrências)
+    - [Tela de Recursos](#tela-de-recursos)
+    - [Tela de Mapa](#tela-de-mapa)
+
 4. [Fluxos de Usabilidade Interativos](#4-fluxos-de-usabilidade-interativos)
+    - [Fluxo 1: Gestão de Ocorrências](#fluxo-1-gestão-de-ocorrências)
+     
+    - [Fluxo 2: Visualização no Mapa](#fluxo-2-visualização-no-mapa)
+    - [Fluxo 3: Criação de Ocorrência](#fluxo-3-criação-de-ocorrência)
 
 ## 1. Wireframes
 
@@ -74,7 +81,7 @@ O guia de estilo define os padrões visuais e comportamentais que garantem consi
 
 ## 3. Protótipo de Alta Fidelidade
 
-Os protótipos de alta fidelidade apresentam a interface finalizada, incluindo cores, tipografia, elementos visuais e comportamentos interativos.
+&ensp;Os protótipos de alta fidelidade apresentam a interface finalizada, incluindo cores, tipografia, elementos visuais e comportamentos interativos.
 
 ### Tela de Login
 
@@ -86,9 +93,11 @@ Os protótipos de alta fidelidade apresentam a interface finalizada, incluindo c
 
 ### Tela Inicial
 
-A tela inicial foi dividida em duas visualizações diferentes, uma mais técnica destinada ao operador de monitoramento e outra mais simplificada para o gestor executivo, cada uma com seus respectivos elementos e funcionalidades adaptados às necessidades de cada perfil de usuário.
+&ensp;A tela inicial foi dividida em duas visualizações diferentes, uma mais técnica destinada ao operador de monitoramento e outra mais simplificada para o gestor executivo, cada uma com seus respectivos elementos e funcionalidades adaptados às necessidades de cada perfil de usuário.
 
 #### Visualização do Operador de Monitoramento
+
+A visualização do operador de monitoramento apresenta um dashboard detalhado com informações sobre as ocorrências, recursos e status operacional. O layout é projetado para facilitar a rápida identificação de incidentes críticos e a tomada de decisões informadas.
 
 <div align="center">
   <sub>Figura x: Tela Inicial - Operador de Monitoramento</sub><br>
@@ -98,6 +107,8 @@ A tela inicial foi dividida em duas visualizações diferentes, uma mais técnic
 
 #### Visualização do Gestor Executivo
 
+&ensp;A visualização do gestor executivo é mais simplificada, focada em fornecer uma visão geral da situação operacional, com indicadores-chave de desempenho (KPIs) e gráficos que destacam as ocorrências mais críticas e a alocação de recursos. Essa interface é projetada para facilitar a compreensão rápida da situação e apoiar a tomada de decisões estratégicas.
+
 <div align="center">
   <sub>Figura x: Tela Inicial - Gestor Executivo</sub><br>
   <img src="../assets/tela-inicial-executivo.png" alt="Tela Inicial - Gestor Executivo" style="max-width:100%; height:auto;">
@@ -106,7 +117,7 @@ A tela inicial foi dividida em duas visualizações diferentes, uma mais técnic
 
 ### Tela de Ocorrências
 
-A tela de ocorrências apresenta uma lista expandida (ou quadro, podendo ser trocado o modo de vizualização) detalhada dos incidentes registrados, com informações como localização, status, recursos alocados e tempo de resposta. A interface é projetada para facilitar a rápida identificação e priorização das ocorrências, utilizando cores para indicar a gravidade e o status de cada incidente.
+&ensp;A tela de ocorrências apresenta uma lista expandida (ou quadro, podendo ser trocado o modo de vizualização) detalhada dos incidentes registrados, com informações como localização, status, recursos alocados e tempo de resposta. A interface é projetada para facilitar a rápida identificação e priorização das ocorrências, utilizando cores para indicar a gravidade e o status de cada incidente.
 
 <div align="center">
   <sub>Figura x: Tela de Ocorrências</sub><br>
@@ -114,13 +125,36 @@ A tela de ocorrências apresenta uma lista expandida (ou quadro, podendo ser tro
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
+
+### Tela de Recursos
+
+&ensp;A tela de recursos apresenta um inventário detalhado dos ativos disponíveis para combate aos incêndios, incluindo aeronaves, caminhões, veículos 4x4 e outros equipamentos. Cada recurso é listado com informações sobre sua localização, status (disponível ou em uso) e tempo de atividade, permitindo ao operador tomar decisões informadas sobre alocação e despacho.
+
+<div align="center">
+  <sub>Figura x: Tela de Recursos</sub><br>
+  <img src="../assets/tela-recursos-pr.png" alt="Tela de Recursos" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+
+### Tela de Mapa
+
+&ensp;A tela de mapa oferece uma visualização geográfica interativa (com zoom maior do que na tela inicial) dos focos de incêndio, recursos disponíveis e bases operacionais. O mapa é projetado para fornecer uma visão clara e em tempo real da situação, permitindo ao operador identificar rapidamente áreas críticas e tomar decisões estratégicas sobre o posicionamento dos recursos.
+
+<div align="center">
+  <sub>Figura x: Tela de Mapa</sub><br>
+  <img src="../assets/tela-mapa-pr.png" alt="Tela de Mapa" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+
 ## 4. Fluxos de Usabilidade Interativos
 
 &ensp;Esta seção apresenta 3 fluxos de usabilidade que representam as principais User Stories mapeadas no documento de **Entendimento de UX**. Cada fluxo detalha a jornada do usuário desde o início da interação até a conclusão da tarefa, demonstrando como o sistema atende às necessidades operacionais e estratégicas da Suzano.
 
 ### 4.1 Fluxo 1: Gestão de Ocorrências
 
-Este fluxo representa o ciclo principal de trabalho do operador, desde a visualização das ocorrências até a aceitação da sugestão de alocação.
+&ensp;Este fluxo representa o ciclo principal de trabalho do operador, desde a visualização das ocorrências até a aceitação da sugestão de alocação.
 
 #### User Stories Relacionadas
 
@@ -131,7 +165,7 @@ Este fluxo representa o ciclo principal de trabalho do operador, desde a visuali
 #### 4.1.1 Tela Inicial - Visão do Operador
 
 <div align="center">
-  <img src="../assets/fluxo1_tela_inicial.png" alt="Tela Inicial Operador" width="80%">
+  <img src="../assets/tela-inicial-pr.png" alt="Tela Inicial Operador" width="80%">
   <p><em>Figura 4: Tela inicial do operador com dashboard de ocorrências.</em></p>
 </div>
 
@@ -155,7 +189,7 @@ A tela inicial apresenta uma visão consolidada da situação operacional:
 #### 4.1.2 Tela de Ocorrências - Visualização Kanban
 
 <div align="center">
-  <img src="../assets/fluxo1_kanban.png" alt="Kanban de Ocorrências" width="80%">
+  <img src="../assets/tela-ocorrencias-pr.png" alt="Kanban de Ocorrências" width="80%">
   <p><em>Figura 5: Visualização Kanban das ocorrências por status.</em></p>
 </div>
 
@@ -184,7 +218,7 @@ O Kanban organiza as ocorrências em três colunas de status:
 #### 4.1.3 Tela de Recursos
 
 <div align="center">
-  <img src="../assets/fluxo1_recursos.png" alt="Tela de Recursos" width="80%">
+  <img src="../assets/tela-recursos-pr.png" alt="Tela de Recursos" width="80%">
   <p><em>Figura 6: Inventário de recursos por tipo, base e status.</em></p>
 </div>
 
@@ -220,7 +254,7 @@ Este fluxo permite ao operador ter uma visão geográfica completa da situação
 #### 4.2.1 Tela de Mapa - Visão Geral
 
 <div align="center">
-  <img src="../assets/fluxo2_mapa.png" alt="Tela de Mapa" width="80%">
+  <img src="../assets/tela-mapa-pr.png" alt="Tela de Mapa" width="80%">
   <p><em>Figura 7: Mapa interativo com focos, recursos e bases.</em></p>
 </div>
 
@@ -253,7 +287,7 @@ O mapa interativo apresenta a situação geográfica em tempo real:
 #### 4.2.2 Detalhes da Ocorrência no Mapa
 
 <div align="center">
-  <img src="../assets/fluxo2_detalhes.png" alt="Detalhes no Mapa" width="80%">
+  <img src="../assets/tela-mapa-pr.png" alt="Detalhes no Mapa" width="80%">
   <p><em>Figura 8: Painel lateral com detalhes da ocorrência selecionada.</em></p>
 </div>
 
@@ -290,7 +324,7 @@ Este fluxo guia o operador no registro de uma nova ocorrência quando um foco é
 #### 4.3.1 Passo 1 - Selecionar Localização
 
 <div align="center">
-  <img src="../assets/fluxo3_passo1.png" alt="Criação - Passo 1" width="80%">
+  <img src="../assets/tela-ocorrencia1.png" alt="Criação - Passo 1" width="80%">
   <p><em>Figura 9: Primeiro passo - seleção da localização no mapa.</em></p>
 </div>
 
@@ -304,7 +338,7 @@ O operador seleciona no mapa a localização estimada da ocorrência. O sistema 
 #### 4.3.2 Passo 2 - Canal de Recebimento
 
 <div align="center">
-  <img src="../assets/fluxo3_passo2.png" alt="Criação - Passo 2" width="80%">
+  <img src="../assets/tela-ocorrencia2.png" alt="Criação - Passo 2" width="80%">
   <p><em>Figura 10: Segundo passo - informar canal de recebimento.</em></p>
 </div>
 
@@ -320,7 +354,7 @@ O operador indica por qual canal a ocorrência foi recebida:
 #### 4.3.3 Passo 3 - Confirmação do Fogo
 
 <div align="center">
-  <img src="../assets/fluxo3_passo3.png" alt="Criação - Passo 3" width="80%">
+  <img src="../assets/tela-ocorrencia3.png" alt="Criação - Passo 3" width="80%">
   <p><em>Figura 11: Terceiro passo - confirmar se o fogo foi verificado.</em></p>
 </div>
 
@@ -335,7 +369,7 @@ O operador indica se o fogo já foi confirmado visualmente:
 #### 4.3.4 Passo 4 - Confirmação Final
 
 <div align="center">
-  <img src="../assets/fluxo3_passo4.png" alt="Criação - Passo 4" width="80%">
+  <img src="../assets/tela-ocorrencia4.png" alt="Criação - Passo 4" width="80%">
   <p><em>Figura 12: Quarto passo - confirmação e criação da ocorrência.</em></p>
 </div>
 
