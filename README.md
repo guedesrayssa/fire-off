@@ -1,8 +1,7 @@
 <div align="center">
-    <h5>Um projeto do Instituto de Tecnologia e Liderança
-<h5>
+    <h5>Um projeto do Instituto de Tecnologia e Liderança</h5>
   <a href="https://www.inteli.edu.br/">
-    <img src="assets/inteli.png" alt="Inteli Logo" width="80px">
+    <img src="./assets/inteli.png" alt="Inteli Logo" width="80px">
   </a>
 
 <br>
@@ -10,37 +9,16 @@
   <p>
     <h5>Parceiro do Módulo:</h5>
     <a href="https://www.suzano.com.br/">
-      <img src="assets/suzano-logo.svg" alt="Suzano Logo" width="200px">
+      <img src="./assets/suzano-logo.svg" alt="Suzano Logo" width="200px">
     </a>
   </p>
 </div>
 
 ---
 
-# Grupo04 - Equipe FireOFF
+# FireOFF - Sistema de Alocação de Recursos para Combate a Incêndios Florestais
 
-## Sobre o Projeto
-
-Este projeto desenvolvido em parceria com a **Suzano Papel e Celulose**, visa resolver um desafio na operação florestal que é a otimização do combate a incêndios. Atualmente, a alocação de recursos (caminhões, aeronaves e equipes) é realizada de forma manual, o que resulta em tempo maior de resposta e na ausência de suporte para a escolha da alternativa mais otimizada, considerando as variáveis de maior peso.
-
-### O Problema
-
-A parceira enfrenta dificuldades na tomada de decisão rápida sobre qual base operacional deve responder a cada foco de incêndio. A complexidade aumenta ao considerar múltiplas variáveis como:
-
-- Distância e acessibilidade das bases.
-- Disponibilidade de recursos (terra e ar).
-- Intensidade e tipo do foco de incêndio.
-- Segurança das equipes.
-
-### Solução
-
-Utilizar algoritmos da **Teoria dos Grafos** para recomendar, de forma automática e objetiva, a melhor estratégia de alocação de recursos. O sistema analisa dados em tempo real para sugerir qual base e quais equipamentos devem ser acionados, garantindo:
-
-- **Agilidade** no tempo de resposta e deslocamento.
-- **Eficiência** da frota e redução de custos operacionais.
-- **Segurança:** por meio de decisões baseadas em dados a fim de proteger as equipes de campo.
-
----
+**Grupo 04 - Turma 15 CC**
 
 ## Integrantes
 
@@ -55,6 +33,124 @@ Utilizar algoritmos da **Teoria dos Grafos** para recomendar, de forma automáti
 | **Rayssa Guedes França**               | <a href="https://www.linkedin.com/in/rayssaguedess/">LinkedIn</a>             |
 | **Yuri Lessa Boczar**                  | <a href="https://www.linkedin.com/in/yuriboczar/">LinkedIn</a>                |
 
+---
+
+## Descrição do Projeto
+
+Este projeto, desenvolvido em parceria com a **Suzano Papel e Celulose**, visa otimizar o combate a incêndios florestais através de algoritmos de teoria dos grafos. A solução utiliza Min-Cost Flow para recomendar automaticamente a melhor alocação de recursos (caminhões, aeronaves e brigadas) para focos de incêndio, considerando variáveis como distância, disponibilidade, intensidade do fogo e segurança das equipes. O sistema reduz o tempo de resposta e maximiza a eficiência operacional.
+
+---
+
+## Estrutura do Repositório
+
+```
+/
+├── README.md                 # Este arquivo
+├── .gitignore                # Arquivos ignorados pelo Git
+├── assets/                   # Logos e imagens
+├── artefatos/                # Documentação do projeto
+└── apps/                     # Aplicações do projeto
+    ├── core/                 # Lógica principal e algoritmos
+    │   ├── src/
+    │   │   ├── main/java/    # Código-fonte Java
+    │   │   └── test/java/    # Testes unitários
+    │   └── pom.xml           # Configuração Maven
+    ├── graph/                # Algoritmo de otimização (Min-Cost Flow)
+    │   ├── src/
+    │   │   ├── main/java/    # Código-fonte Java
+    │   │   └── test/java/    # Testes unitários
+    │   └── pom.xml           # Configuração Maven
+    └── backend/              # API REST para integração
+        ├── src/
+        │   ├── main/java/    # Código-fonte Java
+        │   └── test/java/    # Testes unitários
+        └── pom.xml           # Configuração Maven
+    
+```
+
+---
+
+## Configuração do Ambiente de Desenvolvimento
+
+### Pré-requisitos
+
+| Ferramenta | Versão Mínima | Download |
+|------------|---------------|----------|
+| Java JDK   | 21            | [Oracle JDK](https://www.oracle.com/java/technologies/downloads/#java21) ou [Eclipse Temurin](https://adoptium.net/) |
+| Maven      | 3.9+          | [Apache Maven](https://maven.apache.org/download.cgi) |
+
+### Extensões do Visual Studio Code
+
+Instale as seguintes extensões para uma experiência completa de desenvolvimento:
+
+| Extensão | ID | Descrição |
+|----------|-----|-----------|
+| **Extension Pack for Java** | `vscjava.vscode-java-pack` | Suporte completo a Java |
+| **Maven for Java** | `vscjava.vscode-maven` | Integração Maven |
+| **GitLens** | `eamodio.gitlens` | Visualização Git |
+
+Para instalar todas de uma vez, execute no terminal:
+
+```bash
+code --install-extension vscjava.vscode-java-pack
+code --install-extension vscjava.vscode-maven
+code --install-extension eamodio.gitlens
+```
+
+---
+
+## Instalação e Execução
+
+### 1. Clone o Repositório
+
+```bash
+git clone https://github.com/Intelihub/2025-1A-T15-IN05-G04.git
+cd 2025-1A-T15-IN05-G04
+```
+
+### 2. Configurar Variáveis de Ambiente
+Ajuste o caminho do JDK conforme sua instalação.
+
+#### Windows (PowerShell)
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21" 
+$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+```
+
+#### macOS/Linux (bash/zsh)
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+export PATH=$JAVA_HOME/bin:$PATH
+```
+
+### 3. Executar a Aplicação Core
+
+```bash
+cd apps/core
+mvn clean compile
+```
+
+**No VS Code:** Abra a pasta `apps/core` e pressione `F5` ou clique em `Run > Start Debugging`.
+
+---
+
+## Execução de Testes
+
+### Testes Java (JUnit)
+
+```bash
+# Testar módulo core
+cd apps/core
+mvn test
+
+# Executar teste específico
+mvn test -Dtest=NomeDaClasse
+```
+
+**No VS Code:** Abra a pasta `apps/core` e execute os testes via Test Explorer.
+
+---
+
 ## Corpo Docente
 
 | Função           | Nome                              | Link                                                                        |
@@ -65,56 +161,34 @@ Utilizar algoritmos da **Teoria dos Grafos** para recomendar, de forma automáti
 | **Instrutor**    | Fillipe Manoel Xavier Resina      | <a href="https://www.linkedin.com/in/fillipe-resina-b2211a22/">LinkedIn</a> |
 | **Instrutora**   | Laiza Ribeiro Silva               | <a href="https://www.linkedin.com/in/laizaribeiro/">LinkedIn</a>            |
 | **Instrutora**   | Maria Cristina Nogueira Gramani   | <a href="https://www.linkedin.com/in/cristinagramani/">LinkedIn</a>         |
-| **Instrutora**   | Natalia Varela da Rocha Kloeckner | <a href="https://www.linkedin.com/in/tmsasaki/">LinkedIn</a>                |
+| **Instrutora**   | Natalia Varela da Rocha Kloeckner | <a href="https://www.linkedin.com/in/nfrfranca/">LinkedIn</a>               |
 
 ---
 
-## 📁 Estrutura do Projeto
+## Histórico de Lançamentos
 
-A organização das pastas no repositório segue a estrutura abaixo:
-
-- **`apps/`**: Contém o código-fonte da aplicação desenvolvido pelo grupo.
-- **`artefatos/`**: Armazena toda a documentação do projeto, incluindo definições de negócio, design e arquitetura.
-- **`assets/`**: Arquivos estáticos e mídias utilizadas na documentação (imagens, logos, etc).
-- **`README.md`**: Este arquivo, servindo como guia introdutório e documentação geral.
-
----
-
-## 🔧 Como Executar
-
-_Instruções para configuração do ambiente e execução da solução._
-
-### Pré-requisitos
-
-- Listar dependências (ex: Python 3.x, Node.js, bibliotecas específicas).
-
-### Instalação
-
-1.  Clone o repositório.
-2.  Instale as dependências necessárias.
-3.  Execute a aplicação seguindo os comandos do `apps/README.md` (se houver) ou instruções específicas.
+- **SPRINT2**: 19/02~27/02 2025
+  - Estruturação do repositório e módulos Java (Domain Driven Design)
+  - Refinamento da modelagem matemática do problema de alocação
+  - Versão inicial do artigo científico com revisão bibliográfica
+  - Protótipo de baixa e alta no figma (Wireframe e Mockup)
+- **SPRINT1**: 02/02~13/02 2025
+  - [Entendimento do Negócio](Entendimento_negocio.md)
+  - [Entendimento da Experiência do Usuário](entendimento_ux.md)
+  - [Início da Modelagem Matemática](modelagem_matematica.md)
+  - [Classes de Domínio UML](classes_dominio.md)
 
 ---
 
-## 🗃 Histórico de Lançamentos
-
-- **0.5.0** - XX/XX/2024
-- **0.4.0** - XX/XX/2024
-- **0.3.0** - XX/XX/2024
-- **0.2.0** - XX/XX/2024
-- **0.1.0** - XX/XX/2024
-
----
-
-## 📋 Licença
+## Licença
 
 <img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1">
 
 <p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
-  <a property="dct:title" rel="cc:attributionURL" href="https://github.com/Intelihub/Template_M1">MODELO GIT INTELI</a> by 
-  <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://github.com/Intelihub/Template_M1">
-    Inteli, Davi Duarte, Francisco Filho, Kethlen Martins, Leunam Sousa de Jesus, Luiz Hinuy, Marcus Valente, Rayssa Guedes
-  </a> is licensed under 
+  <a property="dct:title" rel="cc:attributionURL" href="https://github.com/Intelihub/2025-1A-T15-IN05-G04">FireOFF</a> by
+  <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://github.com/Intelihub/2025-1A-T15-IN05-G04">
+    Inteli, Davi Duarte, Francisco Filho, Kethlen Martins, Leunam Sousa de Jesus, Luiz Hinuy, Marcus Valente, Rayssa Guedes, Yuri Boczar
+  </a> is licensed under
   <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">
     Attribution 4.0 International
   </a>.

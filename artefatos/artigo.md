@@ -1,0 +1,357 @@
+---
+Título:
+Autores: Davi Duarte, Francisco Filho, Kethlen Martins, Leunam Sousa, Luiz Felipe Hinuy, Marcus Valente, Rayssa Guedes, Yuri Boczar
+Data:
+Resumo:
+---
+
+# Título
+
+# Sumário
+
+[1. Introdução](#1-introdução)<br>
+[2. Materiais e métodos](#2-materiais-e-métodos)<br>
+[3. Trabalhos relacionados](#3-trabalhos-relacionados)<br>
+[4. Resultados e evidências finais](#4-resultados-e-evidências-finais)<br>
+[5. Conclusão final e discussão](#5-conclusão-final-e-discussão)<br>
+[6. Referências bibliográficas](#6-referências-bibliográficas)<br>
+
+**Resumo:**
+_A escrever._
+
+**Abstract:**
+_To be written._
+
+# 1. Introdução
+
+O presente trabalho tem como base o desafio de apoiar a tomada de decisão operacional em áreas sob responsabilidade de uma grande empresa do setor de papel e celulose, com foco na alocação eficiente de recursos para combate a focos de incêndios florestais. Dado um conjunto de rastreadores (base com equipamento e brigadistas), busca-se determinar qual rastreador deve disponibilizar os recursos para lidar com cada foco de incêndio, seguindo uma série de pesos e critérios definidos no algoritmo, de forma a alocar os recursos necessários nas áreas de maior risco com o menor tempo possível. Para isso, utiliza-se uma série de dados reais fornecidos pelos operadores da empresa como entradas, contendo informações sobre as ocorrências e os recursos disponíveis para combatê-las. A partir do entendimento do domínio e da modelagem matemática do problema são construídos os grafos, uma representação da realidade, aos quais se aplica algoritmos específicos, como shortest path ou outros, que geram recomendações de alocação, uma vez que a decisão final cabe ao operador. Nas seções seguintes, serão apresentados em maior detalhe os dados, os métodos empregados e os resultados preliminares obtidos.
+
+# 2. Materiais e métodos
+
+Nessa seção, buscou-se descrever quais foram os materiais utilizados ao longo das 10 semanas de desenvolvimento do projeto. Além disso, as metodologias escolhidas foram explicadas com maior embasamento, destacando as motivações por trás das decisões tomadas.
+
+## 2.1 Identificação do problema
+
+O problema identificado se refere à má alocação de recursos para resposta a emergências florestais, decorrente da escolha manual e subjetiva feita pelos operadores do Centro de Operações em Incêndios (COI) quanto à origem dos recursos assim que uma ocorrência de incêndio é identificada. É importante considerar o fluxo operacional e as decisões cotidianas tomadas pela COI em situações de emergência:
+
+- Um possível incêndio é identificado pelo COI pelos meios de denúncia (como mensagens do Whatsapp ou ligações) ou sensores próprios.
+- O COI aciona um dos rastreadores (bases operacionais onde brigadistas estão de prontidão e recursos como veículos e ferramentas estão guardados).
+- O rastreador envia seu primeiro recurso, um veículo 4x4 com um líder florestal e uma equipe de identificação.
+- O líder florestal, após o primeiro contato com o incidente, avalia a demanda adicional de recursos e aciona o COI.
+- Ao receber a informação da quantidade de recursos necessários, o COI decide de quais rastreadores esses recursos sairão e os aciona.
+
+Dessa forma, os principais aspectos da operação atual que geram atrasos e possíveis erros são a escolha subjetiva do número de recursos por parte do líder florestal e a decisão de alocação desses bens sem padronização ou baseada em dados anteriores. Essas etapas abrem espaço para possíveis erros de cálculo e erros humanos, os quais podem ter prejuízo altamente significativo no cenário de emergências e incêndios florestais.
+
+## 2.1.1 Domínio do negócio
+
+Para entendimento do contexto total do problema e melhor representação das entidades participantes, foi escolhido o método de modelagem do domínio por meio de classes. O domínio do negócio, e consequentemente do problema, abrange o contexto dos impasses operacionais, os participantes (pessoas ou organizações), suas relações e restrições. As classes são uma forma de abstração na qual se entende uma entidade a partir de suas características e comportamentos, agora chamados de atributos e métodos respectivamente.
+
+Para o problema identificado, foram criadas 10 classes dentro do domínio com o objetivo de representar de forma fidedigna a realidade: 
+
+- ForestUnit (Unidade Florestal), Nucleus (Núcleo), Farm (Fazenda) e ProductiveUnit (Unidade Produtiva): classes que representam as diferentes abrangências e classificações de territórios nas quais as áreas florestais estão inseridas.
+- Incident (Ocorrência): classe que representa as características ciclo de vida de um incidente de incêndio em uma fazenda.
+- BaseStation (Estação Base) e Resource (Recurso): classes que representam os locais onde esses recursos estão armazenados e os veículos e ferramentas à disposição das equipes de resposta a incidentes respectivamente.
+- FireReport (Reporte de Incêndio): classe que representa os avisos recebidos pelo COI via denúncias ou sensores próprios e que têm peso na identificação e na classificação de risco de ocorrências.
+- EnvironmentalInfo (Informações Ambientais): classe que representa os aspectos físicos de uma unidade produtiva e que têm peso na classificação de risco de ocorrências, como altitude, bioma e histórico de incêndios.
+
+Essas classes foram descritas mais detalhadamente abaixo, com maior explanação sobre seus atributos e métodos:
+
+### ForestUnit (Unidade Florestal)
+
+A classe ForestUnit representa a maior divisão territorial considerada no domínio do problema. Seu principal objetivo é agrupar regiões operacionais amplas sob uma mesma estrutura administrativa, permitindo a organização hierárquica das áreas monitoradas.
+
+Entre seus principais atributos estão o identificador da unidade, a região geográfica e a lista de núcleos associados. Como comportamento esperado, a classe permite o gerenciamento dos núcleos pertencentes à unidade, facilitando consultas agregadas e análises em nível macro.
+
+### Nucleus (Núcleo)
+
+A classe Nucleus representa uma subdivisão operacional da unidade florestal, responsável por agrupar fazendas de uma mesma região logística.
+
+Seus atributos incluem identificação do núcleo, referência à unidade florestal pai e coleção de fazendas vinculadas. Como principais métodos esperados, destacam-se operações de inclusão, remoção e consulta de fazendas, permitindo a organização intermediária do território.
+
+Essa camada é importante para refletir a estrutura real de gestão das áreas florestais.
+
+### Farm (Fazenda)
+
+A classe Farm modela propriedades rurais que compõem a malha monitorada. Cada fazenda possui identificação única (como CNPJ ou código interno), localização geográfica e vínculo com um núcleo.
+
+Seu papel no domínio é servir como contêiner das unidades produtivas e como referência espacial para a ocorrência de incêndios. Entre os comportamentos esperados estão a gestão das unidades produtivas associadas e a disponibilização de informações cadastrais da propriedade.
+
+### ProductiveUnit (Unidade Produtiva)
+
+A classe ProductiveUnit representa a menor divisão territorial operacional relevante para o modelo. É nela que efetivamente ocorrem os focos de incêndio e onde se concentram as variáveis ambientais utilizadas no cálculo de risco.
+
+Seus atributos incluem identificação da área, geometria ou coordenadas, vínculo com a fazenda e conjunto de informações ambientais associadas. Entre os métodos esperados estão operações de consulta espacial e acesso ao histórico ambiental.
+
+Essa classe é fundamental para granularidade da análise de risco.
+
+### Incident (Ocorrência)
+
+A classe Incident representa o evento de incêndio em nível gerencial, funcionando como agregadora de eports relacionados.
+
+Entre seus principais atributos estão identificador, status da ocorrência, nível de severidade, quantidade de reports associados e referência à fazenda onde ocorre. Seus comportamentos incluem abertura, atualização e encerramento da ocorrência, além do cálculo de métricas auxiliares como contagem de reports.
+
+No modelo matemático, a ocorrência é a entidade que recebe a pontuação de risco.
+
+### BaseStation (Estação Base)
+
+A classe BaseStation representa as bases operacionais onde os recursos ficam posicionados em estado de prontidão.
+
+Entre seus atributos estão identificação da base, coordenadas fixas e lista de recursos disponíveis. Seus métodos incluem atualização de disponibilidade e consulta do inventário local.
+
+No contexto do problema, o rastreador funciona como origem logística dos recursos utilizados na resposta aos incêndios.
+
+### Resource (Recurso)
+
+A classe Resource modela os ativos físicos utilizados no combate aos incêndios, como brigadas, veículos terrestres e aeronaves.
+
+Seus atributos principais incluem tipo do recurso, localização base, velocidade média, tempo de mobilização, capacidade operacional e status de disponibilidade. Entre os métodos esperados estão atualização de localização, alteração de disponibilidade e consulta de capacidade.
+
+Essa classe é central para a modelagem do grafo de alocação.
+
+### FireReport (Reporte de Incêndio)
+
+A classe FireReport representa os registros de alerta recebidos pelo COI por diferentes canais, como sensores, chamadas telefônicas ou mensagens.
+
+Seus atributos incluem identificador, fonte do reporte, timestamp e ocorrência associada. Seu papel é alimentar o processo de detecção e priorização de incidentes, permitindo que múltiplos reports aumentem a confiabilidade da ocorrência.
+
+### EnvironmentalInfo (Informações Ambientais)
+
+A classe EnvironmentalInfo armazena variáveis físicas e históricas que influenciam o risco de incêndio em uma unidade produtiva.
+
+Entre os atributos estão temperatura, umidade, velocidade e direção do vento, altitude, bioma, histórico de incêndios e histórico de chuvas. Seus métodos incluem atualização periódica dos dados e disponibilização das variáveis para o cálculo do fator de risco. Essa classe é a principal fonte de dados para o modelo paramétrico de risco.
+
+Após a modelagem das classes com seus atributos e métodos principais esperados, foi feita a implementação das mesmas entidades em Java seguindo os princípios da Programação Orientada a Objetos (POO). Esse paradigma computacional compreende a abstração da realidade também se utilizando de classes com atributos e métodos, de maneira que funcionam como moldes para objetos concretos e facilitam a manutenção do código. Dessa forma, o domínio passou a ser representado também computacionalmente.
+
+## 2.1.2 Entendimento do usuário
+
+Durante o entendimento do contexto, fez-se necessário entender quais stakeholders seriam impactados pela solução proposta e quais seriam usuários diretos da prova de conceito. Baseado nisso, foi feita a distinção de persona, sendo a representação de um stakeholder que utilizaria direta e ativamente a solução de modo a facilitar o desenvolvimento centrado no usuário.
+
+Foram criadas duas personas principais: um operador do COI e um gerente executivo. Ambos utilizam a solução, mas cada um possui objetivos distintos.
+O operador do COI tem como principais dores a sobrecarga cognitiva em situações de múltiplos focos, a incerteza na priorização de ocorrências e a dificuldade em estimar rapidamente qual recurso chegará primeiro ao local. Seu maior objetivo é receber recomendações rápidas, confiáveis e padronizadas que apoiem a tomada de decisão tática sob pressão. Já o gerente executivo é constantemente afetado pela baixa visibilidade consolidada da operação, pela fragmentação das informações operacionais e pela dificuldade em avaliar a eficiência do uso dos ativos. Ele deseja obter uma visão macro confiável da operação, com indicadores claros que sustentem decisões estratégicas e prestação de contas.
+
+Tendo as personas mais claras, foram criadas listas de atividades que um usuário em potencial poderia fazer a partir da aplicação para atingir seus objetivos. Esse modelo, chamado de Histórias do Usuário ou User Stories, permite que o desenvolvimento de features tenha sempre a experiência e os desejos do usuário final como base. Abaixo, encontram-se as descrições das User Stories.
+
+| ID | Persona | Descrição da História (User Story) | Critérios de Aceite | Indicador de Sucesso (KPI) |
+| :--- | :--- | :--- | :--- | :--- |
+| **US01** | Gestor executivo | Como gestor executivo, quero visualizar a alocação de todos os recursos em tempo real, para avaliar a eficiência do uso da frota e ativos. | • Listar recursos vinculados a IDs de ocorrência.<br>• Identificar status (em combate/em base).<br>• Exibir percentual de uso da frota total. | **Taxa de Ociosidade:** Reduzir o tempo de recursos de alto custo parados sem justificativa. |
+| **US02** | Gestor executivo | Como gestor executivo, quero consultar dados históricos e decisões do algoritmo, para justificar investimentos e auditar resultados estratégicos. | • Gerar logs de recomendações do algoritmo.<br>• Exportar relatórios por período (mensal/anual).<br>• Comparar sugestão do sistema vs. decisão real. | **ROI de Prevenção:** Comprovar a redução de custos operacionais via inteligência de dados. |
+| **US03** | Gestor de monitoramento | Como gestor de monitoramento, quero visualizar a lista de ocorrências não atendidas ordenadas por prioridade, para identificar rapidamente quais focos precisam de atenção imediata. | • Processar pesos das vias (distância/qualidade).<br>• Contornar nós (vias) marcados como obstruídos. | **TMR:** Redução no Tempo Médio de Resposta ao foco de incêndio. |
+| **US04** | Gestor de monitoramento | Como gestor de monitoramento, quero ver os recursos sugeridos pelo sistema para cada ocorrência, para agilizar o despacho com a combinação adequada de equipamentos. | • Cruzar severidade do foco vs. raio de alcance.<br>• Indicar qual recurso deve ser priorizado. | **Assertividade:** Reduzir a necessidade de reforços extras após o início do combate. |
+| **US05** | Gestor de monitoramento | Como gestor de monitoramento, quero visualizar o nível de severidade de cada ocorrência em uma escala visual de 1 a 5, para priorizar o atendimento das mais críticas. | • Ranking por variáveis de vento, clima e bioma.<br>• Priorizar áreas de preservação ambiental. | **Área Preservada:** Menor perda de hectares em incidentes simultâneos. |
+| **US06** | Gestor de monitoramento | Como gestor de monitoramento, quero visualizar no mapa os focos ativos e os recursos disponíveis, para ter uma visão geográfica da situação operacional. | • Analisar inventário de frota em tempo real.<br>• Validar distribuição geográfica dos recursos. | **Disponibilidade:** Manter reservas estratégicas para novas emergências. |
+
+Após a definição das User Stories, iniciou-se o processo de concepção e desenvolvimento da interface do aplicativo. Essa etapa envolveu a criação dos wireframe correspondentes às principais features, permitindo visualizar a estrutura e o fluxo das telas. Em seguida, foi elaborado um protótipo de alta fidelidade, que representou de forma detalhada a experiência final do usuário, servindo como base para validação. Por fim, foi feita a implementação do front-end em código, traduzindo o protótipo em interfaces funcionais e interativas, assegurando a coerência visual, a navegabilidade e a fidelidade às necessidades identificadas nas etapas anteriores do projeto.
+
+## 2.2 Prova de conceito
+
+Tendo em vista o problema abordado, foi construída a prova de conceito que representa uma modelagem matemática a partir da representação dos dados em grafos, da formulação do problema como uma rede de fluxo e da aplicação de algoritmos para distribuição dos recursos; e uma aplicação web que permite o registro de ocorrências, o recebimento de recomendações sobre a alocação de recursos e o acompanhamento de métricas e dados do histórico de incêndios passados. Abaixo, encontra-se o aprofundamento sobre as duas partes da solução.
+
+## 2.2.1 Modelagem matemática
+
+Nesta etapa, o problema de alocação de recursos para combate a incêndios florestais foi formalizado como um problema de otimização em grafos. A modelagem foi estruturada em duas camadas complementares: (i) um modelo paramétrico para cálculo do fator de risco das ocorrências e (ii) um modelo de otimização em rede bipartida para definição da alocação ótima dos recursos disponíveis. A escolha dessa abordagem se deve à necessidade de transformar um processo decisório originalmente subjetivo em um procedimento sistemático, reprodutível e orientado por dados. A representação em grafo permite capturar explicitamente as relações entre recursos e ocorrências, enquanto a função de custo incorpora simultaneamente critérios de tempo de resposta e criticidade do evento.
+
+### Definição formal e modelo paramétrico
+
+O problema consiste na alocação ótima de recursos operacionais disponíveis em bases geolocalizadas para ocorrências, considerando simultaneamente o tempo de deslocamento e o nível de risco associado a cada ocorrência. Nesta formulação, os recursos são agregados por base de origem (posição geográfica) e tipo de recurso (brigada, caminhão, aeronave, etc). Cada nó do modelo representa um conjunto homogêneo de recursos do mesmo tipo e mesma localização. 
+
+O objetivo é determinar quantos recursos de cada tipo devem ser enviados de cada rastreador para cada ocorrência, minimizando um custo composto por tempo de deslocamento (penalizando demora) e prioridade de risco (recompensando alocações para incêndios de maior risco). A formulação resultante caracteriza um Problema de Fluxo de Custo Mínimo (Minimum Cost Flow). Esse tipo de problema possui estrutura especial que permite sua resolução eficiente através de algoritmos clássicos da teoria de redes.
+
+Dessa forma, foram utilizados dois modelos na construção final: um calcula o nível de risco de cada ocorrência a partir das informações ambientais do local em que o incêncio ocorre e alimenta o próximo, que faz o cálculo final do custo unitário de alocação.
+
+**Conjuntos e parâmetros**
+
+Os conjuntos que compõem o modelo são:
+
+- Conjunto de bases (posições geográficas onde os recursos estão baseados).
+- Conjunto de tipos de recurso (brigadas, caminhões, aeronaves, etc).
+- Conjunto de ocorrências de incêndio.
+
+As variáveis de entrada ou parâmetros utilizados são:
+
+- $S_{i,t}$ - Quantidade disponível do recurso tipo $t$ no rastreador $i$
+- $dem_{j,t}$ - Demanda mínima do recurso tipo $t$ na ocorrência $j$
+- $T_{i,j,t}$ - Tempo estimado de deslocamento (horas) do recurso tipo $t$ do rastreador $i$ até a ocorrência $j$
+- $R_j$ - Nível de risco da ocorrência $j$ (escala 0 a 5), calculado através do modelo paramétrico de risco descrito na seção anterior, combinando variáveis ambientais através de uma média ponderada.
+
+**Variável de decisão**
+
+A variável de decisão do modelo é a quantidade (número) do recurso tipo $t$ enviada do rastreador $i$ para a ocorrência $j$:
+
+$$x_{i,j,t} \geq 0$$
+
+**Função objetivo**
+
+função objetivo global minimiza o custo total de todas as alocações:
+
+$$\min Z = \sum_{i \in I} \sum_{j \in J} \sum_{t \in T} c_{i,j,t} \cdot x_{i,j,t}$$
+
+É necessário definir também o custo unitário de alocação como:
+
+$$c_{i,j,t} = \alpha \cdot \hat{T}_{i,j,t} + \beta \cdot (1 - \hat{R}_j)$$
+
+Sendo:
+
+- $\alpha \cdot \hat{T}_{i,j,t}$ : penalidade por tempo de deslocamento. Quanto maior o tempo normalizado, maior o custo. O peso $\alpha$ ajusta a importância relativa do tempo.
+- $\beta \cdot (1 - \hat{R}_j)$ : penalidade por risco baixo. Como $\hat{R}_j$ varia de 0 a 1, o termo $(1 - \hat{R}_j)$ varia de 1 a 0. Ocorrências de alto risco (próximas a 1) recebem custo baixo, incentivando alocação prioritária.
+- Os parâmetros $\alpha$ e $\beta$ são pesos de política operacional que ajustam a prioridade relativa entre tempo e risco.
+
+**Restrições**
+
+O modelo deve respeitar as seguintes restrições operacionais:
+
+- Capacidade das bases: a quantidade total de recursos tipo $t$ enviados da base $i$ para todas as ocorrências não pode exceder a quantidade disponível $S_{i,t}$. Nenhuma base pode enviar mais recursos do que possui.
+- Atendimento mínimo da demanda: para cada ocorrência $j$ e cada tipo de recurso $t$, a quantidade total recebida de todas as bases deve ser no mínimo igual à demanda mínima estabelecida. Toda ocorrência deve ser atendida adequadamente com os recursos necessários. Recursos excedentes podem permanecer ociosos ou serem direcionados a outras prioridades.
+- Não negatividade: as variáveis de decisão não podem ser negativas. Uma quantidade negativa de recursos enviados não faz sentido do ponto de vista operacional.
+
+
+### Representação do problema em grafo
+
+Seja G = (V, E) um grafo com nós V e arestas E, no qual os vértices representam as bases e ocorrências de incêndio e as arestas representam as rotas em potencial para alocação de recursos entre as bases e os focos de fogo. Foi constuído um grafo bipartido, ou seja, um grafo no qual seus vértices podem ser divididos em 2 classes e suas arestas têm extremidades nas duas classes diferentes. Nesse caso, denota-se:
+
+- Lado esquerdo: nós agregados representando pares (rastreador, tipo). Por exemplo, "Brigadas do Rastreador A", "Caminhões do Rastreador B", etc.
+- Lado direito: nós representando ocorrências de incêndio.
+- Arestas: cada aresta conecta um par (rastreador, tipo) a uma ocorrência possível, com peso representando o custo unitário c_{i,j,t}.
+
+Visto que o objetivo da modelagem é minimizar o custo unitário de alocação, o grafo é direcionado e com pesos, e aplicações de solução utilizando o grafo construído buscam diminuir o peso de cada aresta e encontrar a melhor alocação dos recursos dos vértices do lado esquerdo para os vértices do lado direito.
+
+<div align="center">
+
+<p>Figura X - Representação do problema em grafo </p>
+
+<img src="../artefatos/visao_geral.png" width="80%">
+
+<p>Fonte: material produzido pelos autores (2026).</p>
+
+</div>
+
+### Algoritmos aplicados
+Para resolver o problema de alocação de recursos via Fluxo de Custo Mínimo (MCNF) em grafo bipartido, foram selecionados dois algoritmos clássicos, sendo eles, Successive Shortest Path (SSP) e Network Simplex. Ambos buscam eficiência mas se diferem em abordagem e escalabilidade para o contexto de alocação de recursos, onde há focos simultâneos e recursos heterogêneos.
+
+#### Algoritmo 1: Successive Shortest Path (SSP)
+Algoritmo iterativo que constrói a solução ótima por otimizações locais sucessivas. Identificando o caminho mais curto para uma unidade de recurso, alocando-o e repetindo o processo até suprir todas as demandas.
+
+Prós: Precisão com recursos heterogêneos e rastreabilidade total de rotas.
+Contras: Lentidão com alto volume de fluxos (U grande) e demanda de cuidado com potenciais para evitar ciclos negativos.
+
+#### Algoritmo 2: Network Simplex
+Adaptação otimizada do Simplex para redes, otimizando via árvores geradoras básicas. Trabalha fluxos simultâneos por toda a rede, equilibrando custos sistemicamente em vez de caminhos individuais.
+
+Prós: Rápido em grandes frotas; otimização global robusta.
+Contras: Implementação complexa; rotas requerem pós-processamento.
+
+Diante desse cenário, a escolha incidiu sobre o Network Simplex, pois ambos são robustos para MCNF, mas o Network Simplex foi escolhido para o escopo Suzano, visto que, a demanda de um grafo bipartido transporte é alta, e o Network Simplex é mais eficiente em grandes frotas.
+
+Ele possui maior eficiência computacional, uma vez que esolve matriz global em menos iterações que SSP. Garante escalabilidade, sendo estável com múltiplas categorias/volumes de dados. Otimização global, garantindo custo mínimo absoluto (vs. incremental SSP) e conformidade output, com a matriz origem-destino direta para despacho COI.
+
+## 2.2.2 Aplicação web
+
+Como interface que permite a interação entre usuário e sistema, a aplicação web tem papel fundamental para a boa experiência do operador e do gerente em suas tarefas e objetivos principais, já descritos nas user stories da seção 2.1.2.
+
+A aplicação foi desenvolvida seguindo arquitetura cliente-servidor, com separação entre camadas de apresentação, lógica de negócio e acesso a dados. O front-end foi responsável pela visualização das ocorrências, recomendações de alocação e indicadores operacionais, enquanto o back-end concentrou o processamento do modelo matemático e a orquestração das regras de negócio.
+
+Entre as principais funcionalidades implementadas, destacam-se: (i) registro e acompanhamento de ocorrências de incêndio, (ii) visualização da disponibilidade e localização dos recursos, (iii) execução do algoritmo de recomendação de alocação e (iv) apresentação de métricas históricas para apoio à gestão.
+
+Inicialmente, foi desenvolvido um protótipo de baixa fidelidade da interface do usuário. Conforme o Nielsen Norman Group, um protótipo de baixa fidelidade ou wireframe é uma possível interface que pode ser testada com usuários antes do desenvolvimento e implementação da solução final. Utilizar e testar wireframes permite identificar erros e problemas na experiência do usuário com rapidez e pouco custo, vantagens impossíveis no desenvolvimento da versão final do front-end.
+
+<div align="center">
+
+<p>Figura X - Wireframe</p>
+
+<img src="../assets/wireframe.jpeg" width="80%">
+
+<p>Fonte: material produzido pelos autores (2026).</p>
+
+</div>
+
+Depois, desenvolveu-se um protótipo de alta fidelidade, mais próximo da implementação final e com fluxos testáveis. O objetivo principal era entender o comportamento do sistema e de users em cenários realistas, a fim de descobrir possíveis dificuldades ao utilizar a solução. 
+
+<div align="center">
+
+<p>Figura X - Wireframe</p>
+
+<img src="../assets/prototipo-alta.jpeg" width="80%">
+
+<p>Fonte: material produzido pelos autores (2026).</p>
+
+</div>
+
+Após a validação com stakeholders, o desenvolvimento da interface foi feito com as ferramentas React e Next.js. React é um framework altamente utilizado para a construção de interfaces por facilitar a criação de componentes reutilizáveis e dinâmicos, enquanto o Next.js é um framework do React conhecido por facilitar o desenvolvimento de aplicações web com renderização server-side, roteamento de APIs e melhor performance em ambientes para escalabilidade.
+
+[foto da versão final do front-end, a ser adicionada]
+
+Assim, a interface foi construída com foco em usabilidade em cenários de alta pressão operacional, priorizando clareza visual, redução de carga cognitiva e rapidez na interpretação das recomendações geradas pelo modelo. Dessa forma, a aplicação web atua como a camada de operacionalização prática da modelagem matemática proposta.
+
+## 2.3 Conclusão 
+A seção apresentou os materiais, métodos e decisões de modelagem adotados ao longo do desenvolvimento da solução. A combinação entre modelagem de domínio, entendimento centrado no usuário, formalização matemática do problema e implementação de uma aplicação web permitiu estruturar uma prova de conceito coerente com as necessidades operacionais do COI.
+
+Ao transformar decisões tradicionalmente subjetivas em recomendações baseadas em dados e otimização, a abordagem proposta estabelece uma base consistente para evolução futura do sistema, incluindo calibração de parâmetros, incorporação de dados em tempo real e validação em ambiente operacional.
+
+# 3. Trabalhos relacionados
+
+## 3.1 Revisão do trabalho relacionado 1: Improving wildfire management outcomes: shifting the paradigm of wildfire from simple to complex risk (Essen et al.)
+
+&emsp;Essen et al. propõem uma crítica ao paradigma tradicional de gestão de incêndios, defendendo a transição de uma visão de "risco simples" para uma de "risco complexo" socioecológico. O trabalho é um artigo de revisão e análise teórica focado em políticas e práticas de governança. A hipótese central é que o foco excessivo em supressão técnica ignora a necessidade de coexistência com o fogo, o que acaba por aumentar o risco catastrófico a longo prazo. Os resultados identificam princípios para a gestão complexa, incluindo a pluralidade de conhecimento, equidade na distribuição de recursos e reequilíbrio entre prevenção e resposta. 
+
+&emsp;O diferencial é o questionamento do monopólio técnico dos especialistas, defendendo a legitimidade social como parte da eficácia do manejo. Como limitação, reconhece-se que abordagens de risco complexo são mais demoradas e exigem negociações intensas entre diversos atores. Este artigo oferece uma perspectiva crítica para o projeto, alertando que a definição dos pesos no modelo de risco deve considerar múltiplos sistemas de conhecimento para aumentar a eficácia real da resposta.
+
+## 3.2 Revisão do trabalho relacionado 2: O Problema de Alocação de Pontos de Controle (Pedro Jorge de Abreu Figueredo)
+
+&emsp;A tese de Figueredo formaliza e resolve o Problema de Alocação de Pontos de Controle Multi-período com Conflitos (PAPCMC), aplicado originalmente à gestão pandêmica, mas com estrutura generalizável para recursos móveis. Trata-se de uma tese de doutorado em Ciência da Computação que utiliza Programação Linear Inteira e heurísticas avançadas, como GRASP e ACO. A hipótese fundamental é que a decomposição do problema e o uso de relaxações lineares fortes permitem resolver instâncias de larga escala em tempos computacionais viáveis para operações reais. Como resultado, o modelo baseado em fluxo (BLP2) obteve soluções ótimas em 94,1% das instâncias, superando modelos baseados em conjuntos independentes. O diferencial reside na introdução de restrições explícitas de conflitos espaço-temporais e tempos de deslocamento entre períodos.
+
+&emsp;A principal limitação é a degradação da performance em instâncias com alta densidade de conflitos no grafo de alocação. Há uma identidade estrutural direta com o projeto, pois a evolução da sua modelagem de variáveis binárias para um Problema de Fluxo de Custo Mínimo espelha exatamente a transição do modelo BLP1 para o BLP2 na tese.
+
+
+## 3.3 Revisão do trabalho relacionado 3: Development and structure of the Canadian Forest Fire Weather Index System (Van Wagner)
+
+&emsp;Van Wagner detalha o desenvolvimento do Sistema de Índice de Perigo de Incêndio Florestal Canadense (FWI), voltado para a quantificação do risco de incêndio com base em variáveis meteorológicas. A metodologia empregada é a de um relatório técnico descritivo fundamentado em décadas de experimentos de campo e modelagem física da umidade de combustíveis. O autor estabelece a hipótese de que o perigo de incêndio pode ser estimado universalmente através de leituras meteorológicas padrão, como temperatura, umidade, vento e chuva. Os resultados consolidaram-se em índices de umidade e comportamento do fogo, como o FFMC e o DMC, que se tornaram padrões internacionais.
+
+&emsp;O grande diferencial do sistema é o uso de um tipo de combustível "padrão", permitindo uma escala de risco uniforme em vastas áreas geográficas. Entre as limitações, aponta-se a dependência de observações meteorológicas pontuais e a necessidade de calibrações para combustíveis que divergem do padrão estabelecido. Este artigo fornece a base científica para o "fator de risco" do projeto, oferecendo os componentes necessários para o modelo paramétrico que calcula a gravidade das ocorrências.
+
+## 3.4 Revisão do trabalho relacionado 4: Fighting Wildfires under Uncertainty: A Sequential Resource Allocation Approach (Chan et al.)
+
+&emsp;O trabalho de Chan et al. (2020) aborda a alocação sequencial de recursos para o combate a incêndios florestais em ambientes de incerteza, focando na coordenação entre drones de vigilância e unidades de combate. Esta pesquisa constitui um artigo técnico de proposição algorítmica que propõe o método Firefly, fundamentado em uma combinação de cobertura máxima de conjuntos para drones e problemas de mochila para bombeiros. A hipótese central é que a incerteza sobre a intensidade do fogo pode ser mitigada através da coleta eficiente de informações por drones antes do envio de recursos terrestres, permitindo decisões próximas do ideal mesmo sob escassez. 
+
+&emsp;Como resultados, os autores demonstraram que o algoritmo atinge entre 80% e 90% do desempenho de uma solução ótima offline utilizando poucos drones. O principal diferencial da proposta é o desacoplamento das tarefas de observação e extinção, o que reduz o espaço de busca combinatória e provê garantias teóricas de performance. Contudo, o modelo apresenta limitações quanto à sensibilidade à topologia do grafo das zonas e à variabilidade extrema da intensidade do fogo. Para o presente projeto, este estudo contribui ao demonstrar como a coleta ativa de dados pode alimentar dinamicamente os parâmetros de risco antes da fase de alocação por fluxo.
+
+## 3.5 Graph Theory Applications in Optimizing Emergency Response Logistics (Ngartera et al.)
+
+&emsp;Como próximo trabalho a ser apresentado, tem-se o de Ngartera et al. (2024), que investiga o uso da teoria dos grafos para otimizar a logística de resposta a emergências. Trata-se de um estudo técnico de simulação que utiliza grafos direcionados ponderados e o algoritmo de Dijkstra modificado para gerir rotas dinâmicas e distribuição de recursos. A hipótese central é que a modelagem sistemática de redes complexas permite recalibrar alocações em tempo real, mitigando os impactos de desastres sobre a população.
+
+&emsp;Nota-se que o trabalho demonstra que a otimização de rotas e alocações via grafos reduz significativamente os tempos de resposta, os custos operacionais e melhora a taxa de utilização dos recursos. O diferencial reside na adaptação dinâmica da rede, que ajusta fluxos e rotas automaticamente frente a mudanças súbitas no ambiente, como bloqueios de vias ou novas demandas.
+
+&emsp;Embora promissor, o estudo aponta limitações na escalabilidade para redes geográficas extensas e na dependência crítica de fluxos de dados heterogêneos para atualizações precisas em tempo real. Sendo assim, o trabalho possui relação direta com a modelagem do projeto FireOff, pois corrobora a eficácia da transição para um Problema de Fluxo de Custo Mínimo. Enquanto os autores aplicam a lógica em logística de emergência urbana, o presente projeto adapta essa estrutura para cenários florestais, reforçando que a inteligência na agregação de recursos otimiza a resposta operacional em crises.
+
+## 3.6 Tabela Comparativa (Benchmark)
+
+|  | Trabalho 1 | Trabalho 2 | Trabalho 3 | Trabalho 4 | Trabalho 5 | Projeto FireOff |
+|----------|----------|----------|----------|----------|----------|----------|
+| Autores  | Essen et al.| Figueredo | Van Wagner | Chan et al. | Ngartera et al. | Rodrigues D. D et al. |
+| Ano  | 2023| 2025 | 1987| 2021| 2024 | 2026 |
+| Tópico central  | crítica ao paradigma tradicional de gestão de incêndios | Problema de Alocação de Pontos de Controle Multi-período com Conflitos (PAPCMC) | Sistema de Índice de Perigo de Incêndio | alocação sequencial de recursos para o combate a incêndios florestais | aplicação da teoria dos grafos e métodos de otimização para elevar a eficácia da logística em respostas a emergências | Alocação de recursos para incêndios |
+| Metodologia  | Artigo de revisão e análise teórica | Programação Linear Inteira (PLI) | Relatório técnico descritivo | Artigo técnico de proposição algorítmica  | Simulação técnica baseada na teoria dos grafos | Fluxo de custo mínimo paramétrico |
+| Problema relacionado  | Incêndios florestais | Problemas de alocação | Incêndios florestais | Incêndios florestais | Grafos e redes | Incêndios florestais |
+| Resultados alcançados  | Princípios para gestão de risco | 94,1% de soluções ótimas obtidas | Sistema padronizado de perigo internacional | 80-95% do desempenho ótimo | Redução nos tempos de resposta | - |
+| Contribuições  | Paradigma de risco complexo adaptativo | Formalização do problema PAPCMC | Estrutura matemática do sistema FWI | Algoritmo Firefly para alocação | Otimização da logística de emergência | Modelo de fluxo custo mínimo |
+| Limitações  | Implementação prática lenta e difícil | Degradação com alta densidade conflitos | Leituras meteorológicas apenas do meio-dia | Sensível à topologia do grafo | Escalabilidade para redes muito extensas | Dados desatualizados e pesos arbitrados |
+
+
+
+
+
+# 4. Resultados e evidências finais
+
+# 5. Conclusão final e discussão
+
+# 6. Referências bibliográficas
+
+DYKES, T. Personas Make Users Memorable. Nielsen Norman Group, 23 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 26 fev. 2026.
+
+ESSEN, M. et al. Improving wildfire management outcomes: shifting the paradigm of wildfire from simple to complex risk. Journal of Environmental Policy & Management, v. 66, n. 5, p. 909-927, 2023. DOI: 10.1080/09640568.2021.2007861. Disponível em: https://www.tandfonline.com/doi/pdf/10.1080/09640568.2021.2007861. Acesso em: 19 fev. 2026.
+
+FIGUEREDO, Pedro Jorge de Abreu. O problema de alocação de pontos de controle. 2025. 138 f. Tese (Doutorado em Ciência da Computação) – Universidade Federal do Ceará, Centro de Ciências, Programa de Pós‑Graduação em Ciência da Computação, Fortaleza, 2025. Disponível em: https://repositorio.ufc.br/bitstream/riufc/83956/3/2025_tese_pjafigueredo.pdf. Acesso em: 20 fev. 2026.
+
+CHAN, H.; TRAN-THANH, L.; VISWANATHAN, N. Fighting wildfires under uncertainty: a sequential resource allocation approach. In: PROCEEDINGS OF THE TWENTY-NINTH INTERNATIONAL JOINT CONFERENCE ON ARTIFICIAL INTELLIGENCE (IJCAI-20), Yokohama, 2020. p. 4305-4311. Disponível em: https://www.ijcai.org/Proceedings/2020/0596.pdf. Acesso em: 23 fev. 2026.
+
+NGARTERA, L.; NELIO, N.; NGARKODJE, N. Graph theory applications in optimizing emergency response logistics. Journal of Mathematics Research, v. 16, n. 4, p. 1-16, 2024. DOI: 10.5539/jmr.v16n4p1. Disponível em: https://ccsenet.org/journal/index.php/jmr/article/view/0/50585. Acesso em: 20 fev. 2026.
+
+PERNICE, K. UX Prototypes: Low Fidelity vs. High Fidelity. Nielsen Norman Group, 18 dez. 2016. Disponível em: https://www.nngroup.com/articles/ux-prototype-hi-lo-fidelity/. Acesso em: 26 fev. 2026.
