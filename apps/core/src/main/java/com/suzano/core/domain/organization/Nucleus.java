@@ -2,11 +2,7 @@ package com.suzano.core.domain.organization;
 
 import com.suzano.core.geo.GeoPoint;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Núcleo - Unidades regionais dentro de uma unidade florestal.
@@ -18,7 +14,9 @@ import java.util.UUID;
  */
 public class Nucleus {
 
-    private final String id;
+    // Por enquanto o int é gerado aleatoriamente, mas num cenário real isso seria gerenciado por um sistema de persistência
+    // por exemplo o AUTO_INCREMENT do banco de dados.
+    private final int id;
     private String name;
     private GeoPoint centerLocation;
     private double coverageRadiusKm;
@@ -28,11 +26,11 @@ public class Nucleus {
     /**
      * Cria um novo Núcleo com as propriedades especificadas.
      *
-     * @param id identificador único
+     * @param id   identificador único
      * @param name nome do núcleo
      */
-    public Nucleus(String id, String name) {
-        this.id = Objects.requireNonNull(id, "ID não pode ser nulo");
+    public Nucleus(int id, String name) {
+        this.id = id;
         this.name = Objects.requireNonNull(name, "Nome não pode ser nulo");
         this.farms = new ArrayList<>();
     }
@@ -43,7 +41,7 @@ public class Nucleus {
      * @param name nome do núcleo
      */
     public Nucleus(String name) {
-        this(UUID.randomUUID().toString(), name);
+        this(new Random().nextInt(100000), name);
     }
 
     /**
@@ -51,7 +49,7 @@ public class Nucleus {
      *
      * @return ID do núcleo
      */
-    public String getId() {
+    public int getId() {
         return id;
     }
 
@@ -153,20 +151,6 @@ public class Nucleus {
     }
 
     /**
-     * Remove uma fazenda deste núcleo.
-     *
-     * @param farm fazenda a remover
-     * @return true se removida com sucesso
-     */
-    public boolean removeFarm(Farm farm) {
-        if (farms.remove(farm)) {
-            farm.setNucleus(null);
-            return true;
-        }
-        return false;
-    }
-
-    /**
      * Retorna a área total de todas as fazendas neste núcleo.
      *
      * @return área total em hectares
@@ -226,8 +210,4 @@ public class Nucleus {
         return Objects.hash(id);
     }
 
-    @Override
-    public String toString() {
-        return String.format("Nucleus[%s, fazendas=%d]", name, farms.size());
-    }
 }

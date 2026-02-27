@@ -1,10 +1,9 @@
 package com.suzano.core.domain.organization;
 
-import com.suzano.core.domain.environmental.EnvironmentalInfo;
 import com.suzano.core.geo.GeoPoint;
 
 import java.util.Objects;
-import java.util.UUID;
+import java.util.Random;
 
 /**
  * Unidade Produtiva - Subdivisão de uma fazenda.
@@ -16,24 +15,23 @@ import java.util.UUID;
  */
 public class ProductiveUnit {
 
-    private final String id;
+    // Por enquanto o int é gerado aleatoriamente, mas num cenário real isso seria gerenciado por um sistema de persistência
+    // por exemplo o AUTO_INCREMENT do banco de dados.
+    private final int id;
     private String name;
     private String code;
     private GeoPoint location;
     private double areaHectares;
-    private String vegetationType;
-    private int plantingYear;
     private Farm farm;
-    private EnvironmentalInfo environmentalInfo;
 
     /**
      * Cria uma nova Unidade Produtiva com as propriedades especificadas.
      *
-     * @param id identificador único
+     * @param id   identificador único
      * @param name nome da unidade
      */
-    public ProductiveUnit(String id, String name) {
-        this.id = Objects.requireNonNull(id, "ID não pode ser nulo");
+    public ProductiveUnit(int id, String name) {
+        this.id = id;
         this.name = Objects.requireNonNull(name, "Nome não pode ser nulo");
     }
 
@@ -43,74 +41,78 @@ public class ProductiveUnit {
      * @param name nome da unidade
      */
     public ProductiveUnit(String name) {
-        this(UUID.randomUUID().toString(), name);
+        this(new Random().nextInt(100000), name);
     }
 
     /**
-     * Retorna o identificador único.
+     * Retorna o identificador único da unidade produtiva.
      *
-     * @return ID da unidade
+     * @return identificador único
      */
-    public String getId() {
+    public int getId() {
         return id;
     }
 
     /**
-     * Retorna o nome da unidade.
+     * Retorna o nome da unidade produtiva.
      *
-     * @return nome
+     * @return nome da unidade
      */
     public String getName() {
         return name;
     }
 
     /**
-     * Define o nome da unidade.
+     * Define o nome da unidade produtiva.
      *
-     * @param name novo nome
+     * @param name novo nome da unidade
      */
     public void setName(String name) {
-        this.name = Objects.requireNonNull(name, "Nome não pode ser nulo");
+        this.name = name;
     }
 
     /**
-     * Retorna o código da unidade produtiva.
+     * Retorna o código identificador da unidade produtiva (ex: "SM-A1").
      *
-     * @return código
+     * @return código da unidade, ou null se não definido
      */
     public String getCode() {
         return code;
     }
 
     /**
-     * Define o código da unidade produtiva.
+     * Define o código identificador da unidade produtiva.
      *
-     * @param code código
+     * @param code código da unidade (ex: "SM-A1")
+     * @throws NullPointerException se o código for nulo
      */
     public void setCode(String code) {
+        Objects.requireNonNull(code, "Código não pode ser nulo");
         this.code = code;
     }
 
     /**
-     * Retorna a localização da unidade.
+     * Retorna a localização geográfica da unidade produtiva.
      *
-     * @return ponto geográfico
+     * @return ponto geográfico da localização, ou null se não definido
      */
     public GeoPoint getLocation() {
         return location;
     }
 
     /**
-     * Define a localização da unidade.
+     * Define a localização geográfica da unidade produtiva.
      *
-     * @param location ponto geográfico
+     * @param location ponto geográfico da localização
+     * @throws NullPointerException se a localização for nula
      */
     public void setLocation(GeoPoint location) {
+        Objects.requireNonNull(location, "Localização não pode ser nula");
         this.location = location;
     }
 
     /**
-     * Retorna a área em hectares.
+     * Retorna a área da unidade produtiva em hectares.
      *
      * @return área em hectares
      */
@@ -119,116 +121,36 @@ public class ProductiveUnit {
     }
 
     /**
-     * Define a área em hectares.
+     * Define a área da unidade produtiva em hectares.
      *
-     * @param areaHectares área em hectares (não negativa)
+     * @param areaHectares área em hectares (deve ser >= 0)
+     * @throws IllegalArgumentException se a área for negativa
      */
     public void setAreaHectares(double areaHectares) {
         if (areaHectares < 0) {
-            throw new IllegalArgumentException("Área não pode ser negativa");
+            throw new IllegalArgumentException("Área em hectares não pode ser negativa");
         }
+
         this.areaHectares = areaHectares;
     }
 
     /**
-     * Retorna o tipo de vegetação.
+     * Retorna a fazenda à qual esta unidade produtiva pertence.
      *
-     * @return tipo de vegetação
-     */
-    public String getVegetationType() {
-        return vegetationType;
-    }
-
-    /**
-     * Define o tipo de vegetação.
-     *
-     * @param vegetationType tipo de vegetação
-     */
-    public void setVegetationType(String vegetationType) {
-        this.vegetationType = vegetationType;
-    }
-
-    /**
-     * Retorna o ano de plantio.
-     *
-     * @return ano de plantio
-     */
-    public int getPlantingYear() {
-        return plantingYear;
-    }
-
-    /**
-     * Define o ano de plantio.
-     *
-     * @param plantingYear ano de plantio
-     */
-    public void setPlantingYear(int plantingYear) {
-        this.plantingYear = plantingYear;
-    }
-
-    /**
-     * Retorna a fazenda pai.
-     *
-     * @return fazenda
+     * @return fazenda pai, ou null se não associada
      */
     public Farm getFarm() {
         return farm;
     }
 
     /**
-     * Define a fazenda pai. Chamado internamente por Farm.addProductiveUnit().
+     * Define a fazenda pai. Usado internamente por Farm.addProductiveUnit().
      *
      * @param farm fazenda pai
      */
     void setFarm(Farm farm) {
+        Objects.requireNonNull(farm, "Fazenda não pode ser nula");
         this.farm = farm;
-    }
-
-    /**
-     * Retorna as informações ambientais da unidade.
-     *
-     * @return informações ambientais ou null
-     */
-    public EnvironmentalInfo getEnvironmentalInfo() {
-        return environmentalInfo;
-    }
-
-    /**
-     * Define as informações ambientais da unidade.
-     *
-     * @param environmentalInfo informações ambientais
-     */
-    public void setEnvironmentalInfo(EnvironmentalInfo environmentalInfo) {
-        this.environmentalInfo = environmentalInfo;
-    }
-
-    /**
-     * Retorna o núcleo a que esta unidade produtiva pertence (via fazenda).
-     *
-     * @return núcleo ou null
-     */
-    public Nucleus getNucleus() {
-        return farm != null ? farm.getNucleus() : null;
-    }
-
-    /**
-     * Retorna a unidade florestal a que esta unidade produtiva pertence (via fazenda → núcleo).
-     *
-     * @return unidade florestal ou null
-     */
-    public ForestUnit getForestUnit() {
-        Nucleus nucleus = getNucleus();
-        return nucleus != null ? nucleus.getForestUnit() : null;
-    }
-
-    /**
-     * Calcula a idade do talhão florestal em anos.
-     *
-     * @param currentYear ano atual
-     * @return idade em anos, ou 0 se o ano de plantio não estiver definido
-     */
-    public int getForestAge(int currentYear) {
-        return plantingYear > 0 ? currentYear - plantingYear : 0;
     }
 
     /**
@@ -238,23 +160,11 @@ public class ProductiveUnit {
      * @return distância em quilômetros
      */
     public double distanceTo(ProductiveUnit other) {
-        if (location == null || other.location == null) {
-            throw new IllegalStateException("Ambas as unidades devem ter localização definida");
-        }
-        return location.distanceTo(other.location);
-    }
+        Objects.requireNonNull(other, "Unidade produtiva de destino não pode ser nula");
+        Objects.requireNonNull(this.location, "Localização da unidade produtiva atual não pode ser nula");
+        Objects.requireNonNull(other.location, "Localização da unidade produtiva de destino não pode ser nula");
 
-    /**
-     * Calcula o risco de incêndio baseado em fatores ambientais.
-     * Retorna um valor de 0 (baixo risco) a 1 (alto risco).
-     *
-     * @return índice de risco de incêndio
-     */
-    public double calculateFireRisk() {
-        if (environmentalInfo == null) {
-            return 0.5; // Risco médio padrão se não houver dados
-        }
-        return environmentalInfo.calculateFireRiskIndex();
+        return location.distanceTo(other.location);
     }
 
     @Override
@@ -269,8 +179,4 @@ public class ProductiveUnit {
         return Objects.hash(id);
     }
 
-    @Override
-    public String toString() {
-        return String.format("ProductiveUnit[%s, %.2f ha, %s]", name, areaHectares, vegetationType);
-    }
 }

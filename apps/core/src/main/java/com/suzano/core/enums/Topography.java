@@ -3,6 +3,8 @@ package com.suzano.core.enums;
 /**
  * Tipos de topografia do terreno.
  * Influencia a propagação do fogo e a dificuldade de combate.
+ * Ainda em análise de iremos utilizar para o cálculo de risco,
+ * mas pode ser útil para determinar a necessidade de recursos específicos (ex: aeronaves para terrenos montanhosos).
  *
  * @author Grupo 04
  * @version 0.2

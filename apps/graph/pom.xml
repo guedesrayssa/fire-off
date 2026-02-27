@@ -12,7 +12,7 @@
 
     <artifactId>graph</artifactId>
     <name>Graph Module</name>
-    <description>Algoritmos de alocação de recursos usando grafos e Min-Cost Max-Flow</description>
+    <description>Algoritmos de alocação de recursos usando grafos e Min-Cost Flow</description>
 
     <dependencies>
         <dependency>

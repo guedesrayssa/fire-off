@@ -37,7 +37,7 @@
 
 ## Descrição do Projeto
 
-Este projeto, desenvolvido em parceria com a **Suzano Papel e Celulose**, visa otimizar o combate a incêndios florestais através de algoritmos de teoria dos grafos. A solução utiliza Min-Cost Max-Flow para recomendar automaticamente a melhor alocação de recursos (caminhões, aeronaves e brigadas) para focos de incêndio, considerando variáveis como distância, disponibilidade, intensidade do fogo e segurança das equipes. O sistema reduz o tempo de resposta e maximiza a eficiência operacional.
+Este projeto, desenvolvido em parceria com a **Suzano Papel e Celulose**, visa otimizar o combate a incêndios florestais através de algoritmos de teoria dos grafos. A solução utiliza Min-Cost Flow para recomendar automaticamente a melhor alocação de recursos (caminhões, aeronaves e brigadas) para focos de incêndio, considerando variáveis como distância, disponibilidade, intensidade do fogo e segurança das equipes. O sistema reduz o tempo de resposta e maximiza a eficiência operacional.
 
 ---
 
@@ -55,7 +55,7 @@ Este projeto, desenvolvido em parceria com a **Suzano Papel e Celulose**, visa o
     │   │   ├── main/java/    # Código-fonte Java
     │   │   └── test/java/    # Testes unitários
     │   └── pom.xml           # Configuração Maven
-    ├── graph/                # Algoritmo de otimização (Min-Cost Max-Flow)
+    ├── graph/                # Algoritmo de otimização (Min-Cost Flow)
     │   ├── src/
     │   │   ├── main/java/    # Código-fonte Java
     │   │   └── test/java/    # Testes unitários
