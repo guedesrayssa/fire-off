@@ -221,6 +221,18 @@ Identifica a utilização de grafos e otimizações nos seguintes escopos: route
 
 &emsp;O diferencial é o questionamento do monopólio técnico dos especialistas, defendendo a legitimidade social como parte da eficácia do manejo. Como limitação, reconhece-se que abordagens de risco complexo são mais demoradas e exigem negociações intensas entre diversos atores. Este artigo oferece uma perspectiva crítica para o projeto, alertando que a definição dos pesos no seu modelo de risco deve considerar múltiplos sistemas de conhecimento para aumentar a eficácia real da resposta.
 
+## 3.X Tabela Comparativa (Benchmark)
+
+|  | Trabalho 1 | Trabalho 2 | Trabalho 3 | Trabalho 4 | Trabalho 5 | Projeto FireOff |
+|----------|----------|----------|----------|----------|----------|----------|
+| Autores  | Essen et al.| Figueredo | Van Wagner | Chan et al. | Ngartera et al. | Rodrigues D. D et al. |
+| Ano  | 2023| 2025 | 1987| 2021| 2024 | 2026 |
+| Tópico central  | crítica ao paradigma tradicional de gestão de incêndios | Problema de Alocação de Pontos de Controle Multi-período com Conflitos (PAPCMC) | Sistema de Índice de Perigo de Incêndio | alocação sequencial de recursos para o combate a incêndios florestais | aplicação da teoria dos grafos e métodos de otimização para elevar a eficácia da logística em respostas a emergências | Alocação de recursos para incêndios |
+| Metodologia  | Artigo de revisão e análise teórica | Programação Linear Inteira (PLI) | Relatório técnico descritivo | Artigo técnico de proposição algorítmica  | Simulação técnica baseada na teoria dos grafos | Fluxo de custo mínimo paramétrico |
+| Problema relacionado  | Incêndios florestais | Problemas de alocação | Incêndios florestais | Incêndios florestais | Grafos e redes | Incêndios florestais |
+| Resultados alcançados  | Princípios para gestão de risco | 94,1% de soluções ótimas obtidas | Sistema padronizado de perigo internacional | 80-95% do desempenho ótimo | Redução nos tempos de resposta | - |
+| Contribuições  | Paradigma de risco complexo adaptativo | Formalização do problema PAPCMC | Estrutura matemática do sistema FWI | Algoritmo Firefly para alocação | Otimização da logística de emergência | Modelo de fluxo custo mínimo |
+| Limitações  | Implementação prática lenta e difícil | Degradação com alta densidade conflitos | Leituras meteorológicas apenas do meio-dia | Sensível à topologia do grafo | Escalabilidade para redes muito extensas | Dados desatualizados e pesos arbitrados |
 
 
 
