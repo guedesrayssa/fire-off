@@ -445,6 +445,7 @@ Tela de confirmação com resumo das informações:
   <img src="../assets/tela-ocorrencia5.png" alt="Criação - Passo 5" width="80%">
   <p><em>Figura 25: Quinto passo - confirmação e criação da ocorrência sem confirmação de fogo.</em></p>
 </div>
+
 ---
 
 ### 5. Correlação com User Stories
