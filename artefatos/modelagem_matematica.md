@@ -581,6 +581,65 @@ A análise demonstra que **ambos os algoritmos são adequados** para o problema 
 
 A análise de complexidade teórica e os benchmarks da literatura (Kovács, 2015) fornecem base para orientar a escolha do algoritmo. A seção seguinte descreve a metodologia para validação empírica.
 
+### 12.4. Metodologia de Benchmarks Comparativos
+
+Para validar as estimativas teóricas e fundamentar a escolha final do algoritmo, propõe-se a seguinte metodologia experimental:
+
+#### Instâncias de Teste
+
+As instâncias devem refletir cenários operacionais realistas da Suzano, variando sistematicamente os parâmetros do problema:
+
+| Parâmetro | Símbolo | Valores de Teste | Justificativa |
+|-----------|---------|------------------|---------------|
+| Rastreadores | $\|I\|$ | 10, 30, 50, 100 | Cobre desde operação local até coordenação regional |
+| Tipos de recurso | $\|T\|$ | 3, 5, 8 | Brigadas, caminhões, aeronaves e variantes |
+| Ocorrências | $\|J\|$ | 20, 50, 100, 200 | Desde dia típico até crise severa em período de seca |
+| Fluxo total | $U$ | 50, 200, 500, 1000 | Mobilização parcial até acionamento total da frota |
+
+**Geração dos dados**: Para cada combinação de parâmetros, gerar instâncias com:
+
+- Posições geográficas dos rastreadores distribuídas uniformemente na área de atuação
+- Ocorrências com distribuição espacial aleatória (simulando aleatoriedade dos focos)
+- Níveis de risco $R_j$ seguindo distribuição baseada em dados históricos (se disponíveis) ou uniforme em $[1, 5]$
+- Demandas $dem_{j,t}$ proporcionais ao risco: $dem_{j,t} = \lceil R_j / 2 \rceil$
+
+#### Métricas de Comparação
+
+| Métrica | Descrição | Relevância |
+|---------|-----------|------------|
+| **Iterações** | Número de iterações até convergência | Indica eficiência algorítmica independente de hardware |
+| **Operações de Dijkstra** (SSP) | Chamadas ao algoritmo de caminho mínimo | Componente dominante da complexidade do SSP |
+| **Pivoteamentos** (Network Simplex) | Trocas de arcos na árvore geradora | Componente dominante da complexidade do Simplex |
+| **Custo da solução** | Valor de $Z^*$ na convergência | Deve ser idêntico para ambos (validação de corretude) |
+| **Variância entre execuções** | Desvio padrão das métricas | Indica estabilidade do algoritmo |
+
+#### Procedimento Experimental
+
+1. **Geração**: Para cada combinação de parâmetros, gerar 10 instâncias aleatórias
+2. **Execução**: Aplicar SSP e Network Simplex em cada instância
+3. **Registro**: Coletar todas as métricas definidas
+4. **Validação**: Verificar que $Z^*_{SSP} = Z^*_{Simplex}$ (tolerância $< 10^{-6}$)
+5. **Análise**: Calcular médias e desvios padrão por configuração
+
+#### Hipóteses a Validar
+
+Com base na análise teórica, espera-se observar:
+
+| Hipótese | Predição Teórica | Critério de Validação |
+|----------|------------------|----------------------|
+| **H1**: SSP escala linearmente com $U$ | Iterações $\propto U$ | Correlação $r > 0.9$ entre $U$ e iterações |
+| **H2**: Network Simplex independe de $U$ | Iterações constantes para mesmo grafo | Variação $< 10\%$ ao variar $U$ com $(I, J, T)$ fixos |
+| **H3**: SSP superior para $U$ pequeno | Menos iterações que Simplex para $U < 200$ | SSP com menos operações em $> 80\%$ dos casos |
+| **H4**: Simplex superior para $U$ grande | Menos iterações que SSP para $U > 500$ | Simplex com menos operações em $> 80\%$ dos casos |
+
+#### Resultados Esperados
+
+A execução dos benchmarks permitirá:
+1. **Validar ou refutar** as hipóteses derivadas da análise teórica
+2. **Identificar o ponto de crossover** — valor de $U$ onde Network Simplex passa a superar SSP
+3. **Calibrar a recomendação** para o cenário específico da Suzano com base em evidência empírica
+
+---
 
 ## Fontes
 
