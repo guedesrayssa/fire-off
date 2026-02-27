@@ -12,11 +12,11 @@
 2. [Guia de Estilo](#2-guia-de-estilo)
    - 2.1 [Paleta de Cores e Tipografia](#21-paleta-de-cores-e-tipografia)
 3. [Protótipo de Alta Fidelidade](#3-protótipo-de-alta-fidelidade)
-    - [Tela de Login](#tela-de-login)
-    - [Tela Inicial](#tela-inicial)
-      - [Visualização do Operador de Monitoramento](#visualização-do-operador-de-monitoramento)
-      - [Visualização do Gestor Executivo](#visualização-do-gestor-executivo)
-    - [Tela de Ocorrências](#tela-de-ocorrências)
+   - [Tela de Login](#tela-de-login)
+   - [Tela Inicial](#tela-inicial)
+     - [Visualização do Operador de Monitoramento](#visualização-do-operador-de-monitoramento)
+     - [Visualização do Gestor Executivo](#visualização-do-gestor-executivo)
+   - [Tela de Ocorrências](#tela-de-ocorrências)
 4. [Fluxos de Usabilidade Interativos](#4-fluxos-de-usabilidade-interativos)
 
 ## 1. Wireframes
@@ -30,7 +30,6 @@
   <img src="../assets/tela-login-wr.png" alt="Wireframe da Tela de Login" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
-
 
 <div align="center">
   <sub>Figura 1: Tela Inicial - Wireframe</sub><br>
@@ -72,7 +71,6 @@ O guia de estilo define os padrões visuais e comportamentais que garantem consi
 - **Poppins Regular**: Utilizada para textos corpo e conteúdo geral.
 - **Poppins Medium**: Aplicada em subtítulos e elementos de navegação.
 - **Poppins SemiBold**: Reservada para títulos, cabeçalhos e botões de ação.
-
 
 ## 3. Protótipo de Alta Fidelidade
 
@@ -119,4 +117,3 @@ A tela de ocorrências apresenta uma lista expandida (ou quadro, podendo ser tro
 ## 4. Fluxos de Usabilidade Interativos
 
 &ensp;Esta seção apresenta 3 fluxos de usabilidade que representam as principais User Stories mapeadas no documento de **Entendimento de UX**. Cada fluxo detalha a jornada do usuário desde o início da interação até a conclusão da tarefa, demonstrando como o sistema atende às necessidades operacionais e estratégicas da Suzano.
-
