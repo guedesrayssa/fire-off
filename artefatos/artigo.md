@@ -155,6 +155,23 @@ Nesta etapa, o problema de alocação de recursos para combate a incêndios flor
 ### Representação do problema em grafo
 
 ### Algoritmos aplicados
+Para resolver o problema de alocação de recursos via Fluxo de Custo Mínimo (MCNF) em grafo bipartido, foram selecionados dois algoritmos clássicos, sendo eles, Successive Shortest Path (SSP) e Network Simplex. Ambos buscam eficiência mas se diferem em abordagem e escalabilidade para o contexto de alocação de recursos, onde há focos simultâneos e recursos heterogêneos.
+
+#### Algoritmo 1: Successive Shortest Path (SSP)
+Algoritmo iterativo que constrói a solução ótima por otimizações locais sucessivas. Identificando o caminho mais curto para uma unidade de recurso, alocando-o e repetindo o processo até suprir todas as demandas.
+
+Prós: Precisão com recursos heterogêneos e rastreabilidade total de rotas.
+Contras: Lentidão com alto volume de fluxos (U grande) e demanda de cuidado com potenciais para evitar ciclos negativos.
+
+#### Algoritmo 2: Network Simplex
+Adaptação otimizada do Simplex para redes, otimizando via árvores geradoras básicas. Trabalha fluxos simultâneos por toda a rede, equilibrando custos sistemicamente em vez de caminhos individuais.
+
+Prós: Rápido em grandes frotas; otimização global robusta.
+Contras: Implementação complexa; rotas requerem pós-processamento.
+
+Diante desse cenário, a escolha incidiu sobre o Network Simplex, pois ambos são robustos para MCNF, mas o Network Simplex foi escolhido para o escopo Suzano, visto que, a demanda de um grafo bipartido transporte é alta, e o Network Simplex é mais eficiente em grandes frotas.
+
+Ele possui maior eficiência computacional, uma vez que esolve matriz global em menos iterações que SSP. Garante escalabilidade, sendo estável com múltiplas categorias/volumes de dados. Otimização global, garantindo custo mínimo absoluto (vs. incremental SSP) e conformidade output, com a matriz origem-destino direta para despacho COI.
 
 ## 2.2.2 Aplicação web
 
