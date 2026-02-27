@@ -142,19 +142,19 @@ Tendo as personas mais claras, foram criadas listas de atividades que um usuári
 
 Após a definição das User Stories, iniciou-se o processo de concepção e desenvolvimento da interface do aplicativo. Essa etapa envolveu a criação dos wireframe correspondentes às principais features, permitindo visualizar a estrutura e o fluxo das telas. Em seguida, foi elaborado um protótipo de alta fidelidade, que representou de forma detalhada a experiência final do usuário, servindo como base para validação. Por fim, foi feita a implementação do front-end em código, traduzindo o protótipo em interfaces funcionais e interativas, assegurando a coerência visual, a navegabilidade e a fidelidade às necessidades identificadas nas etapas anteriores do projeto.
 
-## 2.2 prova de conceito
+## 2.2 Prova de conceito
 
 Tendo em vista o problema abordado, foi construída a prova de conceito que representa uma modelagem matemática a partir da representação dos dados em grafos, da formulação do problema como uma rede de fluxo e da aplicação de algoritmos para distribuição dos recursos; e uma aplicação web que permite o registro de ocorrências, o recebimento de recomendações sobre a alocação de recursos e o acompanhamento de métricas e dados do histórico de incêndios passados. Abaixo, encontra-se o aprofundamento sobre as duas partes da solução.
 
-## 2.2.1 Modelagem matemática [Problema de fluxo em redes e otimização com grafos]
+## 2.2.1 Modelagem matemática
 
-Nesta etapa, o problema de alocação de recursos para combate a incêndios florestais foi formalizado como um problema de otimização em grafos. A modelagem foi estruturada em duas camadas complementares: (i) um modelo paramétrico para cálculo do fator de risco das ocorrências e (ii) um modelo de otimização em rede bipartida para definição da alocação ótima dos recursos disponíveis.
+Nesta etapa, o problema de alocação de recursos para combate a incêndios florestais foi formalizado como um problema de otimização em grafos. A modelagem foi estruturada em duas camadas complementares: (i) um modelo paramétrico para cálculo do fator de risco das ocorrências e (ii) um modelo de otimização em rede bipartida para definição da alocação ótima dos recursos disponíveis. A escolha dessa abordagem se deve à necessidade de transformar um processo decisório originalmente subjetivo em um procedimento sistemático, reprodutível e orientado por dados. A representação em grafo permite capturar explicitamente as relações entre recursos e ocorrências, enquanto a função de custo incorpora simultaneamente critérios de tempo de resposta e criticidade do evento.
 
-A escolha dessa abordagem se deve à necessidade de transformar um processo decisório originalmente subjetivo em um procedimento sistemático, reprodutível e orientado por dados. A representação em grafo permite capturar explicitamente as relações entre recursos e ocorrências, enquanto a função de custo incorpora simultaneamente critérios de tempo de resposta e criticidade do evento.
+### Modelo paramétrico
 
-Inicialmente, cada ocorrência recebe uma pontuação de risco calculada por meio de uma média ponderada de variáveis ambientais e históricas. Em seguida, constrói-se um grafo bipartido no qual recursos e ocorrências são conectados por arestas ponderadas pelo custo de alocação. O problema é então resolvido por meio da minimização do custo total, respeitando restrições operacionais como disponibilidade de recursos e atendimento mínimo por tipo de modal.
+### Representação do problema em grafo
 
-Essa formulação permite que o sistema recompute rapidamente novas soluções sempre que houver mudança no cenário operacional, oferecendo suporte quantitativo à tomada de decisão do COI.
+### Algoritmos aplicados
 
 ## 2.2.2 Aplicação web
 
