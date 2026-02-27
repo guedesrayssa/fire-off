@@ -49,6 +49,36 @@
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
+<div align="center">
+  <sub>Figura 4: Tela Mapa A - Wireframe</sub><br>
+  <img src="../assets/tela-mapa-a-wr.png" alt="Wireframe da Tela de Recursos" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+<div align="center">
+  <sub>Figura 5: Tela Mapa B - Wireframe</sub><br>
+  <img src="../assets/tela-mapa-b-wr.png" alt="Wireframe da Tela de Recursos" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+<div align="center">
+  <sub>Figura 6: Tela Configurações - Wireframe</sub><br>
+  <img src="../assets/tela-config-wr.png" alt="Wireframe da Tela de Recursos" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+<div align="center">
+  <sub>Figura 7: Tela Ocorrências A - Wireframe</sub><br>
+  <img src="../assets/tela-ocorrencias-a-wr.png" alt="Wireframe da Tela de Recursos" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+<div align="center">
+  <sub>Figura 8: Tela Ocorrências B - Wireframe</sub><br>
+  <img src="../assets/tela-ocorrencias-b-wr.png" alt="Wireframe da Tela de Recursos" style="max-width:100%; height:auto;">
+  <br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
 ## 2. Guia de Estilo
 
 O guia de estilo define os padrões visuais e comportamentais que garantem consistência e usabilidade em toda a aplicação.
