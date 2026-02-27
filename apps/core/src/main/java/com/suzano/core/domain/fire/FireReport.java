@@ -21,10 +21,6 @@ public class FireReport {
     private ReportSource source;
     private GeoPoint reportedLocation;
     private Instant reportedAt;
-    private double confidence;
-    private String rawData;
-    private String reporterName;
-    private String reporterContact;
     private boolean verified;
     private Incident incident;
     private String notes;
@@ -32,8 +28,8 @@ public class FireReport {
     /**
      * Cria um FireReport com o ‘ID’ especificado.
      *
-     * @param id identificador único do reporte
-     * @param source fonte do reporte
+     * @param id               identificador único do reporte
+     * @param source           fonte do reporte
      * @param reportedLocation localização reportada
      */
     public FireReport(String id, ReportSource source, GeoPoint reportedLocation) {
@@ -41,14 +37,13 @@ public class FireReport {
         this.source = Objects.requireNonNull(source, "Fonte não pode ser nula");
         this.reportedLocation = Objects.requireNonNull(reportedLocation, "Localização não pode ser nula");
         this.reportedAt = Instant.now();
-        this.confidence = source.getBaseConfidence();
         this.verified = false;
     }
 
     /**
      * Cria um FireReport com UUID gerado automaticamente.
      *
-     * @param source fonte do reporte
+     * @param source           fonte do reporte
      * @param reportedLocation localização reportada
      */
     public FireReport(ReportSource source, GeoPoint reportedLocation) {
@@ -118,82 +113,6 @@ public class FireReport {
      */
     public void setReportedAt(Instant reportedAt) {
         this.reportedAt = reportedAt;
-    }
-
-    /**
-     * Retorna o nível de confiança do reporte.
-     *
-     * @return confiança entre 0.0 e 1.0
-     */
-    public double getConfidence() {
-        return confidence;
-    }
-
-    /**
-     * Define o nível de confiança do reporte.
-     *
-     * @param confidence valor entre 0.0 e 1.0
-     * @throws IllegalArgumentException se o valor estiver fora do intervalo
-     */
-    public void setConfidence(double confidence) {
-        if (confidence < 0 || confidence > 1) {
-            throw new IllegalArgumentException("Confiança deve estar entre 0 e 1");
-        }
-        this.confidence = confidence;
-    }
-
-    /**
-     * Retorna os dados brutos do reporte (ex: payload de satélite).
-     *
-     * @return dados brutos ou null
-     */
-    public String getRawData() {
-        return rawData;
-    }
-
-    /**
-     * Define os dados brutos do reporte.
-     *
-     * @param rawData dados brutos
-     */
-    public void setRawData(String rawData) {
-        this.rawData = rawData;
-    }
-
-    /**
-     * Retorna o nome do reportador (para fontes humanas).
-     *
-     * @return nome ou null
-     */
-    public String getReporterName() {
-        return reporterName;
-    }
-
-    /**
-     * Define o nome do reportador.
-     *
-     * @param reporterName nome
-     */
-    public void setReporterName(String reporterName) {
-        this.reporterName = reporterName;
-    }
-
-    /**
-     * Retorna o contato do reportador.
-     *
-     * @return contato (telefone/email) ou null
-     */
-    public String getReporterContact() {
-        return reporterContact;
-    }
-
-    /**
-     * Define o contato do reportador.
-     *
-     * @param reporterContact contato
-     */
-    public void setReporterContact(String reporterContact) {
-        this.reporterContact = reporterContact;
     }
 
     /**
@@ -278,24 +197,6 @@ public class FireReport {
     }
 
     /**
-     * Verifica se o reporte tem alta confiança (>= 0.8).
-     *
-     * @return true se alta confiança
-     */
-    public boolean isHighConfidence() {
-        return confidence >= 0.8;
-    }
-
-    /**
-     * Verifica se o reporte precisa de verificação adicional.
-     *
-     * @return true se confiança < 0.8
-     */
-    public boolean requiresVerification() {
-        return confidence < 0.8;
-    }
-
-    /**
      * Calcula a distância até outro reporte.
      *
      * @param other outro reporte
@@ -317,9 +218,4 @@ public class FireReport {
         return Objects.hash(id);
     }
 
-    @Override
-    public String toString() {
-        return String.format("FireReport[%s, %s, confiança=%.2f, verificado=%s]",
-                id.substring(0, Math.min(8, id.length())), source, confidence, verified);
-    }
 }

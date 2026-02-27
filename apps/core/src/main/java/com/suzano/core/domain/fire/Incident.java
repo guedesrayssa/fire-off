@@ -1,20 +1,14 @@
 package com.suzano.core.domain.fire;
 
 import com.suzano.core.domain.organization.Farm;
-import com.suzano.core.enums.IncidentLevel;
+import com.suzano.core.domain.resource.Resource;
 import com.suzano.core.enums.IncidentStatus;
 import com.suzano.core.enums.ResourceType;
 import com.suzano.core.geo.GeoPoint;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Ocorrência - Agrega múltiplos focos de incêndio em um único evento.
@@ -26,125 +20,116 @@ import java.util.UUID;
  */
 public class Incident {
 
-    private final String id;
-    private String name;
-    private IncidentStatus status;
-    private IncidentLevel level;
+    // Por enquanto, o ID é aleatório, futuramente trocaremos pela geração do banco de dados feito por AUTO_INCREMENT
+    private final int id;
+
+    private final Farm farm;
     private GeoPoint centerLocation;
+
+    private IncidentStatus currentStatus;
+    private int level;
     private double riskFactor;
-    private Instant startedAt;
-    private Instant endedAt;
-    private Farm farm;
-    private final List<FireSpot> fireSpots;
-    private final List<FireReport> reports;
-    private final Map<ResourceType, Integer> resourceDemands;
-    private String description;
-    private String resolution;
+    private double estimatedAreaHectares;
+
+    private final Instant createdAt;
+    private Instant solvedAt;
+
+    private final List<FireReport> reports = new ArrayList<>();
+    private final Map<ResourceType, Integer> resourceDemands = new EnumMap<>(ResourceType.class);
+    private final List<Resource> allocatedResources = new ArrayList<>();
+    private final EnumMap<IncidentStatus, Long> statusHistory = new EnumMap<>(IncidentStatus.class);
 
     /**
-     * Cria uma nova Ocorrência com o ID e nome especificados.
+     * Cria uma nova ocorrência de incêndio.
      *
-     * @param id identificador único
-     * @param name nome da ocorrência
+     * @param id            identificador único da ocorrência
+     * @param farm          fazenda onde ocorreu o incêndio
+     * @param location      localização central do incêndio
+     * @param initialStatus status inicial da ocorrência
+     * @param level         nível de gravidade (1-5)
+     * @param riskFactor    fator de risco calculado
      */
-    public Incident(String id, String name) {
-        this.id = Objects.requireNonNull(id, "ID não pode ser nulo");
-        this.name = Objects.requireNonNull(name, "Nome não pode ser nulo");
-        this.status = IncidentStatus.OPEN;
-        this.level = IncidentLevel.LOW;
-        this.startedAt = Instant.now();
-        this.fireSpots = new ArrayList<>();
-        this.reports = new ArrayList<>();
-        this.resourceDemands = new EnumMap<>(ResourceType.class);
+    public Incident(int id, Farm farm, GeoPoint location, IncidentStatus initialStatus, int level, double riskFactor) {
+        this.id = id;
+        this.farm = Objects.requireNonNull(farm, "Fazenda não pode ser nula");
+        this.centerLocation = Objects.requireNonNull(location, "Localização não pode ser nula");
+        this.currentStatus = Objects.requireNonNull(initialStatus, "Status inicial não pode ser nulo");
+        this.level = level;
+        this.riskFactor = riskFactor;
+        this.createdAt = Instant.now();
+        changeStatus(initialStatus);
     }
-
-    /**
-     * Cria uma nova Ocorrência com UUID gerado automaticamente.
-     *
-     * @param name nome da ocorrência
-     */
-    public Incident(String name) {
-        this(UUID.randomUUID().toString(), name);
-    }
-
-    // Getters e Setters
 
     /**
      * Retorna o identificador único da ocorrência.
      *
-     * @return ID da ocorrência
+     * @return identificador único da ocorrência
      */
-    public String getId() {
+    public int getId() {
         return id;
     }
 
     /**
-     * Retorna o nome da ocorrência.
+     * Retorna a fazenda associada a esta ocorrência.
      *
-     * @return nome
+     * @return fazenda
      */
-    public String getName() {
-        return name;
-    }
-
-    /**
-     * Define o nome da ocorrência.
-     *
-     * @param name novo nome
-     */
-    public void setName(String name) {
-        this.name = Objects.requireNonNull(name, "Nome não pode ser nulo");
-    }
-
-    /**
-     * Retorna o status atual da ocorrência.
-     *
-     * @return status
-     */
-    public IncidentStatus getStatus() {
-        return status;
-    }
-
-    /**
-     * Retorna o nível de severidade da ocorrência.
-     *
-     * @return nível
-     */
-    public IncidentLevel getLevel() {
-        return level;
-    }
-
-    /**
-     * Define o nível de severidade da ocorrência.
-     *
-     * @param level nível
-     */
-    public void setLevel(IncidentLevel level) {
-        this.level = Objects.requireNonNull(level, "Nível não pode ser nulo");
+    public Farm getFarm() {
+        return farm;
     }
 
     /**
      * Retorna a localização central da ocorrência.
+     * O centro é recalculado automaticamente quando novos reportes são adicionados.
      *
-     * @return ponto geográfico central
+     * @return ponto geográfico do centro da ocorrência
      */
     public GeoPoint getCenterLocation() {
         return centerLocation;
     }
 
     /**
-     * Define a localização central da ocorrência.
+     * Retorna o status atual da ocorrência.
      *
-     * @param centerLocation ponto geográfico central
+     * @return status atual
+     * @see IncidentStatus
      */
-    public void setCenterLocation(GeoPoint centerLocation) {
-        this.centerLocation = centerLocation;
+    public IncidentStatus getCurrentStatus() {
+        return currentStatus;
     }
 
     /**
-     * Retorna o fator de risco da ocorrência.
+     * Define o status atual da ocorrência diretamente, sem registrar no histórico.
+     * Para transições com registro no histórico, use {@link #changeStatus(IncidentStatus)}.
      *
-     * @return fator de risco (0 a 5)
+     * @param currentStatus novo status
+     */
+    public void setCurrentStatus(IncidentStatus currentStatus) {
+        this.currentStatus = currentStatus;
+    }
+
+    /**
+     * Retorna o nível de gravidade da ocorrência.
+     *
+     * @return nível de gravidade (1-5, onde 5 é mais grave)
+     */
+    public int getLevel() {
+        return level;
+    }
+
+    /**
+     * Define o nível de gravidade da ocorrência.
+     *
+     * @param level nível de gravidade (1-5)
+     */
+    public void setLevel(int level) {
+        this.level = level;
+    }
+
+    /**
+     * Retorna o fator de risco calculado para esta ocorrência.
+     *
+     * @return fator de risco
      */
     public double getRiskFactor() {
         return riskFactor;
@@ -153,113 +138,82 @@ public class Incident {
     /**
      * Define o fator de risco da ocorrência.
      *
-     * @param riskFactor fator de risco (0 a 5)
+     * @param riskFactor fator de risco calculado
      */
     public void setRiskFactor(double riskFactor) {
-        if (riskFactor < 0 || riskFactor > 5) {
-            throw new IllegalArgumentException("Fator de risco deve estar entre 0 e 5");
-        }
         this.riskFactor = riskFactor;
-        this.level = IncidentLevel.fromRiskFactor(riskFactor);
     }
 
     /**
-     * Retorna o momento de início da ocorrência.
+     * Retorna o instante em que a ocorrência foi criada.
      *
-     * @return timestamp de início
+     * @return timestamp de criação
      */
-    public Instant getStartedAt() {
-        return startedAt;
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 
     /**
-     * Retorna o momento de encerramento da ocorrência.
+     * Retorna o instante em que a ocorrência foi resolvida.
      *
-     * @return timestamp de encerramento ou null
+     * @return timestamp de resolução, ou null se ainda não foi resolvida
      */
-    public Instant getEndedAt() {
-        return endedAt;
+    public Instant getSolvedAt() {
+        return solvedAt;
     }
 
     /**
-     * Retorna a fazenda onde a ocorrência está localizada.
+     * Define o instante em que a ocorrência foi resolvida.
      *
-     * @return fazenda ou null
+     * @param solvedAt timestamp de resolução
      */
-    public Farm getFarm() {
-        return farm;
+    public void setSolvedAt(Instant solvedAt) {
+        this.solvedAt = solvedAt;
     }
 
     /**
-     * Define a fazenda onde a ocorrência está localizada.
+     * Retorna a lista de reportes associados a esta ocorrência.
      *
-     * @param farm fazenda
-     */
-    public void setFarm(Farm farm) {
-        this.farm = farm;
-    }
-
-    /**
-     * Retorna a descrição da ocorrência.
-     *
-     * @return descrição ou null
-     */
-    public String getDescription() {
-        return description;
-    }
-
-    /**
-     * Define a descrição da ocorrência.
-     *
-     * @param description descrição
-     */
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    /**
-     * Retorna a resolução da ocorrência.
-     *
-     * @return resolução ou null
-     */
-    public String getResolution() {
-        return resolution;
-    }
-
-    /**
-     * Define a resolução da ocorrência.
-     *
-     * @param resolution resolução
-     */
-    public void setResolution(String resolution) {
-        this.resolution = resolution;
-    }
-
-    /**
-     * Retorna uma visão imutável dos focos de incêndio.
-     *
-     * @return lista de focos
-     */
-    public List<FireSpot> getFireSpots() {
-        return Collections.unmodifiableList(fireSpots);
-    }
-
-    /**
-     * Retorna uma visão imutável dos reportes.
-     *
-     * @return lista de reportes
+     * @return lista de reportes de incêndio
      */
     public List<FireReport> getReports() {
-        return Collections.unmodifiableList(reports);
+        return reports;
     }
 
     /**
-     * Retorna uma visão imutável das demandas de recursos.
+     * Retorna o mapa de demandas de recursos por tipo.
      *
-     * @return mapa de demandas por tipo
+     * @return mapa de tipo de recurso para quantidade demandada
      */
     public Map<ResourceType, Integer> getResourceDemands() {
-        return Collections.unmodifiableMap(resourceDemands);
+        return resourceDemands;
+    }
+
+    /**
+     * Retorna a lista de recursos alocados para esta ocorrência.
+     *
+     * @return lista de recursos alocados
+     */
+    public List<Resource> getAllocatedResources() {
+        return allocatedResources;
+    }
+
+    /**
+     * Retorna o histórico de transições de status com timestamps.
+     *
+     * @return mapa de status para timestamp (em milissegundos desde epoch)
+     */
+    public EnumMap<IncidentStatus, Long> getStatusHistory() {
+        return statusHistory;
+    }
+
+    /**
+     * Retorna a área estimada afetada pelo incêndio em hectares.
+     *
+     * @return área estimada em hectares
+     */
+    public double getEstimatedAreaHectares() {
+        return estimatedAreaHectares;
     }
 
     // Métodos de Ciclo de Vida
@@ -270,72 +224,46 @@ public class Incident {
      * @throws IllegalStateException se não estiver no status OPEN
      */
     public void startResponse() {
-        if (status != IncidentStatus.OPEN) {
-            throw new IllegalStateException("Só é possível iniciar resposta a partir do status OPEN, atual: " + status);
+        if (currentStatus != IncidentStatus.OPEN) {
+            throw new IllegalStateException("Só é possível iniciar resposta a partir do status OPEN, atual: " + currentStatus);
         }
-        this.status = IncidentStatus.IN_PROGRESS;
-    }
 
-    /**
-     * Resolve a ocorrência, transicionando para RESOLVED.
-     *
-     * @throws IllegalStateException se não estiver no status IN_PROGRESS
-     */
-    public void resolve() {
-        if (status != IncidentStatus.IN_PROGRESS) {
-            throw new IllegalStateException("Só é possível resolver a partir do status IN_PROGRESS, atual: " + status);
-        }
-        this.status = IncidentStatus.RESOLVED;
+        changeStatus(IncidentStatus.IN_PROGRESS);
     }
 
     /**
      * Encerra a ocorrência, transicionando para CLOSED.
      *
-     * @param resolution descrição de como a ocorrência foi resolvida
      * @throws IllegalStateException se não estiver no status RESOLVED
      */
-    public void close(String resolution) {
-        if (status != IncidentStatus.RESOLVED) {
-            throw new IllegalStateException("Só é possível encerrar a partir do status RESOLVED, atual: " + status);
+    public void resolve() {
+        if (currentStatus != IncidentStatus.SOLVED) {
+            throw new IllegalStateException("Só é possível encerrar a partir do status RESOLVED, atual: " + currentStatus);
         }
-        this.status = IncidentStatus.CLOSED;
-        this.endedAt = Instant.now();
-        this.resolution = resolution;
-    }
 
-    // Gerenciamento de Focos
-
-    /**
-     * Adiciona um foco de incêndio a esta ocorrência.
-     *
-     * @param fireSpot foco a adicionar
-     * @throws IllegalStateException se a ocorrência não permitir adicionar focos
-     */
-    public void addFireSpot(FireSpot fireSpot) {
-        Objects.requireNonNull(fireSpot, "Foco não pode ser nulo");
-        if (!status.canAddFireSpots()) {
-            throw new IllegalStateException("Não é possível adicionar focos no status: " + status);
-        }
-        if (!fireSpots.contains(fireSpot)) {
-            fireSpots.add(fireSpot);
-            fireSpot.setIncident(this);
-            updateCenterLocation();
-        }
+        changeStatus(IncidentStatus.SOLVED);
     }
 
     /**
-     * Remove um foco de incêndio desta ocorrência.
+     * Altera o status da ocorrência e registra a transição no histórico.
+     * Se o novo status for SOLVED, define automaticamente o timestamp de resolução.
      *
-     * @param fireSpot foco a remover
-     * @return true se removido com sucesso
+     * @param newStatus novo status da ocorrência
+     * @throws IllegalArgumentException se o novo status for nulo
      */
-    public boolean removeFireSpot(FireSpot fireSpot) {
-        if (fireSpots.remove(fireSpot)) {
-            fireSpot.setIncident(null);
-            updateCenterLocation();
-            return true;
+    public void changeStatus(IncidentStatus newStatus) {
+        if (newStatus == null) {
+            throw new IllegalArgumentException("Novo status não pode ser nulo");
         }
-        return false;
+
+        if (currentStatus != newStatus) {
+            this.currentStatus = newStatus;
+            statusHistory.put(newStatus, Instant.now().toEpochMilli());
+
+            if (currentStatus == IncidentStatus.SOLVED) {
+                this.solvedAt = Instant.now();
+            }
+        }
     }
 
     /**
@@ -348,15 +276,37 @@ public class Incident {
         if (!reports.contains(report)) {
             reports.add(report);
             report.setIncident(this);
+
+            recalculateIncidentCenter();
         }
     }
 
-    // Gerenciamento de Demanda de Recursos
+    /**
+     * Recalcula o centro da ocorrência baseado na média das localizações dos reportes.
+     * Chamado automaticamente quando um novo reporte é adicionado.
+     */
+    private void recalculateIncidentCenter() {
+        if (reports.isEmpty()) {
+            return;
+        }
+
+        double avgLat = reports.stream()
+                .mapToDouble(r -> r.getReportedLocation().lat())
+                .average()
+                .orElse(0);
+
+        double avgLon = reports.stream()
+                .mapToDouble(r -> r.getReportedLocation().lon())
+                .average()
+                .orElse(0);
+
+        this.centerLocation = new GeoPoint(avgLat, avgLon);
+    }
 
     /**
      * Define a demanda para um tipo específico de recurso.
      *
-     * @param type tipo de recurso
+     * @param type     tipo de recurso
      * @param quantity quantidade necessária
      */
     public void setResourceDemand(ResourceType type, int quantity) {
@@ -364,6 +314,7 @@ public class Incident {
         if (quantity < 0) {
             throw new IllegalArgumentException("Quantidade não pode ser negativa");
         }
+
         if (quantity == 0) {
             resourceDemands.remove(type);
         } else {
@@ -390,56 +341,13 @@ public class Incident {
         return resourceDemands.values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    // Métodos de Consulta
-
     /**
-     * Verifica se todos os focos estão controlados ou extintos.
-     *
-     * @return true se todos controlados
-     */
-    public boolean allFireSpotsControlled() {
-        return fireSpots.stream().allMatch(fs ->
-                fs.getStatus() == com.suzano.core.enums.FireStatus.CONTROLLED ||
-                fs.getStatus() == com.suzano.core.enums.FireStatus.EXTINGUISHED);
-    }
-
-    /**
-     * Verifica se todos os focos estão extintos.
-     *
-     * @return true se todos extintos
-     */
-    public boolean allFireSpotsExtinguished() {
-        return fireSpots.stream().allMatch(fs ->
-                fs.getStatus() == com.suzano.core.enums.FireStatus.EXTINGUISHED);
-    }
-
-    /**
-     * Verifica se esta ocorrência ainda está ativa.
+     * Verifica se esta ocorrência continua ativa.
      *
      * @return true se ativa
      */
     public boolean isActive() {
-        return status.isActive();
-    }
-
-    /**
-     * Retorna o número de focos ativos (não extintos).
-     *
-     * @return contagem de focos ativos
-     */
-    public int getActiveFireSpotCount() {
-        return (int) fireSpots.stream().filter(FireSpot::isActive).count();
-    }
-
-    /**
-     * Retorna a área total estimada de todos os focos.
-     *
-     * @return área total em hectares
-     */
-    public double getTotalEstimatedAreaHectares() {
-        return fireSpots.stream()
-                .mapToDouble(FireSpot::getEstimatedAreaHectares)
-                .sum();
+        return currentStatus.isActive();
     }
 
     /**
@@ -448,33 +356,8 @@ public class Incident {
      * @return duração
      */
     public Duration getDuration() {
-        Instant end = endedAt != null ? endedAt : Instant.now();
-        return Duration.between(startedAt, end);
-    }
-
-    /**
-     * Calcula o nível máximo de incidente entre todos os focos.
-     *
-     * @return nível máximo
-     */
-    public IncidentLevel getMaxFireSpotLevel() {
-        return fireSpots.stream()
-                .map(FireSpot::getLevel)
-                .max((l1, l2) -> Integer.compare(l1.getPriority(), l2.getPriority()))
-                .orElse(IncidentLevel.LOW);
-    }
-
-    /**
-     * Atualiza a localização central baseada em todos os focos.
-     */
-    private void updateCenterLocation() {
-        if (fireSpots.isEmpty()) {
-            return;
-        }
-        double avgLat = fireSpots.stream().mapToDouble(fs -> fs.getLocation().latitude()).average().orElse(0);
-        double avgLon = fireSpots.stream().mapToDouble(fs -> fs.getLocation().longitude()).average().orElse(0);
-        double avgAlt = fireSpots.stream().mapToDouble(fs -> fs.getLocation().altitude()).average().orElse(0);
-        this.centerLocation = new GeoPoint(avgLat, avgLon, avgAlt);
+        Instant end = solvedAt != null ? solvedAt : Instant.now();
+        return Duration.between(createdAt, end);
     }
 
     @Override
@@ -487,10 +370,5 @@ public class Incident {
     @Override
     public int hashCode() {
         return Objects.hash(id);
-    }
-
-    @Override
-    public String toString() {
-        return String.format("Incident[%s, %s, %s, focos=%d]", name, status, level, fireSpots.size());
     }
 }

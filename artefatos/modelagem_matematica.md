@@ -2,20 +2,32 @@
 
 &ensp;Este documento descreve como modelamos matematicamente o problema de alocação de recursos para combate a incêndios florestais. A ideia central: quando um incêndio é reportado, o COI precisa decidir rapidamente quais recursos enviar. Caminhões, brigadas, aeronaves, cada um com posição, velocidade e disponibilidade diferentes. O modelo que desenvolvemos tenta responder a essa pergunta de forma consistente e sistemática.
 
+&ensp;A reformulação apresentada neste documento representa uma evolução significativa da abordagem anterior. Em vez de modelar recursos individualmente através de variáveis binárias, os recursos são agora agregados por tipo e localização, transformando o problema em um **Problema de Fluxo de Custo Mínimo**. Essa mudança simplifica o modelo, melhora a escalabilidade e elimina inconsistências da formulação anterior.
+
 ## Sumário
 
 - [1. Estrutura da Modelagem Matemática](#1-estrutura-da-modelagem-matemática)
   - [a) Contexto do Problema](#a-contexto-do-problema)
   - [b) Dados Disponíveis](#b-dados-disponíveis)
   - [c) Objetivo da Modelagem](#c-objetivo-da-modelagem)
-  - [d) Tomada de Decisão](#d-tomada-de-decisão)
+  - [d) Por que duas abordagens diferentes?](#d-por-que-duas-abordagens-diferentes)
   - [e) Limitações do Problema](#e-limitações-do-problema)
-  - [f) Por que duas abordagens diferentes?](#f-por-que-duas-abordagens-diferentes)
-- [2. Representação do Problema em Grafo](#2-representação-do-problema-em-grafo)
-  - [a) Representação do Problema Grafo](#a-representação-do-problema-grafo)
-  - [b) Representação da Solução em Grafo](#b-representação-da-solução-em-grafo)
-
-- [3. Escolha dos Algoritmos](#3-escolha-dos-algoritmos)
+- [2. Definição Formal do Problema](#2-definição-formal-do-problema)
+- [3. Conjuntos](#3-conjuntos)
+- [4. Parâmetros](#4-parâmetros)
+- [5. Normalização das Variáveis](#5-normalização-das-variáveis)
+  - [5.1. Normalização do Tempo](#51-normalização-do-tempo)
+  - [5.2. Normalização do Risco](#52-normalização-do-risco)
+- [6. Variável de Decisão](#6-variável-de-decisão)
+- [7. Função Objetivo](#7-função-objetivo)
+- [8. Restrições](#8-restrições)
+  - [8.1. Capacidade dos Rastreadores](#81-capacidade-dos-rastreadores)
+  - [8.2. Atendimento Mínimo da Demanda](#82-atendimento-mínimo-da-demanda)
+  - [8.3. Não Negatividade](#83-não-negatividade)
+- [9. Representação como Problema de Fluxo](#9-representação-como-problema-de-fluxo)
+- [10. Representação em Grafo](#10-representação-em-grafo)
+- [11. Complexidade Computacional](#11-complexidade-computacional)
+- [12. Escolha dos Algoritmos](#12-escolha-dos-algoritmos)
   - [Algoritmo 1: Successive Shortest Path (SSP)](#algoritmo-1-successive-shortest-path-ssp)
     - [1. Definição e Conceito](#1-definição-e-conceito)
     - [2. Modelagem do Problema (Contexto Suzano)](#2-modelagem-do-problema-contexto-suzano)
@@ -31,7 +43,6 @@
     - [5. Extração de Resultados (Outputs)](#5-extração-de-resultados-outputs-1)
     - [6. Vantagens e Desvantagens (Visão Operacional)](#6-vantagens-e-desvantagens-visão-operacional-1)
   - [Análise e Justificativa de Escolha: Network Simplex vs. SSP](#análise-e-justificativa-de-escolha-network-simplex-vs-ssp)
-  
 - [Fontes](#fontes)
 
 
@@ -42,6 +53,8 @@
 &ensp;O COI (Centro de Operações em Incêndios) recebe alertas de focos de incêndio e precisa decidir o que fazer. Parece simples, mas não é. Uma ocorrência pode ter vários focos ativos. Os recursos disponíveis, brigadas, caminhões, aeronaves, estão espalhados em posições diferentes, com capacidades diferentes, e alguns podem já estar em uso.
 
 &ensp;A pergunta que o operador precisa responder: quais recursos enviar, para qual foco, em que ordem? Fazer isso manualmente, sob pressão, com múltiplos incêndios simultâneos, é onde erros acontecem. O modelo matemático existe para transformar essa decisão em um problema estruturado com solução calculável.
+
+&ensp;Diferentemente de uma abordagem que aloca cada recurso individualmente, reconhecemos que recursos do mesmo tipo, posicionados no mesmo rastreador, são funcionalmente equivalentes. Portanto, em vez de perguntar "Este caminhão específico vai para esse incêndio?", o que resulta em uma resposta binária e uma quantidade maior de nós, perguntamos "Quantos caminhões devem sair do rastreador A para ir para o incêndio B?". Essa agregação reduz significativamente a complexidade do modelo, reduzindo a quantidade de nós e alterando o problema para de fluxo.
 
 #### b) Dados Disponíveis
 
@@ -69,117 +82,17 @@
 &ensp;Para a alocação em si, usamos também:
 
 - tipo de recurso (brigada, caminhão, veículo 4x4, aeronave)
-- posição geográfica atual do recurso (coordenadas cadastradas, sem rastreador)
-- disponibilidade (está em uso ou não)
+- posição geográfica atual do recurso (agregada por rastreador)
+- disponibilidade por tipo em cada rastreador
 - capacidade de atuação
 
-&ensp;Com esses dados, conseguimos calcular quanto tempo cada recurso levaria para chegar em cada ocorrência, e qual a combinação que faz mais sentido.
+&ensp;Com esses dados, conseguimos calcular quanto tempo cada tipo de recurso levaria para chegar em cada ocorrência, e qual a combinação que faz mais sentido.
 
 #### c) Objetivo da Modelagem
 
-&ensp;O problema é dividido em duas etapas. Primeiro, calculamos o risco de cada ocorrência (modelo paramétrico). Depois, usamos esse risco junto com dados de tempo e distância para decidir quem vai para onde (modelo de otimização em grafo).
+&ensp;O problema continua dividido em duas etapas. Primeiro, calculamos o risco de cada ocorrência (modelo paramétrico). Depois, usamos esse risco junto com dados de tempo e distância para decidir quantos recursos de cada tipo devem sair de cada rastreador para cada ocorrência (modelo de otimização de fluxo).
 
-##### Representação em Grafo
-
-&ensp;Modelamos a alocação como um grafo bipartido $G = (V, E)$. De um lado, os recursos. Do outro, as ocorrências. Cada aresta conecta um recurso a uma ocorrência que ele poderia atender.
-
-Formalmente:
-
-- $V = I \cup J$, onde $I = \{1, 2, \dots, n\}$ são os **recursos** (caminhões, brigadas, aeronaves) e $J = \{1, 2, \dots, m\}$ são as **ocorrências** de incêndio.
-- $I_k \subseteq I$ é o subconjunto de recursos do tipo $k \in K$, i.e todo recurso tem um tipo e nenhum recurso tem mais de um tipo.
-- $E \subseteq I \times J$ são as **arestas**, então cada aresta $(i, j)$ significa "o recurso $i$ pode atender a ocorrência $j$".
-- Cada aresta tem um peso $C_{ij}$: o custo de fazer essa alocação. Quanto menor o custo, melhor.
-
-##### Parâmetros (dados de entrada)
-
-&ensp;Parâmetros são os valores que o modelo recebe como entrada, não são alterados pela otimização. São os "fatos" que o algoritmo usa para tomar decisões:
-
-| Símbolo | O que significa |
-|---------|------------------|
-| $d_j$ | Quantos focos ativos a ocorrência $j$ tem |
-| $R_j$ | Fator de risco da ocorrência $j$ (de $0$ a $5$) |
-| $t_i$ | Tempo em horas que o recurso $i$ leva para sair da base e começar o deslocamento |
-| $v_i$ | Velocidade média (km/h) do recurso |
-| $dist_{ij}$ | Distância direta (km) entre o recurso $i$ e a ocorrência $j$ (linha reta, sem rastreador) |
-| $\Delta h_{ij}$ | Diferença de altitude entre recurso e ocorrência |
-| $w_h$ | Quanto a diferença de altitude impacta o tempo (peso a calibrar) |
-| $a_i$ | Se o recurso $i$ está disponível ($1$) ou não ($0$) |
-| $dem_{jk}$ | Quantos recursos e de qual tipo de recurso a ocorrência $j$ precisa, no mínimo |
-| $w_m$ | Peso da $m$-ésima variável ambiental no cálculo de risco |
-| $p_{jm}$ | Valor da $m$-ésima variável ambiental para a ocorrência $j$ (vento, umidade, etc.) |
-
-##### Modelo de Risco (paramétrico)
-
-&ensp;Cada ocorrência $j$ recebe uma nota de risco entre 0 e 5. Calculamos assim:
-
-$$R_j = \frac{\sum_{m=1}^{M} w_m \cdot f_m(p_{jm})}{\sum_{m=1}^{M} w_m}$$
-
-&ensp;Traduzindo: fazemos uma média ponderada pegando cada variável ambiental $p_m$ (vento, umidade, temperatura...), normalizando para uma escala de 0 a 5 usando $f_m$, e multiplicando pelo peso $w_m$ que é arbitrado estrategicamente, e dividimos pela soma dos pesos. Assim, obtemos um número de 0 a 5 que representa o nível de risco da ocorrência.
-
-##### Tempo de deslocamento $T_{ij}$
-
-&ensp;Quanto tempo o recurso $i$ leva para chegar na ocorrência $j$? Três partes:
-
-$$T_{ij} = t_i + \frac{dist_{ij}}{v_i} + \Delta h_{ij} \cdot w_h$$
-
-- $t_i$: tempo de mobilização em horas (sair da base, preparar equipamento)
-- $\frac{dist_{ij}}{v_i}$: tempo de viagem em horas (distância dividida pela velocidade do recurso )
-- $\Delta h_{ij} \cdot w_h$: penalidade por diferença de altitude entre a base e o local da ocorrência.
-
-&ensp;Usamos a posição cadastrada do recurso, não GPS em tempo real. Simplifica a implementação e, na maioria dos casos, os recursos estão nas bases registradas.
-
-##### Custo de alocação $C_{ij}$
-
-&ensp;O custo de enviar o recurso $i$ para a ocorrência $j$:
-
-$$C_{ij} = \alpha \cdot T_{ij} + \frac{\beta}{R_j}$$
-
-&ensp;Combina tempo $T_{ij}$ e risco $R_{j}$ de maneira linear, e de modo que maior tempo implica em aumento do custo, e maior rico implica em diminuição do custo. Os parâmetros $\alpha$ e $\beta$ estão na equação para que o impacto do tempo no custo possa ser modelado arbitrariamente pelo parâmetro $\alpha$, assim como a influência do risco pode ser ajustada pelo parâmetro $\beta$, assim, a escolha dos valores trata-se de uma questão muito mais política do que matemática.
-
-##### Função Objetivo
-
-&ensp;O que o modelo tenta fazer? **Minimizar o custo total** de todas as alocações:
-
-$$\min Z = \sum_{i \in I} \sum_{j \in J} C_{ij} \cdot x_{ij}$$
-
-&ensp;Expandindo a fórmula do custo:
-
-$$\min Z = \sum_{i \in I} \sum_{j \in J} (\alpha \cdot T_{ij} + \frac{\beta}{R_j}) \cdot x_{ij}$$
-
-&ensp;Em termos de grafo: estamos escolhendo quais arestas ativar ($x_{ij} = 1$) de forma que a soma dos pesos seja a menor possível. Ao invés de simplesmente alocar o recurso mais próximo, o modelo considera a combinação global que dá o melhor resultado.
-
-#### d) Tomada de Decisão
-
-&ensp;Variáveis de decisão são as **saídas** do modelo, o que a otimização calcula.
-
-| Variável | Tipo | O que representa |
-|----------|------|------------------|
-| $x_{ij}$ | Binária (0 ou 1) | O recurso $i$ vai atender a ocorrência $j$ naquele instante? Se $x_{ij} = 1$, sim. |
-|          |                  |                                                              |
-
-&ensp;No grafo, $x_{ij} = 1$ significa que a aresta entre o recurso $i$ e a ocorrência $j$ foi "ligada". A solução ótima é o conjunto de arestas que minimiza o custo total.
-
-##### Restrições
-
-&ensp;Evidentemente, o modelo deve se comportar seguindo regras. Seguem as restrições sobre as quais o modelo opera:
-
-**1. Cada recurso atende no máximo uma ocorrência por vez:**
-
-$$\sum_{j \in J} x_{ij} \leq a_i, \quad \forall i \in I$$
-
-Se $a_i = 0$ (recurso indisponível), a soma tem que ser zero, ou seja, ele não é alocado a ninguém.
-
-**2. Toda ocorrência deve ser atendida, e ela precisa receber o mínimo necessário:**
-
-$$\sum_{i \in I_k} x_{ij} \geq dem_{jk}, \quad \forall j \in J, \; \forall k \in K$$
-
-Se a ocorrência $j$ precisa de pelo menos 2 brigadas, então $\sum x_{ij} \geq 2$ para brigadas.
-
-**3. Domínio das variáveis:**
-
-$$x_{ij} \in \{0, 1\}$$
-
-&ensp;$x_{ij}$ limitado de $0$ a $1$ restringe a solução a números inteiros, impedindo a alocação de um recurso não inteiro (meio caminhão, por exemplo).
+&ensp;O modelo de alocação agora responde: para cada par (rastreador, tipo de recurso) e cada ocorrência, qual é a quantidade ótima de recursos a enviar? Isso transforma o problema em um problema de fluxo de custo mínimo em rede, onde os recursos "fluem" dos rastreadores (fontes dos recursos) através das ocorrências até uma demanda definida.
 
 #### e) Limitações do Problema
 
@@ -187,24 +100,39 @@ $$x_{ij} \in \{0, 1\}$$
 
 **1. Os dados atrasam**
 
-&ensp;Dados como vento, umidade e temperatura, são coletados de API's externas. Quando o dado chega, já pode estar desatualizado. Se o vento mudou de direção entre o cálculo e a chegada do recurso, o risco real pode ser diferente do que calculamos. Matematicamente, é um problema de otimização sob incerteza: a solução ótima $x_{ij}^*$ pode não ser ótima de verdade.
+&ensp;Dados como vento, umidade e temperatura são coletados de APIs externas. Quando o dado chega, já pode estar desatualizado. Se o vento mudou de direção entre o cálculo e a chegada do recurso, o risco real pode ser diferente do que calculamos. Matematicamente, é um problema de otimização sob incerteza: a solução ótima pode não ser ótima de verdade.
 
 **2. O mundo muda, o grafo não**
 
-&ensp;O modelo assume que, no instante da decisão, tudo está fixo: os focos, os recursos, as distâncias. Mas na prática surgem novos focos, recursos quebram, estradas ficam bloqueadas. Precisa rodar o modelo de novo periodicamente. Uma versão futura poderia fazer isso automaticamente.
+&ensp;O modelo assume que, no instante da decisão, tudo está fixo: as ocorrências, os recursos, as distâncias. Mas na prática surgem novos focos, recursos quebram, estradas ficam bloqueadas. Precisa rodar o modelo de novo periodicamente. Uma versão futura poderia fazer isso automaticamente.
 
 **3. Pesos arbitrados**
 
-&ensp;Os pesos $w_m$ do modelo de risco e o peso $w_h$ da altitude começam como estimativas. Não temos evidência empírica de que estão certos. Conforme o sistema rodar no mundo real, podemos comparar previsões com resultados e ajustar. Mas por enquanto, são apenas estimativas.
+&ensp;Os pesos $w_m$ do modelo de risco começam como estimativas. Não temos evidência empírica de que estão certos. Conforme o sistema rodar no mundo real, podemos comparar previsões com resultados e ajustar. Mas por enquanto, são apenas estimativas.
 
-#### f) Por que duas abordagens diferentes?
+## 2. Definição Formal do Problema
+
+&ensp;O problema consiste na alocação ótima de recursos operacionais disponíveis em rastreadores geolocalizados para ocorrências, considerando simultaneamente o tempo de deslocamento e o nível de risco associado a cada ocorrência.
+
+&ensp;Diferentemente da modelagem anterior, os recursos não são mais representados individualmente por variáveis binárias. Nesta reformulação, os recursos são agregados por:
+
+- Rastreador de origem (posição geográfica)
+- Tipo de recurso (brigada, caminhão, aeronave, etc.)
+
+&ensp;Cada nó do modelo representa um conjunto homogêneo de recursos do mesmo tipo e mesma localização. Dessa forma, em vez de perguntarmos "O caminhão 5 vai para o incêndio A?", perguntamos "Quantos caminhões do rastreador 1 devemos enviar para o incêndio A?".
+
+&ensp;O objetivo é determinar quantos recursos de cada tipo devem ser enviados de cada rastreador para cada ocorrência, minimizando um custo composto por tempo de deslocamento (penalizando demora) e prioridade de risco (recompensando alocações para incêndios de maior risco).
+
+&ensp;A formulação resultante caracteriza um **Problema de Fluxo de Custo Mínimo (Minimum Cost Flow)**. Esse tipo de problema possui estrutura especial que permite sua resolução eficiente através de algoritmos clássicos da teoria de redes.
+
+#### d) Por que duas abordagens diferentes?
 
 &ensp;Usamos dois tipos de modelo porque os problemas são diferentes:
 
 - **Risco**: é um número que não existe diretamente nos dados. Precisamos calculá-lo a partir de variáveis ambientais. Por isso usamos um modelo paramétrico com pesos que combinam informações em uma métrica única. Como define a DataRobot: "o modelo captura as informações em um conjunto finito de parâmetros". Começamos com pesos baseados em conhecimento de domínio, e podemos ajustar depois com dados reais.
-- **Alocação**: aqui temos entidades concretas (recursos, ocorrências) e relações entre elas (quem pode atender quem, a que custo). Grafo bipartido é a representação mais natural e a solução é escolher quais arestas ativar.
+- **Alocação**: aqui temos entidades concretas (rastreadores, tipos de recursos, ocorrências) e relações entre elas (quem pode enviar a quem, a que custo). A formulação como problema de fluxo é a representação mais natural para essa estrutura.
 
-&ensp;Os dois modelos se conectam de forma bem natural: o primeiro calcula o risco $R_j$, que alimenta o segundo no cálculo do custo $C_{ij}$.
+&ensp;Os dois modelos se conectam de forma bem natural: o primeiro calcula o risco $R_j$, que alimenta o segundo no cálculo do custo $c_{i,j,t}$.
 
 ## 2. Representação do Problema em Grafo
 
@@ -273,13 +201,220 @@ $$
 
 respeitando todas as restrições do modelo.
 
-## Conclusão
+## 3. Conjuntos
 
-&ensp;A modelagem desenvolvida demonstra como um problema operacional complexo pode ser modelado matematicamente utilizando grafos para apoiar decisões críticas em tempo real. Ao separar o cálculo do risco da etapa de alocação, o modelo organiza a informação em duas etapas: primeiro sintetiza variáveis ambientais em uma métrica comparável e, em seguida, utiliza essa métrica em um calculo de custo para definir a melhor estratégia de alocação dos recursos, o que faz com que essa abordagem traga mais consistência para a tomada de decisão.
-&ensp;Embora o modelo dependa de parâmetros calibráveis e esteja sujeito a incertezas nos dados externos, ele estabelece uma base consistente, transparente e replicável para o planejamento de respostas a incêndios. Com ajustes futuros nos pesos e incorporação de dados históricos reais, a solução pode evoluir em precisão e robustez. Assim, evidenciando o potencial da nossa modelagem matemática do problema.
+&ensp;Define-se os seguintes conjuntos que compõem o modelo:
+
+| Símbolo | Descrição |
+|---------|-----------|
+| $I$ | Conjunto de rastreadores (posições geográficas onde os recursos estão baseados) |
+| $T$ | Conjunto de tipos de recurso (brigadas, caminhões, aeronaves, etc.) |
+| $J$ | Conjunto de ocorrências de incêndio |
+
+## 4. Parâmetros
+
+&ensp;Parâmetros são os valores que o modelo recebe como entrada, não são alterados pela otimização. São os "fatos" que o algoritmo usa para tomar decisões:
+
+| Símbolo | O que significa |
+|---------|------------------|
+| $S_{i,t}$ | Quantidade disponível do recurso tipo $t$ no rastreador $i$ |
+| $dem_{j,t}$ | Demanda mínima do recurso tipo $t$ na ocorrência $j$ |
+| $T_{i,j,t}$ | Tempo estimado de deslocamento (horas) do recurso tipo $t$ do rastreador $i$ até a ocorrência $j$ |
+| $R_j$ | Nível de risco da ocorrência $j$ (escala 0 a 5) |
+
+&ensp;O tempo de deslocamento é calculado de maneira similar à abordagem anterior, considerando tempo de mobilização, distância e velocidade média:
+
+$$T_{i,j,t} = t_t + \frac{dist_{i,j}}{v_t} + \Delta h_{i,j} \cdot w_h$$
+
+&ensp;O fator de risco $R_j$ é calculado através do modelo paramétrico de risco descrito na seção anterior, combinando variáveis ambientais através de uma média ponderada.
+
+## 5. Normalização das Variáveis
+
+&ensp;Como o tempo de deslocamento e o risco possuem escalas distintas (tempo em horas, risco em 0-5), ambos são normalizados para o intervalo $[0,1]$ antes de serem incorporados à função objetivo. Essa normalização garante comparabilidade entre as variáveis e estabilidade numérica na otimização.
+
+### 5.1. Normalização do Tempo
+
+&ensp;O tempo de deslocamento é normalizado para o intervalo [0,1] através de:
+
+$$\hat{T}_{i,j,t} = \frac{T_{i,j,t} - T_{min}}{T_{max} - T_{min}}$$
+
+&ensp;donde:
+
+- $T_{min}$ = mínimo tempo de deslocamento observado em todas as combinações $(i,j,t)$
+- $T_{max}$ = máximo tempo de deslocamento observado em todas as combinações $(i,j,t)$
+
+&ensp;Dessa forma, o tempo mínimo recebe valor 0 e o tempo máximo recebe valor 1, permitindo comparação padronizada.
+
+### 5.2. Normalização do Risco
+
+&ensp;O risco é normalizado para o intervalo [0,1]. Caso o risco já esteja em escala fixa (por exemplo, 0 a 5), utiliza-se:
+
+$$\hat{R}_j = \frac{R_j}{5}$$
+
+&ensp;Se os dados de risco estiverem em escala arbitrária, utiliza-se normalização min-max:
+
+$$\hat{R}_j = \frac{R_j - R_{min}}{R_{max} - R_{min}}$$
+
+&ensp;A normalização garante que variáveis com diferentes unidades e escalas possam ser combinadas de forma equilibrada na função objetivo. Risco alto (próximo de 1) é desejável para alocação prioritária, enquanto tempo baixo (próximo de 0) é desejável para resposta rápida.
+
+## 6. Variável de Decisão
+
+&ensp;A variável de decisão do modelo é:
+
+$$x_{i,j,t} \geq 0$$
+
+&ensp;**Interpretação**: quantidade (número) do recurso tipo $t$ enviada do rastreador $i$ para a ocorrência $j$.
+
+&ensp;Por ser contínua e não-negativa, $x_{i,j,t}$ pode assumir qualquer valor real não-negativo. Isso contrasta com a formulação anterior baseada em variáveis binárias. Essa mudança permite que o problema seja resolvido como um problema de fluxo de custo mínimo, muito mais eficiente do ponto de vista computacional.
+
+## 7. Função Objetivo
+
+&ensp;Define-se primeiro o custo unitário de alocação como:
+
+$$c_{i,j,t} = \alpha \cdot \hat{T}_{i,j,t} + \beta \cdot (1 - \hat{R}_j)$$
+
+&ensp;**Interpretação**:
+
+- $\alpha \cdot \hat{T}_{i,j,t}$ : penalidade por tempo de deslocamento. Quanto maior o tempo normalizado, maior o custo. O peso $\alpha$ ajusta a importância relativa do tempo.
+- $\beta \cdot (1 - \hat{R}_j)$ : penalidade por risco baixo. Como $\hat{R}_j$ varia de 0 a 1, o termo $(1 - \hat{R}_j)$ varia de 1 a 0. Ocorrências de alto risco (próximas a 1) recebem custo baixo, incentivando alocação prioritária.
+- Os parâmetros $\alpha$ e $\beta$ são pesos de política operacional que ajustam a prioridade relativa entre tempo e risco.
+
+&ensp;A função objetivo global minimiza o custo total de todas as alocações:
+
+$$\min Z = \sum_{i \in I} \sum_{j \in J} \sum_{t \in T} c_{i,j,t} \cdot x_{i,j,t}$$
+
+&ensp;**Interpretação**: escolher os valores de $x_{i,j,t}$ (quantos recursos de cada tipo enviar) de forma que a soma dos custos ponderados seja a menor possível, respeitando as restrições operacionais.
+
+### Justificativa da Forma Linear da Função Objetivo
+
+&ensp;A escolha de uma forma linear $\alpha \hat{T} + \beta(1 - \hat{R})$ ao invés da forma anterior $\alpha T + \beta/R$ traz múltiplas vantagens:
+
+**1. Estabilidade Numérica**: A função $\beta/R$ pode gerar valores muito grandes quando o risco é pequeno ($R \to 0$), causando instabilidade na otimização. A forma linear evita esse problema.
+
+**2. Interpretabilidade**: Os coeficientes $\alpha$ e $\beta$ têm interpretação direta como pesos de importância. Em $\alpha T + \beta/R$, a importância relativa muda conforme os valores de $R$, o que é não-intuitivo.
+
+**3. Escalabilidade**: A linearidade mantém a estrutura do problema de fluxo, permitindo uso de algoritmos eficientes. A forma $\beta/R$ quebraria essa linearidade.
+
+**4. Balanceamento entre Objetivos**: A normalização prévia garante que tempo e risco contribuem na mesma escala para o custo, evitando que um objetivo domine o outro arbitrariamente.
+
+## 8. Restrições
+
+&ensp;O modelo deve respeitar as seguintes restrições operacionais:
+
+### 8.1. Capacidade dos Rastreadores
+
+$$\sum_{j \in J} x_{i,j,t} \leq S_{i,t} \quad \forall i \in I, \forall t \in T$$
+
+&ensp;**Interpretação**: a quantidade total de recursos tipo $t$ enviados do rastreador $i$ para todas as ocorrências não pode exceder a quantidade disponível $S_{i,t}$. Nenhum rastreador pode enviar mais recursos do que possui.
+
+### 8.2. Atendimento Mínimo da Demanda
+
+$$\sum_{i \in I} x_{i,j,t} \geq dem_{j,t} \quad \forall j \in J, \forall t \in T$$
+
+&ensp;**Interpretação**: para cada ocorrência $j$ e cada tipo de recurso $t$, a quantidade total recebida de todos os rastreadores deve ser no mínimo igual à demanda mínima estabelecida. Toda ocorrência deve ser atendida adequadamente com os recursos necessários. Recursos excedentes podem permanecer ociosos ou serem direcionados a outras prioridades.
+
+### 8.3. Não Negatividade
+
+$$x_{i,j,t} \geq 0 \quad \forall i \in I, \forall j \in J, \forall t \in T$$
+
+&ensp;**Explicação**: as variáveis de decisão não podem ser negativas. Uma quantidade negativa de recursos enviados não faz sentido do ponto de vista operacional.
+
+## 9. Representação como Problema de Fluxo
+
+&ensp;A formulação algébrica do modelo (restrições nas seções anteriores) é **estruturalmente equivalente** a um problema de fluxo de custo mínimo. Essa equivalência permite a aplicação de algoritmos especializados muito eficientes, mesmo sem uma representação explícita em rede.
+
+### 9.1. Estrutura Conceitual em Rede
+
+&ensp;Conceitualmente, o problema pode ser visualizado como um grafo dirigido com os seguintes componentes:
+
+**Nós**:
+- Nós intermediários representando pares (rastreador $i$, tipo $t$)
+- Nós representando ocorrências $j$
+
+**Arestas**:
+- De cada par $(i, t)$ para cada ocorrência $j$: capacidade ilimitada, custo unitário $c_{i,j,t}$, fluxo $x_{i,j,t}$
+
+&ensp;A estrutura é caracterizada como um **Problema de Fluxo de Custo Mínimo** por:
+
+- **Linearidade**: a função objetivo é linear nas variáveis de fluxo
+- **Restrições de Capacidade**: em cada rastreador, $\sum_{j} x_{i,j,t} \leq S_{i,t}$
+- **Restrições de Demanda**: em cada ocorrência, $\sum_{i} x_{i,j,t} \geq dem_{j,t}$
+- **Não-negatividade**: $x_{i,j,t} \geq 0$
+
+### 9.2. Conservação de Fluxo (Interpretação Implícita)
+
+&ensp;Embora o modelo não inclua nós intermediários que explicitamente conservem fluxo, a estrutura é equivalente. Podemos interpretar implicitamente:
+
+**Fluxo saindo de cada par (rastreador, tipo)**:
+$$\sum_{j \in J} x_{i,j,t} \leq S_{i,t} \quad \forall i, t$$
+
+**Fluxo chegando a cada ocorrência**:
+$$\sum_{i \in I} x_{i,j,t} \geq dem_{j,t} \quad \forall j, t$$
+
+&ensp;Essa estrutura garante que o fluxo está bem definido e balanceado dentro das restrições operacionais.
+
+### 9.3. Propriedade de Integralidade
+
+&ensp;Uma propriedade importante dos problemas de fluxo em redes com capacidades inteiras é a **integralidade**: se todas as capacidades e demandas forem valores inteiros, então existe uma solução ótima com fluxo inteiro.
+
+&ensp;Em nosso contexto:
+- $S_{i,t}$ (capacidade de recursos em cada rastreador) é inteira
+- $dem_{j,t}$ (demanda de cada ocorrência) é inteira
+
+&ensp;Portanto, **a solução ótima terá $x_{i,j,t}$ inteiros**, garantindo que a alocação não resulte em frações de recursos (exemplo: não enviar "1.7 caminhões"). Essa propriedade é garantida automaticamente pelo algoritmo de fluxo.
+
+## 10. Representação em Grafo
+
+&ensp;A representação em grafo do problema e da solução permanece intuitiva sob a nova formulação, porém com significado adaptado:
+
+### Representação Conceitual do Problema
+
+&ensp;O grafo bipartido agora possui:
+
+- **Lado esquerdo**: nós agregados representando pares (rastreador, tipo). Por exemplo, "Brigadas do Rastreador A", "Caminhões do Rastreador B", etc.
+- **Lado direito**: nós representando ocorrências de incêndio.
+- **Arestas**: cada aresta conecta um par (rastreador, tipo) a uma ocorrência possível, com peso representando o custo unitário $c_{i,j,t}$.
+
+&ensp;A solução do modelo ativa essas arestas com valores de fluxo $x_{i,j,t}$, indicando quantos recursos de cada tipo devem ser enviados. Arestas com fluxo zero não aparecem na solução ótima.
+
+&ensp;As cores das arestas ainda indicam o custo:
+- Tons mais esverdeados: custos menores
+- Tons mais avermelhados: custos maiores
+
+&ensp;Os nós das ocorrências variam em tamanho e intensidade conforme o nível de risco: quanto maior o risco, maior e mais intenso o nó.
+
+## 11. Complexidade Computacional
+
+&ensp;A reformulação do modelo de variáveis binárias para fluxo contínuo traz ganhos substanciais em eficiência computacional:
+
+### Redução de Dimensionalidade e Natureza do Problema
+
+&ensp;A mudança de formulação traz implicações importantes na estrutura do problema:
+
+**Formulação Anterior (Binária)**:
+- Variáveis: $x_{ij} \in \{0, 1\}$ para cada alocação possível
+- Se há $n$ recursos individuais e $m$ ocorrências: até $n \times m$ variáveis binárias
+- Exemplo: 100 recursos + 50 ocorrências = 5.000 variáveis binárias
+- Complexidade: exponencial no pior caso
+
+**Formulação Atual (Fluxo Contínuo com Integralidade Garantida)**:
+- Variáveis: $x_{i,j,t} \geq 0$ contínuas para cada $(rastreador, ocorrência, tipo)$
+- Se há $|I|$ rastreadores, $|J|$ ocorrências e $|T|$ tipos: $|I| \times |J| \times |T|$ variáveis
+- Exemplo: 10 rastreadores + 50 ocorrências + 5 tipos = 2.500 variáveis
+- Estrutura: Problema de Fluxo de Custo Mínimo
+- Complexidade: polinomial, resolvível em tempo prático para instâncias grandes
+
+### Ganhos de Eficiência Prática
+
+**Escalabilidade**:
+
+- Problemas anteriores com 100 recursos e 50 incêndios eram computacionalmente desafiadores
+- Com modelagem de fluxo, é viável escalar para centenas de rastreadores, milhares de ocorrências
+- Permite reavalição em tempo real: reotimizar a cada 5-10 minutos conforme novos dados chegam
 
 ---
-### 3. Escolha dos Algoritmos
+
+## 12. Escolha dos Algoritmos
 
 Para a modelagem deste problema, analisaremos os dois principais algoritmos tradicionais mapeados para a resolução do problema de **Fluxo de Custo Mínimo (MCNF)** aplicados ao cenário da Suzano. Serão avaliados o **Algoritmo Successive Shortest Path (SSP)** e o **Network Simplex**.
 
@@ -382,6 +517,10 @@ Após a análise comparativa, o **Network Simplex** foi selecionado como o algor
 * **Otimização Global:** Enquanto o SSP foca no incremento por unidade, o Network Simplex otimiza o sistema como um todo, garantindo o custo mínimo absoluto para a operação de despacho.
 * **Conformidade com o Output:** Como o requisito central é a definição de "origem-destino" do fluxo (quem sai de onde e para onde entra), o Simplex entrega a matriz de atribuição de forma direta e otimizada.
 
+---
+
+
 ## Fontes
 
 - DATAROBOT. What are parametric models? Disponível em: https://www.datarobot.com/blog/what-are-parametric-models/. Acesso em: 03 fev. 2026.
+- AHUJA, R. K.; MAGNANTI, T. L.; ORLIN, J. B. Network flows: theory, algorithms, and applications. Prentice Hall, 1993.
