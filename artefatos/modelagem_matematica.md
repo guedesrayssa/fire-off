@@ -565,6 +565,22 @@ Considerando uma instância típica do problema:
 - **SSP**: $O(200 \cdot (7.500 + 200 \cdot \log 200)) \approx O(1.8 \times 10^6)$ operações → ~50-100ms
 - **Network Simplex**: $O(200 \cdot 7.500 \cdot \log 200) \approx O(1.1 \times 10^7)$ operações → ~100-200ms
 
+Para este cenário, ambos são viáveis. Contudo, em cenários de pico (múltiplos incêndios simultâneos em período de seca), os parâmetros podem dobrar ou triplicar, tornando o Network Simplex mais adequado pela independência de $U$.
+
+#### Recomendação: Algoritmo Conforme Cenário
+
+A análise demonstra que **ambos os algoritmos são adequados** para o problema da Suzano, com trade-offs distintos. A escolha final deve considerar o cenário operacional real:
+
+| Cenário | Algoritmo Recomendado | Justificativa |
+|---------|----------------------|---------------|
+| Operação típica ($U < 500$ recursos, $< 100$ ocorrências) | **SSP** | Performance equivalente, com vantagem de gerar rotas nativamente e permitir interrupção com solução parcial. |
+| Crise massiva ($U > 1.000$ recursos, múltiplos incêndios simultâneos) | **Network Simplex** | Independência de $U$ garante estabilidade mesmo com mobilização total da frota. |
+| Reotimização frequente (a cada < 30 segundos) | **Network Simplex** | Menor variância no tempo de execução facilita planejamento de ciclos. |
+| Necessidade de rotas geográficas imediatas | **SSP** | Dijkstra interno já produz o caminho; evita pós-processamento. |
+| Sistema com recursos computacionais limitados | **SSP** | Menor consumo de memória e implementação mais simples. |
+
+A análise de complexidade teórica e os benchmarks da literatura (Kovács, 2015) fornecem base para orientar a escolha do algoritmo. A seção seguinte descreve a metodologia para validação empírica.
+
 
 ## Fontes
 
