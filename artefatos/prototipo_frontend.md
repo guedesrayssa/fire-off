@@ -31,11 +31,15 @@
 
 &ensp;Os wireframes de desktop foram desenvolvidos para resolução padrão de 1440x1024 pixels, considerando o uso em ambientes de trabalho de escritório dos operadores. Além de um grid de 12 colunas.
 
+### Tela de Login
+
 <div align="center">
   <sub>Figura 1: Tela Login - Wireframe</sub><br>
   <img src="../assets/tela-login-wr.png" alt="Wireframe da Tela de Login" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
+
+### Tela Inicial
 
 <div align="center">
   <sub>Figura 2: Tela Inicial - Wireframe</sub><br>
@@ -43,11 +47,15 @@
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
+### Tela de Recursos
+
 <div align="center">
   <sub>Figura 3: Tela Recursos - Wireframe</sub><br>
   <img src="../assets/tela-recursos-wr.png" alt="Wireframe da Tela de Recursos" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
+
+### Tela de Mapa
 
 <div align="center">
   <sub>Figura 4: Tela Mapa A - Wireframe</sub><br>
@@ -61,11 +69,15 @@
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
+### Tela de Configurações
+
 <div align="center">
   <sub>Figura 6: Tela Configurações - Wireframe</sub><br>
   <img src="../assets/tela-config-wr.png" alt="Wireframe da Tela de Recursos" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
+
+### Tela de Ocorrências
 
 <div align="center">
   <sub>Figura 7: Tela Ocorrências A - Wireframe</sub><br>
@@ -97,7 +109,7 @@ O guia de estilo define os padrões visuais e comportamentais que garantem consi
 - **Cinza Médio (#4D5358)**: Cor complementar utilizada em elementos secundários e bordas.
 
 <div align="center">
-  <sub>Figura 4: Paleta de Cores</sub><br>
+  <sub>Figura 9: Paleta de Cores</sub><br>
   <img src="../assets/paleta-cores.png" alt="Paleta de Cores" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -115,7 +127,7 @@ O guia de estilo define os padrões visuais e comportamentais que garantem consi
 ### Tela de Login
 
 <div align="center">
-  <sub>Figura 5: Tela de Login - Protótipo de Alta Fidelidade</sub><br>
+  <sub>Figura 10: Tela de Login - Protótipo de Alta Fidelidade</sub><br>
   <img src="../assets/tela-login-pr.png" alt="tela-login-pr" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -129,7 +141,7 @@ O guia de estilo define os padrões visuais e comportamentais que garantem consi
 A visualização do operador de monitoramento apresenta um dashboard detalhado com informações sobre as ocorrências, recursos e status operacional. O layout é projetado para facilitar a rápida identificação de incidentes críticos e a tomada de decisões informadas.
 
 <div align="center">
-  <sub>Figura 6: Tela Inicial - Operador de Monitoramento</sub><br>
+  <sub>Figura 11: Tela Inicial - Operador de Monitoramento</sub><br>
   <img src="../assets/tela-inicial-operador.png" alt="Tela Inicial - Operador de Monitoramento" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -139,7 +151,7 @@ A visualização do operador de monitoramento apresenta um dashboard detalhado c
 &ensp;A visualização do gestor executivo é mais simplificada, focada em fornecer uma visão geral da situação operacional, com indicadores-chave de desempenho (KPIs) e gráficos que destacam as ocorrências mais críticas e a alocação de recursos. Essa interface é projetada para facilitar a compreensão rápida da situação e apoiar a tomada de decisões estratégicas.
 
 <div align="center">
-  <sub>Figura 7: Tela Inicial - Gestor Executivo</sub><br>
+  <sub>Figura 12: Tela Inicial - Gestor Executivo</sub><br>
   <img src="../assets/tela-inicial-executivo.png" alt="Tela Inicial - Gestor Executivo" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -149,7 +161,7 @@ A visualização do operador de monitoramento apresenta um dashboard detalhado c
 &ensp;A tela de ocorrências apresenta uma lista expandida (ou quadro, podendo ser trocado o modo de vizualização) detalhada dos incidentes registrados, com informações como localização, status, recursos alocados e tempo de resposta. A interface é projetada para facilitar a rápida identificação e priorização das ocorrências, utilizando cores para indicar a gravidade e o status de cada incidente.
 
 <div align="center">
-  <sub>Figura 8: Tela de Ocorrências</sub><br>
+  <sub>Figura 13: Tela de Ocorrências</sub><br>
   <img src="../assets/tela-ocorrencias-pr.png" alt="Tela de Ocorrências" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -159,7 +171,7 @@ A visualização do operador de monitoramento apresenta um dashboard detalhado c
 &ensp;A tela de recursos apresenta um inventário detalhado dos ativos disponíveis para combate aos incêndios, incluindo aeronaves, caminhões, veículos 4x4 e outros equipamentos. Cada recurso é listado com informações sobre sua localização, status (disponível ou em uso) e tempo de atividade, permitindo ao operador tomar decisões informadas sobre alocação e despacho.
 
 <div align="center">
-  <sub>Figura 9: Tela de Recursos</sub><br>
+  <sub>Figura 14: Tela de Recursos</sub><br>
   <img src="../assets/tela-recursos-pr.png" alt="Tela de Recursos" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -169,7 +181,7 @@ A visualização do operador de monitoramento apresenta um dashboard detalhado c
 &ensp;A tela de mapa oferece uma visualização geográfica interativa (com zoom maior do que na tela inicial) dos focos de incêndio, recursos disponíveis e bases operacionais. O mapa é projetado para fornecer uma visão clara e em tempo real da situação, permitindo ao operador identificar rapidamente áreas críticas e tomar decisões estratégicas sobre o posicionamento dos recursos.
 
 <div align="center">
-  <sub>Figura 10: Tela de Mapa</sub><br>
+  <sub>Figura 15: Tela de Mapa</sub><br>
   <img src="../assets/tela-mapa-pr.png" alt="Tela de Mapa" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -192,7 +204,7 @@ A visualização do operador de monitoramento apresenta um dashboard detalhado c
 
 <div align="center">
   <img src="../assets/tela-inicial-operador.png" alt="Tela Inicial Operador" width="80%">
-  <p><em>Figura 11: Tela inicial do operador com dashboard de ocorrências.</em></p>
+  <p><em>Figura 16: Tela inicial do operador com dashboard de ocorrências.</em></p>
 </div>
 
 **Descrição da Tela:**
@@ -217,7 +229,7 @@ A tela inicial apresenta uma visão consolidada da situação operacional:
 
 <div align="center">
   <img src="../assets/tela-ocorrencias-pr.png" alt="Kanban de Ocorrências" width="80%">
-  <p><em>Figura 12: Visualização Kanban das ocorrências por status.</em></p>
+  <p><em>Figura 17: Visualização Kanban das ocorrências por status.</em></p>
 </div>
 
 **Descrição da Tela:**
@@ -248,7 +260,7 @@ O Kanban organiza as ocorrências em três colunas de status:
 
 <div align="center">
   <img src="../assets/tela-recursos-pr.png" alt="Tela de Recursos" width="80%">
-  <p><em>Figura 13: Inventário de recursos por tipo, base e status.</em></p>
+  <p><em>Figura 18: Inventário de recursos por tipo, base e status.</em></p>
 </div>
 
 **Descrição da Tela:**
@@ -285,7 +297,7 @@ Este fluxo permite ao operador ter uma visão geográfica completa da situação
 
 <div align="center">
   <img src="../assets/tela-mapa-pr.png" alt="Tela de Mapa" width="80%">
-  <p><em>Figura 14: Mapa interativo com focos, recursos e bases.</em></p>
+  <p><em>Figura 19: Mapa interativo com focos, recursos e bases.</em></p>
 </div>
 
 **Descrição da Tela:**
@@ -320,7 +332,7 @@ O mapa interativo apresenta a situação geográfica em tempo real:
 
 <div align="center">
   <img src="../assets/tela-mapa-pr.png" alt="Detalhes no Mapa" width="80%">
-  <p><em>Figura 15: Painel lateral com detalhes da ocorrência selecionada.</em></p>
+  <p><em>Figura 20: Painel lateral com detalhes da ocorrência selecionada.</em></p>
 </div>
 
 **Descrição do Painel:**
@@ -359,7 +371,7 @@ Este fluxo guia o operador no registro de uma nova ocorrência quando um foco é
 
 <div align="center">
   <img src="../assets/tela-ocorrencia1.png" alt="Criação - Passo 1" width="80%">
-  <p><em>Figura 16: Primeiro passo - seleção da localização no mapa.</em></p>
+  <p><em>Figura 21: Primeiro passo - seleção da localização no mapa.</em></p>
 </div>
 
 **Descrição:**
@@ -374,7 +386,7 @@ O operador seleciona no mapa a localização estimada da ocorrência. O sistema 
 
 <div align="center">
   <img src="../assets/tela-ocorrencia2.png" alt="Criação - Passo 2" width="80%">
-  <p><em>Figura 17: Segundo passo - informar canal de recebimento.</em></p>
+  <p><em>Figura 22: Segundo passo - informar canal de recebimento.</em></p>
 </div>
 
 **Descrição:**
@@ -390,7 +402,7 @@ O operador indica por qual canal a ocorrência foi recebida:
 
 <div align="center">
   <img src="../assets/tela-ocorrencia3.png" alt="Criação - Passo 3" width="80%">
-  <p><em>Figura 18: Terceiro passo - confirmar se o fogo foi verificado.</em></p>
+  <p><em>Figura 23: Terceiro passo - confirmar se o fogo foi verificado.</em></p>
 </div>
 
 **Descrição:**
@@ -405,7 +417,7 @@ O operador indica se o fogo já foi confirmado visualmente:
 
 <div align="center">
   <img src="../assets/tela-ocorrencia4.png" alt="Criação - Passo 4" width="80%">
-  <p><em>Figura 19: Quarto passo - confirmação e criação da ocorrência.</em></p>
+  <p><em>Figura 24: Quarto passo - confirmação e criação da ocorrência.</em></p>
 </div>
 
 **Descrição:**
@@ -423,6 +435,16 @@ Tela de confirmação com resumo das informações:
 
 **Lembrete:** "Lembre-se de manter o status da ocorrência atualizado."
 
+#### 4.3.5 Passo 5 - Confirmação Final (Sem o fogo confirmado)
+
+
+&ensp;Se o fogo não for confirmado, a ocorrência ainda será criada, mas com um status de "Aguardando Confirmação". O sistema continuará monitorando a região para detectar qualquer atividade suspeita e atualizará o status automaticamente se o fogo for confirmado posteriormente.
+
+
+<div align="center">
+  <img src="../assets/tela-ocorrencia5.png" alt="Criação - Passo 5" width="80%">
+  <p><em>Figura 25: Quinto passo - confirmação e criação da ocorrência sem confirmação de fogo.</em></p>
+</div>
 ---
 
 ### 5. Correlação com User Stories
