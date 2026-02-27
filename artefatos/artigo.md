@@ -185,46 +185,55 @@ Ao transformar decisões tradicionalmente subjetivas em recomendações baseadas
 
 # 3. Trabalhos relacionados
 
-Resumo do artigo lido hoje
+## 3.1 Revisão do trabalho relacionado 1: Improving wildfire management outcomes: shifting the paradigm of wildfire from simple to complex risk (Essen et al.)
 
-Graph Theory Applications in Optimizing Emergency Response Logistics
+&emsp;Essen et al. propõem uma crítica ao paradigma tradicional de gestão de incêndios, defendendo a transição de uma visão de "risco simples" para uma de "risco complexo" socioecológico. O trabalho é um artigo de revisão e análise teórica focado em políticas e práticas de governança. A hipótese central é que o foco excessivo em supressão técnica ignora a necessidade de coexistência com o fogo, o que acaba por aumentar o risco catastrófico a longo prazo. Os resultados identificam princípios para a gestão complexa, incluindo a pluralidade de conhecimento, equidade na distribuição de recursos e reequilíbrio entre prevenção e resposta. 
 
-O artigo traz a avaliação de diferentes teoria dos grafos e algoritmos para otimização de respostas a emergências. Não promete ser um artigo específico a algum campo do conhecimento ou aplicação, mas traz as bases necessárias para aprofundamentos.
+&emsp;O diferencial é o questionamento do monopólio técnico dos especialistas, defendendo a legitimidade social como parte da eficácia do manejo. Como limitação, reconhece-se que abordagens de risco complexo são mais demoradas e exigem negociações intensas entre diversos atores. Este artigo oferece uma perspectiva crítica para o projeto, alertando que a definição dos pesos no modelo de risco deve considerar múltiplos sistemas de conhecimento para aumentar a eficácia real da resposta.
 
-Traz um breve caso de estudo sobre a distribuição de vacinas da Covid-19, que modifica o algoritmo de Dijkstra para incluir “real-time data on traffic conditions and route availability".
+## 3.2 Revisão do trabalho relacionado 2: O Problema de Alocação de Pontos de Controle (Pedro Jorge de Abreu Figueredo)
 
-Seu principal objetivo é analisar modelagens que utilizam grafos para otimizar logística de resposta a incidentes e emergências e compará-las às abordagens tradicionais, de forma a provar que as otimizações com grafos melhoram o uso/alocação de recursos, o tempo de resposta e os custos operacionais.
+&emsp;A tese de Figueredo formaliza e resolve o Problema de Alocação de Pontos de Controle Multi-período com Conflitos (PAPCMC), aplicado originalmente à gestão pandêmica, mas com estrutura generalizável para recursos móveis. Trata-se de uma tese de doutorado em Ciência da Computação que utiliza Programação Linear Inteira e heurísticas avançadas, como GRASP e ACO. A hipótese fundamental é que a decomposição do problema e o uso de relaxações lineares fortes permitem resolver instâncias de larga escala em tempos computacionais viáveis para operações reais. Como resultado, o modelo baseado em fluxo (BLP2) obteve soluções ótimas em 94,1% das instâncias, superando modelos baseados em conjuntos independentes. O diferencial reside na introdução de restrições explícitas de conflitos espaço-temporais e tempos de deslocamento entre períodos.
 
-Na sua modelagem matemática, utiliza variável binária para denotar se uma aresta foi escolhida como melhor caminho ou não.
+&emsp;A principal limitação é a degradação da performance em instâncias com alta densidade de conflitos no grafo de alocação. Há uma identidade estrutural direta com o projeto, pois a evolução da sua modelagem de variáveis binárias para um Problema de Fluxo de Custo Mínimo espelha exatamente a transição do modelo BLP1 para o BLP2 na tese.
 
-No campo da pesquisa operacional, apresenta e formula matematicamente os problemas de shortest path, maximum flow e minimum spanning tree.
 
-Identifica a utilização de grafos e otimizações nos seguintes escopos: route optimization, resource allocation, and dynamic network adaptation.
+## 3.3 Revisão do trabalho relacionado 3: Development and structure of the Canadian Forest Fire Weather Index System (Van Wagner)
 
-# 2. Materiais e Métodos
+&emsp;Van Wagner detalha o desenvolvimento do Sistema de Índice de Perigo de Incêndio Florestal Canadense (FWI), voltado para a quantificação do risco de incêndio com base em variáveis meteorológicas. A metodologia empregada é a de um relatório técnico descritivo fundamentado em décadas de experimentos de campo e modelagem física da umidade de combustíveis. O autor estabelece a hipótese de que o perigo de incêndio pode ser estimado universalmente através de leituras meteorológicas padrão, como temperatura, umidade, vento e chuva. Os resultados consolidaram-se em índices de umidade e comportamento do fogo, como o FFMC e o DMC, que se tornaram padrões internacionais.
 
-# 3. Trabalhos relacionados
+&emsp;O grande diferencial do sistema é o uso de um tipo de combustível "padrão", permitindo uma escala de risco uniforme em vastas áreas geográficas. Entre as limitações, aponta-se a dependência de observações meteorológicas pontuais e a necessidade de calibrações para combustíveis que divergem do padrão estabelecido. Este artigo fornece a base científica para o "fator de risco" do projeto, oferecendo os componentes necessários para o modelo paramétrico que calcula a gravidade das ocorrências.
 
-## 3.2 Metodologia da Revisão da Literatura
+## 3.4 Revisão do trabalho relacionado 4: Fighting Wildfires under Uncertainty: A Sequential Resource Allocation Approach (Chan et al.)
 
-A revisão da literatura foi conduzida com o objetivo de identificar trabalhos que abordam a modelagem matemática e a otimização da alocação de recursos em redes, com aplicação em cenários de resposta a emergências, especialmente incêndios florestais. A estratégia de busca foi estruturada de forma sistemática, contemplando três etapas principais: definição das bases de dados, formulação das consultas (queries) e aplicação de critérios de seleção. As buscas foram realizadas nas plataformas Google Scholar e SciElo.
+&emsp;O trabalho de Chan et al. (2020) aborda a alocação sequencial de recursos para o combate a incêndios florestais em ambientes de incerteza, focando na coordenação entre drones de vigilância e unidades de combate. Esta pesquisa constitui um artigo técnico de proposição algorítmica que propõe o método Firefly, fundamentado em uma combinação de cobertura máxima de conjuntos para drones e problemas de mochila para bombeiros. A hipótese central é que a incerteza sobre a intensidade do fogo pode ser mitigada através da coleta eficiente de informações por drones antes do envio de recursos terrestres, permitindo decisões próximas do ideal mesmo sob escassez. 
 
-Essas bases foram escolhidas por sua abrangência multidisciplinar e por incluírem periódicos relevantes nas áreas de Pesquisa Operacional, Otimização e Engenharia. Além disso, foram realizadas consultas complementares em anais de congressos e periódicos especializados em otimização, teoria dos grafos ou biologia.
+&emsp;Como resultados, os autores demonstraram que o algoritmo atinge entre 80% e 90% do desempenho de uma solução ótima offline utilizando poucos drones. O principal diferencial da proposta é o desacoplamento das tarefas de observação e extinção, o que reduz o espaço de busca combinatória e provê garantias teóricas de performance. Contudo, o modelo apresenta limitações quanto à sensibilidade à topologia do grafo das zonas e à variabilidade extrema da intensidade do fogo. Para o presente projeto, este estudo contribui ao demonstrar como a coleta ativa de dados pode alimentar dinamicamente os parâmetros de risco antes da fase de alocação por fluxo.
 
-### 3.2.1 Estratégia de busca e escolha de artigos
+## 3.5 Graph Theory Applications in Optimizing Emergency Response Logistics (Ngartera et al.)
 
-As consultas foram estruturadas com operadores booleanos (AND) para restringir os resultados a trabalhos que combinassem modelagem em grafos e aplicações em emergência, e em alguns casos, emergências com incêndios. Além disso, foram feitas buscas com palavras chaves em inglês e português. Entre as principais queries utilizadas, destacam-se:
+&emsp;Como próximo trabalho a ser apresentado, tem-se o de Ngartera et al. (2024), que investiga o uso da teoria dos grafos para otimizar a logística de resposta a emergências. Trata-se de um estudo técnico de simulação que utiliza grafos direcionados ponderados e o algoritmo de Dijkstra modificado para gerir rotas dinâmicas e distribuição de recursos. A hipótese central é que a modelagem sistemática de redes complexas permite recalibrar alocações em tempo real, mitigando os impactos de desastres sobre a população.
 
-* "graph model" AND "emergency response"
-* "network flow formulation" AND "disaster response"
-* "resource allocation" AND "wildfire"
-* "minimum cost flow"
-* "MCF"
-* "fire weather index"
-* "wildfire management"
-* "alocação de recursos usando grafos bipartidos"
+&emsp;Nota-se que o trabalho demonstra que a otimização de rotas e alocações via grafos reduz significativamente os tempos de resposta, os custos operacionais e melhora a taxa de utilização dos recursos. O diferencial reside na adaptação dinâmica da rede, que ajusta fluxos e rotas automaticamente frente a mudanças súbitas no ambiente, como bloqueios de vias ou novas demandas.
 
-Foram incluídos trabalhos que estivessem dentro de um dos 3 tópicos principais do projeto: modelagem matemática com definições formais de funções e restrições, estruturação de problemas com grafos e redes para alocação ou alocação de recursos em cenários de respostas de emergências. Por isso, foram excluídos trabalhos que abordassem apenas modelagem ambiental, meteorológica ou biológica sem aspectos de otimização ou sem relação com o contexto de emergências com incêndios florestais. Também foram priorizados artigos publicados a partir de 2021, visando incorporar abordagens recentes e atualizadas.
+&emsp;Embora promissor, o estudo aponta limitações na escalabilidade para redes geográficas extensas e na dependência crítica de fluxos de dados heterogêneos para atualizações precisas em tempo real. Sendo assim, o trabalho possui relação direta com a modelagem do projeto FireOff, pois corrobora a eficácia da transição para um Problema de Fluxo de Custo Mínimo. Enquanto os autores aplicam a lógica em logística de emergência urbana, o presente projeto adapta essa estrutura para cenários florestais, reforçando que a inteligência na agregação de recursos otimiza a resposta operacional em crises.
+
+## 3.6 Tabela Comparativa (Benchmark)
+
+|  | Trabalho 1 | Trabalho 2 | Trabalho 3 | Trabalho 4 | Trabalho 5 | Projeto FireOff |
+|----------|----------|----------|----------|----------|----------|----------|
+| Autores  | Essen et al.| Figueredo | Van Wagner | Chan et al. | Ngartera et al. | Rodrigues D. D et al. |
+| Ano  | 2023| 2025 | 1987| 2021| 2024 | 2026 |
+| Tópico central  | crítica ao paradigma tradicional de gestão de incêndios | Problema de Alocação de Pontos de Controle Multi-período com Conflitos (PAPCMC) | Sistema de Índice de Perigo de Incêndio | alocação sequencial de recursos para o combate a incêndios florestais | aplicação da teoria dos grafos e métodos de otimização para elevar a eficácia da logística em respostas a emergências | Alocação de recursos para incêndios |
+| Metodologia  | Artigo de revisão e análise teórica | Programação Linear Inteira (PLI) | Relatório técnico descritivo | Artigo técnico de proposição algorítmica  | Simulação técnica baseada na teoria dos grafos | Fluxo de custo mínimo paramétrico |
+| Problema relacionado  | Incêndios florestais | Problemas de alocação | Incêndios florestais | Incêndios florestais | Grafos e redes | Incêndios florestais |
+| Resultados alcançados  | Princípios para gestão de risco | 94,1% de soluções ótimas obtidas | Sistema padronizado de perigo internacional | 80-95% do desempenho ótimo | Redução nos tempos de resposta | - |
+| Contribuições  | Paradigma de risco complexo adaptativo | Formalização do problema PAPCMC | Estrutura matemática do sistema FWI | Algoritmo Firefly para alocação | Otimização da logística de emergência | Modelo de fluxo custo mínimo |
+| Limitações  | Implementação prática lenta e difícil | Degradação com alta densidade conflitos | Leituras meteorológicas apenas do meio-dia | Sensível à topologia do grafo | Escalabilidade para redes muito extensas | Dados desatualizados e pesos arbitrados |
+
+
+
+
 
 # 4. Resultados e evidências finais
 
@@ -232,9 +241,14 @@ Foram incluídos trabalhos que estivessem dentro de um dos 3 tópicos principais
 
 # 6. Referências bibliográficas
 
-DYKES, T. Personas Make Users Memorable. Nielsen Norman Group, 23 out. 2025. Disponível em: <https://www.nngroup.com/articles/persona/>. Acesso em: 26 fev. 2026
+DYKES, T. Personas Make Users Memorable. Nielsen Norman Group, 23 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 26 fev. 2026.
 
-Pernice, K. UX Prototypes: Low Fidelity vs. High Fidelity. Nielsen Norman Group, 18 dez. 2016. Disponível em: <https://www.nngroup.com/articles/ux-prototype-hi-lo-fidelity/>. Acesso em: 26 fev. 2026
+ESSEN, M. et al. Improving wildfire management outcomes: shifting the paradigm of wildfire from simple to complex risk. Journal of Environmental Policy & Management, v. 66, n. 5, p. 909-927, 2023. DOI: 10.1080/09640568.2021.2007861. Disponível em: https://www.tandfonline.com/doi/pdf/10.1080/09640568.2021.2007861. Acesso em: 19 fev. 2026.
 
 FIGUEREDO, Pedro Jorge de Abreu. O problema de alocação de pontos de controle. 2025. 138 f. Tese (Doutorado em Ciência da Computação) – Universidade Federal do Ceará, Centro de Ciências, Programa de Pós‑Graduação em Ciência da Computação, Fortaleza, 2025. Disponível em: https://repositorio.ufc.br/bitstream/riufc/83956/3/2025_tese_pjafigueredo.pdf. Acesso em: 20 fev. 2026.
 
+CHAN, H.; TRAN-THANH, L.; VISWANATHAN, N. Fighting wildfires under uncertainty: a sequential resource allocation approach. In: PROCEEDINGS OF THE TWENTY-NINTH INTERNATIONAL JOINT CONFERENCE ON ARTIFICIAL INTELLIGENCE (IJCAI-20), Yokohama, 2020. p. 4305-4311. Disponível em: https://www.ijcai.org/Proceedings/2020/0596.pdf. Acesso em: 23 fev. 2026.
+
+NGARTERA, L.; NELIO, N.; NGARKODJE, N. Graph theory applications in optimizing emergency response logistics. Journal of Mathematics Research, v. 16, n. 4, p. 1-16, 2024. DOI: 10.5539/jmr.v16n4p1. Disponível em: https://ccsenet.org/journal/index.php/jmr/article/view/0/50585. Acesso em: 20 fev. 2026.
+
+PERNICE, K. UX Prototypes: Low Fidelity vs. High Fidelity. Nielsen Norman Group, 18 dez. 2016. Disponível em: https://www.nngroup.com/articles/ux-prototype-hi-lo-fidelity/. Acesso em: 26 fev. 2026.
