@@ -31,11 +31,6 @@ public enum ReportSource {
     CITIZEN("Cidadão", "Denúncia ou reporte de pessoa da comunidade", false, 0.70),
 
     /**
-     * Alerta de sensor IoT.
-     */
-    SENSOR("Sensor IoT", "Alerta automático de sensor de temperatura/fumaça", true, 0.80),
-
-    /**
      * Vigilância aérea.
      */
     AIRCRAFT("Vigilância Aérea", "Detecção durante voo de monitoramento", false, 0.95);

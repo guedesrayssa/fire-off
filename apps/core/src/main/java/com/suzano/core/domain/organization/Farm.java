@@ -2,11 +2,7 @@ package com.suzano.core.domain.organization;
 
 import com.suzano.core.geo.GeoPoint;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Fazenda - Propriedade individual dentro de um núcleo.
@@ -18,7 +14,9 @@ import java.util.UUID;
  */
 public class Farm {
 
-    private final String id;
+    // Por enquanto o int é gerado aleatoriamente, mas num cenário real isso seria gerenciado por um sistema de persistência
+    // por exemplo o AUTO_INCREMENT do banco de dados.
+    private final int id;
     private String name;
     private GeoPoint location;
     private double areaHectares;
@@ -29,11 +27,11 @@ public class Farm {
     /**
      * Cria uma nova Fazenda com as propriedades especificadas.
      *
-     * @param id identificador único
+     * @param id   identificador único
      * @param name nome da fazenda
      */
-    public Farm(String id, String name) {
-        this.id = Objects.requireNonNull(id, "ID não pode ser nulo");
+    public Farm(int id, String name) {
+        this.id = id;
         this.name = Objects.requireNonNull(name, "Nome não pode ser nulo");
         this.productiveUnits = new ArrayList<>();
     }
@@ -44,7 +42,7 @@ public class Farm {
      * @param name nome da fazenda
      */
     public Farm(String name) {
-        this(UUID.randomUUID().toString(), name);
+        this(new Random().nextInt(100000), name);
     }
 
     /**
@@ -52,7 +50,7 @@ public class Farm {
      *
      * @return ID da fazenda
      */
-    public String getId() {
+    public int getId() {
         return id;
     }
 
@@ -172,20 +170,6 @@ public class Farm {
     }
 
     /**
-     * Remove uma unidade produtiva desta fazenda.
-     *
-     * @param unit unidade produtiva a remover
-     * @return true se removida com sucesso
-     */
-    public boolean removeProductiveUnit(ProductiveUnit unit) {
-        if (productiveUnits.remove(unit)) {
-            unit.setFarm(null);
-            return true;
-        }
-        return false;
-    }
-
-    /**
      * Busca uma unidade produtiva pelo nome.
      *
      * @param name nome da unidade
@@ -232,8 +216,4 @@ public class Farm {
         return Objects.hash(id);
     }
 
-    @Override
-    public String toString() {
-        return String.format("Farm[%s, %.2f ha, unidades=%d]", name, areaHectares, productiveUnits.size());
-    }
 }

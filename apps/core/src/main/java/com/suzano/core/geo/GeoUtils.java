@@ -10,10 +10,14 @@ package com.suzano.core.geo;
  */
 public final class GeoUtils {
 
-    /** Raio médio da Terra em quilômetros */
+    /**
+     * Raio médio da Terra em quilômetros
+     */
     public static final double EARTH_RADIUS_KM = 6371.0;
 
-    /** Quilômetros aproximados por grau de latitude no equador */
+    /**
+     * Quilômetros aproximados por grau de latitude no equador
+     */
     public static final double DEG_TO_KM = 111.32;
 
     private GeoUtils() {
@@ -78,8 +82,8 @@ public final class GeoUtils {
         double radLat2 = Math.toRadians(lat2);
 
         double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
-                 + Math.cos(radLat1) * Math.cos(radLat2)
-                 * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+                + Math.cos(radLat1) * Math.cos(radLat2)
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
 
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
@@ -108,9 +112,9 @@ public final class GeoUtils {
     /**
      * Calcula um ponto de destino dado ponto de partida, azimute e distância.
      *
-     * @param start ponto de partida
+     * @param start          ponto de partida
      * @param bearingDegrees azimute em graus
-     * @param distanceKm distância em quilômetros
+     * @param distanceKm     distância em quilômetros
      * @return ponto de destino
      */
     public static GeoPoint destination(GeoPoint start, double bearingDegrees, double distanceKm) {
@@ -120,13 +124,13 @@ public final class GeoUtils {
         double angularDistance = distanceKm / EARTH_RADIUS_KM;
 
         double lat2 = Math.asin(
-            Math.sin(lat1) * Math.cos(angularDistance)
-            + Math.cos(lat1) * Math.sin(angularDistance) * Math.cos(bearing)
+                Math.sin(lat1) * Math.cos(angularDistance)
+                        + Math.cos(lat1) * Math.sin(angularDistance) * Math.cos(bearing)
         );
 
         double lon2 = lon1 + Math.atan2(
-            Math.sin(bearing) * Math.sin(angularDistance) * Math.cos(lat1),
-            Math.cos(angularDistance) - Math.sin(lat1) * Math.sin(lat2)
+                Math.sin(bearing) * Math.sin(angularDistance) * Math.cos(lat1),
+                Math.cos(angularDistance) - Math.sin(lat1) * Math.sin(lat2)
         );
 
         return new GeoPoint(Math.toDegrees(lat2), Math.toDegrees(lon2), start.altitude());
@@ -149,8 +153,8 @@ public final class GeoUtils {
         double by = Math.cos(lat2) * Math.sin(dLon);
 
         double lat3 = Math.atan2(
-            Math.sin(lat1) + Math.sin(lat2),
-            Math.sqrt((Math.cos(lat1) + bx) * (Math.cos(lat1) + bx) + by * by)
+                Math.sin(lat1) + Math.sin(lat2),
+                Math.sqrt((Math.cos(lat1) + bx) * (Math.cos(lat1) + bx) + by * by)
         );
         double lon3 = lon1 + Math.atan2(by, Math.cos(lat1) + bx);
 
@@ -162,7 +166,7 @@ public final class GeoUtils {
     /**
      * Verifica se um ponto está dentro de uma caixa delimitadora.
      *
-     * @param point o ponto a verificar
+     * @param point  o ponto a verificar
      * @param minLat latitude mínima
      * @param maxLat latitude máxima
      * @param minLon longitude mínima
@@ -173,13 +177,13 @@ public final class GeoUtils {
                                           double minLat, double maxLat,
                                           double minLon, double maxLon) {
         return point.latitude() >= minLat && point.latitude() <= maxLat
-            && point.longitude() >= minLon && point.longitude() <= maxLon;
+                && point.longitude() >= minLon && point.longitude() <= maxLon;
     }
 
     /**
      * Calcula a caixa delimitadora que contém todos os pontos dados com margem.
      *
-     * @param points array de pontos
+     * @param points    array de pontos
      * @param paddingKm margem em quilômetros a adicionar em cada borda
      * @return array de [minLat, maxLat, minLon, maxLon]
      */
@@ -204,11 +208,11 @@ public final class GeoUtils {
         double avgLat = (minLat + maxLat) / 2;
         double lonPadding = paddingKm / (DEG_TO_KM * Math.cos(Math.toRadians(avgLat)));
 
-        return new double[] {
-            minLat - latPadding,
-            maxLat + latPadding,
-            minLon - lonPadding,
-            maxLon + lonPadding
+        return new double[]{
+                minLat - latPadding,
+                maxLat + latPadding,
+                minLon - lonPadding,
+                maxLon + lonPadding
         };
     }
 }

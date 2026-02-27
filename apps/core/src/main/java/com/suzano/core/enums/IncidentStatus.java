@@ -10,9 +10,14 @@ package com.suzano.core.enums;
  */
 public enum IncidentStatus {
     /**
-     * Ocorrência foi aberta mas a resposta ainda não começou.
+     * Ocorrência foi aberta, mas a resposta ainda não começou.
      */
     OPEN("Aberta", "Ocorrência registrada, aguardando atendimento"),
+
+    /**
+     * Aguardando designação de equipe de resposta.
+     */
+    WAITING_OPERATOR("Aguardando Operador", "Recursos selecionados, aguardando designação de equipe pelo operador"),
 
     /**
      * Operações de resposta estão em andamento.
@@ -22,12 +27,7 @@ public enum IncidentStatus {
     /**
      * Todos os focos foram controlados/extintos.
      */
-    RESOLVED("Resolvida", "Todos os focos controlados, limpeza em andamento"),
-
-    /**
-     * Ocorrência foi oficialmente encerrada e documentada.
-     */
-    CLOSED("Encerrada", "Ocorrência encerrada e documentada");
+    SOLVED("Resolvida", "Todos os focos controlados, limpeza em andamento");
 
     private final String displayName;
     private final String description;
@@ -69,7 +69,7 @@ public enum IncidentStatus {
      *
      * @return true se novos focos podem ser adicionados
      */
-    public boolean canAddFireSpots() {
+    public boolean canAddReports() {
         return this == OPEN || this == IN_PROGRESS;
     }
 
@@ -80,10 +80,9 @@ public enum IncidentStatus {
      */
     public IncidentStatus next() {
         return switch (this) {
-            case OPEN -> IN_PROGRESS;
-            case IN_PROGRESS -> RESOLVED;
-            case RESOLVED -> CLOSED;
-            case CLOSED -> null;
+            case OPEN -> WAITING_OPERATOR;
+            case WAITING_OPERATOR -> IN_PROGRESS;
+            case IN_PROGRESS, SOLVED -> SOLVED;
         };
     }
 }
