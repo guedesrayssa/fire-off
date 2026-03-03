@@ -15,7 +15,7 @@ public class Arc {
     // Nó de origem; Reflete um nó com vários recursos, ou seja, um cluster de recursos
     private final DynamicResourceCluster origin;
 
-    // Nó de destino; Reflete um nó com vários recursos, ou seja, um cluster de recursos
+    // Nó de destino; Reflete o nó da ocorrência do incidente
     private final Incident incident;
 
     // Custo da aresta (tempo de deslocamento do origin até o incident - risco do incidente)
