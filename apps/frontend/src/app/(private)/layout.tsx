@@ -14,7 +14,7 @@ export default function PrivateLayout({
 
 function MainRoutesLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-full max-w-480 gap-8 p-6">
+    <div className="flex h-full max-w-480 gap-8">
       <div className="hidden lg:block">
         <Sidebar />
       </div>

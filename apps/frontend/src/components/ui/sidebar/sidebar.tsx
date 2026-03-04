@@ -37,19 +37,19 @@ export function Sidebar() {
           </h1>
         </div>
         <button className="text-gray-400 hover:text-white">
-          <Icon name="ArrowUpwardOutlined" size={24} />
+          <Icon name="MenuHamburger1Outlined" size={24} />
         </button>
       </div>
 
       {/* Search */}
       <div className="relative">
-        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-          <Icon name="ArrowUpwardOutlined" size={20} />
+        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300">
+          <Icon name="Search1Outlined" size={20} />
         </div>
         <input
           type="text"
           placeholder="Buscar"
-          className="w-full bg-[#0f1419] border border-gray-700/50 rounded-lg py-2.5 pl-10 pr-4 text-sm text-gray-300 placeholder-gray-500 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50"
+          className="w-full bg-[#202C3F] border border-gray-700/50 rounded-3xl py-2.5 pl-10 pr-4 text-sm text-gray-300 placeholder-gray-300 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50"
         />
       </div>
 
@@ -63,16 +63,16 @@ export function Sidebar() {
         <div className="mt-2">
           <button
             onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-            className="flex items-center justify-between w-full text-gray-300 hover:text-white py-2.5 px-3 rounded-lg hover:bg-[#0f1419] transition-colors"
+            className="flex items-center justify-between w-full text-gray-300 hover:text-white py-2.5 px-3 rounded-lg hover:bg-[#121824] transition-colors"
           >
             <div className="flex items-center gap-3">
-              <Icon name="Gear1Outlined" size={20} />
+              <Icon name="Gear1Solid" size={20} />
               <span className="text-sm">Configurações</span>
             </div>
             <Icon 
-              name="Gear1Solid" 
+              name="ChevronDownOutlined" 
               size={16}
-              className={isSettingsOpen ? "" : "-rotate-90"}
+              className={isSettingsOpen ? "text-gray-300" : "text-gray-300 -rotate-90"}
             />
           </button>
           
@@ -102,7 +102,7 @@ export function Sidebar() {
               <div className="text-xs text-gray-400">Configurar Conta</div>
             </div>
           </div>
-          <Icon name="User4Solid" size={16} className="-rotate-90" />
+          <Icon name="ChevronDownOutlined" size={16} className="-rotate-90" />
         </button>
       </div>
     </aside>

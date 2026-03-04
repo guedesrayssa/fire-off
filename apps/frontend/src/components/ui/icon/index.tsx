@@ -15,7 +15,10 @@ import {
   EyeOutlined,
   CalendarDaysOutlined,
   ArrowUpwardOutlined,
-  ChevronDownOutlined
+  ChevronDownOutlined,
+  OutdentOutlined,
+  Search1Outlined,
+  MenuHamburger1Outlined
 } from '@lineiconshq/free-icons';
 
 const icons = {
@@ -34,7 +37,10 @@ const icons = {
   EyeOutlined,
   CalendarDaysOutlined,
   ArrowUpwardOutlined,
-  ChevronDownOutlined
+  ChevronDownOutlined,
+  OutdentOutlined,
+  Search1Outlined,
+  MenuHamburger1Outlined
 };
 
 export type IconName = keyof typeof icons;
