@@ -4,45 +4,125 @@ import com.suzano.core.domain.fire.Incident;
 import com.suzano.core.domain.resource.DynamicResourceCluster;
 
 /**
- * Representa uma aresta no grafo, conectando um nó de origem (DynamicResourceCluster) a um nó de destino (Incident).<p>
- * Cada aresta tem um custo associado, que representa o tempo de deslocamento do nó de origem até o nó de destino, ajustado pelo risco do incidente.<p></p>
- * Além disso, cada aresta tem um fluxo, que representa a quantidade de recursos alocados para atender o incidente.<p>
- * O fluxo deve ser um número inteiro e não pode exceder a quantidade de recursos disponíveis no nó de origem.<p>
- *
+ * Representa uma aresta no grafo de fluxo, conectando um nó de origem a um nó de destino.
+ * <p>
+ * A aresta possui índices inteiros (from, to) para eficiência nos algoritmos de fluxo,
+ * além de referências opcionais às entidades de domínio para rastreabilidade.
+ * <p>
+ * Para suportar o grafo residual em algoritmos de Min-Cost Flow (SSP, Network Simplex),
+ * cada aresta mantém uma referência ao seu arco reverso.
  */
 public class Arc {
 
-    // Nó de origem; Reflete um nó com vários recursos, ou seja, um cluster de recursos
-    private final DynamicResourceCluster origin;
+    // Índices dos nós no grafo (usados pelos algoritmos de fluxo)
+    private final int from;
+    private final int to;
 
-    // Nó de destino; Reflete o nó da ocorrência do incidente
-    private final Incident incident;
-
-    // Custo da aresta (tempo de deslocamento do origin até o incident - risco do incidente)
-    // Você pode encontrar mais detalhes sobre o cálculo do custo na documentação do projeto
-    // Arquivo: artefatos/modelagem_matematica.md
+    // Custo unitário da aresta (c_{i,j,t} = α·T̂ + β·(1-R̂))
     private final double cost;
 
-    // Fluxo da aresta (quantidade de recursos alocados para atender o incidente)
-    // O fluxo deve ser um número inteiro, e deve ser menor ou igual à quantidade de recursos disponíveis no nó de origem
+    // Capacidade máxima da aresta (quantidade de recursos disponíveis)
+    private final int capacity;
+
+    // Fluxo atual passando pela aresta
     private int flow;
 
-    public Arc(DynamicResourceCluster origin, Incident incident, double cost) {
-        this.origin = origin;
-        this.incident = incident;
+    // Referência ao arco reverso (para grafo residual)
+    private Arc reverse;
+
+    // Referências às entidades de domínio
+    private final DynamicResourceCluster cluster;
+    private final Incident incident;
+
+    /**
+     * Construtor completo para arcos do grafo de fluxo.
+     *
+     * @param from     índice do nó de origem
+     * @param to       índice do nó de destino
+     * @param cost     custo unitário de fluxo
+     * @param capacity capacidade máxima da aresta
+     * @param cluster  cluster de recursos de origem (pode ser null para arcos reversos)
+     * @param incident incidente de destino (pode ser null para arcos reversos)
+     */
+    public Arc(int from, int to, double cost, int capacity,
+               DynamicResourceCluster cluster, Incident incident) {
+        this.from = from;
+        this.to = to;
         this.cost = cost;
+        this.capacity = capacity;
+        this.cluster = cluster;
+        this.incident = incident;
+        this.flow = 0;
     }
 
-    public DynamicResourceCluster getOrigin() {
-        return origin;
+    /**
+     * Construtor simplificado para arcos sem referência às entidades de domínio.
+     * Útil para arcos reversos do grafo residual.
+     */
+    public Arc(int from, int to, double cost, int capacity) {
+        this(from, to, cost, capacity, null, null);
     }
 
-    public Incident getIncident() {
-        return incident;
+    /**
+     * Retorna a capacidade residual disponível nesta aresta.
+     * Para arcos diretos: capacity - flow
+     * Para arcos reversos: flow do arco direto (permite "desfazer" alocações)
+     */
+    public int getResidualCapacity() {
+        return capacity - flow;
+    }
+
+    /**
+     * Adiciona fluxo a esta aresta e subtrai do arco reverso.
+     * Usado pelos algoritmos SSP e Network Simplex para enviar fluxo.
+     * <p>
+     * Para arcos reversos, o fluxo pode ser negativo - isso representa o
+     * "crédito" de cancelamento disponível do fluxo enviado pelo arco direto.
+     *
+     * @param delta quantidade de fluxo a adicionar
+     * @throws IllegalArgumentException se o fluxo resultante exceder a capacidade residual
+     */
+    public void addFlow(int delta) {
+        if (delta > getResidualCapacity()) {
+            throw new IllegalArgumentException(
+                "Fluxo excede capacidade residual. Residual: " + getResidualCapacity() +
+                ", delta: " + delta);
+        }
+
+        this.flow += delta;
+        if (this.reverse != null) {
+            this.reverse.flow -= delta;
+        }
+    }
+
+    /**
+     * Verifica se esta aresta tem capacidade residual para enviar mais fluxo.
+     */
+    public boolean hasResidualCapacity() {
+        return getResidualCapacity() > 0;
+    }
+
+    /**
+     * Verifica se este é um arco reverso (capacidade 0, usado para desfazer fluxo).
+     */
+    public boolean isReverseArc() {
+        return capacity == 0 && cluster == null;
+    }
+
+    public int getFrom() {
+        return from;
+    }
+
+    public int getTo() {
+        return to;
     }
 
     public double getCost() {
         return cost;
+    }
+
+    public int getCapacity() {
+        return capacity;
     }
 
     public int getFlow() {
@@ -50,11 +130,33 @@ public class Arc {
     }
 
     public void setFlow(int flow) {
-        if (flow < 0 || flow > origin.getResourceCount()) {
-            throw new IllegalArgumentException("Fluxo deve ser um número inteiro entre 0 e a quantidade de recursos disponíveis no nó de origem.");
+        if (flow < 0 || flow > capacity) {
+            throw new IllegalArgumentException(
+                "Fluxo deve estar entre 0 e " + capacity + ". Recebido: " + flow);
         }
-
         this.flow = flow;
     }
 
+    public Arc getReverse() {
+        return reverse;
+    }
+
+    public void setReverse(Arc reverse) {
+        this.reverse = reverse;
+    }
+
+    public DynamicResourceCluster getCluster() {
+        return cluster;
+    }
+
+    public Incident getIncident() {
+        return incident;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Arc[%d -> %d, cost=%.2f, flow=%d/%d%s]",
+            from, to, cost, flow, capacity,
+            isReverseArc() ? " (reverse)" : "");
+    }
 }
