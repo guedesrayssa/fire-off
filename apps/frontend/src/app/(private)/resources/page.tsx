@@ -32,11 +32,11 @@ export default function ResourcesPage() {
           <div className="flex items-center gap-4">
             <h1 className="text-4xl font-semibold tracking-tight">Recursos</h1>
             <div className="flex flex-wrap items-center gap-2 text-sm opacity-80">
-              <span className="rounded-full border border-white/10 px-3 py-1">Em uso
+              <span className="rounded-[5px] bg-[#AD3131]/81 border border-[#FF5C5C] px-3 py-1">Disponível
               </span>
-              <span className="rounded-full border border-white/10 px-3 py-1">disponível
+              <span className="rounded-[5px] bg-[#3175AD]/81 border border-[#5CB4FF] px-3 py-1">Em manutenção
               </span>
-              <span className="rounded-full border border-white/10 px-3 py-1">Em manutenção
+              <span className="rounded-[5px] bg-[#8E763B]/81 border border-[#AD7731] px-3 py-1">Em uso
               </span>
             </div>
           </div>
