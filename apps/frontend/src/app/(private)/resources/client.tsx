@@ -39,10 +39,10 @@ export default function ResourcesClient() {
       <div className="flex items-center gap-14.25">
         <h1 className="text-4xl text-white font-semibold tracking-tight">Recursos</h1>
         <div className="flex flex-wrap items-center gap-6 text-sm text-white fontsize">
-          <span className="rounded-[5px] text-white bg-[#1F7A4D]/80 border border-[#2ECC71] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] px-0.75 py-1">
+          <span className="rounded-[5px] text-white bg-[#1F4D7A]/80 border border-[#3498DB] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] px-0.75 py-1">
             {cUse} em uso
           </span>
-          <span className="rounded-[5px] text-white bg-[#1F4D7A]/80 border border-[#3498DB] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] px-0.75 py-1">
+          <span className="rounded-[5px] text-white bg-[#1F7A4D]/80 border border-[#2ECC71] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] px-0.75 py-1">
             {cAvailable} Disponíveis
           </span>
           <span className="rounded-[5px] text-white bg-[#AD3131]/80 border border-[#FF5C5C] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] px-0.75 py-1">
