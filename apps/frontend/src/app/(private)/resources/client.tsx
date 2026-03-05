@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Resource } from "./types";
+import {statusBadges} from "./typesBadge";
 import { mockResources } from "./mockresources";
 
 //add aqui a funcao para dar fetch no back
@@ -68,7 +69,7 @@ export default function ResourcesClient() {
           <div>{r.id}</div>
           <div>{r.uf}</div>
           <div>{r.baseName}</div>
-          <div>{r.status}</div>
+          <div>{statusBadges[r.status]}</div>
         </div>
       ))}
       {resources.length === 0 && (

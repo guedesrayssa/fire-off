@@ -1,11 +1,11 @@
 import { JSX } from "react"
 import {ResourceStatus} from "./types"
 
-export const statusBadge: Record<ResourceStatus, JSX.Element> = {
+export const statusBadges: Record<ResourceStatus, JSX.Element> = {
     IN_USE: (
-        <span className="text-[#3d9eff] before:content-['●'] before:mr-1 before:text-[10px] before:relative before:bottom-0.5 "> Em Uso </span>),
+        <span className="text-[#3d9eff] text-base before:content-['●'] before:mr-0.5 before:text-[15px] before:relative before:bottom-px "> Em Uso </span>),
     AVAILABLE: (
-        <span className="text-[#0edd76] before:content-['●'] before:mr-1 before:text-[10px] before:relative before:bottom-0.5 "> Disponível </span>),
+        <span className="text-[#0edd76] text-base before:content-['●'] before:mr-0.5 before:text-[15px] before:relative before:bottom-px "> Disponível </span>),
     MAINTENANCE: (
-        <span className="text-[#ff2f2f] before:content-['●'] before:mr-1 before:text-[10px] before:relative before:bottom-0.5 "> Em manutenção </span>),
+        <span className="text-[#FF5C5C] text-base before:content-['●'] before:mr-0.5 before:text-[15px] before:relative before:bottom-px "> Em manutenção </span>),
 }
