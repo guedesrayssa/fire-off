@@ -20,6 +20,16 @@ export const metadata: Metadata = {
   description: 'https://git.inteli.edu.br/graduacao/2026-1a/t15/g04',
 }
 
+/* para editar esse %s para cada pagina use:
+
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Recursos',
+}
+  */
+
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-br">
