@@ -1,4 +1,4 @@
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ViewToggle } from './components/view-toggle';
 
 export default function Ocorrencias() {
   return (
@@ -8,27 +8,10 @@ export default function Ocorrencias() {
           Ocorrências
         </h1>
 
-        <ToggleGroup
-          defaultValue={['quadro']}
-          spacing={2}
-          className="bg-[#202C3F] py-1 px-2 rounded-[10px]! flex items-center"
-        >
-          <ToggleGroupItem
-            value="quadro"
-            className="px-3 py-2.5 rounded-[10px]! text-sm cursor-pointer font-medium transition-colors data-pressed:bg-[#32445E] data-pressed:text-[#F7F7F7] text-[#9BA1AA] hover:text-[#F7F7F7] "
-          >
-            Quadro
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="lista"
-            className="px-3 py-2.5 rounded-[10px]! text-sm cursor-pointer font-medium transition-colors data-pressed:bg-[#32445E] data-pressed:text-[#F7F7F7] text-[#9BA1AA] hover:text-[#F7F7F7]"
-          >
-            Lista
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <ViewToggle />
       </div>
 
-      <div className="mt-8"></div>
+      <div className="mt-8">{/* Content depending on 'view' state */}</div>
     </div>
   );
 }
