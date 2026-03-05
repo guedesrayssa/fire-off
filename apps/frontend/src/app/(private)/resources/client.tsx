@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Resource } from "./types";
-import {statusBadges} from "./typesBadge";
+import {statusBadges, typeBadges} from "./typesBadge";
 import { mockResources } from "./mockresources";
 
 //add aqui a funcao para dar fetch no back
@@ -65,7 +65,7 @@ export default function ResourcesClient() {
         <div
           key={r.id}
           className="grid grid-cols-[160px_160px_140px_1fr_180px] items-center gap-4 rounded-[15px] border border-white/5 px-2 py-2 text-white">
-          <div className="font-semibold tracking-tight">{r.type}</div>
+          <div className="font-semibold tracking-tight">{typeBadges[r.type]}</div>
           <div>{r.id}</div>
           <div>{r.uf}</div>
           <div>{r.baseName}</div>
