@@ -23,7 +23,7 @@ export function Sidebar() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   return (
-    <aside className="flex h-full flex-col gap-6 bg-[#1a2332] p-6 text-gray-300 w-72">
+    <aside className="flex h-full flex-col gap-6 bg-[#1a2332] p-6 text-gray-300 w-72 shadow-[0_8px_28px_0_rgba(1,5,17,0.30)]">
       {/* Logo */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
