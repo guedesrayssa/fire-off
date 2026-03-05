@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
+import type { ChangeEvent, SyntheticEvent } from "react";
 import { login, saveToken, type LoginPayload } from "@/services/auth";
 
 export default function LoginPage() {
@@ -24,7 +24,7 @@ export default function LoginPage() {
     }));
   }
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
     setLoading(true);
@@ -53,13 +53,13 @@ export default function LoginPage() {
           className="object-cover"
         />
         {/* Gradiente de transição */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[var(--color-dark-primary)]" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent via-transparent to-dark-primary" />
       </div>
 
       {/* Lado direito – formulário */}
-      <div className="relative flex w-full flex-col items-center justify-center bg-[var(--color-dark-primary)] px-4 py-8 lg:w-1/2 lg:px-6">
+      <div className="relative flex w-full flex-col items-center justify-center bg-dark-primary px-4 py-8 lg:w-1/2 lg:px-6">
         {/* Brilho decorativo */}
-        <div className="pointer-events-none absolute -top-20 right-0 h-72 w-72 rounded-full bg-[var(--color-green-accent)] opacity-15 blur-[120px]" />
+        <div className="pointer-events-none absolute -top-20 right-0 h-72 w-72 rounded-full bg-green-accent opacity-15 blur-[120px]" />
 
         <div className="z-10 w-full max-w-lg">
           {/* Logo */}
@@ -75,10 +75,10 @@ export default function LoginPage() {
 
           {/* Título */}
           <div className="mb-8 space-y-4 text-center">
-            <h1 className="text-4xl font-semibold text-[var(--color-light)] lg:text-5xl">
+            <h1 className="text-4xl font-semibold text-light lg:text-5xl">
               Seja Bem Vindo(a)
             </h1>
-            <p className="text-base text-[var(--color-light)]/70 lg:text-lg">
+            <p className="text-base text-light/70 lg:text-lg">
               Por favor, faça login para continuar
             </p>
           </div>
@@ -96,12 +96,12 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="email"
-                className="mb-3 block text-sm font-medium text-[var(--color-light)]"
+                className="mb-3 block text-sm font-medium text-light"
               >
                 Email
               </label>
               <div className="relative">
-                <i className="lni lni-envelope absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-gray)]" />
+                <i className="lni lni-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray" />
                 <input
                   id="email"
                   name="email"
@@ -110,7 +110,7 @@ export default function LoginPage() {
                   placeholder="Email@email.com"
                   value={form.email}
                   onChange={handleChange}
-                  className="h-14 w-full rounded-lg bg-[var(--color-light)] px-5 pl-14 py-4 text-base text-[var(--color-dark-primary)] placeholder-[var(--color-gray)] outline-none focus:ring-2 focus:ring-[var(--color-green-accent)]"
+                  className="h-14 w-full rounded-lg bg-light px-5 py-4 pl-14 text-base text-dark-primary placeholder-gray outline-none focus:ring-2 focus:ring-green-accent"
                 />
               </div>
             </div>
@@ -119,12 +119,12 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="password"
-                className="mb-3 block text-sm font-medium text-[var(--color-light)]"
+                className="mb-3 block text-sm font-medium text-light"
               >
                 Senha
               </label>
               <div className="relative">
-                <i className="lni lni-lock absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-gray)]" />
+                <i className="lni lni-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray" />
                 <input
                   id="password"
                   name="password"
@@ -133,12 +133,12 @@ export default function LoginPage() {
                   placeholder="Sua senha"
                   value={form.password}
                   onChange={handleChange}
-                  className="h-14 w-full rounded-lg bg-[var(--color-light)] px-5 pl-14 py-4 pr-14 text-base text-[var(--color-dark-primary)] placeholder-[var(--color-gray)] outline-none focus:ring-2 focus:ring-[var(--color-green-accent)]"
+                  className="h-14 w-full rounded-lg bg-light px-5 py-4 pl-14 pr-14 text-base text-dark-primary placeholder-gray outline-none focus:ring-2 focus:ring-green-accent"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-lg text-[var(--color-gray)] hover:text-[var(--color-dark-primary)] transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-lg text-gray transition-colors hover:text-dark-primary"
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                 >
                   <i
@@ -152,19 +152,19 @@ export default function LoginPage() {
 
             {/* Lembrar + Esqueceu */}
             <div className="mt-5 flex items-center justify-between">
-              <label className="flex items-center gap-2 text-sm text-[var(--color-light)]">
+              <label className="flex items-center gap-2 text-sm text-light">
                 <input
                   name="remember"
                   type="checkbox"
                   checked={form.remember}
                   onChange={handleChange}
-                  className="h-4 w-4 rounded border-[1.5px] border-[var(--color-gray)] bg-transparent accent-[var(--color-green-accent)] cursor-pointer"
+                  className="h-4 w-4 cursor-pointer rounded border-[1.5px] border-gray bg-transparent accent-green-accent"
                 />
                 Lembrar
               </label>
               <Link
                 href="#"
-                className="text-sm font-medium text-[var(--color-green-accent)] hover:opacity-80 transition-opacity"
+                className="text-sm font-medium text-green-accent transition-opacity hover:opacity-80"
               >
                 Esqueceu a senha?
               </Link>
@@ -175,7 +175,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="h-12 w-2/3 rounded-lg bg-[var(--color-green-accent)] px-8 py-3 text-base font-semibold text-[var(--color-dark-primary)] transition-all hover:opacity-90 hover:shadow-lg active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-12 w-2/3 rounded-lg bg-green-accent px-8 py-3 text-base font-semibold text-dark-primary transition-all hover:opacity-90 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? "Entrando..." : "Log In"}
               </button>
@@ -183,14 +183,14 @@ export default function LoginPage() {
           </form>
 
           {/* Divider */}
-          <div className="mt-6 border-t border-[var(--color-dark-secondary)]" />
+          <div className="mt-6 border-t border-dark-secondary" />
 
           {/* Link para cadastro */}
-          <p className="text-center text-sm text-[var(--color-green-accent)]">
+          <p className="text-center text-sm text-green-accent">
             Não possui conta?{" "}
             <Link
               href="/register"
-              className="font-semibold hover:opacity-80 transition-opacity"
+              className="font-semibold transition-opacity hover:opacity-80"
             >
               Cadastre-se
             </Link>

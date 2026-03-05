@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { register, saveToken, type RegisterPayload } from "@/services/auth";
 
 export default function RegisterPage() {
@@ -22,7 +22,7 @@ export default function RegisterPage() {
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
 
@@ -58,15 +58,15 @@ export default function RegisterPage() {
           priority
           className="object-cover"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[var(--color-dark-primary)]" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent via-transparent to-dark-primary" />
       </div>
 
       {/* Lado direito – formulário */}
-      <div className="relative flex w-full flex-col items-center justify-center bg-[var(--color-dark-primary)] px-6 py-12 lg:w-1/2">
+      <div className="relative flex w-full flex-col items-center justify-center bg-dark-primary px-8 py-16 lg:w-1/2">
         {/* Brilho decorativo */}
-        <div className="pointer-events-none absolute -top-20 right-0 h-72 w-72 rounded-full bg-[var(--color-green-accent)] opacity-15 blur-[120px]" />
+        <div className="pointer-events-none absolute -top-20 right-0 h-72 w-72 rounded-full bg-green-accent opacity-15 blur-[120px]" />
 
-        <div className="z-10 w-full max-w-md space-y-8">
+        <div className="z-10 w-full max-w-md space-y-10">
           {/* Logo */}
           <div className="flex justify-center">
             <Image
@@ -79,11 +79,11 @@ export default function RegisterPage() {
           </div>
 
           {/* Título */}
-          <div className="text-center">
-            <h1 className="text-3xl font-semibold italic text-[var(--color-light)]">
+          <div className="space-y-3 text-center">
+            <h1 className="text-3xl font-semibold italic text-light">
               Crie sua conta
             </h1>
-            <p className="mt-2 text-sm text-[var(--color-light)]/60">
+            <p className="text-sm text-light/60">
               Preencha os dados abaixo para se cadastrar
             </p>
           </div>
@@ -96,12 +96,12 @@ export default function RegisterPage() {
           )}
 
           {/* Formulário */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-6">
             {/* Nome */}
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <label
                 htmlFor="name"
-                className="block text-sm font-medium text-[var(--color-light)]"
+                className="block text-sm font-medium text-light"
               >
                 Nome
               </label>
@@ -113,15 +113,15 @@ export default function RegisterPage() {
                 placeholder="Seu nome completo"
                 value={form.name}
                 onChange={handleChange}
-                className="w-full rounded-full bg-[var(--color-light)] px-5 py-3 text-sm text-[var(--color-dark-primary)] placeholder-[var(--color-gray)] outline-none focus:ring-2 focus:ring-[var(--color-green-accent)]"
+                className="w-full rounded-full bg-light px-5 py-3 text-sm text-dark-primary placeholder-gray outline-none focus:ring-2 focus:ring-green-accent"
               />
             </div>
 
             {/* Email */}
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-[var(--color-light)]"
+                className="block text-sm font-medium text-light"
               >
                 Email
               </label>
@@ -133,15 +133,15 @@ export default function RegisterPage() {
                 placeholder="Email@email.com"
                 value={form.email}
                 onChange={handleChange}
-                className="w-full rounded-full bg-[var(--color-light)] px-5 py-3 text-sm text-[var(--color-dark-primary)] placeholder-[var(--color-gray)] outline-none focus:ring-2 focus:ring-[var(--color-green-accent)]"
+                className="w-full rounded-full bg-light px-5 py-3 text-sm text-dark-primary placeholder-gray outline-none focus:ring-2 focus:ring-green-accent"
               />
             </div>
 
             {/* Senha */}
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-[var(--color-light)]"
+                className="block text-sm font-medium text-light"
               >
                 Senha
               </label>
@@ -154,12 +154,12 @@ export default function RegisterPage() {
                   placeholder="Sua senha"
                   value={form.password}
                   onChange={handleChange}
-                  className="w-full rounded-full bg-[var(--color-light)] px-5 py-3 pr-12 text-sm text-[var(--color-dark-primary)] placeholder-[var(--color-gray)] outline-none focus:ring-2 focus:ring-[var(--color-green-accent)]"
+                  className="w-full rounded-full bg-light px-5 py-3 pr-12 text-sm text-dark-primary placeholder-gray outline-none focus:ring-2 focus:ring-green-accent"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--color-gray)] hover:text-[var(--color-dark-primary)]"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray hover:text-dark-primary"
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                 >
                   {showPassword ? (
@@ -203,10 +203,10 @@ export default function RegisterPage() {
             </div>
 
             {/* Confirmar Senha */}
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <label
                 htmlFor="confirmPassword"
-                className="block text-sm font-medium text-[var(--color-light)]"
+                className="block text-sm font-medium text-light"
               >
                 Confirmar Senha
               </label>
@@ -219,12 +219,12 @@ export default function RegisterPage() {
                   placeholder="Repita sua senha"
                   value={form.confirmPassword}
                   onChange={handleChange}
-                  className="w-full rounded-full bg-[var(--color-light)] px-5 py-3 pr-12 text-sm text-[var(--color-dark-primary)] placeholder-[var(--color-gray)] outline-none focus:ring-2 focus:ring-[var(--color-green-accent)]"
+                  className="w-full rounded-full bg-light px-5 py-3 pr-12 text-sm text-dark-primary placeholder-gray outline-none focus:ring-2 focus:ring-green-accent"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirm((v) => !v)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--color-gray)] hover:text-[var(--color-dark-primary)]"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray hover:text-dark-primary"
                   aria-label={showConfirm ? "Ocultar senha" : "Mostrar senha"}
                 >
                   {showConfirm ? (
@@ -271,17 +271,17 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-full bg-[var(--color-green-accent)] py-3 text-sm font-semibold text-[var(--color-dark-primary)] transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="w-full rounded-full bg-green-accent py-3.5 text-base font-semibold text-dark-primary transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {loading ? "Cadastrando..." : "Cadastrar"}
             </button>
           </form>
 
           {/* Divider */}
-          <div className="border-t border-[var(--color-dark-secondary)]" />
+          <div className="mt-2 border-t border-dark-secondary" />
 
           {/* Link para login */}
-          <p className="text-center text-sm text-[var(--color-green-accent)]">
+          <p className="pt-1 text-center text-sm text-green-accent">
             Já possui conta?{" "}
             <Link href="/login" className="font-semibold hover:underline">
               Faça login
