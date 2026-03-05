@@ -1,3 +1,4 @@
+import { Header } from '@/components/ui/header/header';
 import { Sidebar } from '@/components/ui/sidebar';
 
 export default function PrivateLayout({
@@ -18,7 +19,10 @@ function MainRoutesLayout({ children }: { children: React.ReactNode }) {
       <div className="hidden lg:block">
         <Sidebar />
       </div>
-      {children}
+      <div className='w-full overflow-y-auto scrollbar-custom'>
+        <Header />
+        {children}
+      </div>
     </div>
   );
 }
