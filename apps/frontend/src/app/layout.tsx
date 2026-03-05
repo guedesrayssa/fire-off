@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Recursos',
+  title: 'Página',
 }
   */
 
