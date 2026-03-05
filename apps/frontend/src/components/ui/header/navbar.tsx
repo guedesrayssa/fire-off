@@ -23,14 +23,14 @@ export function Navbar() {
           <Link
             key={item.href}
             href={item.href}
-            className={`flex items-center gap-2 px-4 py-2 rounded-3xl transition-colors ${
+            className={`flex items-center justify-center gap-2 px-4 py-2 rounded-3xl transition-colors ${
               isActive
                 ? 'bg-[#3AFF8F] hover:bg-[#3AFF8F]'
                 : 'hover:bg-[#3AFF8F77]'
             }`}
           >
-            <Icon name={item.icon} size={20} />
-            <span className="font-medium">{item.label}</span>
+            <Icon name={item.icon} size={20} className="lg:hidden" />
+            <span className={`hidden lg:inline ${isActive ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
           </Link>
         );
       })}
