@@ -24,7 +24,7 @@ public class WeatherData {
         return humidity;
     }
 
-    public double windSpeed() {
+    public double getWindSpeed() {
         return windSpeed;
     }
 
