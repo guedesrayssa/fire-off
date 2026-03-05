@@ -5,13 +5,13 @@ const basePill = "inline-flex items-center gap-2 rounded-full border px-2.5 py-1
 
 export const statusBadges: Record<ResourceStatus, JSX.Element> = {
     IN_USE: (
-        <span className={`${basePill} border-[#3d9eff]/35 bg-[#3d9eff]/10 text-[#fff]`}>
+        <span className={`${basePill} border-[#3d9eff]/35 bg-[#3d9eff]/10 text-white`}>
             <span className="text-[15px] text-[#3d9eff]"> ● </span> Em uso </span> ),
     AVAILABLE: (
-        <span className={`${basePill} border-[#0edd76]/35 bg-[#0edd76]/10 text-[#fff]`}>
+        <span className={`${basePill} border-[#0edd76]/35 bg-[#0edd76]/10 text-white`}>
             <span className="text-[15px] text-[#0edd76]"> ● </span> Disponível </span> ),
     MAINTENANCE: (
-        <span className={`${basePill} border-[#FF5C5C]/35 bg-[#FF5C5C]/10 text-[#fff]`} >
+        <span className={`${basePill} border-[#FF5C5C]/35 bg-[#FF5C5C]/10 text-white`} >
             <span className="text-[15px] text-[#FF5C5C]"> ● </span> Em manutenção </span> ),
 };
 
