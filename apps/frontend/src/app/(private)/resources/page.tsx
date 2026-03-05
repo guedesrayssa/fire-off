@@ -1,26 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Resource } from "./types";
+import { mockResources } from "./mockresources";
 
-// para quem for fazer o backend ver oq eu preciso
-type ResourceStatus = "IN_USE" | "AVAILABLE" | "MAINTENANCE";
-type ResourceType = "PLANE" | "HELICOPTER" | "TRUCK";
-type UF = "AC"|"AL"|"AP"|"AM"|"BA"|"CE"|"DF"|"ES"|"GO"|"MA"|"MT"|"MS"|"MG"|"PA"|"PB"|"PR"|"PE"|"PI"|"RJ"|"RN"|"RS"|"RO"|"RR"|"SC"|"SP"|"SE"|"TO";
-
-type Resource = {
-  id: string;
-  type: ResourceType;
-  uf: UF;
-  baseName: string;
-  status: ResourceStatus;
-};
-
+//add aqui a funcao para dar fetch no back
 async function fetchResources(): Promise<Resource[]> {
-  const response = await fetch("/api/resources");
-  if (!response.ok) {
-    throw new Error("Erro ao buscar recursos");
-  }
-  return response.json();
+    return mockResources;
 }
 
 // contador de tipos de status
@@ -78,7 +64,8 @@ export default function ResourcesPage() {
         <div
           key={r.id}
           className="grid grid-cols-[160px_160px_140px_1fr_180px] items-center gap-4 rounded-[15px] border border-white/5 px-2 py-2 text-white">
-          <div className="font-semibold tracking-tight">{r.id}</div>
+          <div className="font-semibold tracking-tight">{r.type}</div>
+          <div>{r.id}</div>
           <div>{r.uf}</div>
           <div>{r.baseName}</div>
           <div>{r.status}</div>
