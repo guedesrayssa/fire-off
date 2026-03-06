@@ -1,5 +1,27 @@
 package com.suzano.risk.fwi;
 
+/**
+ * O Fire Weather Index (FWI) é um sistema desenvolvido pelo Canadian Forest
+ * Service para estimar o potencial de propagação de incêndios florestais com
+ * base em condições meteorológicas. O modelo utiliza variáveis como
+ * temperatura do ar, umidade relativa, velocidade do vento e precipitação
+ * para calcular uma série de índices intermediários que descrevem o estado
+ * de umidade do combustível e o comportamento potencial do fogo. O índice 
+ * calculado nesta classe é o FFMC.
+ * 
+ * O sistema FWI foi formalmente descrito por Van Wagner e amplamente adotado
+ * em sistemas de monitoramento de incêndios florestais ao redor do mundo.
+ *
+ * Referência:
+ * Van Wagner, C. E. (1987). Development and Structure of the Canadian Forest
+ * Fire Weather Index System. Canadian Forestry Service, Forestry Technical
+ * Report 35.
+ * 
+ * @author Grupo 04
+ * @version 0.2
+ * @since Sprint 2
+ */
+
 public class FFMC { // o ffmc (Fine Fuel Moisture Code) mede o quão seco esta o material fino na superficie e varia de 0 a 101 aprox.
     
     public double compute(double ffmcPrev, double temperature, double humidity, double windSpeed, double rain) {
