@@ -8,7 +8,8 @@
     "start": "next start"
   },
   "dependencies": {
-    "lineicons": "^1.3.2",
+    "@lineiconshq/free-icons": "^1.0.4",
+    "@lineiconshq/react-lineicons": "^1.0.5",
     "next": "16.1.6",
     "react": "19.2.3",
     "react-dom": "19.2.3"

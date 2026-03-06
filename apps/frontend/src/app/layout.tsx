@@ -9,9 +9,21 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "FireOff - Sistema de Monitoramento",
-  description: "Sistema de monitoramento e combate a incêndios florestais",
-};
+  title: {
+    default: 'FireOff',
+    template: '%s | FireOff'
+  },
+  description: 'https://git.inteli.edu.br/graduacao/2026-1a/t15/g04',
+}
+
+/* para editar esse %s para cada pagina use:
+
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Página',
+}
+  */
 
 export default function RootLayout({
   children,
@@ -19,8 +31,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
-      <body className={`${poppins.variable} antialiased`}>{children}</body>
+    <html lang="pt-br">
+      <body
+        suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      >
+        {children}
+      </body>
     </html>
   );
 }
