@@ -20,6 +20,7 @@ export default function RegisterPage() {
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+
   }
 
   async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
