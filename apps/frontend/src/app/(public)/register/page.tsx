@@ -48,9 +48,9 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full">
-      {/* Lado esquerdo – imagem */}
-      <div className="relative hidden w-1/2 lg:block">
+    <div className="flex min-h-screen w-full flex-col lg:flex-row">
+      {/* Painel esquerdo: imagem de fundo (oculto em mobile) */}
+      <div className="relative hidden h-[40vh] min-h-[280px] w-full lg:block lg:h-auto lg:min-h-screen lg:w-[42%]">
         <Image
           src="/beautiful-natural-landscape.jpg"
           alt="Paisagem florestal"
@@ -58,50 +58,50 @@ export default function RegisterPage() {
           priority
           className="object-cover"
         />
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent via-transparent to-dark-primary" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-dark-primary" />
       </div>
 
-      {/* Lado direito – formulário */}
-      <div className="relative flex w-full flex-col items-center justify-center bg-dark-primary px-8 py-16 lg:w-1/2">
-        {/* Brilho decorativo */}
+      {/* Painel direito: formulário de cadastro */}
+      <div className="relative flex min-h-screen flex-1 flex-col items-center justify-center bg-dark-primary px-6 py-12 sm:px-8 sm:py-16 lg:w-[58%] lg:px-12 lg:py-20">
         <div className="pointer-events-none absolute -top-20 right-0 h-72 w-72 rounded-full bg-green-accent opacity-15 blur-[120px]" />
 
-        <div className="z-10 w-full max-w-md space-y-10">
-          {/* Logo */}
-          <div className="flex justify-center">
+        <div className="z-10 flex w-full max-w-[440px] flex-col items-center">
+          <div className="mb-5 flex justify-center">
             <Image
               src="/logo-fireoff.svg"
               alt="FireOff"
               width={160}
               height={48}
               priority
+              className="h-10 w-auto sm:h-12"
             />
           </div>
 
-          {/* Título */}
-          <div className="space-y-3 text-center">
-            <h1 className="text-3xl font-semibold italic text-light">
+          <div className="mb-6 text-center">
+            <h1 className="mb-2 text-3xl font-bold leading-tight text-light sm:text-4xl">
               Crie sua conta
             </h1>
-            <p className="text-sm text-light/60">
+            <p className="text-base text-light/70 sm:text-lg">
               Preencha os dados abaixo para se cadastrar
             </p>
           </div>
 
-          {/* Erro */}
-          {error && (
-            <div className="rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-400">
-              {error}
-            </div>
-          )}
+          <form
+            onSubmit={handleSubmit}
+            className="flex w-full max-w-[440px] flex-col gap-5"
+          >
+            {/* Mensagem de erro do servidor ou validação */}
+            {error && (
+              <div className="rounded-md bg-red-500/10 px-4 py-3 text-sm text-red-400">
+                {error}
+              </div>
+            )}
 
-          {/* Formulário */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Nome */}
-            <div className="space-y-2">
+            {/* Campo nome */}
+            <div className="flex flex-col gap-2">
               <label
                 htmlFor="name"
-                className="block text-sm font-medium text-light"
+                className="text-sm font-medium text-light"
               >
                 Nome
               </label>
@@ -113,15 +113,16 @@ export default function RegisterPage() {
                 placeholder="Seu nome completo"
                 value={form.name}
                 onChange={handleChange}
-                className="w-full rounded-full bg-light px-5 py-3 text-sm text-dark-primary placeholder-gray outline-none focus:ring-2 focus:ring-green-accent"
+                autoComplete="name"
+                className="h-11 w-full rounded-md bg-light px-4 py-2.5 text-base text-dark-primary placeholder-gray outline-none transition-shadow focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary"
               />
             </div>
 
-            {/* Email */}
-            <div className="space-y-2">
+            {/* Campo email */}
+            <div className="flex flex-col gap-2">
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-light"
+                className="text-sm font-medium text-light"
               >
                 Email
               </label>
@@ -133,15 +134,16 @@ export default function RegisterPage() {
                 placeholder="Email@email.com"
                 value={form.email}
                 onChange={handleChange}
-                className="w-full rounded-full bg-light px-5 py-3 text-sm text-dark-primary placeholder-gray outline-none focus:ring-2 focus:ring-green-accent"
+                autoComplete="email"
+                className="h-11 w-full rounded-md bg-light px-4 py-2.5 text-base text-dark-primary placeholder-gray outline-none transition-shadow focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary"
               />
             </div>
 
-            {/* Senha */}
-            <div className="space-y-2">
+            {/* Campo senha com toggle de visibilidade */}
+            <div className="flex flex-col gap-2">
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-light"
+                className="text-sm font-medium text-light"
               >
                 Senha
               </label>
@@ -154,13 +156,18 @@ export default function RegisterPage() {
                   placeholder="Sua senha"
                   value={form.password}
                   onChange={handleChange}
-                  className="w-full rounded-full bg-light px-5 py-3 pr-12 text-sm text-dark-primary placeholder-gray outline-none focus:ring-2 focus:ring-green-accent"
+                  autoComplete="new-password"
+                  className="h-11 w-full rounded-md bg-light px-4 py-2.5 pr-11 text-base text-dark-primary placeholder-gray outline-none transition-shadow focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray hover:text-dark-primary"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowPassword((v) => !v);
+                  }}
+                  className="absolute right-2 top-1/2 z-10 flex h-8 min-w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-gray transition-colors hover:text-dark-primary focus:outline-none focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary"
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                  tabIndex={0}
                 >
                   {showPassword ? (
                     <svg
@@ -202,11 +209,11 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Confirmar Senha */}
-            <div className="space-y-2">
+            {/* Campo confirmar senha com toggle de visibilidade */}
+            <div className="flex flex-col gap-2">
               <label
                 htmlFor="confirmPassword"
-                className="block text-sm font-medium text-light"
+                className="text-sm font-medium text-light"
               >
                 Confirmar Senha
               </label>
@@ -219,13 +226,18 @@ export default function RegisterPage() {
                   placeholder="Repita sua senha"
                   value={form.confirmPassword}
                   onChange={handleChange}
-                  className="w-full rounded-full bg-light px-5 py-3 pr-12 text-sm text-dark-primary placeholder-gray outline-none focus:ring-2 focus:ring-green-accent"
+                  autoComplete="new-password"
+                  className="h-11 w-full rounded-md bg-light px-4 py-2.5 pr-11 text-base text-dark-primary placeholder-gray outline-none transition-shadow focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowConfirm((v) => !v)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray hover:text-dark-primary"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowConfirm((v) => !v);
+                  }}
+                  className="absolute right-2 top-1/2 z-10 flex h-8 min-w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-gray transition-colors hover:text-dark-primary focus:outline-none focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary"
                   aria-label={showConfirm ? "Ocultar senha" : "Mostrar senha"}
+                  tabIndex={0}
                 >
                   {showConfirm ? (
                     <svg
@@ -267,23 +279,26 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Botão */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-full bg-green-accent py-3.5 text-base font-semibold text-dark-primary transition-opacity hover:opacity-90 disabled:opacity-50"
-            >
-              {loading ? "Cadastrando..." : "Cadastrar"}
-            </button>
+            {/* Botão de submit centralizado */}
+            <div className="flex w-full justify-center">
+              <button
+                type="submit"
+                disabled={loading}
+                className="h-11 w-2/3 rounded-md bg-green-accent px-6 py-2.5 text-base font-semibold text-dark-primary transition-all hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {loading ? "Cadastrando..." : "Cadastrar"}
+              </button>
+            </div>
           </form>
 
-          {/* Divider */}
-          <div className="mt-2 border-t border-dark-secondary" />
+          <div className="mt-8 w-full border-t border-dark-secondary" />
 
-          {/* Link para login */}
-          <p className="pt-1 text-center text-sm text-green-accent">
+          <p className="mt-5 text-center text-sm text-green-accent">
             Já possui conta?{" "}
-            <Link href="/login" className="font-semibold hover:underline">
+            <Link
+              href="/login"
+              className="font-semibold transition-opacity hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary rounded"
+            >
               Faça login
             </Link>
           </p>
