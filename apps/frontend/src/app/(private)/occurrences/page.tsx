@@ -1,5 +1,6 @@
 import { ViewToggle } from '../../../components/specific/ocorrencias/view-toggle';
 import { Icon } from '@/components/ui/icon';
+import { FilterButton } from '@/components/ui/filter-button';
 
 export default function Ocorrencias() {
   return (
@@ -28,9 +29,8 @@ export default function Ocorrencias() {
 
         {/* Filtros */}
         <div className="flex items-center gap-4">
-          <button className="bg-[#202C3F] border border-gray-700/50 rounded-3xl py-2.5 px-4 text-sm text-gray-300 placeholder-gray-300 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50">
-            Filtros
-          </button>
+          <FilterButton label="Todos os locais" />
+          <FilterButton label="Todas as unidades" />
         </div>
       </div>
 
