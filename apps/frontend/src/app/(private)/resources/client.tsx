@@ -5,7 +5,6 @@ import type { Resource } from "./types";
 import {statusBadges, typeBadges} from "./typesBadge";
 import { mockResources } from "./mockresources";
 import { Icon } from "@/components/ui/icon";
-import { FilterButton } from "@/components/ui/filter-button";
 
 
 //add aqui a funcao para dar fetch no back
@@ -23,9 +22,18 @@ function countResourceStatus(resources: Resource[]) {
   }, { cUse: 0, cAvailable: 0, cMaintenance: 0 });
 }
 
+function normalize(value: string) {
+  return value.toLowerCase().trim();
+}
+
 export default function ResourcesClient() {
 
   const [resources, setResources] = useState<Resource[]>([]);
+  const [search, setSearch] = useState("");
+  const [selectedUf, setSelectedUf] = useState("TODOS");
+  const [selectedBase, setSelectedBase] = useState("TODAS");
+  const [selectedStatus, setSelectedStatus] = useState("TODOS");
+  const [selectedType, setSelectedType] = useState("TODOS");
 
   useEffect(() => {
     async function load() {
@@ -36,6 +44,31 @@ export default function ResourcesClient() {
   }, []);
 
   const { cUse, cAvailable, cMaintenance } = countResourceStatus(resources);
+
+  const ufOptions = [...new Set(resources.map((resource) => resource.uf))].sort();
+  const baseOptions = [...new Set(resources.map((resource) => resource.baseName))].sort((a, b) => a.localeCompare(b));
+  const statusOptions = [...new Set(resources.map((resource) => resource.status))];
+  const typeOptions = [...new Set(resources.map((resource) => resource.type))];
+
+  const filteredResources = resources.filter((resource) => {
+    const matchesUf = selectedUf === "TODOS" || resource.uf === selectedUf;
+    const matchesBase = selectedBase === "TODAS" || resource.baseName === selectedBase;
+    const matchesStatus = selectedStatus === "TODOS" || resource.status === selectedStatus;
+    const matchesType = selectedType === "TODOS" || resource.type === selectedType;
+
+    const searchValue = normalize(search);
+    const rowValue = normalize([
+      resource.type,
+      resource.id,
+      resource.uf,
+      resource.baseName,
+      resource.status,
+    ].join(" "));
+
+    const matchesSearch = searchValue === "" || rowValue.includes(searchValue);
+
+    return matchesUf && matchesBase && matchesStatus && matchesType && matchesSearch;
+  });
 
   return (
 
@@ -57,22 +90,80 @@ export default function ResourcesClient() {
       </div>
     </div>
 
-  <div className="flex items-center gap-6 w-full mt-6">
-    <div className="relative w-full max-w-md">
+  <div className="flex items-center gap-4 w-full mt-6">
+    <div className="relative w-full max-w-sm shrink-0">
       <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300">
         <Icon name="Search1Outlined" size={20} />
       </div>
       <input
         type="text"
         placeholder="Buscar"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
         className="w-full bg-[#202C3F] border border-gray-700/50 rounded-3xl py-2.5 pl-10 pr-4 text-sm text-gray-300 placeholder-gray-300 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50"
       />
     </div>
 
-    {/* Filtros */}
-    <div className="flex items-center gap-4">
-      <FilterButton label="Todos os locais" />
-      <FilterButton label="Todas as unidades" />
+    <div className="flex items-center gap-3 min-w-0 flex-1">
+      <select
+        value={selectedUf}
+        onChange={(e) => setSelectedUf(e.target.value)}
+        className="shrink-0 rounded-3xl bg-[#202C3F] border border-gray-700/50 px-4 py-1.5 text-sm text-gray-300 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50"
+      >
+        <option value="TODOS">Brasil</option>
+        {ufOptions.map((uf) => (
+          <option key={uf} value={uf}>
+            {uf}
+          </option>
+        ))}
+      </select>
+
+      <select
+        value={selectedBase}
+        onChange={(e) => setSelectedBase(e.target.value)}
+        className="shrink-0 rounded-3xl bg-[#202C3F] border border-gray-700/50 px-4 py-1.5 text-sm text-gray-300 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50"
+      >
+        <option value="TODAS">Bases</option>
+        {baseOptions.map((base) => (
+          <option key={base} value={base}>
+            {base}
+          </option>
+        ))}
+      </select>
+
+      <select
+        value={selectedStatus}
+        onChange={(e) => setSelectedStatus(e.target.value)}
+        className="shrink-0 rounded-3xl bg-[#202C3F] border border-gray-700/50 px-4 py-1.5 text-sm text-gray-300 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50"
+      >
+        <option value="TODOS">Status</option>
+        {statusOptions.map((status) => (
+          <option key={status} value={status}>
+            {status === "IN_USE"
+              ? "Em uso"
+              : status === "AVAILABLE"
+              ? "Disponível"
+              : "Em manutenção"}
+          </option>
+        ))}
+      </select>
+
+      <select
+        value={selectedType}
+        onChange={(e) => setSelectedType(e.target.value)}
+        className="shrink-0 rounded-3xl bg-[#202C3F] border border-gray-700/50 px-4 py-1.5 text-sm text-gray-300 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50"
+      >
+        <option value="TODOS">Tipos</option>
+        {typeOptions.map((type) => (
+          <option key={type} value={type}>
+            {type === "PLANE"
+              ? "Avião"
+              : type === "HELICOPTER"
+              ? "Helicóptero"
+              : "Caminhão"}
+          </option>
+        ))}
+      </select>
     </div>
   </div>
 
@@ -85,7 +176,7 @@ export default function ResourcesClient() {
       <div>Status</div>
     </div>
     <div className="mt-4 flex flex-col gap-3">
-      {resources.map((r) => (
+      {filteredResources.map((r) => (
         <div
           key={r.id}
           className="grid grid-cols-[160px_160px_140px_1fr_180px] items-center gap-4 rounded-[15px] border border-white/5 px-2 py-2 text-white">
@@ -96,12 +187,13 @@ export default function ResourcesClient() {
           <div>{statusBadges[r.status]}</div>
         </div>
       ))}
-      {resources.length === 0 && (
+      {filteredResources.length === 0 && (
       <div className="rounded-2xl border border-white/30 px-4 py-6 text-base text-white opacity-70">
-        Nenhum recurso encontrado.
+        Nenhum recurso encontrado para os filtros e busca atuais.
       </div>
       )}
     </div>
   </section>
 </main>
-);}
+  );
+}
