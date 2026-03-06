@@ -18,8 +18,8 @@ package com.suzano.risk.fwi;
  * Report 35.
  * 
  * @author Grupo 04
- * @version 0.2
- * @since Sprint 2
+ * @version 0.3
+ * @since Sprint 3
  */
 
 public class FFMC { // o ffmc (Fine Fuel Moisture Code) mede o quão seco esta o material fino na superficie e varia de 0 a 101 aprox.
