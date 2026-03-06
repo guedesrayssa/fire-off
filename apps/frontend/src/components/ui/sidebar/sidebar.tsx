@@ -24,23 +24,9 @@ export function Sidebar() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   return (
-    <aside className="flex h-full flex-col gap-6 bg-[#1a2332] p-6 text-gray-300 w-72">
+    <aside className="flex h-full flex-col gap-6 bg-[#1a2332] p-6 text-gray-300 w-72 shadow-[0_8px_28px_0_rgba(1,5,17,0.30)]">
       {/* Logo */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="relative w-10 h-10">
-            <div className="absolute inset-0 rounded-full bg-linear-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
-              <span className="text-white text-xl font-bold">🌲</span>
-            </div>
-          </div>
-          <h1 className="text-white text-2xl font-bold">
-            Fire<span className="text-emerald-500">Off</span>
-          </h1>
-        </div>
-        <button className="text-gray-400 hover:text-white">
-          <Icon name="MenuHamburger1Outlined" size={24} />
-        </button>
-      </div>
+      <Image className='m-auto' src='/logo.svg' alt='logo' width={100} height={46} />
 
       {/* Search */}
       <div className="relative">
@@ -73,15 +59,18 @@ export function Sidebar() {
             <Icon
               name="ChevronDownOutlined"
               size={16}
-              className={
-                isSettingsOpen ? 'text-gray-300' : 'text-gray-300 -rotate-90'
-              }
+              className={isSettingsOpen ? "text-gray-300" : "text-gray-300 -rotate-90"}
             />
           </button>
+
           {isSettingsOpen && (
             <div className="ml-9 mt-1 flex flex-col gap-1">
               {settingsItems.map((item) => (
-                <SidebarItem key={item.href} {...item} isSubItem />
+                <SidebarItem
+                  key={item.href}
+                  {...item}
+                  isSubItem
+                />
               ))}
             </div>
           )}
