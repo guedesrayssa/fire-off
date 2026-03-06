@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { type IconName } from '../icon';
 import { SidebarItem } from './sidebar-item';
 import { Icon } from '../icon';
+import Image from 'next/image';
 
 const navItems: { label: string; href: string; icon: IconName }[] = [
   { label: 'Início', href: '/home', icon: 'Home2Solid' },
@@ -69,21 +70,18 @@ export function Sidebar() {
               <Icon name="Gear1Solid" size={20} />
               <span className="text-sm">Configurações</span>
             </div>
-            <Icon 
-              name="ChevronDownOutlined" 
+            <Icon
+              name="ChevronDownOutlined"
               size={16}
-              className={isSettingsOpen ? "text-gray-300" : "text-gray-300 -rotate-90"}
+              className={
+                isSettingsOpen ? 'text-gray-300' : 'text-gray-300 -rotate-90'
+              }
             />
           </button>
-          
           {isSettingsOpen && (
             <div className="ml-9 mt-1 flex flex-col gap-1">
               {settingsItems.map((item) => (
-                <SidebarItem 
-                  key={item.href} 
-                  {...item} 
-                  isSubItem 
-                />
+                <SidebarItem key={item.href} {...item} isSubItem />
               ))}
             </div>
           )}
