@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import type { Resource } from "./types";
 import {statusBadges, typeBadges} from "./typesBadge";
 import { mockResources } from "./mockresources";
+import { Icon } from "@/components/ui/icon";
+import { FilterButton } from "@/components/ui/filter-button";
+
 
 //add aqui a funcao para dar fetch no back
 async function fetchResources(): Promise<Resource[]> {
@@ -35,6 +38,7 @@ export default function ResourcesClient() {
   const { cUse, cAvailable, cMaintenance } = countResourceStatus(resources);
 
   return (
+
 <main className="mx-auto w-full max-w-6xl px-6 py-8">
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-14.25">
@@ -52,6 +56,26 @@ export default function ResourcesClient() {
         </div>
       </div>
     </div>
+
+  <div className="flex items-center gap-6 w-full mt-6">
+    <div className="relative w-full max-w-md">
+      <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300">
+        <Icon name="Search1Outlined" size={20} />
+      </div>
+      <input
+        type="text"
+        placeholder="Buscar"
+        className="w-full bg-[#202C3F] border border-gray-700/50 rounded-3xl py-2.5 pl-10 pr-4 text-sm text-gray-300 placeholder-gray-300 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50"
+      />
+    </div>
+
+    {/* Filtros */}
+    <div className="flex items-center gap-4">
+      <FilterButton label="Todos os locais" />
+      <FilterButton label="Todas as unidades" />
+    </div>
+  </div>
+
   <section className="mt-6 rounded-[15px] bg-[#2A3B54] border border-white/50 shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] p-6">
     <div className="grid grid-cols-[160px_160px_140px_1fr_180px] gap-4 px-2 text-xl text-white/70">
       <div>Tipo</div>
