@@ -103,7 +103,7 @@ export default function NewResourcePage() {
                       className="h-4 w-4 accent-emerald-500"
                     />
                     <span className="flex flex-wrap items-center gap-2">
-                      {statusBadges[status]}
+                      {statusBadges[status]}-
                     </span>
                   </label>
                 ))}
