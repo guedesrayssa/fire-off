@@ -62,3 +62,6 @@ build/
 coverage/
 .nyc_output/
 simulacao_visual/
+
+# api keys
+config.properties
