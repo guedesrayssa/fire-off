@@ -1,15 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 export function ViewToggle() {
-  const [view, setView] = useState<'quadro' | 'lista'>('quadro');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const view = searchParams.get('view') || 'quadro';
+
+  const setView = (newView: 'quadro' | 'lista') => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('view', newView);
+    router.push(`?${params.toString()}`);
+  };
 
   return (
-    <div className="bg-[#202C3F] py-1 px-2 rounded-[10px] flex items-center gap-2">
+    <div className="bg-[#202C3F] py-1.5 px-2.5 rounded-[14px] flex items-center gap-2">
       <button
         onClick={() => setView('quadro')}
-        className={`px-3 py-2.5 rounded-[10px] text-sm cursor-pointer font-medium transition-colors ${
+        className={`px-4 py-3 rounded-[12px] text-base cursor-pointer font-bold transition-colors ${
           view === 'quadro'
             ? 'bg-[#32445E] text-[#F7F7F7]'
             : 'text-[#9BA1AA] hover:text-[#F7F7F7] bg-transparent border-0'
@@ -19,7 +27,7 @@ export function ViewToggle() {
       </button>
       <button
         onClick={() => setView('lista')}
-        className={`px-3 py-2.5 rounded-[10px] text-sm cursor-pointer font-medium transition-colors ${
+        className={`px-4 py-3 rounded-[12px] text-base cursor-pointer font-bold transition-colors ${
           view === 'lista'
             ? 'bg-[#32445E] text-[#F7F7F7]'
             : 'text-[#9BA1AA] hover:text-[#F7F7F7] bg-transparent border-0'
