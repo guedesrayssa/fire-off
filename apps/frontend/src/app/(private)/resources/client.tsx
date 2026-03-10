@@ -73,23 +73,25 @@ export default function ResourcesClient() {
   return (
 
 <main className="mx-auto w-full max-w-6xl px-6 py-8">
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <div className="flex items-center gap-14.25">
-        <h1 className="text-4xl text-white font-semibold tracking-tight">Recursos</h1>
-        <div className="flex flex-wrap items-center gap-6 text-sm text-white fontsize">
-          <span className="rounded-[5px] text-white bg-[#1F4D7A]/80 border border-[#3498DB] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] px-0.75 py-1">
-            {cUse} em uso
-          </span>
-          <span className="rounded-[5px] text-white bg-[#1F7A4D]/80 border border-[#2ECC71] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] px-0.75 py-1">
-            {cAvailable} Disponíveis
-          </span>
-          <span className="rounded-[5px] text-white bg-[#AD3131]/80 border border-[#FF5C5C] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] px-0.75 py-1">
-            {cMaintenance} Em manutenção
-          </span>
-        </div>
+    <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col gap-4">
+      <h1 className="text-4xl text-white font-semibold tracking-tight">Recursos</h1>
+      <div className="flex flex-wrap items-center gap-6 text-sm text-white">
+        <span className="rounded-[5px] text-white bg-[#1F4D7A]/80 border border-[#3498DB] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] px-3 py-1">
+        {cUse} em uso
+        </span>
+        <span className="rounded-[5px] text-white bg-[#1F7A4D]/80 border border-[#2ECC71] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] px-3 py-1">
+        {cAvailable} Disponíveis
+        </span>
+        <span className="rounded-[5px] text-white bg-[#AD3131]/80 border border-[#FF5C5C] shadow-[0_4px_4px_0_rgba(0,0,0,0.25)] px-3 py-1">
+        {cMaintenance} Em manutenção
+        </span>
       </div>
+      </div>
+      <a href="/resources/new" className="rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-400">
+      Novo recurso
+      </a>
     </div>
-
   <div className="flex items-center gap-4 w-full mt-6">
     <div className="relative w-full max-w-sm shrink-0">
       <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300">
@@ -194,13 +196,6 @@ export default function ResourcesClient() {
       )}
     </div>
   </section>
-
-  <div className="flex justify-center mt-6">
-  <a href="/resources/new" className="rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-400 inline-block">
-    Novo recurso
-  </a>
-  </div>
-
 </main>
   );
 }
