@@ -10,7 +10,7 @@ type NewResourceClientProps = {
 };
 
 const initialResource: Resource = {
-  id: "PLN-021",
+  id: "",
   type: resourceTypes[0],
   uf: "SP",
   baseName: "",
