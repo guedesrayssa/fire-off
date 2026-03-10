@@ -10,6 +10,7 @@
   "dependencies": {
     "@lineiconshq/free-icons": "^1.0.4",
     "@lineiconshq/react-lineicons": "^1.0.5",
+    "@react-google-maps/api": "^2.20.8",
     "leaflet": "^1.9.4",
     "next": "16.1.6",
     "react": "19.2.3",
