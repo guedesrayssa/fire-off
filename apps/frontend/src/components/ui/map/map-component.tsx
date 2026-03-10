@@ -59,11 +59,11 @@ export const MapComponent = () => {
         mapId="fireoff-map"
         defaultZoom={13}
         defaultCenter={defaultMapCenter}
-        defaultMapTypeId="satellite"
+        mapTypeId="satellite"
         disableDefaultUI={true}
         zoomControl={true}
-        mapTypeControl={true}
-        fullscreenControl={true}
+        mapTypeControl={false}
+        fullscreenControl={false}
         streetViewControl={false}
         keyboardShortcuts={false}
         rotateControl={false}
