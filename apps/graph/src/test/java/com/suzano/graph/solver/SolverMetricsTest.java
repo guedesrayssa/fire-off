@@ -1,7 +1,5 @@
 package com.suzano.graph.solver;
 
-import com.suzano.graph.solver.model.SolverMetrics;
-import com.suzano.graph.solver.model.SolverType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
