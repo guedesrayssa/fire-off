@@ -4,11 +4,16 @@ import com.suzano.core.domain.resource.DynamicResourceCluster;
 import com.suzano.core.domain.resource.Resource;
 import com.suzano.core.enums.ResourceType;
 import com.suzano.core.geo.GeoPoint;
+
 import org.apache.commons.math3.ml.clustering.Cluster;
 import org.apache.commons.math3.ml.clustering.Clusterable;
 import org.apache.commons.math3.ml.clustering.DBSCANClusterer;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * Estratégia de agrupamento baseada no algoritmo DBSCAN.
@@ -47,24 +52,18 @@ import java.util.*;
  * @see ResourceCluster
  * @see DynamicResourceCluster
  * @see <a href="https://commons.apache.org/proper/commons-math/javadocs/api-3.6.1/org/apache/commons/math3/ml/clustering/DBSCANClusterer.html">
- * Apache Commons Math DBSCANClusterer</a>
+ *      Apache Commons Math DBSCANClusterer</a>
  * @since Sprint 2
  */
 public class DBScanResourceCluster implements ResourceCluster {
 
-    /**
-     * Raio padrão de vizinhança em quilômetros.
-     */
+    /** Raio padrão de vizinhança em quilômetros. */
     private static final double DEFAULT_EPS_KM = 5.0;
 
-    /**
-     * Número mínimo padrão de pontos para formar um cluster.
-     */
+    /** Número mínimo padrão de pontos para formar um cluster. */
     private static final int DEFAULT_MIN_POINTS = 2;
 
-    /**
-     * Fator de conversão aproximado de km para graus (na latitude do Brasil).
-     */
+    /** Fator de conversão aproximado de km para graus (na latitude do Brasil). */
     private static final double KM_TO_DEGREES = 1.0 / 111.0;
 
     private final double epsKm;
