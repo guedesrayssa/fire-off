@@ -9,6 +9,13 @@ import {
   Gear1Solid,
   ChevronDownSolid,
   PenToSquareSolid,
+  Bell1Solid,
+  Aeroplane1Solid,
+  Helicopter2Solid,
+  TruckDelivery1Solid,
+  Car2Solid,
+  Car4Solid,
+  Car6Solid,
   // Outlined icons
   User4Outlined,
   Gear1Outlined,
@@ -18,7 +25,9 @@ import {
   ChevronDownOutlined,
   OutdentOutlined,
   Search1Outlined,
-  MenuHamburger1Outlined
+  MenuHamburger1Outlined,
+  MinusOutlined,
+  PlusOutlined,
 } from '@lineiconshq/free-icons';
 
 const icons = {
@@ -31,6 +40,13 @@ const icons = {
   Gear1Solid,
   ChevronDownSolid,
   PenToSquareSolid,
+  Bell1Solid,
+  Aeroplane1Solid,
+  Helicopter2Solid,
+  TruckDelivery1Solid,
+  Car2Solid,
+  Car4Solid,
+  Car6Solid,
   // Outlined icons
   User4Outlined,
   Gear1Outlined,
@@ -40,7 +56,9 @@ const icons = {
   ChevronDownOutlined,
   OutdentOutlined,
   Search1Outlined,
-  MenuHamburger1Outlined
+  MenuHamburger1Outlined,
+  MinusOutlined,
+  PlusOutlined,
 };
 
 export type IconName = keyof typeof icons;
