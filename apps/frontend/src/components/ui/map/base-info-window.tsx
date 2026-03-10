@@ -21,15 +21,15 @@ export const BaseInfoWindow = ({ baseDisplay, onClose }: BaseInfoWindowProps) =>
                       availabilityPercentage >= 40 ? '#FFE60A' : '#FF740A';
 
   return (
-    <div className="absolute top-1/2 right-0 -translate-y-1/2 bg-[#374357] rounded-l-2xl shadow-xl max-w-sm z-10 overflow-hidden">
-      <div className="px-6 py-4 text-center bg-[#2C3E50]/90">
+    <div className="absolute top-1/2 right-0 -translate-y-1/2 bg-[#374357] rounded-l-2xl shadow-xl w-112.5 z-10 overflow-hidden">
+      <div className="px-6 py-5 text-center bg-[#2C3E50]/90">
         <h2 className="text-white text-xl font-semibold">
           {base.name || `Base ${base.id}`}
         </h2>
         <p className="text-gray-300 text-sm mt-1">{region}</p>
       </div>
 
-      <div className="p-6 space-y-4">
+      <div className="p-6 space-y-5">
         {/* Status de Disponibilidade */}
         <div className="bg-[#2C3949] rounded-lg p-4">
           <div className="flex items-center justify-between mb-2">

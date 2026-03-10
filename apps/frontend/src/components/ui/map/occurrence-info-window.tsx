@@ -17,14 +17,14 @@ export const OccurrenceInfoWindow = ({
   const { incident, activeTimeFormatted, resourceCounts, suggestedBases } = incidentDisplay;
 
   return (
-    <div className="absolute top-1/2 right-0 -translate-y-1/2 bg-[#374357] rounded-l-2xl shadow-xl max-w-sm z-10 overflow-hidden">
-      <div className="px-6 py-4 text-center" style={{ backgroundColor: headerColor + 'bb' }}>
+    <div className="absolute top-1/2 right-0 -translate-y-1/2 bg-[#374357] rounded-l-2xl shadow-xl w-112.5 z-10 overflow-hidden">
+      <div className="px-6 py-5 text-center" style={{ backgroundColor: headerColor + 'bb' }}>
         <h2 className="text-white text-xl font-semibold">
           Ocorrência #{incident.id}
         </h2>
       </div>
 
-      <div className="p-6 space-y-3">
+      <div className="p-6 space-y-5">
         {/* Informações básicas */}
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
           <div className="text-gray-300">Status</div>
