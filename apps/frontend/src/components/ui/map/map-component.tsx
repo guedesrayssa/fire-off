@@ -4,82 +4,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Map, AdvancedMarker, useMap } from '@vis.gl/react-google-maps';
 import { MarkerClusterer, type Marker } from '@googlemaps/markerclusterer';
 import { CustomMarkerClustererRenderer } from './marker-clusterer';
-import { defaultMapCenter, defaultMapContainerStyle, defaultRestrictions } from './default-config';
-import { OccurrenceInfoWindow, type OccurrenceInfo } from './occurrence-info-window';
+import { 
+  defaultMapCenter, 
+  defaultMapContainerStyle, 
+  defaultRestrictions,
+  defaultOccurrences,
+  defaultBases,
+  severityConfig,
+  type OccurrenceInfo 
+} from './default-config';
+import { OccurrenceInfoWindow } from './occurrence-info-window';
 import Image from 'next/image';
-
-const occurrences: OccurrenceInfo[] = [
-  { 
-    id: 64328, 
-    estado: 'SP', 
-    nivelSeveridade: 4, 
-    fazenda: 'Fazenda Boa Vista', 
-    tempoAtividade: '10 min',
-    recursos: { caminhoes: 5, avioes: 2 },
-    basesSugeridas: [
-      { nome: 'Base #XXXX', distancia: '5 Km' },
-      { nome: 'Base #XXXX', distancia: '8 Km' }
-    ],
-    lat: -23.5559013, 
-    lng: -46.7339684 
-  },
-  { 
-    id: 64329, 
-    estado: 'SP', 
-    nivelSeveridade: 3, 
-    fazenda: 'Fazenda Central', 
-    tempoAtividade: '5 min',
-    recursos: { caminhoes: 3, avioes: 1 },
-    basesSugeridas: [
-      { nome: 'Base #YYYY', distancia: '3 Km' },
-      { nome: 'Base #ZZZZ', distancia: '6 Km' }
-    ],
-    lat: -23.5509013, 
-    lng: -46.7289684 
-  },
-  { 
-    id: 64330, 
-    estado: 'SP', 
-    nivelSeveridade: 5, 
-    fazenda: 'Fazenda Sul', 
-    tempoAtividade: '15 min',
-    recursos: { caminhoes: 7, avioes: 3 },
-    basesSugeridas: [
-      { nome: 'Base #AAAA', distancia: '4 Km' },
-      { nome: 'Base #BBBB', distancia: '7 Km' }
-    ],
-    lat: -23.5609013, 
-    lng: -46.7389684 
-  },
-  { 
-    id: 64331, 
-    estado: 'SP', 
-    nivelSeveridade: 2, 
-    fazenda: 'Fazenda Leste', 
-    tempoAtividade: '8 min',
-    recursos: { caminhoes: 2, avioes: 1 },
-    basesSugeridas: [
-      { nome: 'Base #CCCC', distancia: '2 Km' },
-      { nome: 'Base #DDDD', distancia: '5 Km' }
-    ],
-    lat: -23.5559013, 
-    lng: -46.7239684 
-  },
-  { 
-    id: 64332, 
-    estado: 'SP', 
-    nivelSeveridade: 4, 
-    fazenda: 'Fazenda Oeste', 
-    tempoAtividade: '12 min',
-    recursos: { caminhoes: 4, avioes: 2 },
-    basesSugeridas: [
-      { nome: 'Base #EEEE', distancia: '6 Km' },
-      { nome: 'Base #FFFF', distancia: '9 Km' }
-    ],
-    lat: -23.5559013, 
-    lng: -46.7439684 
-  },
-];
 
 export const MapComponent = () => {
   const map = useMap();
@@ -124,7 +59,7 @@ export const MapComponent = () => {
         mapId="fireoff-map"
         defaultZoom={13}
         defaultCenter={defaultMapCenter}
-        mapTypeId="satellite"
+        defaultMapTypeId="satellite"
         disableDefaultUI={true}
         zoomControl={true}
         mapTypeControl={true}
@@ -137,22 +72,42 @@ export const MapComponent = () => {
         defaultTilt={0}
         restriction={defaultRestrictions}
       >
-        {occurrences.map((ocorrencia) => (
+        {defaultBases.map((base) => (
           <AdvancedMarker
-            key={ocorrencia.id}
-            position={{ lat: ocorrencia.lat, lng: ocorrencia.lng }}
-            onClick={() => setSelectedOccurrence(ocorrencia)}
-            ref={marker => setMarkerRef(marker, `ocorrencia-${ocorrencia.id}`)}
+            key={`base-${base.id}`}
+            position={{ lat: base.lat, lng: base.lng }}
+            ref={marker => setMarkerRef(marker, `base-${base.id}`)}
           >
-            <Image src='/map-elements/markers/fire-level-04.svg' alt={`Ocorrência ${ocorrencia.id}`} width={48} height={48} />
+            <Image 
+              src='/map-elements/markers/base.svg' 
+              alt={base.name} 
+              width={48} 
+              height={48} 
+            />
+          </AdvancedMarker>
+        ))}
+
+        {defaultOccurrences.map((occurrence) => (
+          <AdvancedMarker
+            key={`occurrence-${occurrence.id}`}
+            position={{ lat: occurrence.lat, lng: occurrence.lng }}
+            onClick={() => setSelectedOccurrence(occurrence)}
+            ref={marker => setMarkerRef(marker, `occurrence-${occurrence.id}`)}
+          >
+            <Image 
+              src={severityConfig[occurrence.nivelSeveridade].icon}
+              alt={`Ocorrência ${occurrence.id} - Nível ${occurrence.nivelSeveridade}`} 
+              width={48} 
+              height={48} 
+            />
           </AdvancedMarker>
         ))}
       </Map>
 
-      {/* Info Window */}
       {selectedOccurrence && (
         <OccurrenceInfoWindow 
           occurrence={selectedOccurrence}
+          headerColor={severityConfig[selectedOccurrence.nivelSeveridade].color}
           onClose={() => setSelectedOccurrence(null)}
           onViewDetails={() => {
             console.log('Ver detalhes da ocorrência', selectedOccurrence.id);

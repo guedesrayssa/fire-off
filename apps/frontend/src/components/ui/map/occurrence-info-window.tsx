@@ -1,35 +1,21 @@
-export type OccurrenceInfo = {
-  id: number;
-  estado: string;
-  nivelSeveridade: number;
-  fazenda: string;
-  tempoAtividade: string;
-  recursos: {
-    caminhoes: number;
-    avioes: number;
-  };
-  basesSugeridas: {
-    nome: string;
-    distancia: string;
-  }[];
-  lat: number;
-  lng: number;
-};
+import { type OccurrenceInfo } from './default-config';
 
 interface OccurrenceInfoWindowProps {
   occurrence: OccurrenceInfo;
+  headerColor?: string;
   onClose: () => void;
   onViewDetails?: () => void;
 }
 
 export const OccurrenceInfoWindow = ({ 
   occurrence, 
+  headerColor = '#0AB9FF',
   onClose, 
   onViewDetails 
 }: OccurrenceInfoWindowProps) => {
   return (
-    <div className="absolute top-1/2 right-0 -translate-y-1/2 bg-[#374357] rounded-2xl shadow-xl max-w-sm z-10 overflow-hidden">
-      <div className="bg-[#E67E3D] px-6 py-4 text-center">
+    <div className="absolute top-1/2 right-0 -translate-y-1/2 bg-[#374357] rounded-l-2xl shadow-xl max-w-sm z-10 overflow-hidden">
+      <div className="px-6 py-4 text-center" style={{ backgroundColor: headerColor + 'bb' }}>
         <h2 className="text-white text-xl font-semibold">
           Ocorrência #{occurrence.id}
         </h2>
