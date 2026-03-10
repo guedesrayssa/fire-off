@@ -5,7 +5,6 @@ import {
   mockReports,
   processData,
 } from '../../../app/(private)/home/mock-report';
-import { Icon } from '@/components/ui/icon';
 import { Calendar } from '@/components/ui/filterButton/filter-calendar';
 
 export function ReportsOverview() {
