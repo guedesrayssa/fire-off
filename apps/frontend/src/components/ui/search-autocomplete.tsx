@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { useMapsLibrary } from '@vis.gl/react-google-maps';
 import { useMapSearch } from '@/contexts/map-search-context';
 
 interface SearchAutocompleteProps {
@@ -10,28 +9,49 @@ interface SearchAutocompleteProps {
   className?: string;
 }
 
+interface AutocompleteSuggestion {
+  placePrediction: {
+    placeId: string;
+    text: {
+      text: string;
+    };
+    structuredFormat: {
+      mainText: {
+        text: string;
+      };
+      secondaryText: {
+        text: string;
+      };
+    };
+  };
+}
+
+interface PlaceDetails {
+  id: string;
+  displayName: {
+    text: string;
+  };
+  formattedAddress: string;
+  location: {
+    latitude: number;
+    longitude: number;
+  };
+  types: string[];
+}
+
+const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';
+
 export function SearchAutocomplete({
   bgColor = 'bg-white',
   borderRadius = 'rounded-2xl',
   className = ''
 }: SearchAutocompleteProps) {
   const [inputValue, setInputValue] = useState('');
-  const [suggestions, setSuggestions] = useState<google.maps.places.AutocompletePrediction[]>([]);
+  const [suggestions, setSuggestions] = useState<AutocompleteSuggestion[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  
-  const places = useMapsLibrary('places');
   const { setSearchLocation } = useMapSearch();
-  const [autocompleteService, setAutocompleteService] = useState<google.maps.places.AutocompleteService | null>(null);
-  const [placesService, setPlacesService] = useState<google.maps.places.PlacesService | null>(null);
-
-  useEffect(() => {
-    if (!places) return;
-    
-    setAutocompleteService(new places.AutocompleteService());
-    setPlacesService(new places.PlacesService(document.createElement('div')));
-  }, [places]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -48,59 +68,76 @@ export function SearchAutocomplete({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleInputChange = (value: string) => {
+  const handleInputChange = async (value: string) => {
     setInputValue(value);
 
-    if (!value.trim() || !autocompleteService) {
+    if (!value.trim()) {
       setSuggestions([]);
       setIsOpen(false);
       return;
     }
 
-    autocompleteService.getPlacePredictions(
-      {
-        input: value,
-        componentRestrictions: { country: 'br' },
-      },
-      (predictions, status) => {
-        if (status === google.maps.places.PlacesServiceStatus.OK && predictions) {
-          setSuggestions(predictions);
-          setIsOpen(true);
-        } else {
-          setSuggestions([]);
-          setIsOpen(false);
-        }
+    try {
+      const response = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Goog-Api-Key': GOOGLE_MAPS_API_KEY,
+        },
+        body: JSON.stringify({
+          input: value,
+          includedRegionCodes: ['BR'],
+          languageCode: 'pt-BR',
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setSuggestions(data.suggestions || []);
+        setIsOpen((data.suggestions || []).length > 0);
+      } else {
+        setSuggestions([]);
+        setIsOpen(false);
       }
-    );
+    } catch (error) {
+      console.error('Erro ao buscar sugestões:', error);
+      setSuggestions([]);
+      setIsOpen(false);
+    }
   };
 
-  const handleSelectSuggestion = (placeId: string, description: string) => {
-    if (!placesService) return;
+  const handleSelectSuggestion = async (placeId: string, description: string) => {
+    try {
+      const response = await fetch(`https://places.googleapis.com/v1/places/${placeId}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Goog-Api-Key': GOOGLE_MAPS_API_KEY,
+          'X-Goog-FieldMask': 'id,displayName,formattedAddress,location,types',
+        },
+      });
 
-    placesService.getDetails(
-      {
-        placeId,
-        fields: ['name', 'formatted_address', 'geometry', 'types'],
-      },
-      (place, status) => {
-        if (status === google.maps.places.PlacesServiceStatus.OK && place?.geometry?.location) {
-          setSearchLocation({
-            placeId,
-            name: place.name || description,
-            address: place.formatted_address || description,
-            location: {
-              lat: place.geometry.location.lat(),
-              lng: place.geometry.location.lng(),
-            },
-            types: place.types,
-          });
-          
-          setInputValue(place.name || description);
-          setIsOpen(false);
-          setSuggestions([]);
-        }
+      if (response.ok) {
+        const place: PlaceDetails = await response.json();
+        
+        setSearchLocation({
+          placeId: place.id,
+          name: place.displayName.text,
+          address: place.formattedAddress,
+          location: {
+            lat: place.location.latitude,
+            lng: place.location.longitude,
+          },
+          types: place.types,
+        });
+        
+        setInputValue(place.displayName.text);
+        setIsOpen(false);
+        setSuggestions([]);
       }
-    );
+    } catch (error) {
+      console.error('Erro ao obter detalhes do local:', error);
+    }
   };
 
   return (
@@ -130,8 +167,11 @@ export function SearchAutocomplete({
         >
           {suggestions.map((suggestion) => (
             <button
-              key={suggestion.place_id}
-              onClick={() => handleSelectSuggestion(suggestion.place_id, suggestion.description)}
+              key={suggestion.placePrediction.placeId}
+              onClick={() => handleSelectSuggestion(
+                suggestion.placePrediction.placeId, 
+                suggestion.placePrediction.text.text
+              )}
               className="w-full px-4 py-3 text-left hover:bg-gray-700/50 transition-colors text-sm text-gray-200 border-b border-gray-700/50 last:border-b-0"
             >
               <div className="flex items-start gap-3">
@@ -140,8 +180,12 @@ export function SearchAutocomplete({
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
                 <div className="flex-1">
-                  <div className="font-medium text-white">{suggestion.structured_formatting.main_text}</div>
-                  <div className="text-xs text-gray-400 mt-0.5">{suggestion.structured_formatting.secondary_text}</div>
+                  <div className="font-medium text-white">
+                    {suggestion.placePrediction.structuredFormat.mainText.text}
+                  </div>
+                  <div className="text-xs text-gray-400 mt-0.5">
+                    {suggestion.placePrediction.structuredFormat.secondaryText.text}
+                  </div>
                 </div>
               </div>
             </button>
