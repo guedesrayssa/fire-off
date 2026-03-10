@@ -8,10 +8,11 @@ import {
   defaultMapCenter, 
   defaultMapContainerStyle, 
   defaultRestrictions,
-  defaultOccurrences,
+  defaultIncidents,
   defaultBases,
   severityConfig,
-  type OccurrenceInfo 
+  toIncidentDisplay,
+  type IncidentDisplay 
 } from './default-config';
 import { OccurrenceInfoWindow } from './occurrence-info-window';
 import Image from 'next/image';
@@ -19,7 +20,7 @@ import Image from 'next/image';
 export const MapComponent = () => {
   const map = useMap();
   const clusterer = useRef<MarkerClusterer | null>(null);
-  const [selectedOccurrence, setSelectedOccurrence] = useState<OccurrenceInfo | null>(null);
+  const [selectedIncident, setSelectedIncident] = useState<IncidentDisplay | null>(null);
   const [markers, setMarkers] = useState<{ [key: string]: Marker }>({});
 
   const setMarkerRef = (marker: Marker | null, key: string) => {
@@ -75,28 +76,28 @@ export const MapComponent = () => {
         {defaultBases.map((base) => (
           <AdvancedMarker
             key={`base-${base.id}`}
-            position={{ lat: base.lat, lng: base.lng }}
+            position={{ lat: base.location.latitude, lng: base.location.longitude }}
             ref={marker => setMarkerRef(marker, `base-${base.id}`)}
           >
             <Image 
               src='/map-elements/markers/base.svg' 
-              alt={base.name} 
+              alt={base.name || `Base ${base.id}`} 
               width={48} 
               height={48} 
             />
           </AdvancedMarker>
         ))}
 
-        {defaultOccurrences.map((occurrence) => (
+        {defaultIncidents.map((incident) => (
           <AdvancedMarker
-            key={`occurrence-${occurrence.id}`}
-            position={{ lat: occurrence.lat, lng: occurrence.lng }}
-            onClick={() => setSelectedOccurrence(occurrence)}
-            ref={marker => setMarkerRef(marker, `occurrence-${occurrence.id}`)}
+            key={`incident-${incident.id}`}
+            position={{ lat: incident.centerLocation.latitude, lng: incident.centerLocation.longitude }}
+            onClick={() => setSelectedIncident(toIncidentDisplay(incident))}
+            ref={marker => setMarkerRef(marker, `incident-${incident.id}`)}
           >
             <Image 
-              src={severityConfig[occurrence.nivelSeveridade].icon}
-              alt={`Ocorrência ${occurrence.id} - Nível ${occurrence.nivelSeveridade}`} 
+              src={severityConfig[incident.level as keyof typeof severityConfig].icon}
+              alt={`Ocorrência ${incident.id} - Nível ${incident.level}`} 
               width={48} 
               height={48} 
             />
@@ -104,13 +105,13 @@ export const MapComponent = () => {
         ))}
       </Map>
 
-      {selectedOccurrence && (
+      {selectedIncident && (
         <OccurrenceInfoWindow 
-          occurrence={selectedOccurrence}
-          headerColor={severityConfig[selectedOccurrence.nivelSeveridade].color}
-          onClose={() => setSelectedOccurrence(null)}
+          incidentDisplay={selectedIncident}
+          headerColor={severityConfig[selectedIncident.incident.level as keyof typeof severityConfig].color}
+          onClose={() => setSelectedIncident(null)}
           onViewDetails={() => {
-            console.log('Ver detalhes da ocorrência', selectedOccurrence.id);
+            console.log('Ver detalhes da ocorrência', selectedIncident.incident.id);
             // Adicione lógica para ver detalhes aqui
           }}
         />

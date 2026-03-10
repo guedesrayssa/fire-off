@@ -1,3 +1,5 @@
+import { Incident, BaseStation, IncidentStatus, ResourceType } from '@/types';
+
 export const defaultMapContainerStyle = {
   width: '100%',
   height: '100%',
@@ -43,155 +45,192 @@ export const severityConfig = {
   },
 } as const;
 
-export type OccurrenceInfo = {
-  id: number;
-  estado: string;
-  nivelSeveridade: 1 | 2 | 3 | 4 | 5;
-  fazenda: string;
-  tempoAtividade: string;
-  recursos: {
-    caminhoes: number;
-    avioes: number;
+/**
+ * Tipo auxiliar para exibição de ocorrências no mapa
+ * Inclui campos calculados e formatados para a UI
+ */
+export type IncidentDisplay = {
+  incident: Incident;
+  // Campos calculados para UI
+  activeTimeFormatted: string;
+  resourceCounts: {
+    trucks: number;
+    aircraft: number;
+    brigades: number;
+    vehicles: number;
   };
-  basesSugeridas: {
-    nome: string;
-    distancia: string;
-  }[];
-  lat: number;
-  lng: number;
+  suggestedBases?: Array<{
+    name: string;
+    distance: string;
+  }>;
 };
 
-export type BaseInfo = {
-  id: number;
-  name: string;
-  lat: number;
-  lng: number;
-};
-
-// Ocorrências de exemplo (níveis 1 a 5)
-export const defaultOccurrences: OccurrenceInfo[] = [
-  { 
-    id: 64328, 
-    estado: 'SP', 
-    nivelSeveridade: 1, 
-    fazenda: 'Fazenda Verde', 
-    tempoAtividade: '5 min',
-    recursos: { caminhoes: 1, avioes: 0 },
-    basesSugeridas: [
-      { nome: 'Base Alpha', distancia: '3 Km' },
-      { nome: 'Base Beta', distancia: '5 Km' }
-    ],
-    lat: -23.5459013, 
-    lng: -46.7239684 
+// Ocorrências de exemplo usando a estrutura do backend
+export const defaultIncidents: Incident[] = [
+  {
+    id: 64328,
+    farm: { id: 1, name: 'Fazenda Verde' },
+    centerLocation: { latitude: -23.5459013, longitude: -46.7239684 },
+    currentStatus: IncidentStatus.OPEN,
+    level: 1,
+    riskFactor: 0.3,
+    estimatedAreaHectares: 2.5,
+    createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+    resourceDemands: {
+      [ResourceType.TRUCK]: 1,
+      [ResourceType.AIRCRAFT]: 0,
+      [ResourceType.BRIGADE]: 2,
+      [ResourceType.VEHICLE_4X4]: 0,
+    },
   },
-  { 
-    id: 64329, 
-    estado: 'SP', 
-    nivelSeveridade: 2, 
-    fazenda: 'Fazenda Leste', 
-    tempoAtividade: '8 min',
-    recursos: { caminhoes: 2, avioes: 1 },
-    basesSugeridas: [
-      { nome: 'Base Gamma', distancia: '4 Km' },
-      { nome: 'Base Delta', distancia: '6 Km' }
-    ],
-    lat: -23.5559013, 
-    lng: -46.7239684 
+  {
+    id: 64329,
+    farm: { id: 2, name: 'Fazenda Leste' },
+    centerLocation: { latitude: -23.5559013, longitude: -46.7239684 },
+    currentStatus: IncidentStatus.IN_PROGRESS,
+    level: 2,
+    riskFactor: 0.45,
+    estimatedAreaHectares: 5.0,
+    createdAt: new Date(Date.now() - 8 * 60 * 1000).toISOString(),
+    resourceDemands: {
+      [ResourceType.TRUCK]: 2,
+      [ResourceType.AIRCRAFT]: 1,
+      [ResourceType.BRIGADE]: 3,
+      [ResourceType.VEHICLE_4X4]: 1,
+    },
   },
-  { 
-    id: 64330, 
-    estado: 'SP', 
-    nivelSeveridade: 3, 
-    fazenda: 'Fazenda Central', 
-    tempoAtividade: '12 min',
-    recursos: { caminhoes: 3, avioes: 1 },
-    basesSugeridas: [
-      { nome: 'Base Epsilon', distancia: '2 Km' },
-      { nome: 'Base Zeta', distancia: '7 Km' }
-    ],
-    lat: -23.5509013, 
-    lng: -46.7289684 
+  {
+    id: 64330,
+    farm: { id: 3, name: 'Fazenda Central' },
+    centerLocation: { latitude: -23.5509013, longitude: -46.7289684 },
+    currentStatus: IncidentStatus.IN_PROGRESS,
+    level: 3,
+    riskFactor: 0.62,
+    estimatedAreaHectares: 10.5,
+    createdAt: new Date(Date.now() - 12 * 60 * 1000).toISOString(),
+    resourceDemands: {
+      [ResourceType.TRUCK]: 3,
+      [ResourceType.AIRCRAFT]: 1,
+      [ResourceType.BRIGADE]: 5,
+      [ResourceType.VEHICLE_4X4]: 2,
+    },
   },
-  { 
-    id: 64331, 
-    estado: 'SP', 
-    nivelSeveridade: 4, 
-    fazenda: 'Fazenda Boa Vista', 
-    tempoAtividade: '18 min',
-    recursos: { caminhoes: 5, avioes: 2 },
-    basesSugeridas: [
-      { nome: 'Base Eta', distancia: '5 Km' },
-      { nome: 'Base Theta', distancia: '8 Km' }
-    ],
-    lat: -23.5559013, 
-    lng: -46.7339684 
+  {
+    id: 64331,
+    farm: { id: 4, name: 'Fazenda Boa Vista' },
+    centerLocation: { latitude: -23.5559013, longitude: -46.7339684 },
+    currentStatus: IncidentStatus.WAITING_OPERATOR,
+    level: 4,
+    riskFactor: 0.78,
+    estimatedAreaHectares: 18.0,
+    createdAt: new Date(Date.now() - 18 * 60 * 1000).toISOString(),
+    resourceDemands: {
+      [ResourceType.TRUCK]: 5,
+      [ResourceType.AIRCRAFT]: 2,
+      [ResourceType.BRIGADE]: 8,
+      [ResourceType.VEHICLE_4X4]: 3,
+    },
   },
-  { 
-    id: 64332, 
-    estado: 'SP', 
-    nivelSeveridade: 5, 
-    fazenda: 'Fazenda Sul', 
-    tempoAtividade: '25 min',
-    recursos: { caminhoes: 7, avioes: 3 },
-    basesSugeridas: [
-      { nome: 'Base Iota', distancia: '4 Km' },
-      { nome: 'Base Kappa', distancia: '9 Km' }
-    ],
-    lat: -23.5609013, 
-    lng: -46.7389684 
+  {
+    id: 64332,
+    farm: { id: 5, name: 'Fazenda Sul' },
+    centerLocation: { latitude: -23.5609013, longitude: -46.7389684 },
+    currentStatus: IncidentStatus.IN_PROGRESS,
+    level: 5,
+    riskFactor: 0.95,
+    estimatedAreaHectares: 35.0,
+    createdAt: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
+    resourceDemands: {
+      [ResourceType.TRUCK]: 7,
+      [ResourceType.AIRCRAFT]: 3,
+      [ResourceType.BRIGADE]: 12,
+      [ResourceType.VEHICLE_4X4]: 4,
+    },
   },
-  { 
-    id: 64333, 
-    estado: 'SP', 
-    nivelSeveridade: 3, 
-    fazenda: 'Fazenda Oeste', 
-    tempoAtividade: '15 min',
-    recursos: { caminhoes: 4, avioes: 2 },
-    basesSugeridas: [
-      { nome: 'Base Lambda', distancia: '6 Km' },
-      { nome: 'Base Mu', distancia: '10 Km' }
-    ],
-    lat: -23.5559013, 
-    lng: -46.7439684 
+  {
+    id: 64333,
+    farm: { id: 6, name: 'Fazenda Oeste' },
+    centerLocation: { latitude: -23.5559013, longitude: -46.7439684 },
+    currentStatus: IncidentStatus.IN_PROGRESS,
+    level: 3,
+    riskFactor: 0.58,
+    estimatedAreaHectares: 8.5,
+    createdAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
+    resourceDemands: {
+      [ResourceType.TRUCK]: 4,
+      [ResourceType.AIRCRAFT]: 2,
+      [ResourceType.BRIGADE]: 6,
+      [ResourceType.VEHICLE_4X4]: 2,
+    },
   },
-  { 
-    id: 64334, 
-    estado: 'SP', 
-    nivelSeveridade: 2, 
-    fazenda: 'Fazenda Norte', 
-    tempoAtividade: '7 min',
-    recursos: { caminhoes: 2, avioes: 1 },
-    basesSugeridas: [
-      { nome: 'Base Nu', distancia: '3 Km' },
-      { nome: 'Base Xi', distancia: '5 Km' }
-    ],
-    lat: -23.5459013, 
-    lng: -46.7339684 
+  {
+    id: 64334,
+    farm: { id: 7, name: 'Fazenda Norte' },
+    centerLocation: { latitude: -23.5459013, longitude: -46.7339684 },
+    currentStatus: IncidentStatus.OPEN,
+    level: 2,
+    riskFactor: 0.42,
+    estimatedAreaHectares: 4.0,
+    createdAt: new Date(Date.now() - 7 * 60 * 1000).toISOString(),
+    resourceDemands: {
+      [ResourceType.TRUCK]: 2,
+      [ResourceType.AIRCRAFT]: 1,
+      [ResourceType.BRIGADE]: 3,
+      [ResourceType.VEHICLE_4X4]: 1,
+    },
   },
-  { 
-    id: 64335, 
-    estado: 'SP', 
-    nivelSeveridade: 4, 
-    fazenda: 'Fazenda Sudeste', 
-    tempoAtividade: '20 min',
-    recursos: { caminhoes: 6, avioes: 2 },
-    basesSugeridas: [
-      { nome: 'Base Omicron', distancia: '7 Km' },
-      { nome: 'Base Pi', distancia: '11 Km' }
-    ],
-    lat: -23.5609013, 
-    lng: -46.7239684 
+  {
+    id: 64335,
+    farm: { id: 8, name: 'Fazenda Sudeste' },
+    centerLocation: { latitude: -23.5609013, longitude: -46.7239684 },
+    currentStatus: IncidentStatus.IN_PROGRESS,
+    level: 4,
+    riskFactor: 0.82,
+    estimatedAreaHectares: 22.0,
+    createdAt: new Date(Date.now() - 20 * 60 * 1000).toISOString(),
+    resourceDemands: {
+      [ResourceType.TRUCK]: 6,
+      [ResourceType.AIRCRAFT]: 2,
+      [ResourceType.BRIGADE]: 9,
+      [ResourceType.VEHICLE_4X4]: 3,
+    },
   },
 ];
 
-// Bases de exemplo
-export const defaultBases: BaseInfo[] = [
-  { id: 1, name: 'Base Alpha', lat: -23.5459013, lng: -46.7189684 },
-  { id: 2, name: 'Base Beta', lat: -23.5509013, lng: -46.7189684 },
-  { id: 3, name: 'Base Gamma', lat: -23.5609013, lng: -46.7189684 },
-  { id: 4, name: 'Base Delta', lat: -23.5409013, lng: -46.7289684 },
-  { id: 5, name: 'Base Epsilon', lat: -23.5659013, lng: -46.7289684 },
-  { id: 6, name: 'Base Zeta', lat: -23.5409013, lng: -46.7389684 },
-  { id: 7, name: 'Base Eta', lat: -23.5509013, lng: -46.7489684 },
-  { id: 8, name: 'Base Theta', lat: -23.5609013, lng: -46.7489684 },
+// Bases de exemplo usando a estrutura do backend
+export const defaultBases: BaseStation[] = [
+  { id: '1', name: 'Base Alpha', location: { latitude: -23.5459013, longitude: -46.7189684 } },
+  { id: '2', name: 'Base Beta', location: { latitude: -23.5509013, longitude: -46.7189684 } },
+  { id: '3', name: 'Base Gamma', location: { latitude: -23.5609013, longitude: -46.7189684 } },
+  { id: '4', name: 'Base Delta', location: { latitude: -23.5409013, longitude: -46.7289684 } },
+  { id: '5', name: 'Base Epsilon', location: { latitude: -23.5659013, longitude: -46.7289684 } },
+  { id: '6', name: 'Base Zeta', location: { latitude: -23.5409013, longitude: -46.7389684 } },
+  { id: '7', name: 'Base Eta', location: { latitude: -23.5509013, longitude: -46.7489684 } },
+  { id: '8', name: 'Base Theta', location: { latitude: -23.5609013, longitude: -46.7489684 } },
 ];
+
+/**
+ * Converte um Incident em IncidentDisplay com campos calculados para UI
+ */
+export function toIncidentDisplay(incident: Incident): IncidentDisplay {
+  const now = Date.now();
+  const createdAt = new Date(incident.createdAt).getTime();
+  const elapsedMinutes = Math.floor((now - createdAt) / (1000 * 60));
+  
+  const activeTimeFormatted = elapsedMinutes < 60 
+    ? `${elapsedMinutes} min`
+    : `${Math.floor(elapsedMinutes / 60)}h ${elapsedMinutes % 60}min`;
+
+  const resourceCounts = {
+    trucks: incident.resourceDemands?.[ResourceType.TRUCK] || 0,
+    aircraft: incident.resourceDemands?.[ResourceType.AIRCRAFT] || 0,
+    brigades: incident.resourceDemands?.[ResourceType.BRIGADE] || 0,
+    vehicles: incident.resourceDemands?.[ResourceType.VEHICLE_4X4] || 0,
+  };
+
+  return {
+    incident,
+    activeTimeFormatted,
+    resourceCounts,
+  };
+}
