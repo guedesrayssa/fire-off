@@ -194,6 +194,13 @@ export default function ResourcesClient() {
       )}
     </div>
   </section>
+
+  <div className="flex justify-center mt-6">
+  <a href="/resources/new" className="rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-400 inline-block">
+    Novo recurso
+  </a>
+  </div>
+
 </main>
   );
 }
