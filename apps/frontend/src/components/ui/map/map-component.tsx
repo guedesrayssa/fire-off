@@ -19,7 +19,9 @@ import {
 } from './default-config';
 import { OccurrenceInfoWindow } from './occurrence-info-window';
 import { BaseInfoWindow } from './base-info-window';
+import { SearchLocationInfoWindow } from './search-location-info-window';
 import { useMapFilters } from './map-filters-context';
+import { useMapSearch } from '@/contexts/map-search-context';
 import { ResourceType, OperationalStatus } from '@/types';
 import Image from 'next/image';
 
@@ -30,6 +32,8 @@ export const MapComponent = () => {
   const [selectedBase, setSelectedBase] = useState<BaseStationDisplay | null>(null);
   const [markers, setMarkers] = useState<{ [key: string]: Marker }>({});
   const { filters } = useMapFilters();
+  const { searchLocation, setSearchLocation } = useMapSearch();
+  const [showSearchLocation, setShowSearchLocation] = useState(false);
 
   const setMarkerRef = (marker: Marker | null, key: string) => {
     if (marker && markers[key]) return;
@@ -95,6 +99,51 @@ export const MapComponent = () => {
     clusterer.current?.addMarkers(Object.values(markers));
   }, [markers]);
 
+  // Efeito para processar localização de pesquisa
+  useEffect(() => {
+    if (!searchLocation || !map) return;
+
+    const searchLat = searchLocation.location.lat;
+    const searchLng = searchLocation.location.lng;
+
+    // Verificar se a localização corresponde a uma base existente (tolerância de ~100m)
+    const matchingBase = defaultBases.find(base => {
+      const latDiff = Math.abs(base.location.latitude - searchLat);
+      const lngDiff = Math.abs(base.location.longitude - searchLng);
+      return latDiff < 0.001 && lngDiff < 0.001;
+    });
+
+    if (matchingBase) {
+      // É uma base - mostrar info window da base
+      setSelectedBase(toBaseStationDisplay(matchingBase));
+      setSelectedIncident(null);
+      setShowSearchLocation(false);
+    } else {
+      // Verificar se corresponde a um incidente
+      const matchingIncident = defaultIncidents.find(incident => {
+        const latDiff = Math.abs(incident.centerLocation.latitude - searchLat);
+        const lngDiff = Math.abs(incident.centerLocation.longitude - searchLng);
+        return latDiff < 0.001 && lngDiff < 0.001;
+      });
+
+      if (matchingIncident) {
+        // É um incidente - mostrar info window do incidente
+        setSelectedIncident(toIncidentDisplay(matchingIncident));
+        setSelectedBase(null);
+        setShowSearchLocation(false);
+      } else {
+        // Local genérico - mostrar marcador e info window customizado
+        setSelectedBase(null);
+        setSelectedIncident(null);
+        setShowSearchLocation(true);
+      }
+    }
+
+    // Mover câmera para a localização
+    map.panTo({ lat: searchLat, lng: searchLng });
+    map.setZoom(15);
+  }, [searchLocation, map]);
+
   return (
     <div className="w-full h-full relative" style={defaultMapContainerStyle}>
       <Map
@@ -123,6 +172,7 @@ export const MapComponent = () => {
               onClick={() => {
                 setSelectedBase(toBaseStationDisplay(base));
                 setSelectedIncident(null); // Fecha a janela de ocorrências ao abrir a de bases
+                setShowSearchLocation(false);
               }}
               ref={marker => setMarkerRef(marker, `base-${base.id}`)}
             >
@@ -142,6 +192,7 @@ export const MapComponent = () => {
             onClick={() => {
               setSelectedIncident(toIncidentDisplay(incident));
               setSelectedBase(null); // Fecha a janela de bases ao abrir a de ocorrências
+              setShowSearchLocation(false);
             }}
             ref={marker => setMarkerRef(marker, `incident-${incident.id}`)}
           >
@@ -153,6 +204,25 @@ export const MapComponent = () => {
             />
           </AdvancedMarker>
         ))}
+
+        {/* Marcador de localização de pesquisa */}
+        {showSearchLocation && searchLocation && (
+          <AdvancedMarker
+            key="search-location"
+            position={{ lat: searchLocation.location.lat, lng: searchLocation.location.lng }}
+            onClick={() => {
+              setShowSearchLocation(true);
+              setSelectedBase(null);
+              setSelectedIncident(null);
+            }}
+          >
+            <div className="relative">
+              <svg className="w-12 h-12 text-emerald-500 drop-shadow-lg" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+              </svg>
+            </div>
+          </AdvancedMarker>
+        )}
       </Map>
 
       {selectedBase && (
@@ -170,6 +240,16 @@ export const MapComponent = () => {
           onViewDetails={() => {
             console.log('Ver detalhes da ocorrência', selectedIncident.incident.id);
             // Adicione lógica para ver detalhes aqui
+          }}
+        />
+      )}
+
+      {showSearchLocation && searchLocation && (
+        <SearchLocationInfoWindow 
+          location={searchLocation}
+          onClose={() => {
+            setShowSearchLocation(false);
+            setSearchLocation(null);
           }}
         />
       )}
