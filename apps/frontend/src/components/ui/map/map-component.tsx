@@ -12,15 +12,19 @@ import {
   defaultBases,
   severityConfig,
   toIncidentDisplay,
-  type IncidentDisplay 
+  toBaseStationDisplay,
+  type IncidentDisplay,
+  type BaseStationDisplay,
 } from './default-config';
 import { OccurrenceInfoWindow } from './occurrence-info-window';
+import { BaseInfoWindow } from './base-info-window';
 import Image from 'next/image';
 
 export const MapComponent = () => {
   const map = useMap();
   const clusterer = useRef<MarkerClusterer | null>(null);
   const [selectedIncident, setSelectedIncident] = useState<IncidentDisplay | null>(null);
+  const [selectedBase, setSelectedBase] = useState<BaseStationDisplay | null>(null);
   const [markers, setMarkers] = useState<{ [key: string]: Marker }>({});
 
   const setMarkerRef = (marker: Marker | null, key: string) => {
@@ -77,6 +81,10 @@ export const MapComponent = () => {
           <AdvancedMarker
             key={`base-${base.id}`}
             position={{ lat: base.location.latitude, lng: base.location.longitude }}
+            onClick={() => {
+              setSelectedBase(toBaseStationDisplay(base));
+              setSelectedIncident(null); // Fecha a janela de ocorrências ao abrir a de bases
+            }}
             ref={marker => setMarkerRef(marker, `base-${base.id}`)}
           >
             <Image 
@@ -92,7 +100,10 @@ export const MapComponent = () => {
           <AdvancedMarker
             key={`incident-${incident.id}`}
             position={{ lat: incident.centerLocation.latitude, lng: incident.centerLocation.longitude }}
-            onClick={() => setSelectedIncident(toIncidentDisplay(incident))}
+            onClick={() => {
+              setSelectedIncident(toIncidentDisplay(incident));
+              setSelectedBase(null); // Fecha a janela de bases ao abrir a de ocorrências
+            }}
             ref={marker => setMarkerRef(marker, `incident-${incident.id}`)}
           >
             <Image 
@@ -104,6 +115,13 @@ export const MapComponent = () => {
           </AdvancedMarker>
         ))}
       </Map>
+
+      {selectedBase && (
+        <BaseInfoWindow 
+          baseDisplay={selectedBase}
+          onClose={() => setSelectedBase(null)}
+        />
+      )}
 
       {selectedIncident && (
         <OccurrenceInfoWindow 
