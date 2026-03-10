@@ -1,6 +1,9 @@
 import Image from 'next/image';
+import { useMapFilters } from './map-filters-context';
 
 export function MapFilters() {
+  const { filters, updateFilter, updateBaseSubfilter } = useMapFilters();
+
   return (
     <div className="w-80 bg-dark-secondary p-4 rounded-2xl overflow-y-auto flex flex-col gap-6">
       {/* Seção de Filtros */}
@@ -10,45 +13,85 @@ export function MapFilters() {
         <div className="flex flex-col gap-3">
           {/* Focos */}
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" defaultChecked className="w-5 h-5 accent-green-500" />
+            <input 
+              type="checkbox" 
+              checked={filters.focos}
+              onChange={(e) => updateFilter('focos', e.target.checked)}
+              className="w-5 h-5 accent-green-500" 
+            />
             <span>Focos</span>
           </label>
 
           {/* Recursos disponíveis */}
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" defaultChecked className="w-5 h-5 accent-green-500" />
+            <input 
+              type="checkbox" 
+              checked={filters.recursosDisponiveis}
+              onChange={(e) => updateFilter('recursosDisponiveis', e.target.checked)}
+              className="w-5 h-5 accent-green-500" 
+            />
             <span>Recursos disponíveis</span>
           </label>
 
           {/* Recursos em uso */}
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" className="w-5 h-5 accent-green-500" />
+            <input 
+              type="checkbox" 
+              checked={filters.recursosEmUso}
+              onChange={(e) => updateFilter('recursosEmUso', e.target.checked)}
+              className="w-5 h-5 accent-green-500" 
+            />
             <span>Recursos em uso</span>
           </label>
 
           {/* Bases */}
           <div className="flex flex-col gap-2">
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" defaultChecked className="w-5 h-5 accent-green-500" />
+              <input 
+                type="checkbox" 
+                checked={filters.bases}
+                onChange={(e) => updateFilter('bases', e.target.checked)}
+                className="w-5 h-5 accent-green-500" 
+              />
               <span>Bases</span>
             </label>
             
             {/* Sub-itens de Bases */}
             <div className="ml-7 flex flex-col gap-2">
               <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" defaultChecked className="w-4 h-4 accent-green-500" />
+                <input 
+                  type="checkbox" 
+                  checked={filters.basesSubfilters.avioes}
+                  onChange={(e) => updateBaseSubfilter('avioes', e.target.checked)}
+                  className="w-4 h-4 accent-green-500" 
+                />
                 <span className="text-sm">Aviões</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" defaultChecked className="w-4 h-4 accent-green-500" />
+                <input 
+                  type="checkbox" 
+                  checked={filters.basesSubfilters.helicopteros}
+                  onChange={(e) => updateBaseSubfilter('helicopteros', e.target.checked)}
+                  className="w-4 h-4 accent-green-500" 
+                />
                 <span className="text-sm">Helicópteros</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" defaultChecked className="w-4 h-4 accent-green-500" />
+                <input 
+                  type="checkbox" 
+                  checked={filters.basesSubfilters.caminhoes}
+                  onChange={(e) => updateBaseSubfilter('caminhoes', e.target.checked)}
+                  className="w-4 h-4 accent-green-500" 
+                />
                 <span className="text-sm">Caminhões</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" defaultChecked className="w-4 h-4 accent-green-500" />
+                <input 
+                  type="checkbox" 
+                  checked={filters.basesSubfilters.quatroXQuatro}
+                  onChange={(e) => updateBaseSubfilter('quatroXQuatro', e.target.checked)}
+                  className="w-4 h-4 accent-green-500" 
+                />
                 <span className="text-sm">4x4</span>
               </label>
             </div>
@@ -56,13 +99,23 @@ export function MapFilters() {
 
           {/* Fazendas */}
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" className="w-5 h-5 accent-green-500" />
+            <input 
+              type="checkbox" 
+              checked={filters.fazendas}
+              onChange={(e) => updateFilter('fazendas', e.target.checked)}
+              className="w-5 h-5 accent-green-500" 
+            />
             <span>Fazendas</span>
           </label>
 
           {/* UPs */}
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" className="w-5 h-5 accent-green-500" />
+            <input 
+              type="checkbox" 
+              checked={filters.ups}
+              onChange={(e) => updateFilter('ups', e.target.checked)}
+              className="w-5 h-5 accent-green-500" 
+            />
             <span>UPs</span>
           </label>
         </div>

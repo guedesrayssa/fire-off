@@ -10,6 +10,7 @@ import {
   defaultRestrictions,
   defaultIncidents,
   defaultBases,
+  defaultResources,
   severityConfig,
   toIncidentDisplay,
   toBaseStationDisplay,
@@ -18,6 +19,8 @@ import {
 } from './default-config';
 import { OccurrenceInfoWindow } from './occurrence-info-window';
 import { BaseInfoWindow } from './base-info-window';
+import { useMapFilters } from './map-filters-context';
+import { ResourceType, OperationalStatus } from '@/types';
 import Image from 'next/image';
 
 export const MapComponent = () => {
@@ -26,6 +29,7 @@ export const MapComponent = () => {
   const [selectedIncident, setSelectedIncident] = useState<IncidentDisplay | null>(null);
   const [selectedBase, setSelectedBase] = useState<BaseStationDisplay | null>(null);
   const [markers, setMarkers] = useState<{ [key: string]: Marker }>({});
+  const { filters } = useMapFilters();
 
   const setMarkerRef = (marker: Marker | null, key: string) => {
     if (marker && markers[key]) return;
@@ -40,6 +44,39 @@ export const MapComponent = () => {
         return newMarkers;
       }
     });
+  };
+
+  // Função para verificar se uma base deve ser exibida com base nos subfiltros
+  const shouldShowBase = (baseId: string): boolean => {
+    if (!filters.bases) return false;
+
+    // Verifica se algum subfiltro está ativo
+    const anySubfilterActive = 
+      filters.basesSubfilters.avioes ||
+      filters.basesSubfilters.helicopteros ||
+      filters.basesSubfilters.caminhoes ||
+      filters.basesSubfilters.quatroXQuatro;
+
+    // Se nenhum subfiltro está ativo, mostra todas as bases
+    if (!anySubfilterActive) return true;
+
+    // Se algum subfiltro está ativo, verifica se a base tem os recursos dos tipos selecionados
+    const baseResources = defaultResources.filter(
+      resource => 
+        resource.location?.latitude === defaultBases.find(b => b.id === baseId)?.location.latitude &&
+        resource.location?.longitude === defaultBases.find(b => b.id === baseId)?.location.longitude &&
+        resource.status === OperationalStatus.AVAILABLE
+    );
+
+    const hasAircraft = filters.basesSubfilters.avioes || filters.basesSubfilters.helicopteros;
+    const hasTruck = filters.basesSubfilters.caminhoes;
+    const has4x4 = filters.basesSubfilters.quatroXQuatro;
+
+    const baseHasAircraft = hasAircraft && baseResources.some(r => r.type === ResourceType.AIRCRAFT);
+    const baseHasTruck = hasTruck && baseResources.some(r => r.type === ResourceType.TRUCK);
+    const baseHas4x4 = has4x4 && baseResources.some(r => r.type === ResourceType.VEHICLE_4X4);
+
+    return baseHasAircraft || baseHasTruck || baseHas4x4;
   };
 
   useEffect(() => {
@@ -77,26 +114,28 @@ export const MapComponent = () => {
         defaultTilt={0}
         restriction={defaultRestrictions}
       >
-        {defaultBases.map((base) => (
-          <AdvancedMarker
-            key={`base-${base.id}`}
-            position={{ lat: base.location.latitude, lng: base.location.longitude }}
-            onClick={() => {
-              setSelectedBase(toBaseStationDisplay(base));
-              setSelectedIncident(null); // Fecha a janela de ocorrências ao abrir a de bases
-            }}
-            ref={marker => setMarkerRef(marker, `base-${base.id}`)}
-          >
-            <Image 
-              src='/map-elements/markers/base.svg' 
-              alt={base.name || `Base ${base.id}`} 
-              width={48} 
-              height={48} 
-            />
-          </AdvancedMarker>
-        ))}
+        {defaultBases
+          .filter(base => shouldShowBase(base.id))
+          .map((base) => (
+            <AdvancedMarker
+              key={`base-${base.id}`}
+              position={{ lat: base.location.latitude, lng: base.location.longitude }}
+              onClick={() => {
+                setSelectedBase(toBaseStationDisplay(base));
+                setSelectedIncident(null); // Fecha a janela de ocorrências ao abrir a de bases
+              }}
+              ref={marker => setMarkerRef(marker, `base-${base.id}`)}
+            >
+              <Image 
+                src='/map-elements/markers/base.svg' 
+                alt={base.name || `Base ${base.id}`} 
+                width={48} 
+                height={48} 
+              />
+            </AdvancedMarker>
+          ))}
 
-        {defaultIncidents.map((incident) => (
+        {filters.focos && defaultIncidents.map((incident) => (
           <AdvancedMarker
             key={`incident-${incident.id}`}
             position={{ lat: incident.centerLocation.latitude, lng: incident.centerLocation.longitude }}
