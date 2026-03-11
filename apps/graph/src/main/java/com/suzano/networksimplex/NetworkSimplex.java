@@ -494,4 +494,206 @@ public class NetworkSimplex implements MinCostFlowSolver {
         return new PivotResult(entering, leaving, delta);
     }
 
+    /**
+     * Atualiza a estrutura da árvore geradora após um pivot: remove o arco sainte
+     * e insere o arco entrante, revertendo os ponteiros de pai ao longo do caminho
+     * afetado e atualizando as profundidades da subárvore realocada.
+     * <p>
+     * O processo em quatro etapas:
+     * <ol>
+     *   <li>Remove {@code pivot.leaving} de {@code treeArcs}, insere {@code pivot.entering}</li>
+     *   <li>Identifica qual extremo de {@code leaving} era filho (nó mais profundo) —
+     *       chamado {@code leavingChild} — e qual extremo de {@code entering} pertence
+     *       à subárvore de {@code leavingChild} ({@code newAttach})</li>
+     *   <li>Inverte os ponteiros de pai ao longo do caminho
+     *       {@code newAttach → ... → leavingChild}, desconectando a subárvore do
+     *       antigo ponto de ligação e preparando-a para receber o novo</li>
+     *   <li>Liga {@code newAttach} a {@code otherAttach} via {@code entering} e
+     *       propaga as novas profundidades por DFS</li>
+     * </ol>
+     *
+     * @param pivot resultado do pivot contendo os arcos entrante e sainte
+     */
+    private void updateTree(PivotResult pivot) {
+        Arc leaving = pivot.leaving;
+        Arc entering = pivot.entering;
+
+        // Atualizar conjunto de arcos na árvore
+        treeArcs.remove(leaving);
+        treeArcs.add(entering);
+
+        // Identificar o filho do arco sainte (extremo mais profundo)
+        int lFrom = leaving.getFrom();
+        int lTo = leaving.getTo();
+        int leavingChild = (tree[lFrom].depth > tree[lTo].depth) ? lFrom : lTo;
+
+        // Identificar qual extremo de entering pertence à subárvore de leavingChild
+        int eFrom = entering.getFrom();
+        int eTo = entering.getTo();
+        boolean eFromInSubtree = isDescendantOrSelf(eFrom, leavingChild);
+        int newAttach = eFromInSubtree ? eFrom : eTo;
+        int otherAttach = eFromInSubtree ? eTo : eFrom;
+
+        // Coletar caminho de newAttach até leavingChild (inclusive)
+        // pathNodes[j] e pathArcs[j] = arco entre pathNodes[j] e pathNodes[j+1]
+        List<Integer> pathNodes = new ArrayList<>();
+        List<Arc> pathArcs = new ArrayList<>();
+        int node = newAttach;
+        while (node != leavingChild) {
+            pathNodes.add(node);
+            pathArcs.add(tree[node].parentArc);
+            node = tree[node].parent;
+        }
+        pathNodes.add(leavingChild);
+
+        // Inverter ponteiros de pai: pathNodes[size-1] (= leavingChild) agora aponta
+        // para pathNodes[size-2], que aponta para pathNodes[size-3], etc.
+        for (int i = pathNodes.size() - 1; i > 0; i--) {
+            int child = pathNodes.get(i - 1);
+            int parent = pathNodes.get(i);
+            tree[parent].parent = child;
+            tree[parent].parentArc = pathArcs.get(i - 1);
+        }
+
+        // Ligar newAttach ao otherAttach via arco entrante
+        tree[newAttach].parent = otherAttach;
+        tree[newAttach].parentArc = entering;
+
+        // Propagar novas profundidades por DFS a partir de newAttach
+        updateSubtreeDepths(newAttach);
+    }
+
+    /**
+     * Verifica se {@code node} é descendente de {@code ancestor} (ou o próprio nó).
+     * <p>
+     * Percorre os ponteiros de pai de {@code node} até a raiz; retorna {@code true}
+     * se {@code ancestor} for encontrado no caminho.
+     *
+     * @param node     nó que se deseja verificar
+     * @param ancestor nó ancestral candidato
+     * @return {@code true} se {@code node} pertence à subárvore de {@code ancestor}
+     */
+    private boolean isDescendantOrSelf(int node, int ancestor) {
+        int current = node;
+        while (current != -1) {
+            if (current == ancestor) return true;
+            current = tree[current].parent;
+        }
+        return false;
+    }
+
+    /**
+     * Atualiza as profundidades de todos os nós na subárvore enraizada em {@code root}
+     * por DFS iterativo, a partir da profundidade já correta de {@code root}.
+     *
+     * @param subtreeRoot nó raiz da subárvore a atualizar (já deve ter depth correto)
+     */
+    private void updateSubtreeDepths(int subtreeRoot) {
+        int totalNodes = tree.length;
+        tree[subtreeRoot].depth = tree[tree[subtreeRoot].parent].depth + 1;
+
+        boolean[] visited = new boolean[totalNodes];
+        int[] stack = new int[totalNodes];
+        int top = 0;
+        stack[top++] = subtreeRoot;
+        visited[subtreeRoot] = true;
+
+        while (top > 0) {
+            int node = stack[--top];
+            for (int i = 0; i < totalNodes; i++) {
+                if (!visited[i] && tree[i] != null && tree[i].parent == node) {
+                    tree[i].depth = tree[node].depth + 1;
+                    visited[i] = true;
+                    stack[top++] = i;
+                }
+            }
+        }
+    }
+
+    /**
+     * Recalcula os potenciais duais para a subárvore realocada após um pivot.
+     * <p>
+     * Após {@link #updateTree}, a topologia da árvore já está consistente.
+     * O potencial de {@code newAttach} é derivado de {@code otherAttach} via o arco
+     * entrante (mesma regra de {@link #computePotentials}), e propagado por DFS
+     * para todos os descendentes de {@code newAttach}.
+     * <p>
+     * Apenas a subárvore que mudou de posição precisa de atualização; o restante
+     * da árvore mantém seus potenciais intactos.
+     *
+     * @param pivot resultado do pivot (contém o arco entrante para determinar newAttach)
+     */
+    private void updatePotentials(PivotResult pivot) {
+        Arc entering = pivot.entering;
+        int eFrom = entering.getFrom();
+        int eTo = entering.getTo();
+
+        // Após updateTree, tree[newAttach].parent == otherAttach
+        int newAttach, otherAttach;
+        if (tree[eFrom].parent == eTo) {
+            newAttach = eFrom;
+            otherAttach = eTo;
+        } else {
+            newAttach = eTo;
+            otherAttach = eFrom;
+        }
+
+        // Calcular potencial de newAttach a partir de otherAttach
+        // (mesmo critério de computePotentials: pai→filho => π[filho] = π[pai] - c)
+        if (entering.getFrom() == otherAttach) {
+            tree[newAttach].potential = tree[otherAttach].potential - entering.getCost();
+        } else {
+            tree[newAttach].potential = tree[otherAttach].potential + entering.getCost();
+        }
+
+        // Propagar potenciais por DFS a partir de newAttach
+        int totalNodes = tree.length;
+        boolean[] visited = new boolean[totalNodes];
+        int[] stack = new int[totalNodes];
+        int top = 0;
+        stack[top++] = newAttach;
+        visited[newAttach] = true;
+
+        while (top > 0) {
+            int node = stack[--top];
+            for (int i = 0; i < totalNodes; i++) {
+                if (!visited[i] && tree[i] != null && tree[i].parent == node) {
+                    Arc arc = tree[i].parentArc;
+                    // pai→filho: π[filho] = π[pai] - c   |   filho→pai: π[filho] = π[pai] + c
+                    if (arc.getFrom() == node) {
+                        tree[i].potential = tree[node].potential - arc.getCost();
+                    } else {
+                        tree[i].potential = tree[node].potential + arc.getCost();
+                    }
+                    visited[i] = true;
+                    stack[top++] = i;
+                }
+            }
+        }
+    }
+
+    /**
+     * Verifica se a solução encontrada é viável, ou seja, se nenhum arco artificial
+     * carrega fluxo positivo após a convergência do algoritmo.
+     * <p>
+     * Um arco artificial com fluxo {@code > 0} ao final indica que o problema original
+     * não possui solução viável: a demanda não pode ser completamente satisfeita.
+     * <p>
+     * Usa tolerância {@code 1e-6} para ignorar erros numéricos de ponto flutuante
+     * que podem deixar um arco com fluxo residual ínfimo.
+     *
+     * @throws IllegalStateException se qualquer arco artificial tiver fluxo positivo
+     */
+    private void checkFeasibility() {
+        final double TOLERANCE = 1e-6;
+        for (Arc arc : artificialArcs) {
+            if (arc.getFlow() > TOLERANCE) {
+                throw new IllegalStateException(
+                    "Problema inviável: arco artificial " + arc +
+                    " possui fluxo = " + arc.getFlow() +
+                    " > 0 após convergência. Não é possível satisfazer toda a demanda.");
+            }
+        }
+    }
+
 }
