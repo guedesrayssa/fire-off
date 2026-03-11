@@ -1,5 +1,5 @@
 export * from './map-component';
-export { MapProvider, GoogleMapsAPIProvider } from './map-provider';
+export { GoogleMapsAPIProvider } from '../../../contexts/map-context';
 export * from './marker-clusterer';
 export * from './default-config';
 export * from './occurrence-info-window';
