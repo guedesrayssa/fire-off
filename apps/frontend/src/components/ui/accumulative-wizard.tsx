@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import type { ReactNode } from "react";
-import { Icon } from "@/components/ui/icon";
+import type { ReactNode } from 'react';
+import { Icon } from '@/components/ui/icon';
 
 type AccumulativeWizardStepProps = {
   stepNumber: number;
@@ -28,7 +28,7 @@ export function AccumulativeWizardStep({
   onEdit,
   summary,
   children,
-  lockedMessage = "Disponivel apos concluir a etapa anterior.",
+  lockedMessage = 'Disponivel apos concluir a etapa anterior.',
 }: AccumulativeWizardStepProps) {
   return (
     <section className="flex gap-4">
@@ -36,15 +36,17 @@ export function AccumulativeWizardStep({
         <div
           className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold ${
             isActive
-              ? "bg-emerald-500 text-slate-950"
+              ? 'bg-emerald-500 text-slate-950'
               : isComplete
-                ? "border border-emerald-500/30 bg-emerald-500/15 text-emerald-200"
-                : "border border-white/10 bg-white/5 text-white/55"
+                ? 'border border-white/10 bg-white/5 text-white/55'
+                : 'border border-white/10 bg-white/5 text-white/55'
           }`}
         >
           {stepNumber}
         </div>
-        {stepNumber < totalSteps && <div className="mt-3 h-full min-h-12 w-px bg-white/10" />}
+        {stepNumber < totalSteps && (
+          <div className="mt-3 h-full min-h-12 w-px bg-white/10" />
+        )}
       </div>
 
       <div className="min-w-0 flex-1 pb-8">
