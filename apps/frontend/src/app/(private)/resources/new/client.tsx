@@ -105,23 +105,24 @@ function ResourceLocationMap({
           restriction={defaultRestrictions}
           onClick={handleMapClick}
         >
-          {bases.map((base) => (
-            <AdvancedMarker
-              key={base.id}
-              position={{ lat: base.location.latitude, lng: base.location.longitude }}
-              onClick={() => onSelectBase(base.id)}
-            >
-              <div
-                className={`rounded-full border px-3 py-1 text-xs font-semibold shadow-lg ${
-                  selectedBaseId === base.id
-                    ? "border-emerald-400 bg-emerald-500 text-slate-950"
-                    : "border-white/20 bg-[#243247] text-white"
-                }`}
+          {!selectedLocation &&
+            bases.map((base) => (
+              <AdvancedMarker
+                key={base.id}
+                position={{ lat: base.location.latitude, lng: base.location.longitude }}
+                onClick={() => onSelectBase(base.id)}
               >
-                {base.name}
-              </div>
-            </AdvancedMarker>
-          ))}
+                <div
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold shadow-lg ${
+                    selectedBaseId === base.id
+                      ? "border-emerald-400 bg-emerald-500 text-slate-950"
+                      : "border-white/20 bg-[#243247] text-white"
+                  }`}
+                >
+                  {base.name}
+                </div>
+              </AdvancedMarker>
+            ))}
 
           {selectedLocation && (
             <AdvancedMarker
@@ -192,6 +193,7 @@ export default function NewResourceClient({
       ...currentValue,
       linkedBaseId: selectedBase.id,
       baseName: selectedBase.name,
+      location: currentValue.location ?? selectedBase.location,
     }));
   }
 
@@ -343,7 +345,7 @@ export default function NewResourceClient({
                 <div>
                   <p className="text-sm font-semibold text-white">Bases disponiveis no mapa</p>
                   <p className="mt-1 text-sm text-white/55">
-                    Vincule uma base ao recurso sem alterar o ponto marcado no mapa.
+                    Selecionar uma base no mapa tambem preenche a localizacao. Depois de marcar uma localizacao, escolha a base apenas por esta lista.
                   </p>
                 </div>
                 <span className="rounded-full border border-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-white/50">
