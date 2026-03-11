@@ -2,25 +2,23 @@
 
 import { Icon, type IconName } from '@/components/ui/icon';
 
-export type AlteracaoItem = 'recursos-nivel' | 'niveis-risco' | 'alocacao-personalizada' | 'pesos-algoritmo';
+export type AlgorithmSettingsItem = 'niveis-risco' | 'pesos-algoritmo';
 
-const MENU_ITEMS: { id: AlteracaoItem; label: string; icon: IconName; href: string }[] = [
-  { id: 'recursos-nivel', label: 'Recursos por nível', icon: 'FileMultipleSolid', href: '/settings/algorithm/recursos-nivel' },
-  { id: 'niveis-risco', label: 'Níveis de risco', icon: 'PenToSquareSolid', href: '/settings/algorithm/niveis-risco' },
-  { id: 'alocacao-personalizada', label: 'Alocação personalizada', icon: 'User4Solid', href: '/settings/algorithm/alocacao-personalizada' },
-  { id: 'pesos-algoritmo', label: 'Pesos do algoritmo', icon: 'Bell1Solid', href: '/settings/algorithm/pesos-algoritmo' },
+const MENU_ITEMS: { id: AlgorithmSettingsItem; label: string; icon: IconName; href: string }[] = [
+  { id: 'niveis-risco', label: 'Risk levels', icon: 'PenToSquareSolid', href: '/settings/algorithm/niveis-risco' },
+  { id: 'pesos-algoritmo', label: 'Algorithm weights', icon: 'Bell1Solid', href: '/settings/algorithm/pesos-algoritmo' },
 ];
 
-interface AlteracoesMenuProps {
-  activeItem: AlteracaoItem;
-  onChange?: (item: AlteracaoItem) => void;
+interface AlgorithmSettingsMenuProps {
+  activeItem: AlgorithmSettingsItem;
+  onChange?: (item: AlgorithmSettingsItem) => void;
 }
 
-export function AlteracoesMenu({ activeItem }: AlteracoesMenuProps) {
+export function AlteracoesMenu({ activeItem }: AlgorithmSettingsMenuProps) {
   return (
-    <nav className="flex flex-col w-56 shrink-0" aria-label="Alterações do algoritmo">
+    <nav className="flex flex-col w-56 shrink-0" aria-label="Algorithm settings">
       <h3 className="text-sm font-semibold text-[var(--color-light)] mb-4 px-3">
-        Alterações
+        Settings
       </h3>
       <ul className="flex flex-col gap-1">
         {MENU_ITEMS.map((item) => {

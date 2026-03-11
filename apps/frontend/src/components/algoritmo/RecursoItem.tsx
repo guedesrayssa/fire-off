@@ -30,7 +30,7 @@ export function RecursoItem({ name, icon, value, onIncrement, onDecrement }: Rec
           onClick={onDecrement}
           disabled={!canDecrement}
           className="flex items-center justify-center w-10 h-10 rounded-lg bg-[var(--color-dark-primary)] text-[var(--color-light)] hover:bg-[var(--color-teal)]/20 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[var(--color-dark-primary)] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--color-teal)] focus:ring-offset-2 focus:ring-offset-[var(--color-dark-primary)]"
-          aria-label={`Diminuir quantidade de ${name}`}
+          aria-label={`Decrease ${name} quantity`}
         >
           <Icon name="MinusOutlined" size={18} />
         </button>
@@ -47,7 +47,7 @@ export function RecursoItem({ name, icon, value, onIncrement, onDecrement }: Rec
           type="button"
           onClick={onIncrement}
           className="flex items-center justify-center w-10 h-10 rounded-lg bg-[var(--color-dark-primary)] text-[var(--color-light)] hover:bg-[var(--color-teal)]/20 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--color-teal)] focus:ring-offset-2 focus:ring-offset-[var(--color-dark-primary)]"
-          aria-label={`Aumentar quantidade de ${name}`}
+          aria-label={`Increase ${name} quantity`}
         >
           <Icon name="PlusOutlined" size={18} />
         </button>

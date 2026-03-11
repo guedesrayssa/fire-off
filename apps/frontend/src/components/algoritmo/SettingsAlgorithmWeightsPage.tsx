@@ -1,0 +1,55 @@
+'use client';
+
+import { useState, useCallback } from 'react';
+import { AlgorithmWeightCard } from './AlgorithmWeightCard';
+
+const DEFAULT_SLIDER_VALUE = 50;
+
+export function SettingsAlgorithmWeightsPage() {
+  const [sliderValue, setSliderValue] = useState(DEFAULT_SLIDER_VALUE);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleRestore = useCallback(() => {
+    setSliderValue(DEFAULT_SLIDER_VALUE);
+  }, []);
+
+  const handleSave = useCallback(async () => {
+    setIsSaving(true);
+    try {
+      const timeWeight = 100 - sliderValue;
+      const riskWeight = sliderValue;
+      const response = await fetch('/api/config/algoritmo/pesos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pesoTempo: timeWeight, pesoRisco: riskWeight }),
+      });
+      if (!response.ok) throw new Error('Failed to save');
+    } catch {
+      // In production: show error toast
+    } finally {
+      setIsSaving(false);
+    }
+  }, [sliderValue]);
+
+  return (
+    <div className="flex flex-col gap-8 max-w-4xl">
+      <header>
+        <h1 className="text-xl font-semibold text-[var(--color-light)] mb-2">
+          Algorithm Weights
+        </h1>
+        <p className="text-sm text-[var(--color-light)]/85 max-w-2xl leading-relaxed">
+          Adjust the priority between travel time and fire risk in the automatic
+          resource recommendation.
+        </p>
+      </header>
+
+      <AlgorithmWeightCard
+        sliderValue={sliderValue}
+        onSliderChange={setSliderValue}
+        onRestore={handleRestore}
+        onSave={handleSave}
+        isSaving={isSaving}
+      />
+    </div>
+  );
+}

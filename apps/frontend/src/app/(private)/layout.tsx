@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { Header } from '@/components/ui/header/header';
 import { Sidebar } from '@/components/ui/sidebar';
 import { SidebarProvider, useSidebar } from '@/contexts/sidebar-context';
@@ -20,6 +21,8 @@ export default function PrivateLayout({
 
 function MainRoutesLayout({ children }: { children: React.ReactNode }) {
   const { isOpen, close } = useSidebar();
+  const pathname = usePathname();
+  const isSettingsAlgorithm = pathname?.includes('/settings/algorithm');
 
   return (
     <div className={`flex h-full overflow-hidden ${isOpen ? 'lg:gap-8' : ''}`}>
@@ -48,7 +51,7 @@ function MainRoutesLayout({ children }: { children: React.ReactNode }) {
       )}
       
       <div className='flex-1 overflow-y-auto scrollbar-custom transition-all duration-300 relative z-10'>
-        <Header />
+        {!isSettingsAlgorithm && <Header />}
         {children}
       </div>
     </div>
