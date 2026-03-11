@@ -308,4 +308,190 @@ public class NetworkSimplex implements MinCostFlowSolver {
         computePotentials();
     }
 
+    /**
+     * Seleciona o arco que entrará na base no próximo pivot (regra do menor custo reduzido).
+     * <p>
+     * Varre todos os arcos do grafo e os arcos artificiais, ignorando os que já estão
+     * na árvore ({@code treeArcs}). Retorna o arco de menor custo reduzido se este for
+     * negativo, sinalizando que a solução atual não é ótima.
+     * <p>
+     * Usa {@code 1e-9} como tolerância numérica para evitar pivots espúrios causados
+     * por erros de ponto flutuante próximos de zero.
+     *
+     * @return o arco com custo reduzido mais negativo, ou {@code null} se a solução for ótima
+     */
+    private Arc findEnteringArc() {
+        // Tolerância numérica para custo reduzido "negativo"
+        final double EPSILON = 1e-9;
+
+        Arc entering = null;
+        double minReducedCost = -EPSILON;
+
+        // Varrer arcos do grafo original
+        for (Arc arc : graph.getAllArcs()) {
+            if (treeArcs.contains(arc)) {
+                continue;
+            }
+            double rc = reducedCost(arc);
+            if (rc < minReducedCost) {
+                minReducedCost = rc;
+                entering = arc;
+            }
+        }
+
+        // Varrer arcos artificiais (podem ter custo reduzido negativo em infactibilidade)
+        for (Arc arc : artificialArcs) {
+            if (treeArcs.contains(arc)) {
+                continue;
+            }
+            double rc = reducedCost(arc);
+            if (rc < minReducedCost) {
+                minReducedCost = rc;
+                entering = arc;
+            }
+        }
+
+        return entering;
+    }
+
+    /**
+     * Encontra o ciclo formado pela inserção de {@code entering} na árvore geradora.
+     * <p>
+     * O ciclo é: {@code entering} (de {@code u} a {@code v}) + caminho de {@code v}
+     * até o LCA + caminho do LCA até {@code u}. A direção de travessia de cada arco
+     * determina se o fluxo deve ser aumentado ({@code forward=true}) ou
+     * diminuído ({@code forward=false}).
+     * <p>
+     * A busca do LCA percorre os níveis da árvore via {@code tree[node].parent},
+     * igualando as profundidades antes de subir em paralelo.
+     *
+     * @param entering arco fora da árvore que está entrando na base
+     * @return {@link Cycle} com os arcos e direções de fluxo do ciclo
+     */
+    private Cycle findCycle(Arc entering) {
+        int u = entering.getFrom();
+        int v = entering.getTo();
+
+        // --- Encontrar o LCA dos extremos do arco entrante ---
+        int nodeU = u;
+        int nodeV = v;
+
+        // Igualar profundidades subindo o nó mais profundo
+        while (tree[nodeU].depth > tree[nodeV].depth) {
+            nodeU = tree[nodeU].parent;
+        }
+        while (tree[nodeV].depth > tree[nodeU].depth) {
+            nodeV = tree[nodeV].parent;
+        }
+
+        // Subir em paralelo até encontrar o ancestral comum
+        while (nodeU != nodeV) {
+            nodeU = tree[nodeU].parent;
+            nodeV = tree[nodeV].parent;
+        }
+        int lca = nodeU;
+
+        // --- Coletar caminho de u até o LCA (order: filho → pai) ---
+        List<Arc> pathUArcs = new ArrayList<>();
+        List<Boolean> pathUFwd = new ArrayList<>();
+        int node = u;
+        while (node != lca) {
+            Arc arc = tree[node].parentArc;
+            // Subindo: de node para tree[node].parent
+            // Se arc.getFrom()==node, o arco vai de node→pai => percorremos no sentido normal (forward=true)
+            // Se arc.getFrom()==pai,  o arco vai de pai→node => percorremos ao contrário (forward=false)
+            pathUArcs.add(arc);
+            pathUFwd.add(arc.getFrom() == node);
+            node = tree[node].parent;
+        }
+
+        // --- Coletar caminho de v até o LCA (order: filho → pai) ---
+        List<Arc> pathVArcs = new ArrayList<>();
+        List<Boolean> pathVFwd = new ArrayList<>();
+        node = v;
+        while (node != lca) {
+            Arc arc = tree[node].parentArc;
+            pathVArcs.add(arc);
+            pathVFwd.add(arc.getFrom() == node);
+            node = tree[node].parent;
+        }
+
+        // --- Montar o ciclo ---
+        // Ordem: entering (u→v) | caminho v→LCA | caminho LCA→u (reverso de u→LCA)
+        List<Arc> cycleArcs = new ArrayList<>();
+        List<Boolean> cycleForward = new ArrayList<>();
+
+        // 1. Arco entrante: percorrido de u para v (sentido normal)
+        cycleArcs.add(entering);
+        cycleForward.add(true);
+
+        // 2. Caminho de v até o LCA (subindo)
+        for (int i = 0; i < pathVArcs.size(); i++) {
+            cycleArcs.add(pathVArcs.get(i));
+            cycleForward.add(pathVFwd.get(i));
+        }
+
+        // 3. Caminho do LCA até u (descendo = reverso do caminho u→LCA)
+        // Ao descer (pai→filho), a direção de cada arco é oposta à subida (filho→pai)
+        for (int i = pathUArcs.size() - 1; i >= 0; i--) {
+            cycleArcs.add(pathUArcs.get(i));
+            cycleForward.add(!pathUFwd.get(i));
+        }
+
+        return new Cycle(cycleArcs, cycleForward);
+    }
+
+    /**
+     * Envia fluxo ao longo do ciclo e retorna o resultado do pivot.
+     * <p>
+     * O delta é a menor capacidade residual entre todos os arcos do ciclo
+     * (excluindo o arco entrante, que nunca sai). Para arcos percorridos
+     * no sentido normal ({@code forward=true}), a capacidade residual é
+     * {@link Arc#getResidualCapacity()}; para arcos no sentido inverso
+     * ({@code forward=false}), é o fluxo atual {@link Arc#getFlow()}.
+     * <p>
+     * O arco de menor capacidade residual que não seja o arco entrante
+     * torna-se o arco sainte ({@code leaving}). Em caso de empate,
+     * prefere-se arco artificial para acelerar sua saída da base.
+     *
+     * @param entering arco que está entrando na árvore
+     * @param cycle    ciclo identificado por {@link #findCycle}
+     * @return {@link PivotResult} com entering, leaving e delta
+     */
+    private PivotResult augmentFlow(Arc entering, Cycle cycle) {
+        // Calcular delta = mínima capacidade residual no ciclo (exceto entering)
+        int delta = Integer.MAX_VALUE;
+        Arc leaving = null;
+
+        for (int i = 0; i < cycle.size(); i++) {
+            Arc arc = cycle.arcs.get(i);
+            if (arc == entering) {
+                continue; // arco entrante nunca sai
+            }
+            boolean fwd = cycle.forward.get(i);
+            int residual = fwd ? arc.getResidualCapacity() : arc.getFlow();
+
+            if (residual < delta) {
+                delta = residual;
+                leaving = arc;
+            } else if (residual == delta && artificialArcs.contains(arc)) {
+                // Preferir arco artificial como sainte para eliminá-lo da base mais cedo
+                leaving = arc;
+            }
+        }
+
+        // Enviar fluxo ao longo do ciclo
+        for (int i = 0; i < cycle.size(); i++) {
+            Arc arc = cycle.arcs.get(i);
+            boolean fwd = cycle.forward.get(i);
+            if (fwd) {
+                arc.addFlow(delta);
+            } else {
+                arc.addFlow(-delta);
+            }
+        }
+
+        return new PivotResult(entering, leaving, delta);
+    }
+
 }
