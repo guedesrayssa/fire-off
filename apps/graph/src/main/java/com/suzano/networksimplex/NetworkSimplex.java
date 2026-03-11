@@ -141,4 +141,171 @@ public class NetworkSimplex implements MinCostFlowSolver {
         return arc.getCost() + tree[arc.getFrom()].potential - tree[arc.getTo()].potential;
     }
 
+    /**
+     * Verifica que o grafo está balanceado, ou seja, que a soma de todos os net supplies é zero.
+     * <p>
+     * O Network Simplex (e qualquer algoritmo de fluxo de custo mínimo) exige que
+     * {@code Σ getNetSupply(i) == 0} para que exista solução viável. Um desequilíbrio
+     * indica que a quantidade total de oferta não cobre a demanda total (ou vice-versa),
+     * tornando o problema insolúvel independentemente do algoritmo usado.
+     *
+     * @throws IllegalStateException se a soma dos net supplies não for zero
+     */
+    private void validateBalance() {
+        int totalNetSupply = 0;
+        for (int i = 0; i < graph.getNodeCount(); i++) {
+            totalNetSupply += graph.getNetSupply(i);
+        }
+        if (totalNetSupply != 0) {
+            throw new IllegalStateException(
+                "Grafo desbalanceado: Σ netSupply = " + totalNetSupply +
+                ". O problema não possui solução viável.");
+        }
+    }
+
+    /**
+     * Cria os arcos artificiais com custo {@code bigM} que formam a spanning tree inicial.
+     * <p>
+     * Para cada nó real {@code i}, cria um arco artificial conectando-o ao nó raiz
+     * artificial (índice {@code nodeCount}). A direção e o fluxo inicial dependem do
+     * net supply do nó:
+     * <ul>
+     *   <li>Se {@code netSupply > 0} (oferta): arco de {@code i} → raiz, fluxo = netSupply</li>
+     *   <li>Se {@code netSupply < 0} (demanda): arco de raiz → {@code i}, fluxo = |netSupply|</li>
+     *   <li>Se {@code netSupply == 0}: arco de {@code i} → raiz, capacidade 1, fluxo = 0
+     *       (necessário para manter a spanning tree completa com {@code nodeCount} arcos)</li>
+     * </ul>
+     * <p>
+     * A direção importa: determina o sinal do potencial calculado em
+     * {@link #computePotentials()}. Direção invertida produz potenciais incorretos
+     * silenciosamente, corrompendo todos os cálculos de custo reduzido.
+     * <p>
+     * Os arcos artificiais são armazenados em {@code artificialArcs} e nunca adicionados
+     * ao {@link Graph}, preservando {@code getAllArcs()}, {@code getTotalCost()} e
+     * {@code getSolutionArcs()}.
+     */
+    private void addArtificialArcs() {
+        int root = graph.getNodeCount(); // índice do nó raiz artificial
+
+        for (int i = 0; i < graph.getNodeCount(); i++) {
+            int netSupply = graph.getNetSupply(i);
+            Arc artificial;
+
+            if (netSupply >= 0) {
+                // Nó de oferta (ou neutro): fluxo sai de i para a raiz
+                int capacity = Math.max(netSupply, 1);
+                artificial = new Arc(i, root, bigM, capacity);
+                if (netSupply > 0) {
+                    artificial.addFlow(netSupply);
+                }
+            } else {
+                // Nó de demanda: fluxo entra em i vindo da raiz
+                int capacity = -netSupply;
+                artificial = new Arc(root, i, bigM, capacity);
+                artificial.addFlow(capacity);
+            }
+
+            artificialArcs.add(artificial);
+            treeArcs.add(artificial);
+        }
+    }
+
+    /**
+     * Inicializa a estrutura {@code tree[]} de todos os nós usando os arcos artificiais.
+     * <p>
+     * Após a criação dos arcos artificiais em {@link #addArtificialArcs()}, todos os nós
+     * reais são filhos diretos da raiz artificial na spanning tree inicial. Isso resulta
+     * em uma árvore estrela com profundidade 1 para todos os nós reais.
+     * <p>
+     * A raiz artificial (índice {@code nodeCount}) é inicializada com {@code parent = -1},
+     * {@code parentArc = null} e {@code depth = 0}.
+     */
+    private void buildSpanningTree() {
+        int root = graph.getNodeCount();
+
+        // Inicializar a raiz artificial
+        tree[root] = new TreeNodeData(-1, null, 0, 0.0);
+
+        // Cada nó real aponta para a raiz via seu arco artificial
+        for (int i = 0; i < graph.getNodeCount(); i++) {
+            Arc parentArc = artificialArcs.get(i);
+            tree[i] = new TreeNodeData(root, parentArc, 1);
+        }
+    }
+
+    /**
+     * Calcula os potenciais duais π_i de todos os nós via DFS a partir da raiz.
+     * <p>
+     * Para cada arco {@code (pai → filho)} na árvore, o potencial do filho é determinado
+     * pela condição de complementaridade da árvore: o custo reduzido de todo arco na
+     * árvore deve ser zero. Isso implica:
+     * <pre>
+     *   c̄_ij = c_ij + π_i - π_j = 0  →  π_j = π_i + c_ij  (se arco pai→filho)
+     *                                      π_i = π_j - c_ij  (se arco filho→pai, i.e. reverso)
+     * </pre>
+     * <p>
+     * A propagação usa {@link Arc#other(int)} para navegar na árvore independentemente
+     * da direção do arco, verificando qual extremo é o filho pelo índice do nó atual.
+     */
+    private void computePotentials() {
+        int root = graph.getNodeCount();
+        int totalNodes = root + 1;
+        boolean[] visited = new boolean[totalNodes];
+
+        // DFS iterativo a partir da raiz
+        int[] stack = new int[totalNodes];
+        int top = 0;
+        stack[top++] = root;
+        visited[root] = true;
+
+        while (top > 0) {
+            int node = stack[--top];
+
+            // Iterar sobre todos os nós para encontrar filhos na árvore
+            for (int i = 0; i < totalNodes; i++) {
+                if (!visited[i] && tree[i] != null && tree[i].parent == node) {
+                    Arc arc = tree[i].parentArc;
+                    // Propagar potencial: π_filho = π_pai - c_ij se arco vai de pai→filho
+                    //                               π_filho = π_pai + c_ij se arco vai de filho→pai
+                    if (arc.getFrom() == node) {
+                        tree[i].potential = tree[node].potential - arc.getCost();
+                    } else {
+                        tree[i].potential = tree[node].potential + arc.getCost();
+                    }
+                    visited[i] = true;
+                    stack[top++] = i;
+                }
+            }
+        }
+    }
+
+    /**
+     * Constrói a spanning tree inicial e calcula os potenciais, preparando o algoritmo
+     * para iniciar o loop de pivots.
+     * <p>
+     * Limpa o estado de execuções anteriores antes de inicializar, garantindo que
+     * {@code solve()} possa ser chamado múltiplas vezes no mesmo objeto.
+     * <p>
+     * Orquestra os quatro passos de inicialização em sequência:
+     * <ol>
+     *   <li>{@link #validateBalance()} — verifica viabilidade do problema</li>
+     *   <li>{@link #addArtificialArcs()} — cria spanning tree inicial via big-M</li>
+     *   <li>{@link #buildSpanningTree()} — inicializa {@code tree[]} com parent/depth</li>
+     *   <li>{@link #computePotentials()} — calcula π_i para todos os nós</li>
+     * </ol>
+     *
+     * @throws IllegalStateException se o grafo não estiver balanceado
+     */
+    private void buildInitialTree() {
+        // Limpar estado de execuções anteriores
+        treeArcs.clear();
+        artificialArcs.clear();
+        pivotOperations = 0;
+
+        validateBalance();
+        addArtificialArcs();
+        buildSpanningTree();
+        computePotentials();
+    }
+
 }
