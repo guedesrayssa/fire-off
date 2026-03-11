@@ -1,34 +1,32 @@
-/**
- * DEPRECATED: Use os tipos do diretório @/types ao invés deste arquivo.
- * Este arquivo está mantido apenas para compatibilidade retroativa.
- */
+export const resourceTypes = ["PLANE", "HELICOPTER", "TRUCK"] as const;
+export type ResourceType = (typeof resourceTypes)[number];
 
-import { ResourceType, OperationalStatus, Resource } from '@/types';
+export const resourceStatuses = ["IN_USE", "AVAILABLE", "MAINTENANCE"] as const;
+export type ResourceStatus = (typeof resourceStatuses)[number];
 
-/**
- * @deprecated Use ResourceType do @/types
- */
-export type ResourceTypeOld = "PLANE" | "HELICOPTER" | "TRUCK";
+export const ufs = [
+  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA",
+  "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN",
+  "RS", "RO", "RR", "SC", "SP", "SE", "TO",
+] as const;
+export type UF = (typeof ufs)[number];
 
-/**
- * @deprecated Use OperationalStatus do @/types
- */
-export type ResourceStatus = "IN_USE" | "AVAILABLE" | "MAINTENANCE";
-
-export type UF = "AC"|"AL"|"AP"|"AM"|"BA"|"CE"|"DF"|"ES"|"GO"|"MA"|"MT"|"MS"|"MG"|
-  "PA"|"PB"|"PR"|"PE"|"PI"|"RJ"|"RN"|"RS"|"RO"|"RR"|"SC"|"SP"|"SE"|"TO";
-
-/**
- * @deprecated Use Resource do @/types
- * Tipo legado para recursos - use o novo tipo Resource do @/types
- */
-export type ResourceOld = {
+export type Resource = {
   id: string;
-  type: ResourceTypeOld;
+  type: ResourceType;
   uf: UF;
   baseName: string;
   status: ResourceStatus;
 };
 
-// Re-exporta os novos tipos para facilitar migração
-export { ResourceType, OperationalStatus, type Resource };
+export const resourceTypeLabels: Record<ResourceType, string> = {
+  PLANE: "Aviao",
+  HELICOPTER: "Helicoptero",
+  TRUCK: "Caminhao",
+};
+
+export const resourceStatusLabels: Record<ResourceStatus, string> = {
+  IN_USE: "Em uso",
+  AVAILABLE: "Disponivel",
+  MAINTENANCE: "Em manutencao",
+};

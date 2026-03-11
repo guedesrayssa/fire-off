@@ -5,13 +5,22 @@ import { mockResources } from "../mockresources";
 import NewResourceClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Novo recurso",
+  title: "Cadastro de recurso",
 };
 
 const baseOptions = [...new Set(mockResources.map((resource) => resource.baseName))]
   .sort((a, b) => a.localeCompare(b));
 
-export default function NewResourcePage() {
+type NewResourcePageProps = {
+  searchParams?: Promise<{
+    edit?: string;
+  }>;
+};
+
+export default async function NewResourcePage({ searchParams }: NewResourcePageProps) {
+  const params = await searchParams;
+  const initialEditId = params?.edit ?? "";
+
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -23,14 +32,14 @@ export default function NewResourcePage() {
           </Link>
           <div>
             <h1 className="text-4xl font-semibold tracking-tight text-white">
-              Novo recurso
+              Cadastrar recurso
             </h1>
           </div>
         </div>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_320px]">
-        <NewResourceClient baseOptions={baseOptions} />
+        <NewResourceClient baseOptions={baseOptions} initialEditId={initialEditId} />
       </div>
     </main>
   );
