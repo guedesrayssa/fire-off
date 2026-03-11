@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "lineicons/dist/lineicons.css";
 
 :root {
   --color-dark-primary: #1b2431;
@@ -20,11 +19,19 @@
   --color-gray: var(--color-gray);
 }
 
+* {
+  box-sizing: border-box;
+}
 
 body {
   background: var(--color-dark-primary);
   color: var(--color-light);
   font-family: var(--font-poppins), sans-serif;
+}
+
+/* Sizing of map container (leaflet) */
+.leaflet-container {
+  height: 100%;
 }
 
 /* Custom scrollbar */

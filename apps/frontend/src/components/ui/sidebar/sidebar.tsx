@@ -26,7 +26,14 @@ export function Sidebar() {
   return (
     <aside className="flex h-full flex-col gap-6 bg-[#1a2332] p-6 text-gray-300 w-72 shadow-[0_8px_28px_0_rgba(1,5,17,0.30)]">
       {/* Logo */}
-      <Image className='m-auto' src='/logo.svg' alt='logo' width={100} height={46} />
+      <Image
+        className='m-auto'
+        src='/logo.svg'
+        alt='logo'
+        width={100}
+        height={46}
+        loading="eager"
+      />
 
       {/* Search */}
       <div className="relative">
