@@ -1,3 +1,5 @@
+import type { GeoPoint } from "@/types/geo";
+
 export const resourceTypes = ["PLANE", "HELICOPTER", "TRUCK"] as const;
 export type ResourceType = (typeof resourceTypes)[number];
 
@@ -17,6 +19,8 @@ export type Resource = {
   uf: UF;
   baseName: string;
   status: ResourceStatus;
+  location?: GeoPoint;
+  linkedBaseId?: string;
 };
 
 export const resourceTypeLabels: Record<ResourceType, string> = {

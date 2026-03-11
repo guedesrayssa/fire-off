@@ -1,3 +1,5 @@
+"use client";
+
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { MapComponent } from './map-component';
 import { ReactNode } from 'react';
