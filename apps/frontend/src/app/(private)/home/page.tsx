@@ -1,6 +1,73 @@
+'use client';
+
 import { MapComponent, MapSearchFilters, MapFiltersProvider } from '@/components/ui/map';
 import { GoogleMapsAPIProvider } from '@/contexts/map-context';
 import { MapSearchProvider } from '@/contexts/map-search-context';
+import { Table, TableColumn } from '@/components/ui/table';
+
+interface Occurrence {
+  id: string;
+  estado: string;
+  grauSeveridade: string;
+  recursosAlocados: string;
+  tempoAtividade: string;
+}
+
+const occurrenceColumns: TableColumn<Occurrence>[] = [
+  {
+    key: 'id',
+    header: 'ID',
+    width: '12%',
+  },
+  {
+    key: 'estado',
+    header: 'Estado',
+    width: '12%',
+    align: 'center',
+  },
+  {
+    key: 'grauSeveridade',
+    header: 'Grau de severidade',
+    width: '25%',
+    align: 'center'
+  },
+  {
+    key: 'recursosAlocados',
+    header: 'Recursos alocados',
+    width: '30%',
+    align: 'center'
+  },
+  {
+    key: 'tempoAtividade',
+    header: 'Tempo de atividade',
+    width: '21%',
+    align: 'right',
+  },
+];
+
+const unattendedOccurrences: Occurrence[] = [
+  { id: '#1238291', estado: 'SP', grauSeveridade: '5 AV, 2 TE', recursosAlocados: '5 AV, 2 TE', tempoAtividade: '15 min' },
+  { id: '#627482', estado: 'MS', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '25 min' },
+  { id: '#732839', estado: 'SP', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '09 min' },
+  { id: '#920183', estado: 'MS', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '11 min' },
+  { id: '#937288', estado: 'SP', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '22 min' },
+  { id: '#1382134', estado: 'SP', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '04 min' },
+  { id: '#845672', estado: 'RJ', grauSeveridade: '4 AV, 1 TE', recursosAlocados: '4 AV, 1 TE', tempoAtividade: '18 min' },
+  { id: '#293847', estado: 'MG', grauSeveridade: '2 HE, 2 TE', recursosAlocados: '2 HE, 2 TE', tempoAtividade: '06 min' },
+  { id: '#567234', estado: 'SP', grauSeveridade: '6 AV, 3 TE', recursosAlocados: '6 AV, 3 TE', tempoAtividade: '31 min' },
+  { id: '#129384', estado: 'BA', grauSeveridade: '3 HE, 2 TE', recursosAlocados: '3 HE, 2 TE', tempoAtividade: '12 min' },
+];
+
+const ongoingOccurrences: Occurrence[] = [
+  { id: '#2847562', estado: 'PR', grauSeveridade: '4 AV, 2 TE', recursosAlocados: '4 AV, 2 TE', tempoAtividade: '42 min' },
+  { id: '#1567234', estado: 'SP', grauSeveridade: '5 HE, 4 TE', recursosAlocados: '5 HE, 4 TE', tempoAtividade: '1h 05 min' },
+  { id: '#9823451', estado: 'RS', grauSeveridade: '2 AV, 1 TE', recursosAlocados: '2 AV, 1 TE', tempoAtividade: '28 min' },
+  { id: '#4728193', estado: 'MG', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '37 min' },
+  { id: '#3829471', estado: 'SC', grauSeveridade: '4 AV, 2 TE', recursosAlocados: '4 AV, 2 TE', tempoAtividade: '52 min' },
+  { id: '#7192834', estado: 'RJ', grauSeveridade: '6 HE, 5 TE', recursosAlocados: '6 HE, 5 TE', tempoAtividade: '1h 23 min' },
+  { id: '#5628374', estado: 'SP', grauSeveridade: '3 AV, 2 TE', recursosAlocados: '3 AV, 2 TE', tempoAtividade: '45 min' },
+  { id: '#9283746', estado: 'GO', grauSeveridade: '2 HE, 2 TE', recursosAlocados: '2 HE, 2 TE', tempoAtividade: '33 min' },
+];
 
 export default function Home() {
   return (
@@ -9,15 +76,31 @@ export default function Home() {
         <MapSearchProvider>
           <main className='w-4/5 min-w-2xl m-auto flex flex-col gap-12 px-8 py-12'>
             <section>
-              <h2 className='text-white text-lg font-semibold'>
-                Ocorrências não atendidas
-              </h2>
+              <h1 className='text-4xl font-semibold'>
+                Bem vindo(a), <span className='text-green-accent'>{'Usuário'}!</span>
+              </h1>
             </section>
 
             <section>
-              <h2 className='text-white text-lg font-semibold'>
+              <h2 className='text-white text-lg font-semibold mb-4'>
+                Ocorrências não atendidas
+              </h2>
+              <Table
+                columns={occurrenceColumns}
+                data={unattendedOccurrences}
+                keyExtractor={(row) => row.id}
+              />
+            </section>
+
+            <section>
+              <h2 className='text-white text-lg font-semibold mb-4'>
                 Ocorrências em andamento
               </h2>
+              <Table
+                columns={occurrenceColumns}
+                data={ongoingOccurrences}
+                keyExtractor={(row) => row.id}
+              />
             </section>
 
             <section className='w-full m-auto'>
