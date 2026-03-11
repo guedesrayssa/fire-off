@@ -1,4 +1,4 @@
-package com.suzano.graph;
+package com.suzano.graph.flow;
 
 import com.suzano.core.domain.fire.Incident;
 import com.suzano.core.domain.resource.DynamicResourceCluster;
