@@ -3,7 +3,6 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import type { ResourceLegacy } from "@/data";
-import { mockResourcesLegacy } from "@/data";
 import { Icon } from "@/components/ui/icon";
 import { loadResources } from "./store";
 import { resourceStatusLabels, resourceTypeLabels } from "./types";

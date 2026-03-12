@@ -7,12 +7,13 @@ import { Table, TableColumn } from '@/components/ui/table';
 import { InfoCard } from '@/components/specific/home/info-card';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
-import { 
-  mockUnattendedOccurrences, 
-  mockOngoingOccurrences, 
+import { Footer } from '@/components/ui/footer';
+import {
+  mockUnattendedOccurrences,
+  mockOngoingOccurrences,
   mockDashboardStatistics,
   mockUserName,
-  type OccurrenceTableRow 
+  type OccurrenceTableRow
 } from '@/data';
 
 const occurrenceColumns: TableColumn<OccurrenceTableRow>[] = [
@@ -68,7 +69,7 @@ export default function Home() {
                   hasDropdown
                   dropdownType="menu"
                 />
-                
+
                 <InfoCard
                   title="Ocorrências em andamento"
                   value={String(mockDashboardStatistics.ongoingOccurrences.count).padStart(2, '0')}
@@ -77,7 +78,7 @@ export default function Home() {
                   hasDropdown
                   dropdownType="menu"
                 />
-                
+
                 <InfoCard
                   title="Recursos em uso"
                   value={String(mockDashboardStatistics.resourcesInUse.count)}
@@ -87,7 +88,7 @@ export default function Home() {
                   hasDropdown
                   dropdownType="chevron"
                 />
-                
+
                 <InfoCard
                   title="Recursos disponíveis"
                   value={String(mockDashboardStatistics.availableResources.count)}
@@ -143,6 +144,8 @@ export default function Home() {
               </div>
             </section>
           </main>
+
+          <Footer />
         </MapSearchProvider>
       </MapFiltersProvider>
     </GoogleMapsAPIProvider>
