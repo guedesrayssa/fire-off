@@ -6,14 +6,28 @@
 import { Resource, ResourceType, OperationalStatus } from '@/types';
 
 /**
- * Tipo legado para recursos (usado na página de recursos)
+ * Estados brasileiros (UF)
  */
 export type UF = "AC"|"AL"|"AP"|"AM"|"BA"|"CE"|"DF"|"ES"|"GO"|"MA"|"MT"|"MS"|"MG"|
   "PA"|"PB"|"PR"|"PE"|"PI"|"RJ"|"RN"|"RS"|"RO"|"RR"|"SC"|"SP"|"SE"|"TO";
 
+/**
+ * @deprecated Use ResourceType do @/types ao invés deste tipo legado.
+ * Tipos de recursos no formato antigo (antes da integração com backend).
+ */
 export type ResourceTypeOld = "PLANE" | "HELICOPTER" | "TRUCK";
+
+/**
+ * @deprecated Use OperationalStatus do @/types ao invés deste tipo legado.
+ * Status de recursos no formato antigo (antes da integração com backend).
+ */
 export type ResourceStatus = "IN_USE" | "AVAILABLE" | "MAINTENANCE";
 
+/**
+ * @deprecated Use Resource do @/types ao invés desta interface legada.
+ * Interface legada de recursos - mantida apenas para compatibilidade com a página /resources.
+ * Esta interface será removida quando a página for migrada para usar os tipos do backend.
+ */
 export interface ResourceLegacy {
   id: string;
   type: ResourceTypeOld;
