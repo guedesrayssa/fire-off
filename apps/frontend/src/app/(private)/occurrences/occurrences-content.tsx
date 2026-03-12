@@ -1,9 +1,10 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useState, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { MockOccurrence } from '@/data';
 import { IncidentStatus } from '@/types';
+import { loadOccurrences, updateOccurrenceStatus } from './store';
 
 interface OccurrenceCardProps {
   data: MockOccurrence;
@@ -12,7 +13,13 @@ interface OccurrenceCardProps {
 
 function OccurrenceCard({ data, onView }: OccurrenceCardProps) {
   return (
-    <div className="bg-[#202C3F] border border-gray-700/50 rounded-xl p-5 flex flex-col gap-5">
+    <div
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData('occurrenceId', data.id);
+      }}
+      className="bg-[#202C3F] border border-gray-700/50 rounded-xl p-5 flex flex-col gap-5 cursor-grab active:cursor-grabbing hover:border-gray-500 transition-colors"
+    >
       <div className="flex justify-between items-start">
         <div
           className={`px-3 py-1.5 rounded-md text-base font-semibold ${
@@ -109,15 +116,33 @@ function OccurrenceCard({ data, onView }: OccurrenceCardProps) {
   );
 }
 
-function InnerContent({ data }: { data: MockOccurrence[] }) {
+function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
   const searchParams = useSearchParams();
   const view = searchParams?.get('view') || 'quadro';
   const [selectedItem, setSelectedItem] = useState<MockOccurrence | null>(null);
+  const [occurrences, setOccurrences] = useState<MockOccurrence[]>(initialData);
+
+  useEffect(() => {
+    setOccurrences(loadOccurrences());
+  }, []);
 
   const searchQuery = searchParams?.get('search')?.toLowerCase() || '';
   const filterLocation = searchParams?.get('location') || '';
 
-  const filteredData = data.filter((d) => {
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (e: React.DragEvent, status: IncidentStatus) => {
+    e.preventDefault();
+    const id = e.dataTransfer.getData('occurrenceId');
+    if (id) {
+      updateOccurrenceStatus(id, status);
+      setOccurrences(loadOccurrences());
+    }
+  };
+
+  const filteredData = occurrences.filter((d) => {
     const matchesSearch =
       searchQuery === '' ||
       d.id.toLowerCase().includes(searchQuery) ||
@@ -128,11 +153,15 @@ function InnerContent({ data }: { data: MockOccurrence[] }) {
     return matchesSearch && matchesLocation;
   });
 
-  const pending = filteredData.filter((d) => d.currentStatus === IncidentStatus.OPEN);
+  const pending = filteredData.filter(
+    (d) => d.currentStatus === IncidentStatus.OPEN,
+  );
   const inProgress = filteredData.filter(
     (d) => d.currentStatus === IncidentStatus.IN_PROGRESS,
   );
-  const done = filteredData.filter((d) => d.currentStatus === IncidentStatus.SOLVED);
+  const done = filteredData.filter(
+    (d) => d.currentStatus === IncidentStatus.SOLVED,
+  );
 
   return (
     <>
@@ -140,15 +169,31 @@ function InnerContent({ data }: { data: MockOccurrence[] }) {
         <div className="flex-1 w-full bg-[#1a2332] border border-gray-700/50 rounded-xl p-8">
           <div className="flex flex-col gap-8">
             {[
-              { title: 'Pendentes', count: pending.length, items: pending },
+              {
+                title: 'Pendentes',
+                count: pending.length,
+                items: pending,
+                status: IncidentStatus.OPEN,
+              },
               {
                 title: 'Em andamento',
                 count: inProgress.length,
                 items: inProgress,
+                status: IncidentStatus.IN_PROGRESS,
               },
-              { title: 'Finalizadas', count: done.length, items: done },
+              {
+                title: 'Finalizadas',
+                count: done.length,
+                items: done,
+                status: IncidentStatus.SOLVED,
+              },
             ].map((section) => (
-              <div key={section.title} className="flex flex-col gap-5">
+              <div
+                key={section.title}
+                className="flex flex-col gap-5 rounded-lg border border-transparent transition-colors hover:border-gray-700 p-2 -m-2"
+                onDragOver={handleDragOver}
+                onDrop={(e) => handleDrop(e, section.status)}
+              >
                 <div className="flex items-center gap-2">
                   <h2 className="text-white font-bold">{section.title}</h2>
                   <span className="bg-emerald-500/20 text-emerald-500 px-2 py-0.5 rounded text-base font-bold">
@@ -159,7 +204,11 @@ function InnerContent({ data }: { data: MockOccurrence[] }) {
                   {section.items.map((item) => (
                     <div
                       key={item.id}
-                      className="bg-[#202C3F] p-5 rounded-lg flex items-center justify-between"
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('occurrenceId', item.id);
+                      }}
+                      className="bg-[#202C3F] p-5 rounded-lg flex items-center justify-between cursor-grab active:cursor-grabbing hover:border-gray-600 border border-transparent transition-colors"
                     >
                       <div className="flex items-center gap-8">
                         <div
@@ -200,7 +249,11 @@ function InnerContent({ data }: { data: MockOccurrence[] }) {
         </div>
       ) : (
         <div className="flex-1 w-full flex gap-8 overflow-x-auto min-h-125">
-          <div className="flex-1 min-w-95 flex flex-col gap-5">
+          <div
+            className="flex-1 min-w-95 flex flex-col gap-5 bg-transparent rounded-xl border-2 border-transparent transition-colors"
+            onDragOver={handleDragOver}
+            onDrop={(e) => handleDrop(e, IncidentStatus.OPEN)}
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <h2 className="text-white font-bold text-xl">Pendentes</h2>
@@ -231,9 +284,16 @@ function InnerContent({ data }: { data: MockOccurrence[] }) {
                 onView={() => setSelectedItem(item)}
               />
             ))}
+            <div className="flex-1 min-h-[100px] rounded-lg border border-dashed border-gray-700/50 flex flex-col justify-center items-center text-gray-500 text-sm">
+              Arraste aqui
+            </div>
           </div>
 
-          <div className="flex-1 min-w-95 flex flex-col gap-5">
+          <div
+            className="flex-1 min-w-95 flex flex-col gap-5 bg-transparent rounded-xl border-2 border-transparent transition-colors"
+            onDragOver={handleDragOver}
+            onDrop={(e) => handleDrop(e, IncidentStatus.IN_PROGRESS)}
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <h2 className="text-white font-bold text-xl">Em andamento</h2>
@@ -264,9 +324,16 @@ function InnerContent({ data }: { data: MockOccurrence[] }) {
                 onView={() => setSelectedItem(item)}
               />
             ))}
+            <div className="flex-1 min-h-[100px] rounded-lg border border-dashed border-gray-700/50 flex flex-col justify-center items-center text-gray-500 text-sm">
+              Arraste aqui
+            </div>
           </div>
 
-          <div className="flex-1 min-w-95 flex flex-col gap-5">
+          <div
+            className="flex-1 min-w-95 flex flex-col gap-5 bg-transparent rounded-xl border-2 border-transparent transition-colors"
+            onDragOver={handleDragOver}
+            onDrop={(e) => handleDrop(e, IncidentStatus.SOLVED)}
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <h2 className="text-white font-bold text-xl">Finalizadas</h2>
@@ -297,6 +364,9 @@ function InnerContent({ data }: { data: MockOccurrence[] }) {
                 onView={() => setSelectedItem(item)}
               />
             ))}
+            <div className="flex-1 min-h-[100px] rounded-lg border border-dashed border-gray-700/50 flex flex-col justify-center items-center text-gray-500 text-sm">
+              Arraste aqui
+            </div>
           </div>
         </div>
       )}
@@ -335,9 +405,22 @@ function InnerContent({ data }: { data: MockOccurrence[] }) {
                 </div>
                 <div className="flex flex-col gap-1">
                   <span className="text-gray-500">Status</span>
-                  <span className="font-semibold text-gray-100">
-                    {selectedItem.currentStatus}
-                  </span>
+                  <select
+                    value={selectedItem.currentStatus}
+                    onChange={(e) => {
+                      const newVal = e.target.value as IncidentStatus;
+                      updateOccurrenceStatus(selectedItem.id, newVal);
+                      setOccurrences(loadOccurrences());
+                      setSelectedItem((prev) =>
+                        prev ? { ...prev, currentStatus: newVal } : null,
+                      );
+                    }}
+                    className="bg-[#2A3850] text-[#f7f7f7] font-semibold border border-gray-600 rounded-md px-2 py-1 focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer w-fit"
+                  >
+                    <option value={IncidentStatus.OPEN}>Pendente</option>
+                    <option value={IncidentStatus.IN_PROGRESS}>Em andamento</option>
+                    <option value={IncidentStatus.SOLVED}>Finalizada</option>
+                  </select>
                 </div>
                 <div className="flex flex-col gap-1">
                   <span className="text-gray-500">Localização Central</span>
