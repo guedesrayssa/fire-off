@@ -22,7 +22,7 @@ package com.suzano.risk.fwi;
  * @since Sprint 3
  */
 
-public class ISI { // velocidade inicial de propagação do fogo
+public class ISI { // velocidade inicial de propagação do fogo, varia de 0 a 50 km/h aprox
 
     public static double compute(double windSpeed, double ffmc) {
 

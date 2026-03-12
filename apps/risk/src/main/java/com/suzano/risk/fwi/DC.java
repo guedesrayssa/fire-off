@@ -24,7 +24,7 @@ package com.suzano.risk.fwi;
 
 public class DC {
 
-    public static double compute(double temperature, double rain, double prevDC) {
+    public static double compute(double temperature, double rain, double prevDC) { // o dc mede a seca profunda no solo e varia de 0 a 800 aprox.
 
         double dc = prevDC;
 
@@ -45,6 +45,6 @@ public class DC {
 
         dc += V;
 
-        return dc;
+        return dc; // Quanto maior o valor, mais seco
     }
 }

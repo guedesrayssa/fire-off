@@ -24,7 +24,7 @@ package com.suzano.risk.fwi;
 
 public class FWI {
 
-    public static double compute(double isi, double bui) {
+    public static double compute(double isi, double bui) { // Mede a intensidade potencial de um incêndio e varia de 0 a 100 aprox.
 
         double bb; // variavel intermediaria que representa a energia potencial do fogo antes da escala final do índice.
 

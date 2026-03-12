@@ -22,7 +22,7 @@ package com.suzano.risk.fwi;/**
 
 
 
-public class BUI { // estima a quantidade total de combustível disponível para queima
+public class BUI { // estima a quantidade total de combustível disponível para queima e varia de 0 a 200 aprox.
 
     public static double compute(double dmc, double dc) {
 
@@ -42,6 +42,6 @@ public class BUI { // estima a quantidade total de combustível disponível para
                     * (0.92 + Math.pow(0.0114 * dmc, 1.7));
         }
 
-        return Math.max(bui, 0);
+        return Math.max(bui, 0); // Quanto maior o número, maior a quantidade de combustível disponível
     }
 }
