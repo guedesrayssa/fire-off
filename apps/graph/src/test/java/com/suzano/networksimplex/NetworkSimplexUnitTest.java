@@ -15,23 +15,25 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("NetworkSimplex - Testes unitários de métodos isolados")
 class NetworkSimplexUnitTest {
 
-    // Instanciando objetos comuns para os testes
+    /** Garante IDs únicos de incidentes — Incident.equals() é baseado em id. */
+    private static final AtomicInteger INCIDENT_ID_SEQ = new AtomicInteger(1);
+
     private static DynamicResourceCluster cluster(int supply) {
-        DynamicResourceCluster c = new DynamicResourceCluster(
+        return new DynamicResourceCluster(
             ResourceType.TRUCK, new GeoPoint(-23.5, -46.6), supply);
-        return c;
     }
 
     private static Incident incident(int demand) {
         Farm farm = new Farm("Fazenda Teste");
-        farm.setLocation(new GeoPoint(-23.6, -46.7));
-        return new Incident(demand, farm,
+        // Farm.setLocation() não é lido por Graph/NetworkSimplex; Farm é apenas obrigatório no construtor de Incident como invariante de domínio.
+        return new Incident(INCIDENT_ID_SEQ.getAndIncrement(), farm,
             new GeoPoint(-23.6, -46.7), IncidentStatus.OPEN, demand, 1.0);
     }
 

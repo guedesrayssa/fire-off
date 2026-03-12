@@ -424,6 +424,9 @@ public class NetworkSimplex implements MinCostFlowSolver {
             if (treeArcs.contains(arc)) {
                 continue;
             }
+            if (arc.getResidualCapacity() <= 0) {
+                continue; // arco sem capacidade residual não pode entrar na base
+            }
             double rc = reducedCost(arc);
             if (rc < minReducedCost) {
                 minReducedCost = rc;
@@ -435,6 +438,9 @@ public class NetworkSimplex implements MinCostFlowSolver {
         for (Arc arc : artificialArcs) {
             if (treeArcs.contains(arc)) {
                 continue;
+            }
+            if (arc.getResidualCapacity() <= 0) {
+                continue; // arco artificial saturado não pode entrar na base
             }
             double rc = reducedCost(arc);
             if (rc < minReducedCost) {
@@ -782,12 +788,16 @@ public class NetworkSimplex implements MinCostFlowSolver {
         final double EPSILON = 1e-9;
 
         for (Arc arc : graph.getAllArcs()) {
-            if (!treeArcs.contains(arc) && reducedCost(arc) < -EPSILON) {
+            if (!treeArcs.contains(arc)
+                    && arc.getResidualCapacity() > 0
+                    && reducedCost(arc) < -EPSILON) {
                 return arc;
             }
         }
         for (Arc arc : artificialArcs) {
-            if (!treeArcs.contains(arc) && reducedCost(arc) < -EPSILON) {
+            if (!treeArcs.contains(arc)
+                    && arc.getResidualCapacity() > 0
+                    && reducedCost(arc) < -EPSILON) {
                 return arc;
             }
         }
