@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("NetworkSimplex - Testes de integração (algoritmo completo)")
+@DisplayName("NetworkSimplex - Testes de integração do algoritmo completo")
 class NetworkSimplexIntegrationTest {
 
     /** Contador global para garantir IDs únicos de incidentes em cada teste. */
@@ -120,7 +120,7 @@ class NetworkSimplexIntegrationTest {
         }
 
         @Test
-        @DisplayName("E3 — Σflow = 4 e feasible=true")
+        @DisplayName("Σflow = 4 e feasible=true")
         void e3_totalFlowAndFeasible() {
             FlowSolution sol = buildAndSolve();
             assertTrue(sol.feasible());
@@ -128,7 +128,7 @@ class NetworkSimplexIntegrationTest {
         }
 
         @Test
-        @DisplayName("E4 — totalCost bate com Σ(flow × custo unitário)")
+        @DisplayName("totalCost bate com Σ(flow × custo unitário)")
         void e4_totalCostConsistency() {
             FlowSolution sol = buildAndSolve();
             double expected = sol.assignments().stream()
@@ -138,27 +138,15 @@ class NetworkSimplexIntegrationTest {
         }
     }
 
-    // -----------------------------------------------------------------------
-    // E5 / E6 — escolha de custo mínimo
-    // -----------------------------------------------------------------------
     @Nested
-    @DisplayName("E5-E6 — Escolha do arco de menor custo (custos 10 e 1)")
+    @DisplayName("Escolha do arco de menor custo (custos 10 e 1)")
     class MinCostChoice {
 
         /**
          * 2 clusters → mesmo incidente (demand=1).
-         * C0→I: custo=10, cap=1; C1→I: custo=1, cap=1.
-         * Supply balanceado: C0=0, C1=1 para forçar uso exclusivo de C1.
-         * (Para supply igual a 1 cada e demand=1: algoritmo escolherá C1 por custo menor)
-         * Usaremos supply C0=1, C1=1, demand I=2 ERRADO — devemos equilibrar:
-         * supply C0=1, C1=1, demand I=1 + dummy sumidouro.
-         * Mais simples: supply C0=0, C1=1, demand I=1.
-         * Mas C0 precisa de arco (para a spanning tree). Usaremos supply=0 para C0.
          */
         private Graph buildGraph(DynamicResourceCluster c0, DynamicResourceCluster c1,
                 Incident i, Incident dummy) {
-            // Grafo: C0(supply=0), C1(supply=1) → I(demand=1), dummy(demand=0)
-            // dummy serve para balancear o grafo sem alterar C0's impact
             Graph g = new Graph(List.of(c0, c1), List.of(i, dummy));
             g.addArc(c0, i, 10.0, 5);
             g.addArc(c1, i, 1.0, 5);
@@ -171,7 +159,7 @@ class NetworkSimplexIntegrationTest {
         }
 
         @Test
-        @DisplayName("E5 — Algoritmo deve alocar pelo arco de custo 1 (C1→I)")
+        @DisplayName("Algoritmo deve alocar pelo arco de custo 1 (C1→I)")
         void e5_choosesMinCostArc() {
             DynamicResourceCluster c0 = cluster();
             DynamicResourceCluster c1 = cluster();
@@ -180,7 +168,6 @@ class NetworkSimplexIntegrationTest {
             FlowSolution sol = solver().solve(buildGraph(c0, c1, i, dummy));
 
             assertTrue(sol.feasible());
-            // A alocação real deve ter custo unitário 1, não 10
             FlowAssignment real = sol.assignments().stream()
                 .filter(fa -> fa.flow() > 0 && fa.incident() == i)
                 .findFirst()
@@ -190,7 +177,7 @@ class NetworkSimplexIntegrationTest {
         }
 
         @Test
-        @DisplayName("E6 — FlowAssignment resultante tem cost = 1.0")
+        @DisplayName("FlowAssignment resultante tem cost = 1.0")
         void e6_assignmentCostIsOne() {
             DynamicResourceCluster c0 = cluster();
             DynamicResourceCluster c1 = cluster();
@@ -206,15 +193,12 @@ class NetworkSimplexIntegrationTest {
         }
     }
 
-    // -----------------------------------------------------------------------
-    // E7 — arco ótimo bloqueado por capacidade
-    // -----------------------------------------------------------------------
     @Nested
-    @DisplayName("E7 — Arco de menor custo com capacidade=0 força uso do arco mais caro")
+    @DisplayName("Arco de menor custo com capacidade=0 força uso do arco mais caro")
     class BlockedOptimalArc {
 
         @Test
-        @DisplayName("E7 — feasible=true usando o arco de custo 10 quando o de custo 1 tem cap=0")
+        @DisplayName("feasible=true usando o arco de custo 10 quando o de custo 1 tem cap=0")
         void e7_usesExpensiveArcWhenCheapIsBlocked() {
             DynamicResourceCluster c = cluster();
             DynamicResourceCluster c2 = cluster();
@@ -244,11 +228,8 @@ class NetworkSimplexIntegrationTest {
         }
     }
 
-    // -----------------------------------------------------------------------
-    // E8 / E9 — inviabilidade
-    // -----------------------------------------------------------------------
     @Nested
-    @DisplayName("E8-E9 — Inviabilidade (demand > supply)")
+    @DisplayName("Inviabilidade (demand > supply)")
     class Infeasibility {
 
         /**
@@ -270,13 +251,13 @@ class NetworkSimplexIntegrationTest {
         }
 
         @Test
-        @DisplayName("E8 — feasible deve ser false quando a demanda não pode ser atendida")
+        @DisplayName("feasible deve ser false quando a demanda não pode ser atendida")
         void e8_infeasibleWhenDemandCannotBeMet() {
             assertFalse(buildInfeasible().feasible());
         }
 
         @Test
-        @DisplayName("E9 — feasible é false independente de haver fluxo parcial")
+        @DisplayName("feasible é false independente de haver fluxo parcial")
         void e9_feasibleIsFalseRegardlessOfPartialFlow() {
             FlowSolution sol = buildInfeasible();
             assertFalse(sol.feasible(),
@@ -284,11 +265,8 @@ class NetworkSimplexIntegrationTest {
         }
     }
 
-    // -----------------------------------------------------------------------
-    // E10 / E11 — grafo 2×2 com solução ótima conhecida
-    // -----------------------------------------------------------------------
     @Nested
-    @DisplayName("E10-E11 — Grafo 2×2 com 4 arcos e solução ótima conhecida")
+    @DisplayName("Grafo 2×2 com 4 arcos e solução ótima conhecida")
     class OptimalKnown {
 
         /**
@@ -327,27 +305,24 @@ class NetworkSimplexIntegrationTest {
         }
 
         @Test
-        @DisplayName("E10 — totalCost deve ser 4 (solução ótima calculada à mão)")
+        @DisplayName("totalCost deve ser 4 (solução ótima calculada à mão)")
         void e10_optimalTotalCost() {
             assertEquals(4.0, buildAndSolve().totalCost(), 1e-6);
         }
 
         @Test
-        @DisplayName("E11 — assignments.size() deve ser 2 (C0→I0 e C1→I1)")
+        @DisplayName("assignments.size() deve ser 2 (C0→I0 e C1→I1)")
         void e11_assignmentCount() {
             assertEquals(2, buildAndSolve().assignments().size());
         }
     }
 
-    // -----------------------------------------------------------------------
-    // E12 / E13 — métricas
-    // -----------------------------------------------------------------------
     @Nested
-    @DisplayName("E12-E13 — Métricas de execução")
+    @DisplayName("Métricas de execução")
     class Metrics {
 
         @Test
-        @DisplayName("E12 — grafo não trivial produz iterations >= 1")
+        @DisplayName("grafo não trivial produz iterations >= 1")
         void e12_nonTrivialGraphHasIterations() {
             // Grafo 2×2 com custos diferentes exige pelo menos um pivot
             DynamicResourceCluster c0 = cluster();
@@ -370,7 +345,7 @@ class NetworkSimplexIntegrationTest {
         }
 
         @Test
-        @DisplayName("E13 — dijkstraCalls deve ser 0 (Network Simplex não usa Dijkstra)")
+        @DisplayName("dijkstraCalls deve ser 0 (Network Simplex não usa Dijkstra)")
         void e13_noDijkstraCalls() {
             DynamicResourceCluster c = cluster();
             Incident i = incident();
@@ -383,27 +358,24 @@ class NetworkSimplexIntegrationTest {
         }
     }
 
-    // -----------------------------------------------------------------------
-    // E14 / E15 / E16 — integração com a factory
-    // -----------------------------------------------------------------------
     @Nested
-    @DisplayName("E14-E16 — Integração com MinCostFlowSolverFactory")
+    @DisplayName("Integração com MinCostFlowSolverFactory")
     class FactoryIntegration {
 
         @Test
-        @DisplayName("E14 — isAvailable(NETWORK_SIMPLEX) retorna true")
+        @DisplayName("isAvailable(NETWORK_SIMPLEX) retorna true")
         void e14_isAvailable() {
             assertTrue(MinCostFlowSolverFactory.isAvailable(SolverType.NETWORK_SIMPLEX));
         }
 
         @Test
-        @DisplayName("E15 — create(NETWORK_SIMPLEX) retorna instância não-nula")
+        @DisplayName("create(NETWORK_SIMPLEX) retorna instância não-nula")
         void e15_createReturnsNonNull() {
             assertNotNull(MinCostFlowSolverFactory.create(SolverType.NETWORK_SIMPLEX));
         }
 
         @Test
-        @DisplayName("E16 — Solver da factory resolve grafo 1×1 com totalCost=6 e feasible=true")
+        @DisplayName("Solver da factory resolve grafo 1×1 com totalCost=6 e feasible=true")
         void e16_factorySolverCorrect() {
             DynamicResourceCluster c = cluster();
             Incident i = incident();
@@ -415,6 +387,62 @@ class NetworkSimplexIntegrationTest {
             FlowSolution sol = MinCostFlowSolverFactory.create(SolverType.NETWORK_SIMPLEX).solve(g);
             assertTrue(sol.feasible());
             assertEquals(6.0, sol.totalCost(), 1e-6);
+        }
+    }
+
+    @Nested
+    @DisplayName("Excesso de oferta: sumidouro virtual inserido automaticamente")
+    class ExcessSupply {
+
+        /**
+         * supply = 5, demand = 3, cap = 5, custo = 1.
+         * O solver absorve os 2 recursos excedentes internamente.
+         */
+        private FlowSolution buildExcess() {
+            DynamicResourceCluster c = cluster();
+            Incident i = incident();
+            Graph g = new Graph(List.of(c), List.of(i));
+            g.addArc(c, i, 1.0, 5);
+            g.setSupply(c, 5);
+            g.setDemand(i, 3);
+            // supply (5) > demand (3) → excesso de 2;
+            return solver().solve(g);
+        }
+
+        @Test
+        @DisplayName("Grafo com supply > demand deve ser vi\u00e1vel sem interven\u00e7\u00e3o do chamador")
+        void e17_excessSupplyIsFeasible() {
+            assertTrue(buildExcess().feasible(),
+                "Deve ser vi\u00e1vel mesmo com supply > demand");
+        }
+
+        @Test
+        @DisplayName("Fluxo total alocado deve ser igual a demanda (e não ao supply)")
+        void e18_totalFlowEqualsDemand() {
+            assertEquals(3, buildExcess().totalFlow(),
+                "Apenas 3 unidades devem ser alocadas (a demanda real)");
+        }
+
+        @Test
+        @DisplayName("Custo total reflete arcos reais, não o sumidouro virtual")
+        void e19_totalCostIgnoresSlack() {
+            // 3 unidades × custo 1 = 3; os 2 excedentes vão para o sumidouro virtual (custo 0)
+            assertEquals(3.0, buildExcess().totalCost(), 1e-6,
+                "Custo total deve ser 3 (apenas os arcos reais contam)");
+        }
+
+        @Test
+        @DisplayName("Quando demand > supply o solver lança erro")
+        void e20_demandExceedsSupplyThrows() {
+            DynamicResourceCluster c = cluster();
+            Incident i = incident();
+            Graph g = new Graph(List.of(c), List.of(i));
+            g.addArc(c, i, 1.0, 10);
+            g.setSupply(c, 2);   // supply < demand
+            g.setDemand(i, 5);
+
+            assertThrows(IllegalStateException.class, () -> solver().solve(g),
+                "Deve lançar erro quando demanda total excede oferta total");
         }
     }
 }
