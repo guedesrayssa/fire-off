@@ -262,8 +262,16 @@ public class NetworkSimplex implements MinCostFlowSolver {
      * <p>
      * O nó raiz artificial sempre fica em {@code effectiveNodeCount()}, de forma que a {@code tree[]} tem tamanho {@code effectiveNodeCount() + 1}.
      */
-    private int effectiveNodeCount() {
-        return graph.getNodeCount() + (slackDemand > 0 ? 1 : 0);
+    private void validateBalance() {
+        int totalNetSupply = 0;
+        for (int i = 0; i < graph.getNodeCount(); i++) {
+            totalNetSupply += graph.getNetSupply(i);
+        }
+        if (totalNetSupply != 0) {
+            throw new IllegalStateException(
+                    "Grafo desbalanceado: Σ netSupply = " + totalNetSupply +
+                            ". O problema não possui solução viável.");
+        }
     }
 
     /**
@@ -856,29 +864,6 @@ public class NetworkSimplex implements MinCostFlowSolver {
                         "Problema inviável: arco artificial " + arc +
                                 " possui fluxo = " + arc.getFlow() +
                                 " > 0 após convergência. Não é possível satisfazer toda a demanda.");
-            }
-        }
-    }
-
-    /**
-     * Reconstrói `treeChildren` a partir da informação `tree[].parent`.
-     * Deve ser chamada sempre que os ponteiros `parent` forem modificados
-     * (por exemplo em `updateTree`). Complexidade O(n).
-     */
-    @SuppressWarnings("unchecked")
-    private void rebuildTreeChildren() {
-        int totalNodes = tree.length;
-        if (treeChildren == null || treeChildren.length != totalNodes) {
-            treeChildren = (List<Integer>[]) new ArrayList[totalNodes];
-        }
-        for (int i = 0; i < totalNodes; i++) {
-            treeChildren[i] = new ArrayList<>();
-        }
-
-        for (int i = 0; i < totalNodes; i++) {
-            if (tree[i] != null && tree[i].parent >= 0) {
-                int p = tree[i].parent;
-                treeChildren[p].add(i);
             }
         }
     }
