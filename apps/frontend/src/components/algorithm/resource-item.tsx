@@ -2,7 +2,7 @@
 
 import { Icon, type IconName } from '@/components/ui/icon';
 
-interface RecursoItemProps {
+interface ResourceItemProps {
   name: string;
   icon: IconName;
   value: number;
@@ -10,14 +10,25 @@ interface RecursoItemProps {
   onDecrement: () => void;
 }
 
-export function RecursoItem({ name, icon, value, onIncrement, onDecrement }: RecursoItemProps) {
+export function ResourceItem({
+  name,
+  icon,
+  value,
+  onIncrement,
+  onDecrement,
+}: ResourceItemProps) {
   const canDecrement = value > 0;
 
   return (
     <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-[var(--color-dark-secondary)]/60 hover:bg-[var(--color-dark-secondary)] transition-all duration-200">
       <div className="flex items-center gap-3 min-w-0">
         <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-[var(--color-teal)]/20 shrink-0">
-          <Icon name={icon} size={22} className="text-[var(--color-teal)]" aria-hidden />
+          <Icon
+            name={icon}
+            size={22}
+            className="text-[var(--color-teal)]"
+            aria-hidden
+          />
         </div>
         <span className="text-sm font-medium text-[var(--color-light)] truncate">
           {name}

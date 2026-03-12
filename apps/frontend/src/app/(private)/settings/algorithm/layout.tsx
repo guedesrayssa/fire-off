@@ -1,15 +1,16 @@
-'use client';
+"use client";
 
-import { usePathname } from 'next/navigation';
-import { AlteracoesMenu, type AlteracaoItem } from '@/components/algoritmo/AlteracoesMenu';
-import { Icon } from '@/components/ui/icon';
+import { usePathname } from "next/navigation";
+import {
+  AlteracoesMenu,
+  type AlgorithmSettingsItem,
+} from "@/components/algorithm";
+import { Icon } from "@/components/ui/icon";
 
-function getActiveItem(pathname: string): AlteracaoItem {
-  if (pathname.includes('/niveis-risco')) return 'niveis-risco';
-  if (pathname.includes('/recursos-nivel')) return 'recursos-nivel';
-  if (pathname.includes('/alocacao-personalizada')) return 'alocacao-personalizada';
-  if (pathname.includes('/pesos-algoritmo')) return 'pesos-algoritmo';
-  return 'niveis-risco';
+function getActiveItem(pathname: string): AlgorithmSettingsItem {
+  if (pathname.includes("/niveis-risco")) return "niveis-risco";
+  if (pathname.includes("/pesos-algoritmo")) return "pesos-algoritmo";
+  return "pesos-algoritmo";
 }
 
 export default function AlgorithmLayout({
@@ -32,9 +33,9 @@ export default function AlgorithmLayout({
           </div>
           <input
             type="search"
-            placeholder="Pesquisar"
+            placeholder="Buscar"
             className="w-full bg-[var(--color-dark-secondary)] border border-[var(--color-dark-secondary)] rounded-lg py-2 pl-9 pr-4 text-sm text-[var(--color-light)] placeholder-[var(--color-gray)] focus:outline-none focus:ring-2 focus:ring-[var(--color-teal)]"
-            aria-label="Pesquisar"
+            aria-label="Buscar"
           />
         </div>
       </header>

@@ -1,5 +1,5 @@
-import { ConfiguracaoNivelRisco } from '@/components/algoritmo/ConfiguracaoNivelRisco';
+import { RiskLevelConfiguration } from "@/components/algorithm";
 
 export default function NiveisRiscoPage() {
-  return <ConfiguracaoNivelRisco />;
+  return <RiskLevelConfiguration />;
 }
