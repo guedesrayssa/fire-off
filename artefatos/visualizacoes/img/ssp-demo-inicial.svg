@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">
+  <style>
+    .node-cluster { fill: #4ecdc4; stroke: #333; stroke-width: 2px; }
+    .node-incident { fill: #ff6b6b; stroke: #333; stroke-width: 2px; }
+    .node-label { fill: #fff; font-size: 14px; font-weight: bold; text-anchor: middle; dominant-baseline: central; font-family: Arial, sans-serif; }
+    .arc { stroke: #999; stroke-width: 2px; fill: none; }
+    .arc-label { fill: #333; font-size: 10px; text-anchor: middle; font-family: Arial, sans-serif; }
+    .title { fill: #333; font-size: 16px; font-weight: bold; text-anchor: middle; font-family: Arial, sans-serif; }
+    .subtitle { fill: #666; font-size: 12px; text-anchor: middle; font-family: Arial, sans-serif; }
+    .metric-box { fill: #f0f0f0; stroke: #ccc; rx: 5; }
+    .metric-value { fill: #4ecdc4; font-size: 24px; font-weight: bold; text-anchor: middle; font-family: Arial, sans-serif; }
+    .metric-label { fill: #666; font-size: 10px; text-anchor: middle; font-family: Arial, sans-serif; }
+    .potential { fill: #ff9800; font-size: 11px; text-anchor: middle; font-family: Arial, sans-serif; }
+    .supply-positive { fill: #4ecdc4; font-weight: bold; }
+    .supply-negative { fill: #ff6b6b; font-weight: bold; }
+  </style>
+
+  <!-- Background -->
+  <rect width="900" height="500" fill="#fafafa"/>
+
+  <!-- Título -->
+  <text x="450" y="30" class="title">Demonstração SSP: Estado Inicial</text>
+  <text x="450" y="50" class="subtitle">2 Rastreadores × 2 Ocorrências | Potenciais π = 0</text>
+
+  <!-- Marcador de seta -->
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="38" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#999"/>
+    </marker>
+  </defs>
+
+  <!-- Área do grafo -->
+  <rect x="50" y="70" width="550" height="320" fill="#fff" stroke="#ddd" rx="10"/>
+
+  <!-- Arcos -->
+  <!-- R1 -> O1: custo 10 -->
+  <line x1="165" y1="160" x2="485" y2="160" class="arc" marker-end="url(#arrow)"/>
+  <rect x="300" y="140" width="70" height="18" fill="#fff" stroke="#ddd" rx="3"/>
+  <text x="335" y="153" class="arc-label">c=10</text>
+
+  <!-- R1 -> O2: custo 20 -->
+  <line x1="165" y1="180" x2="485" y2="290" class="arc" marker-end="url(#arrow)"/>
+  <rect x="340" y="225" width="70" height="18" fill="#fff" stroke="#ddd" rx="3"/>
+  <text x="375" y="238" class="arc-label">c=20</text>
+
+  <!-- R2 -> O1: custo 15 -->
+  <line x1="165" y1="280" x2="485" y2="180" class="arc" marker-end="url(#arrow)"/>
+  <rect x="290" y="245" width="70" height="18" fill="#fff" stroke="#ddd" rx="3"/>
+  <text x="325" y="258" class="arc-label">c=15</text>
+
+  <!-- R2 -> O2: custo 8 -->
+  <line x1="165" y1="300" x2="485" y2="300" class="arc" marker-end="url(#arrow)"/>
+  <rect x="300" y="305" width="70" height="18" fill="#fff" stroke="#ddd" rx="3"/>
+  <text x="335" y="318" class="arc-label">c=8</text>
+
+  <!-- Nó R1 -->
+  <circle cx="130" cy="170" r="40" class="node-cluster"/>
+  <text x="130" y="165" class="node-label">R1</text>
+  <text x="130" y="182" style="fill: #fff; font-size: 11px; text-anchor: middle; font-family: Arial;">nó 0</text>
+  <text x="130" y="225" class="supply-positive" style="font-size: 12px; text-anchor: middle; font-family: Arial;">+5</text>
+  <text x="130" y="240" class="potential">π=0</text>
+
+  <!-- Nó R2 -->
+  <circle cx="130" cy="290" r="40" class="node-cluster"/>
+  <text x="130" y="285" class="node-label">R2</text>
+  <text x="130" y="302" style="fill: #fff; font-size: 11px; text-anchor: middle; font-family: Arial;">nó 1</text>
+  <text x="130" y="345" class="supply-positive" style="font-size: 12px; text-anchor: middle; font-family: Arial;">+4</text>
+  <text x="130" y="360" class="potential">π=0</text>
+
+  <!-- Nó O1 -->
+  <circle cx="520" cy="170" r="40" class="node-incident"/>
+  <text x="520" y="165" class="node-label">O1</text>
+  <text x="520" y="182" style="fill: #fff; font-size: 11px; text-anchor: middle; font-family: Arial;">nó 2</text>
+  <text x="520" y="225" class="supply-negative" style="font-size: 12px; text-anchor: middle; font-family: Arial;">-3</text>
+  <text x="520" y="240" class="potential">π=0</text>
+
+  <!-- Nó O2 -->
+  <circle cx="520" cy="290" r="40" class="node-incident"/>
+  <text x="520" y="285" class="node-label">O2</text>
+  <text x="520" y="302" style="fill: #fff; font-size: 11px; text-anchor: middle; font-family: Arial;">nó 3</text>
+  <text x="520" y="345" class="supply-negative" style="font-size: 12px; text-anchor: middle; font-family: Arial;">-4</text>
+  <text x="520" y="360" class="potential">π=0</text>
+
+  <!-- Métricas -->
+  <rect x="620" y="80" width="260" height="300" fill="#fff" stroke="#ddd" rx="10"/>
+  <text x="750" y="105" style="font-size: 14px; font-weight: bold; fill: #333; text-anchor: middle; font-family: Arial;">Métricas</text>
+
+  <!-- Iteração -->
+  <rect x="640" y="120" width="100" height="60" class="metric-box"/>
+  <text x="690" y="155" class="metric-value">0</text>
+  <text x="690" y="172" class="metric-label">Iteração</text>
+
+  <!-- Fluxo -->
+  <rect x="760" y="120" width="100" height="60" class="metric-box"/>
+  <text x="810" y="155" class="metric-value">0</text>
+  <text x="810" y="172" class="metric-label">Fluxo Total</text>
+
+  <!-- Custo -->
+  <rect x="640" y="195" width="100" height="60" class="metric-box"/>
+  <text x="690" y="230" class="metric-value">0</text>
+  <text x="690" y="247" class="metric-label">Custo Total</text>
+
+  <!-- Demanda -->
+  <rect x="760" y="195" width="100" height="60" class="metric-box"/>
+  <text x="810" y="230" class="metric-value" style="fill: #ff6b6b;">7</text>
+  <text x="810" y="247" class="metric-label">Demanda Rest.</text>
+
+  <!-- Info box -->
+  <rect x="640" y="270" width="220" height="100" fill="#e3f2fd" stroke="#90caf9" rx="5"/>
+  <text x="750" y="295" style="font-size: 12px; font-weight: bold; fill: #1976d2; text-anchor: middle; font-family: Arial;">Estado Inicial</text>
+  <text x="660" y="315" style="font-size: 10px; fill: #333; font-family: Arial;">• Todos os fluxos = 0</text>
+  <text x="660" y="330" style="font-size: 10px; fill: #333; font-family: Arial;">• Potenciais π = 0</text>
+  <text x="660" y="345" style="font-size: 10px; fill: #333; font-family: Arial;">• Sources: R1, R2</text>
+  <text x="660" y="360" style="font-size: 10px; fill: #333; font-family: Arial;">• Sinks: O1, O2</text>
+
+  <!-- Legenda -->
+  <rect x="50" y="400" width="830" height="90" fill="#fff" stroke="#ddd" rx="10"/>
+  <text x="70" y="425" style="font-size: 12px; font-weight: bold; fill: #333; font-family: Arial;">Legenda:</text>
+
+  <circle cx="90" cy="450" r="15" class="node-cluster"/>
+  <text x="140" y="454" style="font-size: 11px; fill: #333; font-family: Arial;">Rastreador (Oferta)</text>
+
+  <circle cx="280" cy="450" r="15" class="node-incident"/>
+  <text x="330" y="454" style="font-size: 11px; fill: #333; font-family: Arial;">Ocorrência (Demanda)</text>
+
+  <text x="470" y="454" class="supply-positive" style="font-size: 11px; font-family: Arial;">+N</text>
+  <text x="510" y="454" style="font-size: 11px; fill: #333; font-family: Arial;">Net Supply</text>
+
+  <text x="600" y="454" class="supply-negative" style="font-size: 11px; font-family: Arial;">-N</text>
+  <text x="640" y="454" style="font-size: 11px; fill: #333; font-family: Arial;">Net Demand</text>
+
+  <text x="730" y="454" class="potential" style="font-family: Arial;">π=N</text>
+  <text x="780" y="454" style="font-size: 11px; fill: #333; font-family: Arial;">Potencial</text>
+
+  <text x="70" y="475" style="font-size: 10px; fill: #666; font-family: Arial;">Fórmula de custo: c(u,v) = α·T̂ + β·(1-R̂) onde T̂ = tempo normalizado e R̂ = risco normalizado</text>
+</svg>
