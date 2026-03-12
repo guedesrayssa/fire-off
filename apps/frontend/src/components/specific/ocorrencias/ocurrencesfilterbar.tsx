@@ -115,7 +115,7 @@ export function OccurrencesFilterBar() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-[#1a2332] border border-gray-700/50 w-full max-w-xl rounded-xl shadow-2xl relative flex flex-col">
             <div className="flex justify-between items-center p-8 border-b border-gray-700/50">
               <h2 className="text-2xl font-bold text-white tracking-tight">

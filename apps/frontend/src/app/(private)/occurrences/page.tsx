@@ -16,7 +16,7 @@ export default function Ocorrencias() {
         <h1 className="text-white text-4xl font-bold tracking-tight">
           Ocorrências
         </h1>
-        <Suspense fallback={<div className="h-[58px] w-[220px] rounded-[14px] bg-[#202C3F]" />}>
+        <Suspense fallback={<div className="h-14.5 w-55 rounded-[14px] bg-[#202C3F]" />}>
           <ViewToggle />
         </Suspense>
       </div>

@@ -14,12 +14,6 @@ export const ufs = [
 export type UF = (typeof ufs)[number];
 
 /**
- * @deprecated Tipo legado - use tipos adequados do @/types
- */
-export type UF = "AC"|"AL"|"AP"|"AM"|"BA"|"CE"|"DF"|"ES"|"GO"|"MA"|"MT"|"MS"|"MG"|
-  "PA"|"PB"|"PR"|"PE"|"PI"|"RJ"|"RN"|"RS"|"RO"|"RR"|"SC"|"SP"|"SE"|"TO";
-
-/**
  * @deprecated Use Resource do @/types
  * Tipo legado para recursos - use o novo tipo Resource do @/types
  */
