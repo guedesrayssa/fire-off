@@ -6,8 +6,8 @@ import { Icon } from '../icon';
 
 const navItems = [
   { href: '/home', label: 'Início', icon: 'Home2Solid' as const },
-  { href: '/occurrences', label: 'Ocorrências', icon: 'User4Solid' as const },
   { href: '/resources', label: 'Recursos', icon: 'BoxArchive1Solid' as const },
+  { href: '/occurrences', label: 'Ocorrências', icon: 'User4Solid' as const },
   { href: '/map', label: 'Mapa', icon: 'MapMarker1Solid' as const },
 ];
 
