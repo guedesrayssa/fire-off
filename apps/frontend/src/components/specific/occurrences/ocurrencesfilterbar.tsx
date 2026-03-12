@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import Link from 'next/link';
 import { Filter } from '@/components/ui/filterButton/filter-arrow';
 import { Calendar } from '@/components/ui/filterButton/filter-calendar';
 import { Icon } from '@/components/ui/icon';
@@ -27,7 +28,6 @@ export function OccurrencesFilterBar() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Sync to URL parameters
   useEffect(() => {
     const currentQuery = searchParams?.toString() || '';
     const params = new URLSearchParams(currentQuery);
@@ -105,12 +105,12 @@ export function OccurrencesFilterBar() {
             />
           </div>
 
-          <button
-            onClick={() => setIsModalOpen(true)}
-            className="bg-emerald-400 text-background px-6 py-3 rounded-lg font-bold text-base hover:bg-emerald-500 transition-colors cursor-pointer shrink-0"
+          <Link
+            href="/occurrences/new"
+            className="flex items-center justify-center bg-emerald-400 text-background px-6 py-3 rounded-lg font-bold text-base hover:bg-emerald-500 transition-colors cursor-pointer shrink-0"
           >
             Nova Ocorrência
-          </button>
+          </Link>
         </div>
       </div>
 
@@ -219,6 +219,7 @@ export function OccurrencesFilterBar() {
           </div>
         </div>
       )}
+
     </>
   );
 }
