@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import {
   AlteracoesMenu,
   type AlgorithmSettingsItem,
-} from "@/components/algoritmo";
+} from "@/components/algorithm";
 import { Icon } from "@/components/ui/icon";
 
 function getActiveItem(pathname: string): AlgorithmSettingsItem {
