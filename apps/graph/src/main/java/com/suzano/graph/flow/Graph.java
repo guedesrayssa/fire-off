@@ -50,6 +50,10 @@ public class Graph {
     // Demanda de cada nó de incidente (quantidade de recursos necessários)
     private final int[] demand;
 
+    // Valores originais de supply/demand para reset
+    private int[] originalSupply;
+    private int[] originalDemand;
+
     /**
      * Constrói um grafo bipartido a partir das listas de clusters e incidentes.
      *
@@ -272,6 +276,29 @@ public class Graph {
         for (Arc arc : allArcs) {
             arc.setFlow(0);
             arc.getReverse().setFlow(0);
+        }
+    }
+
+    /**
+     * Salva o estado atual de supply/demand como estado original.
+     * Deve ser chamado após configurar o grafo e antes de executar solvers.
+     */
+    public void saveOriginalState() {
+        this.originalSupply = Arrays.copyOf(supply, supply.length);
+        this.originalDemand = Arrays.copyOf(demand, demand.length);
+    }
+
+    /**
+     * Reseta completamente o grafo para o estado original.
+     * Restaura fluxos, supply e demand para valores iniciais.
+     */
+    public void fullReset() {
+        resetFlows();
+        if (originalSupply != null) {
+            System.arraycopy(originalSupply, 0, supply, 0, supply.length);
+        }
+        if (originalDemand != null) {
+            System.arraycopy(originalDemand, 0, demand, 0, demand.length);
         }
     }
 

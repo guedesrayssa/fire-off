@@ -146,6 +146,9 @@ public class BenchmarkInstanceGenerator {
             }
         }
 
+        // Salvar estado original para permitir múltiplas execuções
+        graph.saveOriginalState();
+
         return graph;
     }
 
