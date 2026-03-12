@@ -1,6 +1,7 @@
-package com.suzano.networksimplex;
+package com.suzano.graph.solver.networksimplex;
 
 import com.suzano.graph.flow.Arc;
+import com.suzano.graph.solver.impl.networksimplex.PivotResult;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

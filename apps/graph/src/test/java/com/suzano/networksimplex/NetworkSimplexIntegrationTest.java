@@ -1,4 +1,4 @@
-package com.suzano.networksimplex;
+package com.suzano.graph.solver.networksimplex;
 
 import com.suzano.core.domain.fire.Incident;
 import com.suzano.core.domain.organization.Farm;
@@ -7,10 +7,11 @@ import com.suzano.core.enums.IncidentStatus;
 import com.suzano.core.enums.ResourceType;
 import com.suzano.core.geo.GeoPoint;
 import com.suzano.graph.flow.Graph;
-import com.suzano.graph.solver.FlowAssignment;
-import com.suzano.graph.solver.FlowSolution;
 import com.suzano.graph.solver.MinCostFlowSolverFactory;
-import com.suzano.graph.solver.SolverType;
+import com.suzano.graph.solver.impl.networksimplex.NetworkSimplex;
+import com.suzano.graph.solver.model.FlowAssignment;
+import com.suzano.graph.solver.model.FlowSolution;
+import com.suzano.graph.solver.model.SolverType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

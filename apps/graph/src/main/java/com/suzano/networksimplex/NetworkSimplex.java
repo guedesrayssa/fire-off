@@ -1,12 +1,12 @@
-package com.suzano.networksimplex;
+package com.suzano.graph.solver.impl.networksimplex;
 
 import com.suzano.graph.flow.Arc;
 import com.suzano.graph.flow.Graph;
-import com.suzano.graph.solver.FlowAssignment;
-import com.suzano.graph.solver.FlowSolution;
 import com.suzano.graph.solver.MinCostFlowSolver;
-import com.suzano.graph.solver.SolverMetrics;
-import com.suzano.graph.solver.SolverType;
+import com.suzano.graph.solver.model.FlowAssignment;
+import com.suzano.graph.solver.model.FlowSolution;
+import com.suzano.graph.solver.model.SolverMetrics;
+import com.suzano.graph.solver.model.SolverType;
 
 import java.util.ArrayList;
 import java.util.HashSet;
