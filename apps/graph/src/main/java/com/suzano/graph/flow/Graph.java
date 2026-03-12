@@ -3,11 +3,7 @@ package com.suzano.graph.flow;
 import com.suzano.core.domain.fire.Incident;
 import com.suzano.core.domain.resource.DynamicResourceCluster;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Grafo bipartido para o problema de Fluxo de Custo Mínimo (Min-Cost Flow).
@@ -332,7 +328,7 @@ public class Graph {
     public DynamicResourceCluster getCluster(int index) {
         if (index < 0 || index >= numClusters) {
             throw new IndexOutOfBoundsException(
-                "Índice de cluster inválido: " + index + ". Deve estar entre 0 e " + (numClusters - 1));
+                    "Índice de cluster inválido: " + index + ". Deve estar entre 0 e " + (numClusters - 1));
         }
         return indexToCluster.get(index);
     }
@@ -341,8 +337,8 @@ public class Graph {
         int adjustedIndex = index - numClusters;
         if (adjustedIndex < 0 || adjustedIndex >= indexToIncident.size()) {
             throw new IndexOutOfBoundsException(
-                "Índice de incidente inválido: " + index +
-                ". Deve estar entre " + numClusters + " e " + (nodeCount - 1));
+                    "Índice de incidente inválido: " + index +
+                            ". Deve estar entre " + numClusters + " e " + (nodeCount - 1));
         }
         return indexToIncident.get(adjustedIndex);
     }
@@ -364,13 +360,13 @@ public class Graph {
     private void validateNodeIndex(int index) {
         if (index < 0 || index >= nodeCount) {
             throw new IndexOutOfBoundsException(
-                "Índice de nó inválido: " + index + ". Deve estar entre 0 e " + (nodeCount - 1));
+                    "Índice de nó inválido: " + index + ". Deve estar entre 0 e " + (nodeCount - 1));
         }
     }
 
     @Override
     public String toString() {
         return String.format("Graph[nodes=%d (clusters=%d, incidents=%d), arcs=%d]",
-            nodeCount, numClusters, getNumIncidents(), allArcs.size());
+                nodeCount, numClusters, getNumIncidents(), allArcs.size());
     }
 }

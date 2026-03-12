@@ -1,9 +1,9 @@
 package com.suzano.graph.clustering;
 
-import java.util.List;
-
 import com.suzano.core.domain.resource.DynamicResourceCluster;
 import com.suzano.core.domain.resource.Resource;
+
+import java.util.List;
 
 /**
  * Interface para estratégias de agrupamento de recursos de combate a incêndio.

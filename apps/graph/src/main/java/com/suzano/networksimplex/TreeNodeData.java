@@ -59,6 +59,6 @@ public class TreeNodeData {
     @Override
     public String toString() {
         return String.format("TreeNodeData[parent=%d, depth=%d, potential=%.4f, parentArc=%s]",
-            parent, depth, potential, parentArc);
+                parent, depth, potential, parentArc);
     }
 }

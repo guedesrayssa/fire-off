@@ -1,6 +1,9 @@
 package com.suzano.graph.solver;
 
-import com.suzano.networksimplex.NetworkSimplex;
+import com.suzano.graph.solver.impl.networksimplex.NetworkSimplex;
+import com.suzano.graph.solver.impl.ortools.OrToolsMinCostFlowSolver;
+import com.suzano.graph.solver.model.SolverType;
+
 import java.util.Objects;
 
 /**
@@ -38,13 +41,16 @@ public final class MinCostFlowSolverFactory {
         Objects.requireNonNull(type, "type não pode ser nulo");
 
         switch (type) {
-            case NETWORK_SIMPLEX -> { return new NetworkSimplex(); }
-            case OR_TOOLS -> throw new UnsupportedOperationException(
-                    "OR-Tools wrapper ainda não implementado.");
+            case NETWORK_SIMPLEX -> {
+                return new NetworkSimplex();
+            }
+            case OR_TOOLS -> {
+                return new OrToolsMinCostFlowSolver();
+            }
             case SSP -> throw new UnsupportedOperationException(
-                "SSP ainda não implementado.");
+                    "SSP ainda não implementado.");
             default -> throw new UnsupportedOperationException(
-                "Tipo de solver desconhecido: " + type);
+                    "Tipo de solver desconhecido: " + type);
         }
     }
 

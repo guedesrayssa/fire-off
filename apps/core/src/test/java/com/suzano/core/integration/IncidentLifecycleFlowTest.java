@@ -1,7 +1,5 @@
 package com.suzano.core.integration;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import com.suzano.core.domain.environmental.EnvironmentalInfo;
 import com.suzano.core.domain.fire.FireReport;
 import com.suzano.core.domain.fire.Incident;
@@ -24,6 +22,8 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Teste de fluxo completo do ciclo de vida de uma ocorrência de incêndio.

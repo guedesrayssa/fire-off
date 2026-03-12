@@ -94,9 +94,9 @@ public class NetworkSimplex implements MinCostFlowSolver {
      */
     private static double computeBigM(Graph graph) {
         double maxCost = graph.getAllArcs().stream()
-            .mapToDouble(Arc::getCost)
-            .max()
-            .orElse(1.0);
+                .mapToDouble(Arc::getCost)
+                .max()
+                .orElse(1.0);
         return maxCost * graph.getNodeCount() * 1000;
     }
 
@@ -221,21 +221,21 @@ public class NetworkSimplex implements MinCostFlowSolver {
             // Ignorar arcos reversos/artificiais que não possuem cluster e incidente
             if (arc.getCluster() != null && arc.getIncident() != null) {
                 assignments.add(new FlowAssignment(
-                    arc.getCluster(),
-                    arc.getIncident(),
-                    arc.getFlow(),
-                    arc.getCost() * arc.getFlow()
+                        arc.getCluster(),
+                        arc.getIncident(),
+                        arc.getFlow(),
+                        arc.getCost() * arc.getFlow()
                 ));
             }
         }
 
         SolverMetrics metrics = new SolverMetrics(
-            SolverType.NETWORK_SIMPLEX,
-            pivotOperations,   // iterations
-            elapsedNanos,
-            0,                 // dijkstraCalls — não aplicável ao Network Simplex
-            pivotOperations,
-            null               // extra — sem dados adicionais
+                SolverType.NETWORK_SIMPLEX,
+                pivotOperations,   // iterations
+                elapsedNanos,
+                0,                 // dijkstraCalls — não aplicável ao Network Simplex
+                pivotOperations,
+                null               // extra — sem dados adicionais
         );
 
         return new FlowSolution(assignments, this.graph.getTotalCost(), feasible, metrics);
@@ -853,9 +853,9 @@ public class NetworkSimplex implements MinCostFlowSolver {
         for (Arc arc : artificialArcs) {
             if (arc.getFlow() > TOLERANCE) {
                 throw new IllegalStateException(
-                    "Problema inviável: arco artificial " + arc +
-                    " possui fluxo = " + arc.getFlow() +
-                    " > 0 após convergência. Não é possível satisfazer toda a demanda.");
+                        "Problema inviável: arco artificial " + arc +
+                                " possui fluxo = " + arc.getFlow() +
+                                " > 0 após convergência. Não é possível satisfazer toda a demanda.");
             }
         }
     }

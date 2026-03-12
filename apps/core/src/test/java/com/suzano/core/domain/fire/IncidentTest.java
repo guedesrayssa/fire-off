@@ -1,7 +1,5 @@
 package com.suzano.core.domain.fire;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import com.suzano.core.domain.organization.Farm;
 import com.suzano.core.domain.organization.ForestUnit;
 import com.suzano.core.domain.organization.Nucleus;
@@ -10,6 +8,8 @@ import com.suzano.core.enums.ReportSource;
 import com.suzano.core.enums.ResourceType;
 import com.suzano.core.geo.GeoPoint;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Testes unitarios para a classe Incident.
