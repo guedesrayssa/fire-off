@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { GoogleMapsAPIProvider } from "@/components/ui/map";
-import { mockResources } from "../mockresources";
+import { GoogleMapsAPIProvider } from "@/contexts/map-context";
+import { mockResourcesLegacy as mockResources } from "@/data";
 import NewResourceClient from "./client";
 
 export const metadata: Metadata = {
