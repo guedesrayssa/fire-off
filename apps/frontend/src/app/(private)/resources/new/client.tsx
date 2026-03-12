@@ -15,8 +15,14 @@ import {
   resourceTypeLabels,
   resourceTypes,
   ufs,
-  type Resource,
 } from "../types";
+import type { ResourceLegacy, ResourceTypeOld, ResourceStatus, UF } from "@/data";
+
+// Tipo estendido para incluir propriedades adicionais usadas no formulário
+type Resource = ResourceLegacy & {
+  location?: GeoPoint;
+  linkedBaseId?: string;
+};
 
 type NewResourceClientProps = {
   baseOptions: string[];
@@ -35,10 +41,10 @@ const fieldClassName =
 function createInitialResource(): Resource {
   return {
     id: "",
-    type: resourceTypes[0],
-    uf: "SP",
+    type: resourceTypes[0] as ResourceTypeOld,
+    uf: "SP" as UF,
     baseName: "",
-    status: "AVAILABLE",
+    status: "AVAILABLE" as ResourceStatus,
   };
 }
 
@@ -90,7 +96,7 @@ function ResourceLocationMap({
 
   return (
     <div className="mt-5 overflow-hidden rounded-[18px] border border-white/10">
-      <div className="h-[360px] w-full bg-[#182334]">
+      <div className="h-90 w-full bg-[#182334]">
         <Map
           mapId="resource-location-map"
           defaultZoom={11}
@@ -162,7 +168,8 @@ export default function NewResourceClient({
 
       setResource({
         ...existingResource,
-        linkedBaseId: existingResource.linkedBaseId ?? matchedBase?.id,
+        linkedBaseId: matchedBase?.id,
+        location: undefined, // ResourceLegacy não tem location, precisa ser setado manualmente
       });
       setIsEditing(true);
       setErrorMessage("");
@@ -178,7 +185,7 @@ export default function NewResourceClient({
 
   function updateResource<K extends keyof Resource>(field: K, value: Resource[K]) {
     setErrorMessage("");
-    setResource((currentValue) => ({
+    setResource((currentValue: Resource) => ({
       ...currentValue,
       [field]: value,
     }));
@@ -189,7 +196,7 @@ export default function NewResourceClient({
     if (!selectedBase) return;
 
     setErrorMessage("");
-    setResource((currentValue) => ({
+    setResource((currentValue: Resource) => ({
       ...currentValue,
       linkedBaseId: selectedBase.id,
       baseName: selectedBase.name,
@@ -277,7 +284,9 @@ export default function NewResourceClient({
         </Link>
 
         <div>
-          <h1 className="text-4xl font-semibold tracking-tight text-white">Criando um Recurso</h1>
+          <h1 className="text-4xl font-semibold tracking-tight text-white">
+            {isEditing ? "Editando Recurso" : "Criando um Recurso"}
+          </h1>
           <p className="mt-2 text-sm text-white/60">
             Fluxo acumulativo para cadastrar localizacao, base vinculada e dados operacionais.
           </p>
@@ -410,7 +419,7 @@ export default function NewResourceClient({
               </div>
               <div>
                 <p className="text-white/45">Tipo</p>
-                <div className="mt-2">{typeBadges[resource.type]}</div>
+                <div className="mt-2">{typeBadges[resource.type as ResourceTypeOld]}</div>
               </div>
               <div>
                 <p className="text-white/45">UF</p>
@@ -435,7 +444,7 @@ export default function NewResourceClient({
               <label className="text-sm font-semibold text-gray-300">UF</label>
               <select
                 value={resource.uf}
-                onChange={(event) => updateResource("uf", event.target.value as Resource["uf"])}
+                onChange={(event) => updateResource("uf", event.target.value as UF)}
                 className={`${fieldClassName} mt-2`}
               >
                 {ufs.map((uf) => (
@@ -463,7 +472,7 @@ export default function NewResourceClient({
                     type="radio"
                     name="resource-type"
                     checked={resource.type === type}
-                    onChange={() => updateResource("type", type)}
+                    onChange={() => updateResource("type", type as ResourceTypeOld)}
                     className="h-4 w-4 accent-emerald-500"
                   />
                   <span className="flex flex-col gap-1">
@@ -507,7 +516,7 @@ export default function NewResourceClient({
           summary={
             <div>
               <p className="text-white/45">Status selecionado</p>
-              <div className="mt-2">{statusBadges[resource.status]}</div>
+              <div className="mt-2">{statusBadges[resource.status as ResourceStatus]}</div>
             </div>
           }
         >
@@ -525,10 +534,10 @@ export default function NewResourceClient({
                   type="radio"
                   name="resource-status"
                   checked={resource.status === status}
-                  onChange={() => updateResource("status", status)}
+                  onChange={() => updateResource("status", status as ResourceStatus)}
                   className="h-4 w-4 accent-emerald-500"
                 />
-                <span>{statusBadges[status]}</span>
+                <span>{statusBadges[status as ResourceStatus]}</span>
               </label>
             ))}
           </div>
@@ -582,7 +591,7 @@ export default function NewResourceClient({
               </div>
               <div>
                 <p className="text-white/45">Status inicial</p>
-                <div className="mt-2">{statusBadges[resource.status]}</div>
+                <div className="mt-2">{statusBadges[resource.status as ResourceStatus]}</div>
               </div>
             </div>
           </div>

@@ -12,11 +12,6 @@ import { statusBadges, typeBadges } from "./typesBadge";
 // Tipo Resource agora vem de @/data como ResourceLegacy
 type Resource = ResourceLegacy;
 
-//add aqui a funcao para dar fetch no back
-async function fetchResources(): Promise<Resource[]> {
-    return mockResourcesLegacy;
-}
-
 // contador de tipos de status
 function countResourceStatus(resources: Resource[]) {
   return resources.reduce(
@@ -38,7 +33,7 @@ export default function ResourcesClient() {
   const [resources, setResources] = useState<Resource[]>([]);
   const [search, setSearch] = useState("");
   const [selectedUf, setSelectedUf] = useState("TODOS");
-  const [selectedBase, setSelectedBase] = useState("TODAS");
+  const [selectedBase, setSelectedBase] = useState("TODOS");
   const [selectedStatus, setSelectedStatus] = useState("TODOS");
   const [selectedType, setSelectedType] = useState("TODOS");
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -80,7 +75,7 @@ export default function ResourcesClient() {
 
   const filteredResources = resources.filter((resource) => {
     const matchesUf = selectedUf === "TODOS" || resource.uf === selectedUf;
-    const matchesBase = selectedBase === "TODAS" || resource.baseName === selectedBase;
+    const matchesBase = selectedBase === "TODOS" || resource.baseName === selectedBase;
     const matchesStatus = selectedStatus === "TODOS" || resource.status === selectedStatus;
     const matchesType = selectedType === "TODOS" || resource.type === selectedType;
     const matchesSearch =
@@ -151,7 +146,7 @@ export default function ResourcesClient() {
             onChange={(event) => setSelectedBase(event.target.value)}
             className="shrink-0 rounded-3xl border border-gray-700/50 bg-[#202C3F] px-4 py-1.5 text-sm text-gray-300 focus:border-emerald-500/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
           >
-            <option value="TODAS">Bases</option>
+            <option value="TODOS">Bases</option>
             {baseOptions.map((base) => (
               <option key={base} value={base}>
                 {base}
