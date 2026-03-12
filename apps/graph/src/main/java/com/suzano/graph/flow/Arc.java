@@ -109,6 +109,23 @@ public class Arc {
         return capacity == 0 && cluster == null;
     }
 
+    /**
+     * Retorna o nó oposto ao nó informado nesta aresta.
+     * <p>
+     * Útil para navegar pela árvore geradora sem precisar verificar
+     * explicitamente qual extremo é origem e qual é destino.
+     *
+     * @param node índice do nó de referência (deve ser {@code from} ou {@code to})
+     * @return índice do nó oposto
+     * @throws IllegalArgumentException se {@code node} não for nenhum dos extremos desta aresta
+     */
+    public int other(int node) {
+        if (node == from) return to;
+        if (node == to) return from;
+        throw new IllegalArgumentException(
+            "Nó " + node + " não pertence a este arco " + this);
+    }
+
     public int getFrom() {
         return from;
     }
