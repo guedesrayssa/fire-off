@@ -87,11 +87,29 @@ export type IncidentDisplay = {
   }>;
 };
 
+/**
+ * Conexão entre base e ocorrência para visualização de despacho no mapa.
+ */
+export type BaseIncidentConnection = {
+  id: string;
+  baseId: string;
+  incidentId: number;
+};
+
 // Re-exportar dados mockados centralizados
 export const defaultIncidents = mockIncidents;
 export const defaultBases = mockBases;
 export const defaultResources = mockResources;
 export { baseRegions };
+
+// Mocks de despacho base -> ocorrência (linha reta no mapa)
+export const defaultBaseIncidentConnections: BaseIncidentConnection[] = [
+  { id: 'conn-1', baseId: '1', incidentId: 64328 },
+  { id: 'conn-2', baseId: '2', incidentId: 64329 },
+  { id: 'conn-3', baseId: '4', incidentId: 64331 },
+  { id: 'conn-4', baseId: '7', incidentId: 64334 },
+  { id: 'conn-5', baseId: '8', incidentId: 64335 },
+];
 
 /**
  * Agrupa recursos por base

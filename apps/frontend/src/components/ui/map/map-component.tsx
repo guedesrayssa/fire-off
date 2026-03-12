@@ -11,6 +11,7 @@ import {
   defaultIncidents,
   defaultBases,
   defaultResources,
+  defaultBaseIncidentConnections,
   severityConfig,
   toIncidentDisplay,
   toBaseStationDisplay,
@@ -28,6 +29,7 @@ import Image from 'next/image';
 export const MapComponent = () => {
   const map = useMap();
   const clusterer = useRef<MarkerClusterer | null>(null);
+  const connectionLines = useRef<google.maps.Polyline[]>([]);
   const [selectedIncident, setSelectedIncident] = useState<IncidentDisplay | null>(null);
   const [selectedBase, setSelectedBase] = useState<BaseStationDisplay | null>(null);
   const [markers, setMarkers] = useState<{ [key: string]: Marker }>({});
@@ -99,6 +101,48 @@ export const MapComponent = () => {
     clusterer.current?.addMarkers(Object.values(markers));
   }, [markers]);
 
+  useEffect(() => {
+    if (!map) return;
+
+    connectionLines.current.forEach(line => line.setMap(null));
+    connectionLines.current = [];
+
+    // Desenha linhas retas entre base e ocorrência conforme despacho mockado.
+    const nextLines = defaultBaseIncidentConnections
+      .map(connection => {
+        const base = defaultBases.find(item => item.id === connection.baseId);
+        const incident = defaultIncidents.find(item => item.id === connection.incidentId);
+
+        if (!base || !incident) return null;
+        if (!filters.focos) return null;
+        if (!shouldShowBase(base.id)) return null;
+
+        const incidentColor = severityConfig[incident.level as keyof typeof severityConfig].color;
+
+        return new google.maps.Polyline({
+          map,
+          geodesic: true,
+          path: [
+            { lat: base.location.latitude, lng: base.location.longitude },
+            { lat: incident.centerLocation.latitude, lng: incident.centerLocation.longitude },
+          ],
+          strokeColor: incidentColor,
+          strokeOpacity: 0.9,
+          strokeWeight: 7,
+          clickable: false,
+          zIndex: 1,
+        });
+      })
+      .filter((line): line is google.maps.Polyline => line !== null);
+
+    connectionLines.current = nextLines;
+
+    return () => {
+      connectionLines.current.forEach(line => line.setMap(null));
+      connectionLines.current = [];
+    };
+  }, [map, filters]);
+
   // Efeito para processar localização de pesquisa
   useEffect(() => {
     if (!searchLocation || !map) return;
@@ -148,7 +192,7 @@ export const MapComponent = () => {
     <div className="w-full h-full relative" style={defaultMapContainerStyle}>
       <Map
         mapId="fireoff-map"
-        defaultZoom={13}
+        defaultZoom={15}
         defaultCenter={defaultMapCenter}
         mapTypeId="satellite"
         disableDefaultUI={true}
