@@ -1,4 +1,4 @@
-package com.suzano.graph.solver;
+package com.suzano.graph.solver.model;
 
 import java.util.Collections;
 import java.util.HashMap;

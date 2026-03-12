@@ -1,5 +1,7 @@
 package com.suzano.graph.solver;
 
+import com.suzano.graph.solver.model.SolverType;
+
 import java.util.Objects;
 
 /**
