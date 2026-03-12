@@ -58,6 +58,6 @@ public class PivotResult {
     @Override
     public String toString() {
         return String.format("PivotResult[entering=%s, leaving=%s, delta=%d%s]",
-            entering, leaving, delta, isDegenerate() ? " (degenerate)" : "");
+                entering, leaving, delta, isDegenerate() ? " (degenerate)" : "");
     }
 }

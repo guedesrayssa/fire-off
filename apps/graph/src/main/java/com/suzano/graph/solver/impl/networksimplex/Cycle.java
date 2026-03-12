@@ -38,8 +38,8 @@ public class Cycle {
     public Cycle(List<Arc> arcs, List<Boolean> forward) {
         if (arcs.size() != forward.size()) {
             throw new IllegalArgumentException(
-                "Listas arcs e forward devem ter o mesmo tamanho. " +
-                "arcs=" + arcs.size() + ", forward=" + forward.size());
+                    "Listas arcs e forward devem ter o mesmo tamanho. " +
+                            "arcs=" + arcs.size() + ", forward=" + forward.size());
         }
         this.arcs = arcs;
         this.forward = forward;

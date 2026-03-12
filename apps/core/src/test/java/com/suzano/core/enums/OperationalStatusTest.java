@@ -1,8 +1,8 @@
 package com.suzano.core.enums;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Testes unitarios para o enum OperationalStatus.
