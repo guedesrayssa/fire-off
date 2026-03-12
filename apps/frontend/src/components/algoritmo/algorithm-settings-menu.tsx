@@ -5,8 +5,8 @@ import { Icon, type IconName } from '@/components/ui/icon';
 export type AlgorithmSettingsItem = 'niveis-risco' | 'pesos-algoritmo';
 
 const MENU_ITEMS: { id: AlgorithmSettingsItem; label: string; icon: IconName; href: string }[] = [
-  { id: 'niveis-risco', label: 'Risk levels', icon: 'PenToSquareSolid', href: '/settings/algorithm/niveis-risco' },
-  { id: 'pesos-algoritmo', label: 'Algorithm weights', icon: 'Bell1Solid', href: '/settings/algorithm/pesos-algoritmo' },
+  { id: 'niveis-risco', label: 'Níveis de risco', icon: 'PenToSquareSolid', href: '/settings/algorithm/niveis-risco' },
+  { id: 'pesos-algoritmo', label: 'Pesos do algoritmo', icon: 'Bell1Solid', href: '/settings/algorithm/pesos-algoritmo' },
 ];
 
 interface AlgorithmSettingsMenuProps {
@@ -16,9 +16,9 @@ interface AlgorithmSettingsMenuProps {
 
 export function AlteracoesMenu({ activeItem }: AlgorithmSettingsMenuProps) {
   return (
-    <nav className="flex flex-col w-56 shrink-0" aria-label="Algorithm settings">
+    <nav className="flex flex-col w-56 shrink-0" aria-label="Configurações do algoritmo">
       <h3 className="text-sm font-semibold text-[var(--color-light)] mb-4 px-3">
-        Settings
+        Configurações
       </h3>
       <ul className="flex flex-col gap-1">
         {MENU_ITEMS.map((item) => {

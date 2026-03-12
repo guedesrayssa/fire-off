@@ -2,26 +2,26 @@
 
 import { useState, useCallback } from "react";
 import {
-  NivelRiscoCard,
+  RiskLevelCard,
   type ResourcesConfig,
   type ResourceKey,
-} from "./NivelRiscoCard";
+} from "./risk-level-card";
 
 const LEVEL_DESCRIPTIONS: Record<number, string> = {
-  1: "Initial focus, low intensity",
-  2: "Moderate expansion, requires monitoring",
-  3: "High intensity, multiple fronts",
-  4: "Critical situation, maximum mobilization",
-  5: "Extreme emergency, all resources",
+  1: "Foco inicial, baixa intensidade",
+  2: "Expansão moderada, requer monitoramento",
+  3: "Alta intensidade, múltiplos focos",
+  4: "Situação crítica, máxima mobilização",
+  5: "Emergência extrema, todos os recursos",
 };
 
 const DEFAULT_RESOURCES: ResourcesConfig = {
-  aviao: 0,
-  helicoptero: 0,
-  caminhao_pipa: 0,
-  veiculo_4x2: 0,
-  veiculo_multiuso: 0,
-  veiculo_4x4: 0,
+  airplane: 0,
+  helicopter: 0,
+  water_truck: 0,
+  vehicle_4x2: 0,
+  utility_vehicle: 0,
+  vehicle_4x4: 0,
 };
 
 export type RiskLevelState = {
@@ -29,15 +29,15 @@ export type RiskLevelState = {
   resources: ResourcesConfig;
 };
 
-const createDefaultLevels = (): RiskLevelState[] =>
+const createDefaultRiskLevels = (): RiskLevelState[] =>
   [1, 2, 3, 4, 5].map((level) => ({
     level,
     resources: { ...DEFAULT_RESOURCES },
   }));
 
-export function ConfiguracaoNivelRisco() {
+export function RiskLevelConfiguration() {
   const [riskLevels, setRiskLevels] =
-    useState<RiskLevelState[]>(createDefaultLevels);
+    useState<RiskLevelState[]>(createDefaultRiskLevels);
 
   const handleResourceChange = useCallback(
     (levelIndex: number, resourceKey: ResourceKey, value: number) => {
@@ -58,14 +58,14 @@ export function ConfiguracaoNivelRisco() {
     [],
   );
 
-  const handleRestoreDefault = useCallback(() => {
-    setRiskLevels(createDefaultLevels());
+  const handleRestoreDefaultRiskLevels = useCallback(() => {
+    setRiskLevels(createDefaultRiskLevels());
   }, []);
 
   const handleSave = useCallback(async () => {
     // TODO: Integrate with backend endpoint
-    console.log("Saving configuration:", riskLevels);
-    // Save simulation
+    console.log("Saving risk level configuration:", riskLevels);
+    // Simulate save
     await new Promise((resolve) => setTimeout(resolve, 500));
   }, [riskLevels]);
 
@@ -73,18 +73,18 @@ export function ConfiguracaoNivelRisco() {
     <div className="flex flex-col gap-8">
       <header>
         <h1 className="text-xl font-semibold text-[var(--color-light)] mb-2">
-          Modify risk level
+          Configurar níveis de risco
         </h1>
         <p className="text-sm text-[var(--color-gray)] max-w-2xl">
-          Configure the default quantity of recommended resources for each fire
-          severity level. These settings will be used automatically when an
-          occurrence is classified.
+          Configure a quantidade padrão de recursos recomendados para cada
+          nível de severidade de incêndio. Essas definições serão usadas
+          automaticamente quando uma ocorrência for classificada.
         </p>
       </header>
 
       <section className="flex flex-col gap-6">
         {riskLevels.map((item, index) => (
-          <NivelRiscoCard
+          <RiskLevelCard
             key={item.level}
             level={item.level}
             description={LEVEL_DESCRIPTIONS[item.level]}
@@ -99,17 +99,17 @@ export function ConfiguracaoNivelRisco() {
       <footer className="flex gap-4 pt-4 border-t border-[var(--color-dark-secondary)]">
         <button
           type="button"
-          onClick={handleRestoreDefault}
+          onClick={handleRestoreDefaultRiskLevels}
           className="px-5 py-2.5 rounded-lg text-sm font-medium bg-[var(--color-dark-secondary)] text-[var(--color-light)] hover:bg-[var(--color-dark-secondary)]/80 transition-colors duration-200"
         >
-          Restore default
+          Restaurar padrão
         </button>
         <button
           type="button"
           onClick={handleSave}
           className="px-5 py-2.5 rounded-lg text-sm font-medium bg-[var(--color-teal)] text-white hover:bg-[var(--color-teal)]/90 transition-colors duration-200"
         >
-          Save configuration
+          Salvar configuração
         </button>
       </footer>
     </div>

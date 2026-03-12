@@ -5,24 +5,27 @@ interface AlgorithmPrioritySliderProps {
   onChange: (value: number) => void;
 }
 
-export function AlgorithmPrioritySlider({ value, onChange }: AlgorithmPrioritySliderProps) {
+export function AlgorithmPrioritySlider({
+  value,
+  onChange,
+}: AlgorithmPrioritySliderProps) {
   return (
-    <div className="w-full max-w-4xl mx-auto">
+    <div className="w-full mx-auto">
       <div className="flex justify-between items-start gap-8 mb-6">
         <div className="flex-1 min-w-0 text-left">
           <p className="text-base font-semibold text-[var(--color-light)] mb-1">
-            Travel time
+            Tempo de deslocamento
           </p>
           <p className="text-sm text-[var(--color-light)]/80 leading-relaxed">
-            Prioritizes closer teams to reduce arrival time.
+            Prioriza equipes mais próximas para reduzir o tempo de chegada.
           </p>
         </div>
         <div className="flex-1 min-w-0 text-right">
           <p className="text-base font-semibold text-[var(--color-light)] mb-1">
-            Fire risk
+            Risco de incêndio
           </p>
           <p className="text-sm text-[var(--color-light)]/80 leading-relaxed">
-            Prioritizes more critical occurrences even if travel distance is greater.
+            Prioriza ocorrências mais críticas mesmo que a distância seja maior.
           </p>
         </div>
       </div>
@@ -40,11 +43,11 @@ export function AlgorithmPrioritySlider({ value, onChange }: AlgorithmPrioritySl
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
           className="algorithm-priority-slider"
-          aria-label="Priority between travel time and fire risk"
+          aria-label="Prioridade entre tempo de deslocamento e risco de incêndio"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={value}
-          aria-valuetext={`Time ${100 - value}%, Risk ${value}%`}
+          aria-valuetext={`Tempo ${100 - value}%, Risco ${value}%`}
         />
       </div>
     </div>

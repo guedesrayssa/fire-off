@@ -1,9 +1,9 @@
 'use client';
 
-import { AlgorithmPrioritySlider } from './AlgorithmPrioritySlider';
-import { PriorityIndicator } from './PriorityIndicator';
-import { WeightPercentageDisplay } from './WeightPercentageDisplay';
-import { SettingsActions } from './SettingsActions';
+import { AlgorithmPrioritySlider } from './algorithm-priority-slider';
+import { PriorityIndicator } from './priority-indicator';
+import { WeightPercentageDisplay } from './weight-percentage-display';
+import { SettingsActions } from './settings-actions';
 
 interface AlgorithmWeightCardProps {
   sliderValue: number;
@@ -27,11 +27,10 @@ export function AlgorithmWeightCard({
     <article className="rounded-xl bg-[var(--color-dark-secondary)] p-6 md:p-8 border border-[var(--color-dark-secondary)]">
       <header className="mb-8">
         <h3 className="text-lg font-semibold text-[var(--color-light)] mb-2">
-          Decision priority
+          Prioridade de decisão
         </h3>
         <p className="text-sm text-[var(--color-light)]/85 max-w-2xl leading-relaxed">
-          Define whether the algorithm should prioritize team arrival time or fire
-          risk level when recommending resources.
+          Defina se o algoritmo deve priorizar o tempo de chegada das equipes ou o nível de risco de incêndio ao recomendar recursos.
         </p>
       </header>
 

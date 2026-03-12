@@ -9,16 +9,16 @@ function getPriorityText(time: number, risk: number): string {
   const diff = Math.abs(time - risk);
 
   if (diff <= 10) {
-    return 'Balance between time and risk';
+    return 'Equilíbrio entre tempo e risco';
   }
 
   if (time > risk) {
-    if (time >= 70) return 'Travel time with high priority';
-    return 'Travel time with moderate priority';
+    if (time >= 70) return 'Tempo de deslocamento com alta prioridade';
+    return 'Tempo de deslocamento com prioridade moderada';
   }
 
-  if (risk >= 70) return 'Risk with high priority';
-  return 'Fire risk with moderate priority';
+  if (risk >= 70) return 'Risco com alta prioridade';
+  return 'Risco de incêndio com prioridade moderada';
 }
 
 export function PriorityIndicator({ time, risk }: PriorityIndicatorProps) {

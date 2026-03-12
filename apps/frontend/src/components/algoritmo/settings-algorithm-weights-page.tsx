@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { AlgorithmWeightCard } from './AlgorithmWeightCard';
+import { AlgorithmWeightCard } from './algorithm-weight-card';
 
 const DEFAULT_SLIDER_VALUE = 50;
 
@@ -35,11 +35,10 @@ export function SettingsAlgorithmWeightsPage() {
     <div className="flex flex-col gap-8 max-w-4xl">
       <header>
         <h1 className="text-xl font-semibold text-[var(--color-light)] mb-2">
-          Algorithm Weights
+          Pesos do algoritmo
         </h1>
         <p className="text-sm text-[var(--color-light)]/85 max-w-2xl leading-relaxed">
-          Adjust the priority between travel time and fire risk in the automatic
-          resource recommendation.
+          Ajuste a prioridade entre tempo de deslocamento e risco de incêndio na recomendação automática de recursos.
         </p>
       </header>
 
