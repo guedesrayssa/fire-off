@@ -1,19 +1,17 @@
-/**
- * DEPRECATED: Use os tipos do diretório @/types ao invés deste arquivo.
- * Este arquivo está mantido apenas para compatibilidade retroativa.
- */
+import type { GeoPoint } from "@/types/geo";
 
-import { ResourceType, OperationalStatus, Resource } from '@/types';
+export const resourceTypes = ["PLANE", "HELICOPTER", "TRUCK"] as const;
+export type ResourceType = (typeof resourceTypes)[number];
 
-/**
- * @deprecated Use ResourceType do @/types
- */
-export type ResourceTypeOld = "PLANE" | "HELICOPTER" | "TRUCK";
+export const resourceStatuses = ["IN_USE", "AVAILABLE", "MAINTENANCE"] as const;
+export type ResourceStatus = (typeof resourceStatuses)[number];
 
-/**
- * @deprecated Use OperationalStatus do @/types
- */
-export type ResourceStatus = "IN_USE" | "AVAILABLE" | "MAINTENANCE";
+export const ufs = [
+  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA",
+  "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN",
+  "RS", "RO", "RR", "SC", "SP", "SE", "TO",
+] as const;
+export type UF = (typeof ufs)[number];
 
 /**
  * @deprecated Tipo legado - use tipos adequados do @/types
@@ -27,12 +25,22 @@ export type UF = "AC"|"AL"|"AP"|"AM"|"BA"|"CE"|"DF"|"ES"|"GO"|"MA"|"MT"|"MS"|"MG
  */
 export type ResourceOld = {
   id: string;
-  type: ResourceTypeOld;
+  type: ResourceType;
   uf: UF;
   baseName: string;
   status: ResourceStatus;
+  location?: GeoPoint;
+  linkedBaseId?: string;
 };
 
-// Re-exporta os novos tipos para facilitar migração
-export { ResourceType, OperationalStatus, type Resource };
+export const resourceTypeLabels: Record<ResourceType, string> = {
+  PLANE: "Aviao",
+  HELICOPTER: "Helicoptero",
+  TRUCK: "Caminhao",
+};
 
+export const resourceStatusLabels: Record<ResourceStatus, string> = {
+  IN_USE: "Em uso",
+  AVAILABLE: "Disponivel",
+  MAINTENANCE: "Em manutencao",
+};

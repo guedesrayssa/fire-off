@@ -1,5 +1,6 @@
 import { ViewToggle } from '@/components/specific/ocorrencias/view-toggle';
 import { Metadata } from 'next';
+import { Suspense } from 'react';
 import { OccurrencesFilterBar } from '@/components/specific/ocorrencias/ocurrencesfilterbar';
 import { mockKanbanOccurrences } from '@/data';
 import { OccurrencesContent } from './occurrences-content';
@@ -15,7 +16,9 @@ export default function Ocorrencias() {
         <h1 className="text-white text-4xl font-bold tracking-tight">
           Ocorrências
         </h1>
-        <ViewToggle />
+        <Suspense fallback={<div className="h-[58px] w-[220px] rounded-[14px] bg-[#202C3F]" />}>
+          <ViewToggle />
+        </Suspense>
       </div>
       <OccurrencesFilterBar />
       <OccurrencesContent data={mockKanbanOccurrences} />
