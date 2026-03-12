@@ -37,7 +37,12 @@ export function Footer() {
           rounded='full' 
           variant='primary' 
           className='aspect-square'
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => {
+            const scrollContainer = document.getElementById('main-scroll-container');
+            if (scrollContainer) {
+              scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }}
         >
           <Icon name='ArrowUpwardOutlined' />
         </Button>
