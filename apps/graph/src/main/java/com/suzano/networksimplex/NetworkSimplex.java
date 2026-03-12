@@ -2,8 +2,10 @@ package com.suzano.networksimplex;
 
 import com.suzano.graph.flow.Arc;
 import com.suzano.graph.flow.Graph;
+import com.suzano.graph.solver.FlowAssignment;
 import com.suzano.graph.solver.FlowSolution;
 import com.suzano.graph.solver.MinCostFlowSolver;
+import com.suzano.graph.solver.SolverMetrics;
 import com.suzano.graph.solver.SolverType;
 
 import java.util.ArrayList;
@@ -38,28 +40,20 @@ import java.util.Set;
  */
 public class NetworkSimplex implements MinCostFlowSolver {
 
-    // Custo artificial usado nos arcos big-M da spanning tree inicial.
-    // Calculado dinamicamente como: max(custo real) * nodeCount * 1000.
-    // Deve ser grande o suficiente para que qualquer solução que use um arco artificial
-    // tenha custo maior que a solução ótima real — assim os artificiais são sempre
-    // expulsos da base durante os pivots. Um valor fixo (ex: 1e9) falha quando os
-    // custos reais também são grandes, causando perda de precisão numérica nos
-    // cálculos de custo reduzido (c̄_ij = c_ij + π_i - π_j).
-    private final double bigM;
+    // Custo artificial usado nos arcos big-M da spanning tree inicial. Calculado dinamicamente como: max(custo real) * nodeCount * 1000.
+    private double bigM;
 
-    // Grafo de fluxo sobre o qual o algoritmo opera
-    private final Graph graph;
+    // Grafo de fluxo sobre o qual o algoritmo opera — atribuído a cada chamada de solve()
+    private Graph graph;
 
     // Estrutura da árvore geradora mínima: tree[i] contém dados do nó i
-    // Tamanho nodeCount + 1: índice nodeCount é reservado para a raiz artificial
-    private final TreeNodeData[] tree;
+    private TreeNodeData[] tree;
 
     // Conjunto de arcos atualmente na árvore geradora mínima
-    private final Set<Arc> treeArcs;
+    private Set<Arc> treeArcs;
 
     // Arcos artificiais com custo BIG_M criados na inicialização
-    // getAllArcs(), getTotalCost() e getSolutionArcs()
-    private final List<Arc> artificialArcs;
+    private List<Arc> artificialArcs;
 
     // Limite máximo de iterações como proteção contra ciclagem por degeneração
     private int maxIterations;
@@ -68,21 +62,15 @@ public class NetworkSimplex implements MinCostFlowSolver {
     private int pivotOperations;
 
     /**
-     * Constrói um {@code NetworkSimplex} associado ao grafo fornecido.
+     * Constrói um {@code NetworkSimplex} sem grafo associado.
      * <p>
-     * O array de árvore é alocado com tamanho {@code nodeCount + 1} para incluir
-     * o nó raiz artificial usado na inicialização via big-M.
-     *
-     * @param graph grafo de fluxo sobre o qual o algoritmo será executado
+     * Todo o estado dependente do grafo ({@code tree[]}, {@code bigM}, {@code treeArcs}, etc.)
+     * é inicializado a cada chamada de {@link #solve(Graph)}, permitindo que esta instância
+     * seja reutilizada com grafos diferentes e criada via
+     * {@link com.suzano.graph.solver.MinCostFlowSolverFactory} sem referência prévia a um grafo.
      */
-    public NetworkSimplex(Graph graph) {
-        this.graph = graph;
-        this.bigM = computeBigM(graph);
-        this.tree = new TreeNodeData[graph.getNodeCount() + 1];
-        this.treeArcs = new HashSet<>();
-        this.artificialArcs = new ArrayList<>();
-        this.maxIterations = 10 * graph.getNodeCount() * (graph.getArcCount() + 1);
-        this.pivotOperations = 0;
+    public NetworkSimplex() {
+        // Estado dependente de grafo inicializado em solve()
     }
 
     /**
@@ -116,29 +104,133 @@ public class NetworkSimplex implements MinCostFlowSolver {
     /**
      * Resolve o problema de fluxo de custo mínimo no grafo fornecido.
      * <p>
-     * Implementação pendente — será desenvolvida nos to-dos 6–17.
+     * A cada chamada o estado interno ({@code tree[]}, {@code bigM}, {@code treeArcs}, etc.)
+     * é reinicializado para o grafo recebido, permitindo reutilização desta instância.
+     * <p>
+     * O loop principal de pivots executa as seguintes etapas até a otimalidade:
+     * <ol>
+     *   <li>Seleciona o arco entrante de menor custo reduzido ({@link #findEnteringArc}).
+     *       Se nenhum existir, a solução é ótima.</li>
+     *   <li>Identifica o ciclo formado ({@link #findCycle}).</li>
+     *   <li>Envia fluxo pelo ciclo e obtém o arco sainte ({@link #augmentFlow}).</li>
+     *   <li>Atualiza a topologia e os potenciais da árvore
+     *       ({@link #updateTree}, {@link #updatePotentials}).</li>
+     * </ol>
+     * <p>
+     * <b>Proteção contra ciclagem (edge case 20–21):</b> o loop é limitado a
+     * {@code maxIterations} iterações. Pivots degenerados consecutivos (delta == 0)
+     * são contados; ao ultrapassar {@code maxIterations / 10} degenerados seguidos,
+     * a regra de seleção muda para a <em>Regra de Bland</em> (primeiro arco com custo
+     * reduzido negativo, em vez do mínimo), garantindo terminação finita mesmo em
+     * instâncias degeneradas.
+     * <p>
+     * <b>Grafos desconexos (edge case 19):</b> os arcos artificiais de {@link #addArtificialArcs}
+     * conectam todo nó real à raiz artificial, tornando a spanning tree inicial sempre
+     * uma estrela completa, independente da topologia do grafo original.
      *
      * @param graph grafo bipartido com clusters e incidentes
      * @return solução contendo alocações, custo total, viabilidade e métricas
+     * @throws NullPointerException se {@code graph} for nulo
      */
     @Override
     public FlowSolution solve(Graph graph) {
-        throw new UnsupportedOperationException("Network Simplex: solve() ainda não implementado (to-dos 6–17).");
+        if (graph == null) {
+            throw new NullPointerException("graph não pode ser nulo");
+        }
+
+        // Inicializar todo estado dependente do grafo — permite reutilização desta instância
+        this.graph = graph;
+        this.bigM = computeBigM(graph);
+        this.tree = new TreeNodeData[graph.getNodeCount() + 1];
+        this.treeArcs = new HashSet<>();
+        this.artificialArcs = new ArrayList<>();
+        this.maxIterations = 10 * graph.getNodeCount() * (graph.getArcCount() + 1);
+        this.pivotOperations = 0;
+
+        long startTime = System.nanoTime();
+
+        // --- Inicialização: spanning tree via big-M e potenciais ---
+        buildInitialTree();
+
+        // --- Loop principal de pivots ---
+        int consecutiveDegeneratePivots = 0; // edge case 21: contagem de pivots degenerados seguidos
+        boolean useBland = false;            // edge case 21: ativa regra de Bland após limiar
+
+        for (int iter = 0; iter < maxIterations; iter++) { // edge case 20: limite máximo de iterações
+            // Selecionar arco entrante
+            Arc entering = useBland ? findEnteringArcBland() : findEnteringArc();
+            if (entering == null) {
+                break; // solução ótima encontrada
+            }
+
+            Cycle cycle = findCycle(entering);
+            PivotResult pivot = augmentFlow(entering, cycle);
+            updateTree(pivot);
+            updatePotentials(pivot);
+            pivotOperations++;
+
+            // Rastrear degeneração consecutiva e ativar Bland se necessário
+            if (pivot.isDegenerate()) {
+                consecutiveDegeneratePivots++;
+                if (!useBland && consecutiveDegeneratePivots > maxIterations / 10) {
+                    useBland = true;
+                }
+            } else {
+                consecutiveDegeneratePivots = 0;
+                useBland = false;
+            }
+        }
+
+        // --- Verificar viabilidade ---
+        boolean feasible = true;
+        try {
+            checkFeasibility();
+        } catch (IllegalStateException e) {
+            feasible = false;
+        }
+
+        long elapsedNanos = System.nanoTime() - startTime;
+
+        // --- Construir lista de alocações a partir dos arcos com fluxo positivo ---
+        List<FlowAssignment> assignments = new ArrayList<>();
+        for (Arc arc : this.graph.getSolutionArcs()) {
+            // Ignorar arcos reversos/artificiais que não possuem cluster e incidente
+            if (arc.getCluster() != null && arc.getIncident() != null) {
+                assignments.add(new FlowAssignment(
+                    arc.getCluster(),
+                    arc.getIncident(),
+                    arc.getFlow(),
+                    arc.getCost() * arc.getFlow()
+                ));
+            }
+        }
+
+        SolverMetrics metrics = new SolverMetrics(
+            SolverType.NETWORK_SIMPLEX,
+            pivotOperations,   // iterations
+            elapsedNanos,
+            0,                 // dijkstraCalls — não aplicável ao Network Simplex
+            pivotOperations,
+            null               // extra — sem dados adicionais
+        );
+
+        return new FlowSolution(assignments, this.graph.getTotalCost(), feasible, metrics);
     }
 
     /**
      * Calcula o custo reduzido de um arco com base nos potenciais atuais da árvore.
      * <p>
-     * Custo reduzido: {@code c̄_{ij} = c_{ij} + π_i - π_j}
+     * Custo reduzido: {@code c̄_{ij} = c_{ij} − π_i + π_j}
      * <p>
-     * Um arco fora da árvore com custo reduzido negativo indica que inserí-lo
-     * na base reduz o custo total da solução.
+     * A convenção adotada é consistente com {@link #computePotentials}: arcos na árvore
+     * têm custo reduzido zero; arcos fora com {@code c̄ < 0} reduzem o custo total e
+     * devem entrar na base.
      *
      * @param arc arco para o qual calcular o custo reduzido
      * @return custo reduzido do arco
      */
     private double reducedCost(Arc arc) {
-        return arc.getCost() + tree[arc.getFrom()].potential - tree[arc.getTo()].potential;
+        return arc.getCost() - tree[arc.getFrom()].potential + tree[arc.getTo()].potential;
     }
 
     /**
@@ -670,6 +762,36 @@ public class NetworkSimplex implements MinCostFlowSolver {
                 }
             }
         }
+    }
+
+    /**
+     * Variante de {@link #findEnteringArc()} que usa a <em>Regra de Bland</em> para
+     * prevenção de ciclagem em instâncias com muitos pivots degenerados consecutivos.
+     * <p>
+     * Em vez de retornar o arco com o menor custo reduzido (mais negativo), retorna o
+     * <em>primeiro</em> arco com custo reduzido estritamente negativo encontrado na
+     * ordem de iteração de {@code graph.getAllArcs()} e {@code artificialArcs}.
+     * <p>
+     * A Regra de Bland garante terminação finita ao impedir a recorrência do mesmo
+     * conjunto de bases degeneradas indefinidamente. O trade-off é um número maior de
+     * pivots por não escolher o arco de máxima melhora.
+     *
+     * @return o primeiro arco com custo reduzido negativo, ou {@code null} se a solução for ótima
+     */
+    private Arc findEnteringArcBland() {
+        final double EPSILON = 1e-9;
+
+        for (Arc arc : graph.getAllArcs()) {
+            if (!treeArcs.contains(arc) && reducedCost(arc) < -EPSILON) {
+                return arc;
+            }
+        }
+        for (Arc arc : artificialArcs) {
+            if (!treeArcs.contains(arc) && reducedCost(arc) < -EPSILON) {
+                return arc;
+            }
+        }
+        return null;
     }
 
     /**
