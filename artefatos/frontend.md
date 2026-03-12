@@ -204,13 +204,16 @@ apps/frontend/
 
 ### 5.8 Acesso Rápido às Telas Principais
 
-Após iniciar o servidor:
+Após iniciar o servidor, as telas principais estarão disponíveis em:
 
 - **Login:** http://localhost:3000/login
-- **Dashboard (Home):** http://localhost:3000/home
-- **Ocorrências (Kanban):** http://localhost:3000/occurrences
+- **Cadastro:** http://localhost:3000/register
+- **Página Inicial (Home):** http://localhost:3000/home
+- **Ocorrências:** http://localhost:3000/occurrences
 - **Nova Ocorrência:** http://localhost:3000/occurrences/new
 - **Mapa:** http://localhost:3000/map
 - **Recursos:** http://localhost:3000/resources
+- **Configurações do Algoritmo:** http://localhost:3000/settings/pesos-algoritmo
+- **Configurações de níveis de risco:** http://localhost:3000/settings/algorithm/niveis-risco
 
 > **Nota:** Na primeira entrega parcial, o front-end não está necessariamente integrado ao back-end. As telas utilizam dados mock para demonstração funcional.
