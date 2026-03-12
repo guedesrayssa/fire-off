@@ -1,0 +1,216 @@
+# Documentação da Implementação do Front-End 
+
+Este documento consolida a implementação em código do front-end do projeto, desenvolvido com base no [Protótipo de Frontend](prototipo_frontend.md) e alinhado aos requisitos definidos no [Entendimento de UX](entendimento_ux.md).
+
+---
+
+## Sumário
+
+1. [User Stories Priorizadas no MVP](#1-user-stories-priorizadas-no-mvp)
+2. [Visão Geral da Implementação](#2-visão-geral-da-implementação)
+3. [Correspondência com o Protótipo](#3-correspondência-com-o-protótipo)
+4. [Visualização de Dados (Canvas/Mapa e Gráficos)](#4-visualização-de-dados-canvasmapa-e-gráficos)
+5. [Instruções de Execução](#5-instruções-de-execução)
+
+---
+
+## 1. User Stories Priorizadas no MVP
+
+As User Stories abaixo foram priorizadas e estão diretamente correlacionadas aos fluxos do protótipo e às telas implementadas no front-end:
+
+| ID  | Descrição | Fluxo | Status na Implementação |
+|-----|-----------|-------|-------------------------|
+| **US03** | **Como** gestor de monitoramento, **quero** visualizar a lista de ocorrências não atendidas ordenadas por prioridade, **para** identificar rapidamente quais focos precisam de atenção imediata. | Fluxo 1: Gestão de Ocorrências | ✅ Tela Inicial e Kanban |
+| **US04** | **Como** gestor de monitoramento, **quero** ver os recursos sugeridos pelo sistema para cada ocorrência, **para** agilizar o despacho com a combinação adequada de equipamentos. | Fluxo 1, 2 | ✅ Kanban, Detalhes no Mapa, Cards |
+| **US05** | **Como** gestor de monitoramento, **quero** visualizar o nível de severidade de cada ocorrência em uma escala visual de 1 a 5, **para** priorizar o atendimento das mais críticas. | Fluxo 1, 2 | ✅ Indicadores em tabelas, cards e mapa |
+| **US06** | **Como** gestor de monitoramento, **quero** visualizar no mapa os focos ativos e os recursos disponíveis, **para** ter uma visão geográfica da situação operacional. | Fluxo 2: Visualização no Mapa | ✅ Tela de Mapa interativo |
+| **US07** | **Como** gestor de monitoramento, **quero** acompanhar o status das ocorrências em um quadro Kanban, **para** ter visão clara do fluxo de atendimento. | Fluxo 1 | ✅ Tela de Ocorrências (Quadro/Lista) |
+
+**Fluxo 3 – Criação de Ocorrência** (relacionado a US03 e US05): Implementado na página `/occurrences/new`, com fluxo em etapas (localização, canal de recebimento, confirmação do fogo e criação).
+
+> **Referência:** As User Stories estão documentadas em [entendimento_ux.md](entendimento_ux.md) e a correlação com os fluxos em [prototipo_frontend.md](prototipo_frontend.md).
+
+---
+
+## 2. Visão Geral da Implementação
+
+### 2.1 Stack Tecnológica
+
+| Tecnologia | Versão | Uso |
+|------------|--------|-----|
+| Next.js | 16.1.6 | Framework React com App Router |
+| React | 19.2.3 | Interface |
+| TypeScript | ^5 | Tipagem estática |
+| Tailwind CSS | ^4.2.1 | Estilização |
+| Recharts | ^3.8.0 | Gráficos e visualizações |
+| Leaflet / @vis.gl/react-google-maps | - | Mapas interativos |
+| Poppins (Google Fonts) | - | Tipografia (conforme protótipo) |
+
+### 2.2 Estrutura de Rotas
+
+| Rota | Descrição |
+|------|-----------|
+| `/` | Página inicial (landing padrão Next.js) |
+| `/login` | Autenticação |
+| `/register` | Cadastro de usuário |
+| `/home` | Dashboard do operador (tela inicial) |
+| `/occurrences` | Lista/Kanban de ocorrências |
+| `/occurrences/new` | Cadastro de nova ocorrência (fluxo em etapas) |
+| `/resources` | Inventário de recursos |
+| `/map` | Mapa interativo com focos e recursos |
+| `/settings/algorithm` | Configurações do algoritmo |
+
+### 2.3 Funcionalidades Entregues
+
+- **Página inicial (Dashboard):** Cards de resumo (ocorrências não atendidas, em andamento, recursos em uso/disponíveis), tabelas de ocorrências, mapa em tempo real e botão "Nova ocorrência".
+- **Cadastro de ocorrências:** Fluxo em etapas (localização no mapa, canal de recebimento, confirmação do fogo, criação).
+- **Tomada de decisão do operador:** Kanban com drag-and-drop, visualização de recursos sugeridos, indicadores de severidade e botão "Verificar" para aceitar/ajustar alocação.
+- **Mapa interativo:** Focos coloridos por severidade, bases operacionais, recursos, painéis de camadas e filtros.
+
+---
+
+## 3. Correspondência com o Protótipo
+
+A implementação segue o planejamento do [prototipo_frontend.md](prototipo_frontend.md):
+
+| Elemento do Protótipo | Implementação |
+|------------------------|---------------|
+| Paleta de cores (azul escuro, verde azulado, verde claro) | Tailwind com tokens customizados (`#1B2431`, `#007F74`, `#3AFF8F`) |
+| Tipografia Poppins | Configurada no `layout.tsx` |
+| Tela de Login | `/login` |
+| Tela Inicial – Operador | `/home` com cards, tabelas e mapa |
+| Tela de Ocorrências (Kanban/Lista) | `/occurrences` com alternância de visualização |
+| Tela de Recursos | `/resources` |
+| Tela de Mapa | `/map` |
+| Fluxo Criação de Ocorrência | `/occurrences/new` (passos 1–4) |
+
+### 3.1 Melhorias e Diferenças em Relação ao Protótipo
+
+| Melhoria/Diferença | Justificativa |
+|--------------------|---------------|
+| Uso de dados mock | Primeira entrega sem integração com back-end; dados em `src/data/` para demonstração funcional. |
+| Fonte Geist em `/` | Página raiz ainda usa template padrão Next.js; área autenticada usa Poppins conforme protótipo. |
+| Configurações de algoritmo | Tela extra para pesos do algoritmo (tempo x risco), alinhada à modelagem matemática. |
+
+---
+
+## 4. Visualização de Dados (Canvas/Mapa e Gráficos)
+
+### 4.1 Mapa Interativo
+
+- **Biblioteca:** `@vis.gl/react-google-maps` e Leaflet.
+- **Elementos visuais:**
+  - Focos de incêndio com ícones/cores por nível de severidade (1–5).
+  - Bases operacionais com marcadores.
+  - Linhas de conexão entre bases e ocorrências.
+  - Clustering de marcadores.
+- **Interações:**
+  - Clique em foco/base para abrir painel de detalhes.
+  - Filtros por camadas (focos, recursos disponíveis/em uso, bases).
+  - Busca de localização.
+
+### 4.2 Tabelas e Cards
+
+- Tabelas de ocorrências com colunas: ID, Estado, Grau de severidade, Recursos alocados, Tempo de atividade.
+- Cards de severidade com indicadores visuais (verde, amarelo, laranja, vermelho).
+
+### 4.3 Kanban
+
+- Colunas: Pendentes, Em andamento, Finalizadas.
+- Cards com nível de severidade, ID, localização, recursos sugeridos e área estimada.
+- Drag-and-drop para mudança de status.
+
+### 4.4 Gráficos (Recharts)
+
+- Uso de Recharts para KPIs e visualizações de dados quando aplicável.
+
+---
+
+## 5. Instruções de Execução
+
+### 5.1 Pré-requisitos
+
+| Ferramenta | Versão Mínima | Observação |
+|------------|---------------|------------|
+| Node.js | 18.x ou 20.x | Recomendado LTS |
+| npm | 9+ | Ou yarn/pnpm/bun |
+
+### 5.2 Dependências
+
+O projeto utiliza as dependências definidas em `apps/frontend/package.json`. Principais:
+
+- Next.js, React, TypeScript
+- Tailwind CSS, Recharts
+- @vis.gl/react-google-maps, Leaflet (mapas)
+- @lineiconshq/react-lineicons (ícones)
+
+### 5.3 Instalação
+
+```bash
+# 1. Navegar até a pasta do front-end
+cd apps/frontend
+
+# 2. Instalar dependências
+npm install
+# ou: yarn install | pnpm install | bun install
+```
+
+### 5.4 Variáveis de Ambiente (opcional)
+
+Para o mapa com Google Maps, configure a chave de API:
+
+```env
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=sua_chave_aqui
+```
+
+Sem a chave, o mapa pode exibir limitações ou mensagens de aviso. O restante da aplicação funciona normalmente com dados mock.
+
+### 5.5 Executar Localmente
+
+```bash
+# Modo desenvolvimento (com hot reload)
+npm run dev
+# ou: yarn dev | pnpm dev | bun dev
+```
+
+Acesse: **http://localhost:3000**
+
+### 5.6 Build para Produção
+
+```bash
+# Build
+npm run build
+
+# Executar build
+npm start
+```
+
+### 5.7 Estrutura de Pastas do Front-End
+
+```
+apps/frontend/
+├── src/
+│   ├── app/                 # Rotas (App Router)
+│   │   ├── (public)/        # Login, Register
+│   │   └── (private)/       # Home, Occurrences, Map, Resources, Settings
+│   ├── components/          # Componentes reutilizáveis e específicos
+│   ├── contexts/            # Contextos React (mapa, sidebar, etc.)
+│   ├── data/                # Dados mock (ocorrências, recursos, bases)
+│   ├── services/            # Serviços (auth, etc.)
+│   └── types/               # Tipos TypeScript
+├── package.json
+└── README.md
+```
+
+### 5.8 Acesso Rápido às Telas Principais
+
+Após iniciar o servidor:
+
+- **Login:** http://localhost:3000/login
+- **Dashboard (Home):** http://localhost:3000/home
+- **Ocorrências (Kanban):** http://localhost:3000/occurrences
+- **Nova Ocorrência:** http://localhost:3000/occurrences/new
+- **Mapa:** http://localhost:3000/map
+- **Recursos:** http://localhost:3000/resources
+
+> **Nota:** Na primeira entrega parcial, o front-end não está necessariamente integrado ao back-end. As telas utilizam dados mock para demonstração funcional.
