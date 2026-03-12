@@ -1,0 +1,169 @@
+package com.suzano.graph.benchmark;
+
+import com.suzano.graph.benchmark.BenchmarkInstance.InstanceConfig;
+import com.suzano.graph.solver.MinCostFlowSolver;
+import com.suzano.graph.solver.impl.networksimplex.NetworkSimplex;
+import com.suzano.graph.solver.impl.ortools.OrToolsMinCostFlowSolver;
+import com.suzano.graph.solver.model.SolverType;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@DisplayName("Full Benchmark Suite")
+class FullBenchmarkTest {
+
+    private static final int[] CLUSTERS = {10, 30, 50, 100};
+    private static final int[] INCIDENTS = {20, 50, 100, 200};
+    private static final int[] FLOWS = {50, 200, 500, 1000};
+    private static final int INSTANCES_PER_CONFIG = 10;
+    private static final long BASE_SEED = 42L;
+
+    private static BenchmarkInstanceGenerator generator;
+    private static BenchmarkRunner runner;
+    private static BenchmarkReport report;
+
+    @BeforeAll
+    static void setUp() {
+        generator = new BenchmarkInstanceGenerator();
+        Map<SolverType, Supplier<MinCostFlowSolver>> solverFactories = Map.of(
+                SolverType.OR_TOOLS, OrToolsMinCostFlowSolver::new,
+                SolverType.NETWORK_SIMPLEX, NetworkSimplex::new
+        );
+        runner = new BenchmarkRunner(solverFactories, SolverType.OR_TOOLS);
+        report = new BenchmarkReport();
+    }
+
+    @Test
+    @DisplayName("Executa benchmark completo e gera relatório")
+    void runFullBenchmark() throws IOException {
+        List<BenchmarkResult> allResults = new ArrayList<>();
+
+        int configCount = 0;
+        int totalConfigs = CLUSTERS.length * INCIDENTS.length * FLOWS.length;
+
+        for (int clusters : CLUSTERS) {
+            for (int incidents : INCIDENTS) {
+                for (int flow : FLOWS) {
+                    configCount++;
+                    System.out.printf("Config %d/%d: c=%d, i=%d, f=%d%n",
+                            configCount, totalConfigs, clusters, incidents, flow);
+
+                    var config = new InstanceConfig(clusters, 4, incidents, flow, BASE_SEED);
+                    var instances = generator.generateMultiple(config, INSTANCES_PER_CONFIG, BASE_SEED);
+                    var results = runner.run(instances);
+                    allResults.addAll(results);
+                }
+            }
+        }
+
+        // Gerar relatório completo
+        String markdown = report.generateMarkdown(allResults);
+
+        // Gerar tabelas agregadas
+        StringBuilder sb = new StringBuilder();
+        sb.append("\n\n## Tabelas Agregadas\n\n");
+
+        // Por clusters
+        sb.append("### Tempo Médio por Número de Clusters\n\n");
+        sb.append("| Clusters | Network Simplex (ms) | OR-Tools (ms) | Razão NS/ORT |\n");
+        sb.append("|----------|---------------------|---------------|---------------|\n");
+        var byClusters = avgTimeBy(allResults, this::extractClusters);
+        for (int c : CLUSTERS) {
+            var ns = byClusters.getOrDefault(c, Map.of()).getOrDefault(SolverType.NETWORK_SIMPLEX, 0.0);
+            var ort = byClusters.getOrDefault(c, Map.of()).getOrDefault(SolverType.OR_TOOLS, 0.0);
+            sb.append(String.format("| %d | %.2f | %.2f | %.2f |\n", c, ns, ort, ort > 0 ? ns/ort : 0));
+        }
+
+        // Por incidentes
+        sb.append("\n### Tempo Médio por Número de Incidentes\n\n");
+        sb.append("| Incidentes | Network Simplex (ms) | OR-Tools (ms) | Razão NS/ORT |\n");
+        sb.append("|------------|---------------------|---------------|---------------|\n");
+        var byIncidents = avgTimeBy(allResults, this::extractIncidents);
+        for (int i : INCIDENTS) {
+            var ns = byIncidents.getOrDefault(i, Map.of()).getOrDefault(SolverType.NETWORK_SIMPLEX, 0.0);
+            var ort = byIncidents.getOrDefault(i, Map.of()).getOrDefault(SolverType.OR_TOOLS, 0.0);
+            sb.append(String.format("| %d | %.2f | %.2f | %.2f |\n", i, ns, ort, ort > 0 ? ns/ort : 0));
+        }
+
+        // Por fluxo
+        sb.append("\n### Tempo Médio por Fluxo\n\n");
+        sb.append("| Fluxo | Network Simplex (ms) | OR-Tools (ms) | Razão NS/ORT |\n");
+        sb.append("|-------|---------------------|---------------|---------------|\n");
+        var byFlow = avgTimeBy(allResults, this::extractFlow);
+        for (int f : FLOWS) {
+            var ns = byFlow.getOrDefault(f, Map.of()).getOrDefault(SolverType.NETWORK_SIMPLEX, 0.0);
+            var ort = byFlow.getOrDefault(f, Map.of()).getOrDefault(SolverType.OR_TOOLS, 0.0);
+            sb.append(String.format("| %d | %.2f | %.2f | %.2f |\n", f, ns, ort, ort > 0 ? ns/ort : 0));
+        }
+
+        // Validação de corretude
+        sb.append("\n### Validação de Corretude\n\n");
+        long totalPairs = allResults.stream()
+                .filter(r -> r.solverType() == SolverType.NETWORK_SIMPLEX)
+                .count();
+
+        var ortoolsResults = allResults.stream()
+                .filter(r -> r.solverType() == SolverType.OR_TOOLS)
+                .collect(Collectors.toMap(BenchmarkResult::instanceId, r -> r));
+
+        long matches = allResults.stream()
+                .filter(r -> r.solverType() == SolverType.NETWORK_SIMPLEX)
+                .filter(r -> {
+                    var ort = ortoolsResults.get(r.instanceId());
+                    return ort != null && Math.abs(r.totalCost() - ort.totalCost()) < 1e-4;
+                })
+                .count();
+
+        sb.append(String.format("- **Instâncias testadas:** %d\n", totalPairs));
+        sb.append(String.format("- **Custos equivalentes:** %d (%.1f%%)\n", matches, 100.0 * matches / totalPairs));
+        sb.append(String.format("- **Tolerância:** < 10⁻⁴\n"));
+
+        String fullReport = markdown + sb.toString();
+
+        // Salvar relatório
+        Path outputPath = Path.of("target/benchmark-results.md");
+        Files.writeString(outputPath, fullReport);
+        System.out.println("\n" + "=".repeat(60));
+        System.out.println("Relatório salvo em: " + outputPath.toAbsolutePath());
+        System.out.println("=".repeat(60));
+
+        // Imprimir tabelas agregadas no console
+        System.out.println(sb.toString());
+
+        assertTrue(matches == totalPairs, "Todos os custos devem ser equivalentes");
+    }
+
+    private Map<Integer, Map<SolverType, Double>> avgTimeBy(
+            List<BenchmarkResult> results,
+            java.util.function.Function<String, Integer> extractor) {
+        return results.stream()
+                .collect(Collectors.groupingBy(
+                        r -> extractor.apply(r.instanceId()),
+                        Collectors.groupingBy(
+                                BenchmarkResult::solverType,
+                                Collectors.averagingDouble(BenchmarkResult::executionTimeMs)
+                        )
+                ));
+    }
+
+    private int extractClusters(String instanceId) {
+        return Integer.parseInt(instanceId.split("_")[0].substring(1));
+    }
+
+    private int extractIncidents(String instanceId) {
+        return Integer.parseInt(instanceId.split("_")[2].substring(1));
+    }
+
+    private int extractFlow(String instanceId) {
+        return Integer.parseInt(instanceId.split("_")[3].substring(1));
+    }
+}
