@@ -48,6 +48,9 @@ public class NetworkSimplex implements MinCostFlowSolver {
 
     // Estrutura da árvore geradora mínima: tree[i] contém dados do nó i
     private TreeNodeData[] tree;
+    // Lista de filhos na árvore geradora para permitir DFS em O(n)
+    @SuppressWarnings("unchecked")
+    private List<Integer>[] treeChildren;
 
     // Conjunto de arcos atualmente na árvore geradora mínima
     private Set<Arc> treeArcs;
@@ -60,6 +63,12 @@ public class NetworkSimplex implements MinCostFlowSolver {
 
     // Contador total de operações de pivot realizadas — reportado em SolverMetrics.pivotOperations
     private int pivotOperations;
+
+    // Excesso de oferta (Σ supply − Σ demand) absorvido por um nó sumidouro virtual. é igual a zero quando o grafo já estiver balanceado pelo chamador.
+    private int slackDemand;
+
+    // Arcos de custo 0 que ligam cada cluster ao nó sumidouro virtual. Presentes apenas quando slackDemand > 0.
+    private List<Arc> slackArcs;
 
     /**
      * Constrói um {@code NetworkSimplex} sem grafo associado.
@@ -141,11 +150,26 @@ public class NetworkSimplex implements MinCostFlowSolver {
         // Inicializar todo estado dependente do grafo — permite reutilização desta instância
         this.graph = graph;
         this.bigM = computeBigM(graph);
-        this.tree = new TreeNodeData[graph.getNodeCount() + 1];
         this.treeArcs = new HashSet<>();
         this.artificialArcs = new ArrayList<>();
-        this.maxIterations = 10 * graph.getNodeCount() * (graph.getArcCount() + 1);
         this.pivotOperations = 0;
+
+        // calcula excesso de oferta e cria nó sumidouro se necessário
+        int totalNetSupply = 0;
+        for (int i = 0; i < graph.getNodeCount(); i++) {
+            totalNetSupply += graph.getNetSupply(i);
+        }
+        if (totalNetSupply < 0) {
+            throw new IllegalStateException(
+                "Grafo desbalanceado: Σ netSupply = " + totalNetSupply +
+                ". A demanda total excede a oferta total — o problema não possui solução viável.");
+        }
+        // Se totalNetSupply > 0, um nó sumidouro virtual será criado internamente para absorver o excesso sem que o chamador precise balancear manualmente.
+        this.slackDemand = totalNetSupply;
+        this.slackArcs = new ArrayList<>();
+
+        this.tree = new TreeNodeData[effectiveNodeCount() + 1];
+        this.maxIterations = 10 * effectiveNodeCount() * (graph.getArcCount() + 1);
 
         long startTime = System.nanoTime();
 
@@ -234,25 +258,12 @@ public class NetworkSimplex implements MinCostFlowSolver {
     }
 
     /**
-     * Verifica que o grafo está balanceado, ou seja, que a soma de todos os net supplies é zero.
+     * Retorna o número efetivo de nós do problema, incluindo o nó sumidouro virtual criado quando {@code slackDemand > 0}.
      * <p>
-     * O Network Simplex (e qualquer algoritmo de fluxo de custo mínimo) exige que
-     * {@code Σ getNetSupply(i) == 0} para que exista solução viável. Um desequilíbrio
-     * indica que a quantidade total de oferta não cobre a demanda total (ou vice-versa),
-     * tornando o problema insolúvel independentemente do algoritmo usado.
-     *
-     * @throws IllegalStateException se a soma dos net supplies não for zero
+     * O nó raiz artificial sempre fica em {@code effectiveNodeCount()}, de forma que a {@code tree[]} tem tamanho {@code effectiveNodeCount() + 1}.
      */
-    private void validateBalance() {
-        int totalNetSupply = 0;
-        for (int i = 0; i < graph.getNodeCount(); i++) {
-            totalNetSupply += graph.getNetSupply(i);
-        }
-        if (totalNetSupply != 0) {
-            throw new IllegalStateException(
-                "Grafo desbalanceado: Σ netSupply = " + totalNetSupply +
-                ". O problema não possui solução viável.");
-        }
+    private int effectiveNodeCount() {
+        return graph.getNodeCount() + (slackDemand > 0 ? 1 : 0);
     }
 
     /**
@@ -277,7 +288,7 @@ public class NetworkSimplex implements MinCostFlowSolver {
      * {@code getSolutionArcs()}.
      */
     private void addArtificialArcs() {
-        int root = graph.getNodeCount(); // índice do nó raiz artificial
+        int root = effectiveNodeCount(); // índice do nó raiz artificial
 
         for (int i = 0; i < graph.getNodeCount(); i++) {
             int netSupply = graph.getNetSupply(i);
@@ -300,6 +311,20 @@ public class NetworkSimplex implements MinCostFlowSolver {
             artificialArcs.add(artificial);
             treeArcs.add(artificial);
         }
+
+        // Nó sumidouro virtual: absorve o excesso de oferta com arcos de custo 0.
+        // Cada cluster recebe um arco direto para o sumidouro, permitindo que recursos excedentes sejam descartados sem custo em vez de ficarem presos nos arcos artificiais (o que falsamente indicaria inviabilidade em checkFeasibility).
+        if (slackDemand > 0) {
+            int slackNode = graph.getNodeCount(); // índice do sumidouro virtual
+            for (int i = 0; i < graph.getNumClusters(); i++) {
+                slackArcs.add(new Arc(i, slackNode, 0.0, slackDemand));
+            }
+            // Arco artificial do sumidouro: root → slackNode (demanda = slackDemand)
+            Arc slackArtificial = new Arc(root, slackNode, bigM, slackDemand);
+            slackArtificial.addFlow(slackDemand);
+            artificialArcs.add(slackArtificial);
+            treeArcs.add(slackArtificial);
+        }
     }
 
     /**
@@ -313,15 +338,24 @@ public class NetworkSimplex implements MinCostFlowSolver {
      * {@code parentArc = null} e {@code depth = 0}.
      */
     private void buildSpanningTree() {
-        int root = graph.getNodeCount();
+        int root = effectiveNodeCount();
+
+        int totalNodes = root + 1;
 
         // Inicializar a raiz artificial
         tree[root] = new TreeNodeData(-1, null, 0, 0.0);
 
-        // Cada nó real aponta para a raiz via seu arco artificial
-        for (int i = 0; i < graph.getNodeCount(); i++) {
+        // Inicializar lista de filhos para todos os nós
+        treeChildren = (List<Integer>[]) new ArrayList[totalNodes];
+        for (int i = 0; i < totalNodes; i++) {
+            treeChildren[i] = new ArrayList<>();
+        }
+
+        // Cada nó real (e o sumidouro virtual, se existir) aponta para a raiz
+        for (int i = 0; i < effectiveNodeCount(); i++) {
             Arc parentArc = artificialArcs.get(i);
             tree[i] = new TreeNodeData(root, parentArc, 1);
+            treeChildren[root].add(i);
         }
     }
 
@@ -340,33 +374,23 @@ public class NetworkSimplex implements MinCostFlowSolver {
      * da direção do arco, verificando qual extremo é o filho pelo índice do nó atual.
      */
     private void computePotentials() {
-        int root = graph.getNodeCount();
+        int root = effectiveNodeCount();
         int totalNodes = root + 1;
-        boolean[] visited = new boolean[totalNodes];
-
-        // DFS iterativo a partir da raiz
+        // DFS iterativo a partir da raiz usando lista de filhos (O(n))
         int[] stack = new int[totalNodes];
         int top = 0;
         stack[top++] = root;
-        visited[root] = true;
 
         while (top > 0) {
             int node = stack[--top];
-
-            // Iterar sobre todos os nós para encontrar filhos na árvore
-            for (int i = 0; i < totalNodes; i++) {
-                if (!visited[i] && tree[i] != null && tree[i].parent == node) {
-                    Arc arc = tree[i].parentArc;
-                    // Propagar potencial: π_filho = π_pai - c_ij se arco vai de pai→filho
-                    //                               π_filho = π_pai + c_ij se arco vai de filho→pai
-                    if (arc.getFrom() == node) {
-                        tree[i].potential = tree[node].potential - arc.getCost();
-                    } else {
-                        tree[i].potential = tree[node].potential + arc.getCost();
-                    }
-                    visited[i] = true;
-                    stack[top++] = i;
+            for (int child : treeChildren[node]) {
+                Arc arc = tree[child].parentArc;
+                if (arc.getFrom() == node) {
+                    tree[child].potential = tree[node].potential - arc.getCost();
+                } else {
+                    tree[child].potential = tree[node].potential + arc.getCost();
                 }
+                stack[top++] = child;
             }
         }
     }
@@ -380,13 +404,12 @@ public class NetworkSimplex implements MinCostFlowSolver {
      * <p>
      * Orquestra os quatro passos de inicialização em sequência:
      * <ol>
-     *   <li>{@link #validateBalance()} — verifica viabilidade do problema</li>
-     *   <li>{@link #addArtificialArcs()} — cria spanning tree inicial via big-M</li>
+     *   <li>{@link #addArtificialArcs()} — cria spanning tree inicial via big-M
+     *       (incluindo arco do sumidouro virtual quando {@code slackDemand > 0})</li>
      *   <li>{@link #buildSpanningTree()} — inicializa {@code tree[]} com parent/depth</li>
      *   <li>{@link #computePotentials()} — calcula π_i para todos os nós</li>
      * </ol>
-     *
-     * @throws IllegalStateException se o grafo não estiver balanceado
+     * O balanço de oferta/demanda é verificado em {@link #solve(Graph)} antes desta chamada.
      */
     private void buildInitialTree() {
         // Limpar estado de execuções anteriores
@@ -394,7 +417,6 @@ public class NetworkSimplex implements MinCostFlowSolver {
         artificialArcs.clear();
         pivotOperations = 0;
 
-        validateBalance();
         addArtificialArcs();
         buildSpanningTree();
         computePotentials();
@@ -441,6 +463,18 @@ public class NetworkSimplex implements MinCostFlowSolver {
             }
             if (arc.getResidualCapacity() <= 0) {
                 continue; // arco artificial saturado não pode entrar na base
+            }
+            double rc = reducedCost(arc);
+            if (rc < minReducedCost) {
+                minReducedCost = rc;
+                entering = arc;
+            }
+        }
+
+        // Varrer arcos de custo 0 para o sumidouro virtual
+        for (Arc arc : slackArcs) {
+            if (treeArcs.contains(arc) || arc.getResidualCapacity() <= 0) {
+                continue;
             }
             double rc = reducedCost(arc);
             if (rc < minReducedCost) {
@@ -657,7 +691,8 @@ public class NetworkSimplex implements MinCostFlowSolver {
         tree[newAttach].parent = otherAttach;
         tree[newAttach].parentArc = entering;
 
-        // Propagar novas profundidades por DFS a partir de newAttach
+        // Reconstruir listas de filhos e propagar novas profundidades por DFS a partir de newAttach. rebuildTreeChildren garante que treeChildren reflita os novos ponteiros de pai antes da DFS.
+        rebuildTreeChildren();
         updateSubtreeDepths(newAttach);
     }
 
@@ -690,20 +725,16 @@ public class NetworkSimplex implements MinCostFlowSolver {
         int totalNodes = tree.length;
         tree[subtreeRoot].depth = tree[tree[subtreeRoot].parent].depth + 1;
 
-        boolean[] visited = new boolean[totalNodes];
+        // DFS restringido à subárvore usando lista de filhos
         int[] stack = new int[totalNodes];
         int top = 0;
         stack[top++] = subtreeRoot;
-        visited[subtreeRoot] = true;
 
         while (top > 0) {
             int node = stack[--top];
-            for (int i = 0; i < totalNodes; i++) {
-                if (!visited[i] && tree[i] != null && tree[i].parent == node) {
-                    tree[i].depth = tree[node].depth + 1;
-                    visited[i] = true;
-                    stack[top++] = i;
-                }
+            for (int child : treeChildren[node]) {
+                tree[child].depth = tree[node].depth + 1;
+                stack[top++] = child;
             }
         }
     }
@@ -744,28 +775,22 @@ public class NetworkSimplex implements MinCostFlowSolver {
             tree[newAttach].potential = tree[otherAttach].potential + entering.getCost();
         }
 
-        // Propagar potenciais por DFS a partir de newAttach
+        // Propagar potenciais por DFS a partir de newAttach usando lista de filhos
         int totalNodes = tree.length;
-        boolean[] visited = new boolean[totalNodes];
         int[] stack = new int[totalNodes];
         int top = 0;
         stack[top++] = newAttach;
-        visited[newAttach] = true;
 
         while (top > 0) {
             int node = stack[--top];
-            for (int i = 0; i < totalNodes; i++) {
-                if (!visited[i] && tree[i] != null && tree[i].parent == node) {
-                    Arc arc = tree[i].parentArc;
-                    // pai→filho: π[filho] = π[pai] - c   |   filho→pai: π[filho] = π[pai] + c
-                    if (arc.getFrom() == node) {
-                        tree[i].potential = tree[node].potential - arc.getCost();
-                    } else {
-                        tree[i].potential = tree[node].potential + arc.getCost();
-                    }
-                    visited[i] = true;
-                    stack[top++] = i;
+            for (int child : treeChildren[node]) {
+                Arc arc = tree[child].parentArc;
+                if (arc.getFrom() == node) {
+                    tree[child].potential = tree[node].potential - arc.getCost();
+                } else {
+                    tree[child].potential = tree[node].potential + arc.getCost();
                 }
+                stack[top++] = child;
             }
         }
     }
@@ -801,6 +826,13 @@ public class NetworkSimplex implements MinCostFlowSolver {
                 return arc;
             }
         }
+        for (Arc arc : slackArcs) {
+            if (!treeArcs.contains(arc)
+                    && arc.getResidualCapacity() > 0
+                    && reducedCost(arc) < -EPSILON) {
+                return arc;
+            }
+        }
         return null;
     }
 
@@ -824,6 +856,29 @@ public class NetworkSimplex implements MinCostFlowSolver {
                     "Problema inviável: arco artificial " + arc +
                     " possui fluxo = " + arc.getFlow() +
                     " > 0 após convergência. Não é possível satisfazer toda a demanda.");
+            }
+        }
+    }
+
+    /**
+     * Reconstrói `treeChildren` a partir da informação `tree[].parent`.
+     * Deve ser chamada sempre que os ponteiros `parent` forem modificados
+     * (por exemplo em `updateTree`). Complexidade O(n).
+     */
+    @SuppressWarnings("unchecked")
+    private void rebuildTreeChildren() {
+        int totalNodes = tree.length;
+        if (treeChildren == null || treeChildren.length != totalNodes) {
+            treeChildren = (List<Integer>[]) new ArrayList[totalNodes];
+        }
+        for (int i = 0; i < totalNodes; i++) {
+            treeChildren[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < totalNodes; i++) {
+            if (tree[i] != null && tree[i].parent >= 0) {
+                int p = tree[i].parent;
+                treeChildren[p].add(i);
             }
         }
     }
