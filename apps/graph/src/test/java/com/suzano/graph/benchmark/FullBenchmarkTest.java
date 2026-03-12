@@ -4,6 +4,7 @@ import com.suzano.graph.benchmark.BenchmarkInstance.InstanceConfig;
 import com.suzano.graph.solver.MinCostFlowSolver;
 import com.suzano.graph.solver.impl.networksimplex.NetworkSimplex;
 import com.suzano.graph.solver.impl.ortools.OrToolsMinCostFlowSolver;
+import com.suzano.graph.solver.impl.ssp.SuccessiveShortestPathSolver;
 import com.suzano.graph.solver.model.SolverType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -36,7 +37,8 @@ class FullBenchmarkTest {
         generator = new BenchmarkInstanceGenerator();
         Map<SolverType, Supplier<MinCostFlowSolver>> solverFactories = Map.of(
                 SolverType.OR_TOOLS, OrToolsMinCostFlowSolver::new,
-                SolverType.NETWORK_SIMPLEX, NetworkSimplex::new
+                SolverType.NETWORK_SIMPLEX, NetworkSimplex::new,
+                SolverType.SSP, SuccessiveShortestPathSolver::new
         );
         runner = new BenchmarkRunner(solverFactories, SolverType.OR_TOOLS);
         report = new BenchmarkReport();
@@ -74,48 +76,56 @@ class FullBenchmarkTest {
 
         // Por clusters
         sb.append("### Tempo Médio por Número de Clusters\n\n");
-        sb.append("| Clusters | Network Simplex (ms) | OR-Tools (ms) | Razão NS/ORT |\n");
-        sb.append("|----------|---------------------|---------------|---------------|\n");
+        sb.append("| Clusters | Network Simplex (ms) | SSP (ms) | OR-Tools (ms) | NS/ORT | SSP/ORT |\n");
+        sb.append("|----------|---------------------|----------|---------------|--------|--------|\n");
         var byClusters = avgTimeBy(allResults, this::extractClusters);
         for (int c : CLUSTERS) {
             var ns = byClusters.getOrDefault(c, Map.of()).getOrDefault(SolverType.NETWORK_SIMPLEX, 0.0);
+            var ssp = byClusters.getOrDefault(c, Map.of()).getOrDefault(SolverType.SSP, 0.0);
             var ort = byClusters.getOrDefault(c, Map.of()).getOrDefault(SolverType.OR_TOOLS, 0.0);
-            sb.append(String.format("| %d | %.2f | %.2f | %.2f |\n", c, ns, ort, ort > 0 ? ns/ort : 0));
+            sb.append(String.format("| %d | %.2f | %.2f | %.2f | %.2f | %.2f |\n",
+                c, ns, ssp, ort, ort > 0 ? ns/ort : 0, ort > 0 ? ssp/ort : 0));
         }
 
         // Por incidentes
         sb.append("\n### Tempo Médio por Número de Incidentes\n\n");
-        sb.append("| Incidentes | Network Simplex (ms) | OR-Tools (ms) | Razão NS/ORT |\n");
-        sb.append("|------------|---------------------|---------------|---------------|\n");
+        sb.append("| Incidentes | Network Simplex (ms) | SSP (ms) | OR-Tools (ms) | NS/ORT | SSP/ORT |\n");
+        sb.append("|------------|---------------------|----------|---------------|--------|--------|\n");
         var byIncidents = avgTimeBy(allResults, this::extractIncidents);
         for (int i : INCIDENTS) {
             var ns = byIncidents.getOrDefault(i, Map.of()).getOrDefault(SolverType.NETWORK_SIMPLEX, 0.0);
+            var ssp = byIncidents.getOrDefault(i, Map.of()).getOrDefault(SolverType.SSP, 0.0);
             var ort = byIncidents.getOrDefault(i, Map.of()).getOrDefault(SolverType.OR_TOOLS, 0.0);
-            sb.append(String.format("| %d | %.2f | %.2f | %.2f |\n", i, ns, ort, ort > 0 ? ns/ort : 0));
+            sb.append(String.format("| %d | %.2f | %.2f | %.2f | %.2f | %.2f |\n",
+                i, ns, ssp, ort, ort > 0 ? ns/ort : 0, ort > 0 ? ssp/ort : 0));
         }
 
         // Por fluxo
         sb.append("\n### Tempo Médio por Fluxo\n\n");
-        sb.append("| Fluxo | Network Simplex (ms) | OR-Tools (ms) | Razão NS/ORT |\n");
-        sb.append("|-------|---------------------|---------------|---------------|\n");
+        sb.append("| Fluxo | Network Simplex (ms) | SSP (ms) | OR-Tools (ms) | NS/ORT | SSP/ORT |\n");
+        sb.append("|-------|---------------------|----------|---------------|--------|--------|\n");
         var byFlow = avgTimeBy(allResults, this::extractFlow);
         for (int f : FLOWS) {
             var ns = byFlow.getOrDefault(f, Map.of()).getOrDefault(SolverType.NETWORK_SIMPLEX, 0.0);
+            var ssp = byFlow.getOrDefault(f, Map.of()).getOrDefault(SolverType.SSP, 0.0);
             var ort = byFlow.getOrDefault(f, Map.of()).getOrDefault(SolverType.OR_TOOLS, 0.0);
-            sb.append(String.format("| %d | %.2f | %.2f | %.2f |\n", f, ns, ort, ort > 0 ? ns/ort : 0));
+            sb.append(String.format("| %d | %.2f | %.2f | %.2f | %.2f | %.2f |\n",
+                f, ns, ssp, ort, ort > 0 ? ns/ort : 0, ort > 0 ? ssp/ort : 0));
         }
 
         // Validação de corretude
         sb.append("\n### Validação de Corretude\n\n");
-        long totalPairs = allResults.stream()
-                .filter(r -> r.solverType() == SolverType.NETWORK_SIMPLEX)
-                .count();
 
         var ortoolsResults = allResults.stream()
                 .filter(r -> r.solverType() == SolverType.OR_TOOLS)
                 .collect(Collectors.toMap(BenchmarkResult::instanceId, r -> r));
 
-        long matches = allResults.stream()
+        // Network Simplex vs OR-Tools
+        long nsTotal = allResults.stream()
+                .filter(r -> r.solverType() == SolverType.NETWORK_SIMPLEX)
+                .count();
+
+        long nsMatches = allResults.stream()
                 .filter(r -> r.solverType() == SolverType.NETWORK_SIMPLEX)
                 .filter(r -> {
                     var ort = ortoolsResults.get(r.instanceId());
@@ -123,9 +133,24 @@ class FullBenchmarkTest {
                 })
                 .count();
 
-        sb.append(String.format("- **Instâncias testadas:** %d\n", totalPairs));
-        sb.append(String.format("- **Custos equivalentes:** %d (%.1f%%)\n", matches, 100.0 * matches / totalPairs));
-        sb.append(String.format("- **Tolerância:** < 10⁻⁴\n"));
+        // SSP vs OR-Tools
+        long sspTotal = allResults.stream()
+                .filter(r -> r.solverType() == SolverType.SSP)
+                .count();
+
+        long sspMatches = allResults.stream()
+                .filter(r -> r.solverType() == SolverType.SSP)
+                .filter(r -> {
+                    var ort = ortoolsResults.get(r.instanceId());
+                    return ort != null && Math.abs(r.totalCost() - ort.totalCost()) < 1e-4;
+                })
+                .count();
+
+        sb.append("| Algoritmo | Instâncias | Equivalentes | Taxa |\n");
+        sb.append("|-----------|------------|--------------|------|\n");
+        sb.append(String.format("| Network Simplex | %d | %d | %.1f%% |\n", nsTotal, nsMatches, 100.0 * nsMatches / nsTotal));
+        sb.append(String.format("| SSP | %d | %d | %.1f%% |\n", sspTotal, sspMatches, 100.0 * sspMatches / sspTotal));
+        sb.append("\n- **Tolerância:** < 10⁻⁴\n");
 
         String fullReport = markdown + sb.toString();
 
@@ -139,7 +164,8 @@ class FullBenchmarkTest {
         // Imprimir tabelas agregadas no console
         System.out.println(sb.toString());
 
-        assertTrue(matches == totalPairs, "Todos os custos devem ser equivalentes");
+        assertTrue(nsMatches == nsTotal, "Network Simplex: todos os custos devem ser equivalentes ao OR-Tools");
+        assertTrue(sspMatches == sspTotal, "SSP: todos os custos devem ser equivalentes ao OR-Tools");
     }
 
     private Map<Integer, Map<SolverType, Double>> avgTimeBy(

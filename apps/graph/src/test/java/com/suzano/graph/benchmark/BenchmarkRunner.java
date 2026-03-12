@@ -100,6 +100,9 @@ public class BenchmarkRunner {
     }
 
     private BenchmarkResult runSolver(BenchmarkInstance instance, SolverType solverType) {
+        // Reset do grafo para garantir estado limpo entre solvers
+        instance.graph().fullReset();
+
         var solver = solverFactories.get(solverType).get();
         FlowSolution solution = solver.solve(instance.graph());
 
