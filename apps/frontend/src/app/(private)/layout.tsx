@@ -50,7 +50,6 @@ function MainRoutesLayout({ children }: { children: React.ReactNode }) {
       <div className='flex-1 overflow-y-auto scrollbar-custom transition-all duration-300 relative z-10'>
         <Header />
         {children}
-        <Footer />
       </div>
     </div>
   );
