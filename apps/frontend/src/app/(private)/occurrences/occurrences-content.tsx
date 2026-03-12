@@ -2,7 +2,8 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useState, Suspense } from 'react';
-import { MockOccurrence } from './mock-kanban';
+import { MockOccurrence } from '@/data';
+import { IncidentStatus } from '@/types';
 
 interface OccurrenceCardProps {
   data: MockOccurrence;
@@ -127,11 +128,11 @@ function InnerContent({ data }: { data: MockOccurrence[] }) {
     return matchesSearch && matchesLocation;
   });
 
-  const pending = filteredData.filter((d) => d.currentStatus === 'OPEN');
+  const pending = filteredData.filter((d) => d.currentStatus === IncidentStatus.OPEN);
   const inProgress = filteredData.filter(
-    (d) => d.currentStatus === 'IN_PROGRESS',
+    (d) => d.currentStatus === IncidentStatus.IN_PROGRESS,
   );
-  const done = filteredData.filter((d) => d.currentStatus === 'RESOLVED');
+  const done = filteredData.filter((d) => d.currentStatus === IncidentStatus.SOLVED);
 
   return (
     <>
@@ -198,8 +199,8 @@ function InnerContent({ data }: { data: MockOccurrence[] }) {
           </div>
         </div>
       ) : (
-        <div className="flex-1 w-full flex gap-8 overflow-x-auto min-h-[500px]">
-          <div className="flex-1 min-w-[380px] flex flex-col gap-5">
+        <div className="flex-1 w-full flex gap-8 overflow-x-auto min-h-125">
+          <div className="flex-1 min-w-95 flex flex-col gap-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <h2 className="text-white font-bold text-xl">Pendentes</h2>
@@ -232,7 +233,7 @@ function InnerContent({ data }: { data: MockOccurrence[] }) {
             ))}
           </div>
 
-          <div className="flex-1 min-w-[380px] flex flex-col gap-5">
+          <div className="flex-1 min-w-95 flex flex-col gap-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <h2 className="text-white font-bold text-xl">Em andamento</h2>
@@ -265,7 +266,7 @@ function InnerContent({ data }: { data: MockOccurrence[] }) {
             ))}
           </div>
 
-          <div className="flex-1 min-w-[380px] flex flex-col gap-5">
+          <div className="flex-1 min-w-95 flex flex-col gap-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <h2 className="text-white font-bold text-xl">Finalizadas</h2>

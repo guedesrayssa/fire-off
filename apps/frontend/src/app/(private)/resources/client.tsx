@@ -1,12 +1,23 @@
 "use client";
 
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import type { ResourceLegacy } from "@/data";
+import { mockResourcesLegacy } from "@/data";
 import { Icon } from "@/components/ui/icon";
 import { loadResources } from "./store";
-import { resourceStatusLabels, resourceTypeLabels, type Resource } from "./types";
+import { resourceStatusLabels, resourceTypeLabels } from "./types";
 import { statusBadges, typeBadges } from "./typesBadge";
 
+// Tipo Resource agora vem de @/data como ResourceLegacy
+type Resource = ResourceLegacy;
+
+//add aqui a funcao para dar fetch no back
+async function fetchResources(): Promise<Resource[]> {
+    return mockResourcesLegacy;
+}
+
+// contador de tipos de status
 function countResourceStatus(resources: Resource[]) {
   return resources.reduce(
     (accumulator, resource) => {
@@ -178,7 +189,7 @@ export default function ResourcesClient() {
 
       <section className="mt-6 rounded-[15px] border border-white/50 bg-[#2A3B54] p-6 shadow-[0_4px_4px_0_rgba(0,0,0,0.25)]">
         <div className="overflow-x-auto">
-          <div className="min-w-[940px]">
+          <div className="min-w-235">
             <div className="grid grid-cols-[160px_160px_140px_1fr_180px_72px] gap-4 px-2 text-xl text-white/70">
               <div>Tipo</div>
               <div>ID</div>

@@ -67,10 +67,10 @@ export function ConfiguracaoNivelRisco() {
   return (
     <div className="flex flex-col gap-8">
       <header>
-        <h1 className="text-xl font-semibold text-[var(--color-light)] mb-2">
+        <h1 className="text-xl font-semibold text-light mb-2">
           Modificar nível de risco
         </h1>
-        <p className="text-sm text-[var(--color-gray)] max-w-2xl">
+        <p className="text-sm text-gray max-w-2xl">
           Configure a quantidade padrão de recursos recomendados para cada nível de severidade de
           incêndio. Essas configurações serão utilizadas automaticamente quando uma ocorrência for
           classificada.
@@ -89,18 +89,18 @@ export function ConfiguracaoNivelRisco() {
         ))}
       </section>
 
-      <footer className="flex gap-4 pt-4 border-t border-[var(--color-dark-secondary)]">
+      <footer className="flex gap-4 pt-4 border-t border-dark-secondary">
         <button
           type="button"
           onClick={handleRestaurarPadrao}
-          className="px-5 py-2.5 rounded-lg text-sm font-medium bg-[var(--color-dark-secondary)] text-[var(--color-light)] hover:bg-[var(--color-dark-secondary)]/80 transition-colors duration-200"
+          className="px-5 py-2.5 rounded-lg text-sm font-medium bg-dark-secondary text-light hover:bg-dark-secondary/80 transition-colors duration-200"
         >
           Restaurar padrão
         </button>
         <button
           type="button"
           onClick={handleSalvar}
-          className="px-5 py-2.5 rounded-lg text-sm font-medium bg-[var(--color-teal)] text-white hover:bg-[var(--color-teal)]/90 transition-colors duration-200"
+          className="px-5 py-2.5 rounded-lg text-sm font-medium bg-teal text-white hover:bg-teal/90 transition-colors duration-200"
         >
           Salvar configurações
         </button>

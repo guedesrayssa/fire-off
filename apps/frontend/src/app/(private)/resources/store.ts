@@ -1,21 +1,20 @@
-import { mockResources } from "./mockresources";
-import type { Resource } from "./types";
+import { mockResourcesLegacy, type ResourceLegacy } from "@/data";
 
-let resourcesState: Resource[] = [...mockResources];
+let resourcesState: ResourceLegacy[] = [...mockResourcesLegacy];
 
-export function getDefaultResources(): Resource[] {
-  return [...mockResources];
+export function getDefaultResources(): ResourceLegacy[] {
+  return [...mockResourcesLegacy];
 }
 
-export function loadResources(): Resource[] {
+export function loadResources(): ResourceLegacy[] {
   return [...resourcesState];
 }
 
-export function saveResources(resources: Resource[]) {
+export function saveResources(resources: ResourceLegacy[]) {
   resourcesState = [...resources];
 }
 
-export function upsertResource(resource: Resource) {
+export function upsertResource(resource: ResourceLegacy) {
   const resources = loadResources();
   const nextResources = [...resources];
   const resourceIndex = nextResources.findIndex(({ id }) => id === resource.id);
