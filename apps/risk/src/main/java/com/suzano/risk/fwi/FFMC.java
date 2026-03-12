@@ -24,10 +24,10 @@ package com.suzano.risk.fwi;
 
 public class FFMC { // o ffmc (Fine Fuel Moisture Code) mede o quão seco esta o material fino na superficie e varia de 0 a 101 aprox.
     
-    public double compute(double ffmcPrev, double temperature, double humidity, double windSpeed, double rain) {
+    public static double compute(double prevFFMC, double temperature, double humidity, double windSpeed, double rain) {
 
-        // mo é o conteúdo de umidade do combustivel e ffmcPrev é o ffmc do dia anterior
-        double mo = 147.2 * (101 - ffmcPrev) / (59.5 + ffmcPrev); 
+        // mo é o conteúdo de umidade do combustivel e prevFFMC é o ffmc do dia anterior
+        double mo = 147.2 * (101 - prevFFMC) / (59.5 + prevFFMC); 
 
         if (rain > 0.5) { // no modelo FWI chuva menor que 0.5 mm não afeta o combustível
             
