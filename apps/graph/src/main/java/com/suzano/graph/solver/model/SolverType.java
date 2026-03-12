@@ -1,4 +1,4 @@
-package com.suzano.graph.solver;
+package com.suzano.graph.solver.model;
 
 /**
  * Tipos de algoritmos disponíveis para resolver o problema de fluxo de custo mínimo.

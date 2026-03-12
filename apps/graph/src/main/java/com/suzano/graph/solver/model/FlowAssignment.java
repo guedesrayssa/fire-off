@@ -1,4 +1,4 @@
-package com.suzano.graph.solver;
+package com.suzano.graph.solver.model;
 
 import com.suzano.core.domain.fire.Incident;
 import com.suzano.core.domain.resource.DynamicResourceCluster;
