@@ -6,6 +6,14 @@ import org.junit.jupiter.api.Test;
 
 import com.suzano.risk.fwi.BUI;
 
+/**
+ * Testes unitarios para a classe BUI.
+ *
+ * @author Grupo 04
+ * @version 0.3
+ * @since Sprint 3
+ */
+
 public class BUITest {
 
     @Test
