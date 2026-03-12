@@ -4,6 +4,9 @@ import { MapComponent, MapSearchFilters, MapFiltersProvider } from '@/components
 import { GoogleMapsAPIProvider } from '@/contexts/map-context';
 import { MapSearchProvider } from '@/contexts/map-search-context';
 import { Table, TableColumn } from '@/components/ui/table';
+import { InfoCard } from '@/components/specific/home/info-card';
+import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
 
 interface Occurrence {
   id: string;
@@ -75,10 +78,54 @@ export default function Home() {
       <MapFiltersProvider>
         <MapSearchProvider>
           <main className='w-4/5 min-w-2xl m-auto flex flex-col gap-12 px-8 py-12'>
-            <section>
+            <section className='flex flex-col'>
               <h1 className='text-4xl font-semibold'>
                 Bem vindo(a), <span className='text-green-accent'>{'Usuário'}!</span>
               </h1>
+
+              <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-8'>
+                <InfoCard
+                  title="Ocorrências não atendidas"
+                  value="13"
+                  icon={<Icon name="Bell1Solid" size={18} />}
+                  trend={{ value: "10.1%", isPositive: true }}
+                  variant="primary"
+                  hasDropdown
+                  dropdownType="menu"
+                />
+                
+                <InfoCard
+                  title="Ocorrências em andamento"
+                  value="09"
+                  icon={<Icon name="User4Solid" size={18} />}
+                  variant="default"
+                  hasDropdown
+                  dropdownType="menu"
+                />
+                
+                <InfoCard
+                  title="Recursos em uso"
+                  value="22"
+                  percentage="40%"
+                  icon={<Icon name="BoxArchive1Solid" size={18} />}
+                  variant="default"
+                  hasDropdown
+                  dropdownType="chevron"
+                />
+                
+                <InfoCard
+                  title="Recursos disponíveis"
+                  value="64"
+                  icon={<Icon name="BoxArchive1Solid" size={18} />}
+                  variant="default"
+                  hasDropdown
+                  dropdownType="chevron"
+                />
+              </div>
+
+              <div className='m-auto pt-14'>
+                <Button variant='primary'>Nova ocorrência</Button>
+              </div>
             </section>
 
             <section>

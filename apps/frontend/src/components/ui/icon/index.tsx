@@ -28,6 +28,7 @@ import {
   MenuHamburger1Outlined,
   MinusOutlined,
   PlusOutlined,
+  MenuMeatballs1Outlined
 } from '@lineiconshq/free-icons';
 
 const icons = {
@@ -59,6 +60,7 @@ const icons = {
   MenuHamburger1Outlined,
   MinusOutlined,
   PlusOutlined,
+  MenuMeatballs1Outlined
 };
 
 export type IconName = keyof typeof icons;
