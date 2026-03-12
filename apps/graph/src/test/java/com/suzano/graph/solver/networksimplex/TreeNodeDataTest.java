@@ -1,6 +1,7 @@
-package com.suzano.networksimplex;
+package com.suzano.graph.solver.networksimplex;
 
 import com.suzano.graph.flow.Arc;
+import com.suzano.graph.solver.impl.networksimplex.TreeNodeData;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -48,6 +49,7 @@ class TreeNodeDataTest {
         }
     }
 
+    @Nested
     @DisplayName("Construtor de 3 parâmetros inicializa potential = 0.0")
     class ThreeArgConstructor {
 

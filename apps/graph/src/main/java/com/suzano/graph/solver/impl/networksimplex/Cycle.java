@@ -1,4 +1,4 @@
-package com.suzano.graph.solver.impl.ortools.networksimplex;
+package com.suzano.graph.solver.impl.networksimplex;
 
 import com.suzano.graph.flow.Arc;
 
