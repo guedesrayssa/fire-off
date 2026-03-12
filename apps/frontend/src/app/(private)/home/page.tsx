@@ -7,16 +7,15 @@ import { Table, TableColumn } from '@/components/ui/table';
 import { InfoCard } from '@/components/specific/home/info-card';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
+import { 
+  mockUnattendedOccurrences, 
+  mockOngoingOccurrences, 
+  mockDashboardStatistics,
+  mockUserName,
+  type OccurrenceTableRow 
+} from '@/data';
 
-interface Occurrence {
-  id: string;
-  estado: string;
-  grauSeveridade: string;
-  recursosAlocados: string;
-  tempoAtividade: string;
-}
-
-const occurrenceColumns: TableColumn<Occurrence>[] = [
+const occurrenceColumns: TableColumn<OccurrenceTableRow>[] = [
   {
     key: 'id',
     header: 'ID',
@@ -48,30 +47,6 @@ const occurrenceColumns: TableColumn<Occurrence>[] = [
   },
 ];
 
-const unattendedOccurrences: Occurrence[] = [
-  { id: '#1238291', estado: 'SP', grauSeveridade: '5 AV, 2 TE', recursosAlocados: '5 AV, 2 TE', tempoAtividade: '15 min' },
-  { id: '#627482', estado: 'MS', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '25 min' },
-  { id: '#732839', estado: 'SP', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '09 min' },
-  { id: '#920183', estado: 'MS', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '11 min' },
-  { id: '#937288', estado: 'SP', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '22 min' },
-  { id: '#1382134', estado: 'SP', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '04 min' },
-  { id: '#845672', estado: 'RJ', grauSeveridade: '4 AV, 1 TE', recursosAlocados: '4 AV, 1 TE', tempoAtividade: '18 min' },
-  { id: '#293847', estado: 'MG', grauSeveridade: '2 HE, 2 TE', recursosAlocados: '2 HE, 2 TE', tempoAtividade: '06 min' },
-  { id: '#567234', estado: 'SP', grauSeveridade: '6 AV, 3 TE', recursosAlocados: '6 AV, 3 TE', tempoAtividade: '31 min' },
-  { id: '#129384', estado: 'BA', grauSeveridade: '3 HE, 2 TE', recursosAlocados: '3 HE, 2 TE', tempoAtividade: '12 min' },
-];
-
-const ongoingOccurrences: Occurrence[] = [
-  { id: '#2847562', estado: 'PR', grauSeveridade: '4 AV, 2 TE', recursosAlocados: '4 AV, 2 TE', tempoAtividade: '42 min' },
-  { id: '#1567234', estado: 'SP', grauSeveridade: '5 HE, 4 TE', recursosAlocados: '5 HE, 4 TE', tempoAtividade: '1h 05 min' },
-  { id: '#9823451', estado: 'RS', grauSeveridade: '2 AV, 1 TE', recursosAlocados: '2 AV, 1 TE', tempoAtividade: '28 min' },
-  { id: '#4728193', estado: 'MG', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '37 min' },
-  { id: '#3829471', estado: 'SC', grauSeveridade: '4 AV, 2 TE', recursosAlocados: '4 AV, 2 TE', tempoAtividade: '52 min' },
-  { id: '#7192834', estado: 'RJ', grauSeveridade: '6 HE, 5 TE', recursosAlocados: '6 HE, 5 TE', tempoAtividade: '1h 23 min' },
-  { id: '#5628374', estado: 'SP', grauSeveridade: '3 AV, 2 TE', recursosAlocados: '3 AV, 2 TE', tempoAtividade: '45 min' },
-  { id: '#9283746', estado: 'GO', grauSeveridade: '2 HE, 2 TE', recursosAlocados: '2 HE, 2 TE', tempoAtividade: '33 min' },
-];
-
 export default function Home() {
   return (
     <GoogleMapsAPIProvider>
@@ -80,15 +55,15 @@ export default function Home() {
           <main className='w-4/5 min-w-2xl m-auto flex flex-col gap-12 px-8 py-12'>
             <section className='flex flex-col'>
               <h1 className='text-4xl font-semibold'>
-                Bem vindo(a), <span className='text-green-accent'>{'Usuário'}!</span>
+                Bem vindo(a), <span className='text-green-accent'>{mockUserName}!</span>
               </h1>
 
               <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-8'>
                 <InfoCard
                   title="Ocorrências não atendidas"
-                  value="13"
+                  value={String(mockDashboardStatistics.unattendedOccurrences.count)}
                   icon={<Icon name="Bell1Solid" size={18} />}
-                  trend={{ value: "10.1%", isPositive: true }}
+                  trend={mockDashboardStatistics.unattendedOccurrences.trend}
                   variant="primary"
                   hasDropdown
                   dropdownType="menu"
@@ -96,7 +71,7 @@ export default function Home() {
                 
                 <InfoCard
                   title="Ocorrências em andamento"
-                  value="09"
+                  value={String(mockDashboardStatistics.ongoingOccurrences.count).padStart(2, '0')}
                   icon={<Icon name="User4Solid" size={18} />}
                   variant="default"
                   hasDropdown
@@ -105,8 +80,8 @@ export default function Home() {
                 
                 <InfoCard
                   title="Recursos em uso"
-                  value="22"
-                  percentage="40%"
+                  value={String(mockDashboardStatistics.resourcesInUse.count)}
+                  percentage={mockDashboardStatistics.resourcesInUse.percentage}
                   icon={<Icon name="BoxArchive1Solid" size={18} />}
                   variant="default"
                   hasDropdown
@@ -115,7 +90,7 @@ export default function Home() {
                 
                 <InfoCard
                   title="Recursos disponíveis"
-                  value="64"
+                  value={String(mockDashboardStatistics.availableResources.count)}
                   icon={<Icon name="BoxArchive1Solid" size={18} />}
                   variant="default"
                   hasDropdown
@@ -134,7 +109,7 @@ export default function Home() {
               </h2>
               <Table
                 columns={occurrenceColumns}
-                data={unattendedOccurrences}
+                data={mockUnattendedOccurrences}
                 keyExtractor={(row) => row.id}
               />
             </section>
@@ -145,7 +120,7 @@ export default function Home() {
               </h2>
               <Table
                 columns={occurrenceColumns}
-                data={ongoingOccurrences}
+                data={mockOngoingOccurrences}
                 keyExtractor={(row) => row.id}
               />
             </section>

@@ -2,7 +2,8 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useState, Suspense } from 'react';
-import { MockOccurrence } from './mock-kanban';
+import { MockOccurrence } from '@/data';
+import { IncidentStatus } from '@/types';
 
 interface OccurrenceCardProps {
   data: MockOccurrence;
@@ -127,11 +128,11 @@ function InnerContent({ data }: { data: MockOccurrence[] }) {
     return matchesSearch && matchesLocation;
   });
 
-  const pending = filteredData.filter((d) => d.currentStatus === 'OPEN');
+  const pending = filteredData.filter((d) => d.currentStatus === IncidentStatus.OPEN);
   const inProgress = filteredData.filter(
-    (d) => d.currentStatus === 'IN_PROGRESS',
+    (d) => d.currentStatus === IncidentStatus.IN_PROGRESS,
   );
-  const done = filteredData.filter((d) => d.currentStatus === 'RESOLVED');
+  const done = filteredData.filter((d) => d.currentStatus === IncidentStatus.SOLVED);
 
   return (
     <>

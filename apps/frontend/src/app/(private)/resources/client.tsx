@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Resource } from "./types";
+import type { ResourceLegacy } from "@/data";
 import {statusBadges, typeBadges} from "./typesBadge";
-import { mockResources } from "./mockresources";
+import { mockResourcesLegacy } from "@/data";
 import { Icon } from "@/components/ui/icon";
 
+// Tipo Resource agora vem de @/data como ResourceLegacy
+type Resource = ResourceLegacy;
 
 //add aqui a funcao para dar fetch no back
 async function fetchResources(): Promise<Resource[]> {
-    return mockResources;
+    return mockResourcesLegacy;
 }
 
 // contador de tipos de status

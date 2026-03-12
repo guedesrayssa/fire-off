@@ -1,5 +1,5 @@
 import { JSX } from "react";
-import { ResourceStatus, ResourceType } from "./types";
+import { ResourceStatus, ResourceTypeOld } from "@/data";
 
 const basePill = "inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-sm font-medium leading-none tracking-tight";
 
@@ -18,7 +18,7 @@ export const statusBadges: Record<ResourceStatus, JSX.Element> = {
 const baseType =
   "inline-flex items-center rounded-md border px-2 py-1 text-sm font-medium leading-none";
 
-export const typeBadges: Record<ResourceType, JSX.Element> = {
+export const typeBadges: Record<ResourceTypeOld, JSX.Element> = {
     PLANE: (
         <span className={`${baseType} border-white/15 bg-white/5 text-white/90`}> Avião </span>
     ),

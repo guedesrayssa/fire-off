@@ -5,20 +5,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Filter } from '@/components/ui/filterButton/filter-arrow';
 import { Calendar } from '@/components/ui/filterButton/filter-calendar';
 import { Icon } from '@/components/ui/icon';
-
-const mockAvailableLocations = [
-  { id: 'ALL', label: 'Todos os locais', value: '' },
-  { id: '1', label: 'Fazenda Boa Vista', value: 'Fazenda Boa Vista' },
-  { id: '2', label: 'Fazenda Rio Preto', value: 'Fazenda Rio Preto' },
-  { id: '3', label: 'Fazenda Vale Verde', value: 'Fazenda Vale Verde' },
-];
-
-const mockAvailableUnits = [
-  { id: 'ALL', label: 'Todas as unidades', value: '' },
-  { id: '1', label: 'UP 01', value: 'UP 01' },
-  { id: '2', label: 'UP 02', value: 'UP 02' },
-  { id: '3', label: 'UP 3', value: 'UP 3' },
-];
+import { mockAvailableLocations, mockAvailableUnits } from '@/data';
 
 export function OccurrencesFilterBar() {
   const router = useRouter();

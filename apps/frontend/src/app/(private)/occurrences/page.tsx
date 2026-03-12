@@ -1,7 +1,7 @@
 import { ViewToggle } from '@/components/specific/ocorrencias/view-toggle';
 import { Metadata } from 'next';
 import { OccurrencesFilterBar } from '@/components/specific/ocorrencias/ocurrencesfilterbar';
-import { mockKanbanData } from './mock-kanban';
+import { mockKanbanOccurrences } from '@/data';
 import { OccurrencesContent } from './occurrences-content';
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export default function Ocorrencias() {
         <ViewToggle />
       </div>
       <OccurrencesFilterBar />
-      <OccurrencesContent data={mockKanbanData} />
+      <OccurrencesContent data={mockKanbanOccurrences} />
     </main>
   );
 }
