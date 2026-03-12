@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 import { Icon } from '../icon';
 import { Button } from '../button';
@@ -31,7 +33,12 @@ export function Footer() {
           ))}
         </nav>
 
-        <Button rounded='full' variant='primary' className='aspect-square'>
+        <Button 
+          rounded='full' 
+          variant='primary' 
+          className='aspect-square'
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        >
           <Icon name='ArrowUpwardOutlined' />
         </Button>
       </div>
