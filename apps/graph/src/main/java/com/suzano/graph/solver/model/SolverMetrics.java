@@ -8,12 +8,12 @@ import java.util.Objects;
 /**
  * Métricas de execução coletadas durante a resolução do problema de fluxo.
  *
- * @param solverType        tipo do solver que gerou estas métricas
- * @param iterations        número de iterações até convergência
+ * @param solverType         tipo do solver que gerou estas métricas
+ * @param iterations         número de iterações até convergência
  * @param executionTimeNanos tempo total de execução em nanosegundos
- * @param dijkstraCalls     chamadas ao algoritmo de Dijkstra (específico do SSP)
- * @param pivotOperations   operações de pivoteamento (específico do Network Simplex)
- * @param extra             dados adicionais para extensibilidade futura
+ * @param dijkstraCalls      chamadas ao algoritmo de Dijkstra (específico do SSP)
+ * @param pivotOperations    operações de pivoteamento (específico do Network Simplex)
+ * @param extra              dados adicionais para extensibilidade futura
  */
 public record SolverMetrics(
         SolverType solverType,

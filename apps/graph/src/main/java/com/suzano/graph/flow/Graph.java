@@ -369,21 +369,4 @@ public class Graph {
         return String.format("Graph[nodes=%d (clusters=%d, incidents=%d), arcs=%d]",
                 nodeCount, numClusters, getNumIncidents(), allArcs.size());
     }
-
-    /**
-     * Ajusta a oferta de um nó de cluster (delta pode ser negativo).
-     * A validação de sinal é feita pelo chamador.
-     */
-    public void adjustSupply(int nodeIndex, int delta) {
-        validateNodeIndex(nodeIndex);
-        supply[nodeIndex] += delta;
-    }
-
-    /**
-     * Ajusta a demanda de um nó de incidente (delta pode ser negativo).
-     */
-    public void adjustDemand(int nodeIndex, int delta) {
-        validateNodeIndex(nodeIndex);
-        demand[nodeIndex] += delta;
-    }
 }
