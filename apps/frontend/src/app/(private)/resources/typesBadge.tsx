@@ -20,12 +20,12 @@ const baseType =
 
 export const typeBadges: Record<ResourceType, JSX.Element> = {
     PLANE: (
-        <span className={`${baseType} border-white/15 bg-white/5 text-white/90`}> Avião </span>
+        <span className={`${baseType} border-white/15 bg-white/5 text-white/90`}> Aviao </span>
     ),
     HELICOPTER: (
-        <span className={`${baseType} border-white/15 bg-white/5 text-white/90`}> Helicóptero </span>
+        <span className={`${baseType} border-white/15 bg-white/5 text-white/90`}> Helicoptero </span>
     ),
   TRUCK: (
-        <span className={`${baseType} border-white/15 bg-white/5 text-white/90`}> Caminhão </span>
+        <span className={`${baseType} border-white/15 bg-white/5 text-white/90`}> Caminhao </span>
     ),
 }
