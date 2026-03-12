@@ -1,6 +1,5 @@
-package com.suzano.graph.algorithm;
+package com.suzano.graph.solver.impl.ssp;
 
-import com.suzano.graph.algorithm.Dijkstra;
 import com.suzano.graph.flow.Arc;
 import com.suzano.graph.flow.Graph;
 import com.suzano.graph.solver.FlowAssignment;
