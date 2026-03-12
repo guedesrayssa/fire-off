@@ -6,6 +6,14 @@ import org.junit.jupiter.api.Test;
 
 import com.suzano.risk.fwi.DMC;
 
+/**
+ * Testes unitarios para a classe DMC.
+ *
+ * @author Grupo 04
+ * @version 0.3
+ * @since Sprint 3
+ */
+
 public class DMCTest {
 
     @Test
