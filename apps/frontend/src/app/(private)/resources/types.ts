@@ -13,7 +13,11 @@ export const ufs = [
 ] as const;
 export type UF = (typeof ufs)[number];
 
-export type Resource = {
+/**
+ * @deprecated Use Resource do @/types
+ * Tipo legado para recursos - use o novo tipo Resource do @/types
+ */
+export type ResourceOld = {
   id: string;
   type: ResourceType;
   uf: UF;

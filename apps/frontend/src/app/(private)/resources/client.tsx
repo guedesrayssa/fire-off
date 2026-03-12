@@ -1,12 +1,17 @@
 "use client";
 
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import type { ResourceLegacy } from "@/data";
 import { Icon } from "@/components/ui/icon";
 import { loadResources } from "./store";
-import { resourceStatusLabels, resourceTypeLabels, type Resource } from "./types";
+import { resourceStatusLabels, resourceTypeLabels } from "./types";
 import { statusBadges, typeBadges } from "./typesBadge";
 
+// Tipo Resource agora vem de @/data como ResourceLegacy
+type Resource = ResourceLegacy;
+
+// contador de tipos de status
 function countResourceStatus(resources: Resource[]) {
   return resources.reduce(
     (accumulator, resource) => {
@@ -27,7 +32,7 @@ export default function ResourcesClient() {
   const [resources, setResources] = useState<Resource[]>([]);
   const [search, setSearch] = useState("");
   const [selectedUf, setSelectedUf] = useState("TODOS");
-  const [selectedBase, setSelectedBase] = useState("TODAS");
+  const [selectedBase, setSelectedBase] = useState("TODOS");
   const [selectedStatus, setSelectedStatus] = useState("TODOS");
   const [selectedType, setSelectedType] = useState("TODOS");
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -69,7 +74,7 @@ export default function ResourcesClient() {
 
   const filteredResources = resources.filter((resource) => {
     const matchesUf = selectedUf === "TODOS" || resource.uf === selectedUf;
-    const matchesBase = selectedBase === "TODAS" || resource.baseName === selectedBase;
+    const matchesBase = selectedBase === "TODOS" || resource.baseName === selectedBase;
     const matchesStatus = selectedStatus === "TODOS" || resource.status === selectedStatus;
     const matchesType = selectedType === "TODOS" || resource.type === selectedType;
     const matchesSearch =
@@ -140,7 +145,7 @@ export default function ResourcesClient() {
             onChange={(event) => setSelectedBase(event.target.value)}
             className="shrink-0 rounded-3xl border border-gray-700/50 bg-[#202C3F] px-4 py-1.5 text-sm text-gray-300 focus:border-emerald-500/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
           >
-            <option value="TODAS">Bases</option>
+            <option value="TODOS">Bases</option>
             {baseOptions.map((base) => (
               <option key={base} value={base}>
                 {base}
@@ -178,7 +183,7 @@ export default function ResourcesClient() {
 
       <section className="mt-6 rounded-[15px] border border-white/50 bg-[#2A3B54] p-6 shadow-[0_4px_4px_0_rgba(0,0,0,0.25)]">
         <div className="overflow-x-auto">
-          <div className="min-w-[940px]">
+          <div className="min-w-235">
             <div className="grid grid-cols-[160px_160px_140px_1fr_180px_72px] gap-4 px-2 text-xl text-white/70">
               <div>Tipo</div>
               <div>ID</div>

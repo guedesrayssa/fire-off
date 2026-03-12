@@ -1,7 +1,9 @@
+'use client';
+
 import Image from 'next/image';
 import { useMapFilters } from './map-filters-context';
 
-export function MapFilters() {
+export function MapMarkerFilters() {
   const { filters, updateFilter, updateBaseSubfilter } = useMapFilters();
 
   return (
