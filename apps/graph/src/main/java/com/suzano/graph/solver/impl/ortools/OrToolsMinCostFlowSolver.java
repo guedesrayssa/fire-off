@@ -5,13 +5,17 @@ import com.google.ortools.graph.MinCostFlow;
 import com.google.ortools.graph.MinCostFlowBase;
 import com.suzano.graph.flow.Arc;
 import com.suzano.graph.flow.Graph;
-import com.suzano.graph.solver.MinCostFlowSolver;
 import com.suzano.graph.solver.model.FlowAssignment;
 import com.suzano.graph.solver.model.FlowSolution;
+import com.suzano.graph.solver.MinCostFlowSolver;
 import com.suzano.graph.solver.model.SolverMetrics;
 import com.suzano.graph.solver.model.SolverType;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * Implementacao do MinCostFlowSolver usando Google OR-Tools.

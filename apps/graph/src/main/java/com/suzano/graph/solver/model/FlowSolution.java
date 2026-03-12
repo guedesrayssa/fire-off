@@ -88,8 +88,7 @@ public record FlowSolution(
         private boolean feasible = true;
         private SolverMetrics metrics;
 
-        private Builder() {
-        }
+        private Builder() {}
 
         public Builder assignments(List<FlowAssignment> assignments) {
             this.assignments = assignments;
