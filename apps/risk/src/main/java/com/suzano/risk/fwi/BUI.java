@@ -28,6 +28,10 @@ public class BUI { // estima a quantidade total de combustível disponível para
 
         double bui;
 
+        if (dmc + 0.4 * dc == 0) {
+            return 0;
+        }
+
         if (dmc <= 0.4 * dc) {
 
             bui = (0.8 * dmc * dc) / (dmc + 0.4 * dc); // quando o DMC é baixo em relação ao DC, o combustível superficial domina o sistema
