@@ -1,10 +1,10 @@
 package com.suzano.core.domain.resource;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import com.suzano.core.enums.ResourceType;
 import com.suzano.core.geo.GeoPoint;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Testes unitarios para a classe DynamicResourceCluster.

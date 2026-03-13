@@ -1,9 +1,10 @@
 package com.suzano.core.domain.environmental;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
-import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Testes unitarios para o record EnvironmentalInfo.

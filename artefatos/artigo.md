@@ -5,7 +5,7 @@ Data:
 Resumo:
 ---
 
-# Título
+# Otimização da alocação de recursos em incêndios florestais com solução de alto desempenho usando grafos
 
 # Sumário
 
@@ -24,7 +24,14 @@ _To be written._
 
 # 1. Introdução
 
-O presente trabalho tem como base o desafio de apoiar a tomada de decisão operacional em áreas sob responsabilidade de uma grande empresa do setor de papel e celulose, com foco na alocação eficiente de recursos para combate a focos de incêndios florestais. Dado um conjunto de rastreadores (base com equipamento e brigadistas), busca-se determinar qual rastreador deve disponibilizar os recursos para lidar com cada foco de incêndio, seguindo uma série de pesos e critérios definidos no algoritmo, de forma a alocar os recursos necessários nas áreas de maior risco com o menor tempo possível. Para isso, utiliza-se uma série de dados reais fornecidos pelos operadores da empresa como entradas, contendo informações sobre as ocorrências e os recursos disponíveis para combatê-las. A partir do entendimento do domínio e da modelagem matemática do problema são construídos os grafos, uma representação da realidade, aos quais se aplica algoritmos específicos, como shortest path ou outros, que geram recomendações de alocação, uma vez que a decisão final cabe ao operador. Nas seções seguintes, serão apresentados em maior detalhe os dados, os métodos empregados e os resultados preliminares obtidos.
+O presente trabalho tem como base o desafio de apoiar a tomada de decisão operacional em áreas sob responsabilidade de uma grande empresa do setor de papel e celulose, com foco na alocação eficiente de recursos para combate a focos de incêndios florestais. Esse tipo de ocorrência representa um risco significativo tanto para o patrimônio florestal quanto para o meio ambiente e para as comunidades próximas às áreas de plantio, tornando essencial uma resposta rápida e bem coordenada por parte das equipes responsáveis pelo combate. Dado um conjunto de rastreadores (núcleos com recursos do mesmo tipo), busca-se determinar qual o número de recursos a serem enviados, e qual ou quais rastreadores devem disponibilizar os recursos para lidar com uma ou mais ocorrências, seguindo uma série de pesos e critérios definidos no algoritmo que resolve o problema, de forma a alocar os recursos necessários nas áreas de maior risco e operando no menor tempo possível.
+
+Esse problema envolve múltiplos fatores que precisam ser considerados simultaneamente, como a distância entre os recursos e os focos de incêndio, o tempo estimado de deslocamento, a disponibilidade de equipamentos e equipes em cada rastreador e o nível de risco associado a cada ocorrência. Em cenários com múltiplos incêndios simultâneos, o número de possíveis combinações de alocação cresce rapidamente, tornando a decisão manual mais difícil e suscetível a escolhas subótimas. Dessa forma, torna-se importante utilizar ferramentas de apoio à decisão baseadas em modelagem matemática e algoritmos de otimização, capazes de analisar rapidamente diferentes alternativas e sugerir alocações mais eficientes de recursos.
+
+Para isso, utiliza-se uma série de dados reais fornecidos pelos operadores da empresa como entradas, contendo informações sobre as ocorrências e os recursos necessários para combatê-las. Esses dados incluem coordenadas geográficas estimadas do local da ocorrência, demanda de cada tipo de recurso para o combate do incêndio, e periodicamente, as coordenadas geográficas estimadas dos recursos. A partir dessas informações, constrói-se um modelo que busca equilibrar dois objetivos principais: priorizar ocorrências mais críticas e reduzir o tempo de resposta operacional.
+
+A partir da modelagem matemática do problema são construídos os grafos, uma representação estruturada da realidade operacional, aos quais podemos aplicar algoritmos específicos como o SSP e o Network Simplex cujas soluções são recomendaçoes de alocação. Essas recomendações indicam quantos recursos de cada tipo devem ser enviados para cada ocorrência e de onde os recursos devem sair, respeitando as restrições de capacidade e demanda definidas. Nas seções seguintes, serão apresentados em maior detalhe os dados, os métodos empregados e os resultados preliminares obtidos.
+
 
 # 2. Materiais e métodos
 
@@ -46,7 +53,19 @@ Dessa forma, os principais aspectos da operação atual que geram atrasos e poss
 
 Para entendimento do contexto total do problema e melhor representação das entidades participantes, foi escolhido o método de modelagem do domínio por meio de classes. O domínio do negócio, e consequentemente do problema, abrange o contexto dos impasses operacionais, os participantes (pessoas ou organizações), suas relações e restrições. As classes são uma forma de abstração na qual se entende uma entidade a partir de suas características e comportamentos, agora chamados de atributos e métodos respectivamente.
 
-Para o problema identificado, foram criadas 10 classes dentro do domínio com o objetivo de representar de forma fidedigna a realidade: 
+Para o problema identificado, foram criadas 10 classes dentro do domínio com o objetivo de representar de forma fidedigna a realidade. A Figura 1 apresenta o diagrama de classes UML completo, disponível também no artefato de documentação técnica do projeto.
+
+<div align="center">
+
+<p>Figura 1 - Diagrama de classes do domínio</p>
+
+<img src="../assets/diagrama_uml.png" width="90%">
+
+<p>Fonte: material produzido pelos autores (2026).</p>
+
+</div>
+
+As principais classes identificadas são: 
 
 - ForestUnit (Unidade Florestal), Nucleus (Núcleo), Farm (Fazenda) e ProductiveUnit (Unidade Produtiva): classes que representam as diferentes abrangências e classificações de territórios nas quais as áreas florestais estão inseridas.
 - Incident (Ocorrência): classe que representa as características ciclo de vida de um incidente de incêndio em uma fazenda.
@@ -152,30 +171,30 @@ Nesta etapa, o problema de alocação de recursos para combate a incêndios flor
 
 ### Definição formal e modelo paramétrico
 
-O problema consiste na alocação ótima de recursos operacionais disponíveis em bases geolocalizadas para ocorrências, considerando simultaneamente o tempo de deslocamento e o nível de risco associado a cada ocorrência. Nesta formulação, os recursos são agregados por base de origem (posição geográfica) e tipo de recurso (brigada, caminhão, aeronave, etc). Cada nó do modelo representa um conjunto homogêneo de recursos do mesmo tipo e mesma localização. 
+O problema consiste em alocar recursos operacionais para ocorrências de incêndio, considerando o tempo de deslocamento e o risco de cada ocorrência. Na prática, brigadas, caminhões e aeronaves nem sempre estão nos rastreadores (locais fixos onde ficam posicionados): podem estar em campo, em deslocamento ou dispersos geograficamente. Para lidar com isso, o modelo agrupa recursos do mesmo tipo que estejam próximos entre si, formando rastreadores dinâmicos temporários. Cada rastreador dinâmico usa um centróide como posição representativa do grupo. Esse agrupamento por proximidade reduz a quantidade de nós no grafo sem perder precisão, o que permite rodar o algoritmo mesmo com centenas de recursos.
 
-O objetivo é determinar quantos recursos de cada tipo devem ser enviados de cada rastreador para cada ocorrência, minimizando um custo composto por tempo de deslocamento (penalizando demora) e prioridade de risco (recompensando alocações para incêndios de maior risco). A formulação resultante caracteriza um Problema de Fluxo de Custo Mínimo (Minimum Cost Flow). Esse tipo de problema possui estrutura especial que permite sua resolução eficiente através de algoritmos clássicos da teoria de redes.
+O objetivo é determinar quantos recursos de cada tipo devem ser enviados de cada rastreador dinâmico para cada ocorrência, minimizando um custo composto por tempo de deslocamento (penalizando demora) e prioridade de risco (recompensando alocações para incêndios de maior risco). A formulação resultante caracteriza um Problema de Fluxo de Custo Mínimo (Minimum Cost Flow). Esse tipo de problema possui estrutura especial que permite sua resolução eficiente através de algoritmos clássicos da teoria de redes.
 
-Dessa forma, foram utilizados dois modelos na construção final: um calcula o nível de risco de cada ocorrência a partir das informações ambientais do local em que o incêncio ocorre e alimenta o próximo, que faz o cálculo final do custo unitário de alocação.
+Dessa forma, foram utilizados dois modelos na construção final: um calcula o nível de risco de cada ocorrência a partir das informações ambientais do local em que o incêndio ocorre e alimenta o próximo, que faz o cálculo final do custo unitário de alocação.
 
 **Conjuntos e parâmetros**
 
 Os conjuntos que compõem o modelo são:
 
-- Conjunto de bases (posições geográficas onde os recursos estão baseados).
+- Conjunto de rastreadores dinâmicos (agrupamentos de recursos por proximidade geográfica e tipo).
 - Conjunto de tipos de recurso (brigadas, caminhões, aeronaves, etc).
 - Conjunto de ocorrências de incêndio.
 
 As variáveis de entrada ou parâmetros utilizados são:
 
-- $S_{i,t}$ - Quantidade disponível do recurso tipo $t$ no rastreador $i$
+- $S_{i,t}$ - Quantidade disponível do recurso tipo $t$ no rastreador dinâmico $i$
 - $dem_{j,t}$ - Demanda mínima do recurso tipo $t$ na ocorrência $j$
-- $T_{i,j,t}$ - Tempo estimado de deslocamento (horas) do recurso tipo $t$ do rastreador $i$ até a ocorrência $j$
-- $R_j$ - Nível de risco da ocorrência $j$ (escala 0 a 5), calculado através do modelo paramétrico de risco descrito na seção anterior, combinando variáveis ambientais através de uma média ponderada.
+- $T_{i,j,t}$ - Tempo estimado de deslocamento (horas) do recurso tipo $t$ do rastreador dinâmico $i$ até a ocorrência $j$
+- $R_j$ - Nível de risco da ocorrência $j$ (escala 0 a 5). O cálculo segue o modelo FWI (Forest Fire Weather Index), desenvolvido pelo serviço florestal canadense (VAN WAGNER, 1987) e adotado em diversos países. O FWI combina temperatura, umidade do ar, velocidade do vento, dias sem chuva e histórico de incêndios da região para gerar uma pontuação de risco.
 
 **Variável de decisão**
 
-A variável de decisão do modelo é a quantidade (número) do recurso tipo $t$ enviada do rastreador $i$ para a ocorrência $j$:
+A variável de decisão do modelo é a quantidade (número) do recurso tipo $t$ enviada do rastreador dinâmico $i$ para a ocorrência $j$:
 
 $$x_{i,j,t} \geq 0$$
 
@@ -195,28 +214,30 @@ Sendo:
 - $\beta \cdot (1 - \hat{R}_j)$ : penalidade por risco baixo. Como $\hat{R}_j$ varia de 0 a 1, o termo $(1 - \hat{R}_j)$ varia de 1 a 0. Ocorrências de alto risco (próximas a 1) recebem custo baixo, incentivando alocação prioritária.
 - Os parâmetros $\alpha$ e $\beta$ são pesos de política operacional que ajustam a prioridade relativa entre tempo e risco.
 
+Com isso, o sistema pode priorizar ocorrências de maior risco mesmo que estejam mais distantes, em vez de enviar recursos para focos menos críticos só porque estão perto.
+
 **Restrições**
 
 O modelo deve respeitar as seguintes restrições operacionais:
 
-- Capacidade das bases: a quantidade total de recursos tipo $t$ enviados da base $i$ para todas as ocorrências não pode exceder a quantidade disponível $S_{i,t}$. Nenhuma base pode enviar mais recursos do que possui.
-- Atendimento mínimo da demanda: para cada ocorrência $j$ e cada tipo de recurso $t$, a quantidade total recebida de todas as bases deve ser no mínimo igual à demanda mínima estabelecida. Toda ocorrência deve ser atendida adequadamente com os recursos necessários. Recursos excedentes podem permanecer ociosos ou serem direcionados a outras prioridades.
+- Capacidade dos rastreadores dinâmicos: a quantidade total de recursos tipo $t$ enviados do rastreador dinâmico $i$ para todas as ocorrências não pode exceder a quantidade disponível $S_{i,t}$. Nenhum rastreador dinâmico pode enviar mais recursos do que possui agrupados.
+- Atendimento mínimo da demanda: para cada ocorrência $j$ e cada tipo de recurso $t$, a quantidade total recebida de todos os rastreadores dinâmicos deve ser no mínimo igual à demanda mínima estabelecida. Toda ocorrência deve ser atendida adequadamente com os recursos necessários. Recursos excedentes podem permanecer ociosos ou serem direcionados a outras prioridades.
 - Não negatividade: as variáveis de decisão não podem ser negativas. Uma quantidade negativa de recursos enviados não faz sentido do ponto de vista operacional.
 
 
 ### Representação do problema em grafo
 
-Seja G = (V, E) um grafo com nós V e arestas E, no qual os vértices representam as bases e ocorrências de incêndio e as arestas representam as rotas em potencial para alocação de recursos entre as bases e os focos de fogo. Foi constuído um grafo bipartido, ou seja, um grafo no qual seus vértices podem ser divididos em 2 classes e suas arestas têm extremidades nas duas classes diferentes. Nesse caso, denota-se:
+Seja G = (V, E) um grafo com nós V e arestas E, no qual os vértices representam os rastreadores dinâmicos e as ocorrências de incêndio, e as arestas representam as rotas em potencial para alocação. Foi construído um grafo bipartido, ou seja, um grafo no qual seus vértices podem ser divididos em duas classes e suas arestas têm extremidades nas duas classes diferentes. Nesse caso, denota-se:
 
-- Lado esquerdo: nós agregados representando pares (rastreador, tipo). Por exemplo, "Brigadas do Rastreador A", "Caminhões do Rastreador B", etc.
-- Lado direito: nós representando ocorrências de incêndio.
-- Arestas: cada aresta conecta um par (rastreador, tipo) a uma ocorrência possível, com peso representando o custo unitário c_{i,j,t}.
+- Lado esquerdo: nós representando rastreadores dinâmicos, agrupados por proximidade geográfica e tipo de recurso. Por exemplo, "Rastreador dinâmico de Brigadas região Norte", "Rastreador dinâmico de Caminhões região Sul", etc. Cada rastreador dinâmico tem capacidade igual à quantidade de recursos agrupados.
+- Lado direito: nós representando ocorrências de incêndio, cada uma com sua demanda por tipo de recurso.
+- Arestas: cada aresta conecta um rastreador dinâmico a uma ocorrência possível, com peso representando o custo unitário $c_{i,j,t}$, que combina tempo de deslocamento e risco da ocorrência.
 
-Visto que o objetivo da modelagem é minimizar o custo unitário de alocação, o grafo é direcionado e com pesos, e aplicações de solução utilizando o grafo construído buscam diminuir o peso de cada aresta e encontrar a melhor alocação dos recursos dos vértices do lado esquerdo para os vértices do lado direito.
+O grafo é direcionado e com pesos, já que o objetivo é minimizar o custo total. O agrupamento por proximidade permite considerar recursos que estão dispersos (em campo ou em trânsito) sem que o grafo fique grande demais. Se cada recurso fosse um nó separado, o grafo ficaria inviável em cenários com centenas de ativos.
 
 <div align="center">
 
-<p>Figura X - Representação do problema em grafo </p>
+<p>Figura 2 - Representação do problema em grafo bipartido</p>
 
 <img src="../artefatos/visao_geral.png" width="80%">
 
@@ -255,7 +276,7 @@ Inicialmente, foi desenvolvido um protótipo de baixa fidelidade da interface do
 
 <div align="center">
 
-<p>Figura X - Wireframe</p>
+<p>Figura 3 - Wireframe da interface do operador</p>
 
 <img src="../assets/wireframe.jpeg" width="80%">
 
@@ -267,7 +288,7 @@ Depois, desenvolveu-se um protótipo de alta fidelidade, mais próximo da implem
 
 <div align="center">
 
-<p>Figura X - Wireframe</p>
+<p>Figura 4 - Protótipo de alta fidelidade da interface</p>
 
 <img src="../assets/prototipo-alta.jpeg" width="80%">
 
@@ -281,8 +302,8 @@ Após a validação com stakeholders, o desenvolvimento da interface foi feito c
 
 Assim, a interface foi construída com foco em usabilidade em cenários de alta pressão operacional, priorizando clareza visual, redução de carga cognitiva e rapidez na interpretação das recomendações geradas pelo modelo. Dessa forma, a aplicação web atua como a camada de operacionalização prática da modelagem matemática proposta.
 
-## 2.3 Conclusão 
-A seção apresentou os materiais, métodos e decisões de modelagem adotados ao longo do desenvolvimento da solução. A combinação entre modelagem de domínio, entendimento centrado no usuário, formalização matemática do problema e implementação de uma aplicação web permitiu estruturar uma prova de conceito coerente com as necessidades operacionais do COI.
+## 2.3 Síntese da abordagem
+Esta seção apresentou os materiais, métodos e decisões de modelagem adotados ao longo do desenvolvimento da solução. A combinação entre modelagem de domínio, entendimento centrado no usuário, formalização matemática do problema e implementação de uma aplicação web permitiu estruturar uma prova de conceito coerente com as necessidades operacionais do COI.
 
 Ao transformar decisões tradicionalmente subjetivas em recomendações baseadas em dados e otimização, a abordagem proposta estabelece uma base consistente para evolução futura do sistema, incluindo calibração de parâmetros, incorporação de dados em tempo real e validação em ambiente operacional.
 
@@ -355,3 +376,5 @@ CHAN, H.; TRAN-THANH, L.; VISWANATHAN, N. Fighting wildfires under uncertainty: 
 NGARTERA, L.; NELIO, N.; NGARKODJE, N. Graph theory applications in optimizing emergency response logistics. Journal of Mathematics Research, v. 16, n. 4, p. 1-16, 2024. DOI: 10.5539/jmr.v16n4p1. Disponível em: https://ccsenet.org/journal/index.php/jmr/article/view/0/50585. Acesso em: 20 fev. 2026.
 
 PERNICE, K. UX Prototypes: Low Fidelity vs. High Fidelity. Nielsen Norman Group, 18 dez. 2016. Disponível em: https://www.nngroup.com/articles/ux-prototype-hi-lo-fidelity/. Acesso em: 26 fev. 2026.
+
+VAN WAGNER, C. E. Development and structure of the Canadian Forest Fire Weather Index System. Ottawa: Canadian Forestry Service, 1987. 37 p. (Forestry Technical Report, 35). Disponível em: https://ostr-backend-prod.azure.cloud.nrcan-rncan.gc.ca/server/api/core/bitstreams/5a865686-e097-40df-abc0-65f54c6ff379/content. Acesso em: 9 mar. 2026.
