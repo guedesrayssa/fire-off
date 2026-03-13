@@ -1,4 +1,4 @@
-# Documentação da Implementação do Front-End 
+# Documentação da Implementação do Front-End
 
 Este documento consolida a implementação em código do front-end do projeto, desenvolvido com base no [Protótipo de Frontend](prototipo_frontend.md) e alinhado aos requisitos definidos no [Entendimento de UX](entendimento_ux.md).
 
@@ -50,20 +50,26 @@ As User Stories abaixo foram priorizadas e estão diretamente correlacionadas ao
 
 | Rota | Descrição |
 |------|-----------|
-| `/` | Página inicial (landing padrão Next.js) |
-| `/login` | Autenticação |
-| `/register` | Cadastro de usuário |
-| `/home` | Dashboard do operador (tela inicial) |
-| `/occurrences` | Lista/Kanban de ocorrências |
-| `/occurrences/new` | Cadastro de nova ocorrência (fluxo em etapas) |
+| `/` | Landing page da aplicação |
+| `/login` | Tela de autenticação |
+| `/register` | Tela de cadastro de usuário |
+| `/home` | Página inicial do operador com visão geral |
+| `/occurrences` | Lista e Kanban de ocorrências |
+| `/occurrences/new` | Cadastro de nova ocorrência em etapas |
 | `/resources` | Inventário de recursos |
+| `/resources/new` | Cadastro de novo recurso |
 | `/map` | Mapa interativo com focos e recursos |
-| `/settings/algorithm` | Configurações do algoritmo |
+| `/settings` | Página principal de configurações |
+| `/settings/account` | Configurações da conta |
+| `/settings/algorithm/pesos-algoritmo` | Configuração de pesos do algoritmo |
+| `/settings/algorithm/niveis-risco` | Configurações de níveis de risco |
+| `/settings/security` | Configurações de segurança |
 
 ### 2.3 Funcionalidades Entregues
 
-- **Página inicial (Dashboard):** Cards de resumo (ocorrências não atendidas, em andamento, recursos em uso/disponíveis), tabelas de ocorrências, mapa em tempo real e botão "Nova ocorrência".
-- **Cadastro de ocorrências:** Fluxo em etapas (localização no mapa, canal de recebimento, confirmação do fogo, criação).
+- **Página inicial (Gestor Executivo):** Cards de resumo (ocorrências em andamento, recursos em uso/disponíveis), tabelas de ocorrências, mapa em tempo real e gráficos de KPIs.
+- **Página inicial (Operador):** Cards de resumo (ocorrências não atendidas, em andamento, recursos em uso/disponíveis), tabelas de ocorrências, mapa em tempo real e botão "Nova ocorrência".
+- **Cadastro de ocorrências:** Fluxo em etapas (canal de recebimento, confirmação do fogo, criação).
 - **Tomada de decisão do operador:** Kanban com drag-and-drop, visualização de recursos sugeridos, indicadores de severidade e botão "Verificar" para aceitar/ajustar alocação.
 - **Mapa interativo:** Focos coloridos por severidade, bases operacionais, recursos, painéis de camadas e filtros.
 
@@ -89,9 +95,17 @@ A implementação segue o planejamento do [prototipo_frontend.md](prototipo_fron
 | Melhoria/Diferença | Justificativa |
 |--------------------|---------------|
 | Uso de dados mock | Primeira entrega sem integração com back-end; dados em `src/data/` para demonstração funcional. |
-| Fonte Geist em `/` | Página raiz ainda usa template padrão Next.js; área autenticada usa Poppins conforme protótipo. |
 | Configurações de algoritmo | Tela extra para pesos do algoritmo (tempo x risco), alinhada à modelagem matemática. |
 
+### 3.2 Itens que não foram implementados
+
+&ensp;Algumas páginas e funcionalidades que foram mapeadas no protótipo não foram implementadas no frontend, devido à limitações das informações disponibilizadas pelo parceiro ou por conta da reavaliação da necessidade dessas funcionalidades pela equipe de desenvolvimento.
+
+| Item | Justificativa |
+|------|---------------|
+| Tela de configurações de recursos por nível | Não foi implementada pois era uma funcionalidade "duplicada" da tela de Configurações de níveis de risco. |
+| Tela de configurações de alocação personalizada | Não foi implementada pois era uma funcionalidade "duplicada" da tela de Configurações de níveis de risco.|
+| Tela da sidebar de "Atualizações" | Não foi implementada pois era uma funcionalidade que não era possível de ser implementada |
 ---
 
 ## 4. Visualização de Dados (Canvas/Mapa e Gráficos)
@@ -189,28 +203,137 @@ npm start
 
 ```
 apps/frontend/
-├── src/
-│   ├── app/                 # Rotas (App Router)
-│   │   ├── (public)/        # Login, Register
-│   │   └── (private)/       # Home, Occurrences, Map, Resources, Settings
-│   ├── components/          # Componentes reutilizáveis e específicos
-│   ├── contexts/            # Contextos React (mapa, sidebar, etc.)
-│   ├── data/                # Dados mock (ocorrências, recursos, bases)
-│   ├── services/            # Serviços (auth, etc.)
-│   └── types/               # Tipos TypeScript
-├── package.json
-└── README.md
+├── public/                              # Arquivos estáticos e assets do mapa
+│   └── map-elements/
+│       └── markers/
+└── src/
+    ├── app/                             # Rotas e layouts com App Router
+    │   ├── (public)/                    # Rotas públicas
+    │   │   ├── login/
+    │   │   └── register/
+    │   ├── (private)/                   # Rotas autenticadas
+    │   │   ├── home/
+    │   │   ├── map/
+    │   │   ├── occurrences/
+    │   │   │   └── new/
+    │   │   ├── resources/
+    │   │   │   └── new/
+    │   │   └── settings/
+    │   │       ├── account/
+    │   │       ├── algorithm/
+    │   │       │   ├── niveis-risco/
+    │   │       │   └── pesos-algoritmo/
+    │   │       └── security/
+    ├── components/                      # Componentes reutilizáveis e específicos
+    │   ├── algorithm/
+    │   ├── algoritmo/
+    │   ├── specific/
+    │   │   ├── home/
+    │   │   │   └── info-card/
+    │   │   └── occurrences/
+    │   └── ui/
+    │       ├── button/
+    │       ├── filterButton/
+    │       ├── footer/
+    │       ├── header/
+    │       ├── icon/
+    │       ├── map/
+    │       ├── sidebar/
+    │       └── table/
+    ├── contexts/                        # Contextos React de mapa e navegação
+    ├── data/                            # Dados mock e filtros
+    ├── services/                        # Serviços da aplicação
+    └── types/                           # Tipos e enums TypeScript
 ```
 
 ### 5.8 Acesso Rápido às Telas Principais
 
-Após iniciar o servidor:
+Após iniciar o servidor, as telas implementadas estarão disponíveis em:
 
+- **Landing Page:** http://localhost:3000/
 - **Login:** http://localhost:3000/login
-- **Dashboard (Home):** http://localhost:3000/home
-- **Ocorrências (Kanban):** http://localhost:3000/occurrences
+- **Cadastro:** http://localhost:3000/register
+- **Página Inicial (Home):** http://localhost:3000/home
+- **Ocorrências:** http://localhost:3000/occurrences
 - **Nova Ocorrência:** http://localhost:3000/occurrences/new
 - **Mapa:** http://localhost:3000/map
 - **Recursos:** http://localhost:3000/resources
+- **Novo Recurso:** http://localhost:3000/resources/new
+- **Configurações:** http://localhost:3000/settings
+- **Configurações da Conta:** http://localhost:3000/settings/account
+- **Configurações de Pesos do Algoritmo:** http://localhost:3000/settings/algorithm/pesos-algoritmo
+- **Configurações de níveis de risco:** http://localhost:3000/settings/algorithm/niveis-risco
+- **Configurações de Segurança:** http://localhost:3000/settings/security
 
 > **Nota:** Na primeira entrega parcial, o front-end não está necessariamente integrado ao back-end. As telas utilizam dados mock para demonstração funcional.
+
+### 5.9 Fotos das páginas
+
+Abaixo estão as capturas de tela identificadas na pasta `assets/`, apresentadas na mesma ordem das rotas listadas na seção anterior.
+
+<div align="center">
+
+  <strong>Login</strong><br />
+  <sub><code>/login</code></sub><br /><br />
+  <img src="../assets/login.png" alt="Login" width="800" />
+  <br /><br />
+
+  <strong>Cadastro</strong><br />
+  <sub><code>/register</code></sub><br /><br />
+  <img src="../assets/criar conta.png" alt="Cadastro" width="800" />
+  <br /><br />
+
+  <strong>Página Inicial</strong><br />
+  <sub><code>/home</code></sub><br /><br />
+  <img src="../assets/home.jpeg" alt="Página Inicial" width="800" />
+  <br /><br />
+
+  <strong>Ocorrências</strong><br />
+  <sub><code>/occurrences</code></sub><br /><br />
+  <img src="../assets/Ocorr_ncias _ FireOff.jpeg" alt="Ocorrências" width="800" />
+  <br /><br />
+
+  <strong>Nova Ocorrência</strong><br />
+  <sub><code>/occurrences/new</code></sub><br /><br />
+  <img src="../assets/criar ocorrencia.jpeg" alt="Nova Ocorrência" width="800" />
+  <br /><br />
+
+  <strong>Mapa</strong><br />
+  <sub><code>/map</code></sub><br /><br />
+  <img src="../assets/mapa.jpeg" alt="Mapa" width="800" />
+  <br /><br />
+
+  <strong>Recursos</strong><br />
+  <sub><code>/resources</code></sub><br /><br />
+  <img src="../assets/tela-recursos-pr.png" alt="Recursos" width="800" />
+  <br /><br />
+
+  <strong>Novo Recurso</strong><br />
+  <sub><code>/resources/new</code></sub><br /><br />
+  <img src="../assets/criar recursos.jpeg" alt="Novo Recurso" width="800" />
+  <br /><br />
+
+  <strong>Configurações</strong><br />
+  <sub><code>/settings</code></sub><br /><br />
+  <img src="../assets/ config.jpeg" alt="Configurações" width="800" />
+  <br /><br />
+
+  <strong>Configurações da Conta</strong><br />
+  <sub><code>/settings/account</code></sub><br /><br />
+  <img src="../assets/config de conta.jpeg" alt="Configurações da Conta" width="800" />
+  <br /><br />
+
+  <strong>Configurações de Pesos do Algoritmo</strong><br />
+  <sub><code>/settings/algorithm/pesos-algoritmo</code></sub><br /><br />
+  <img src="../assets/config algoritimo pesos.jpeg" alt="Pesos do Algoritmo" width="800" />
+  <br /><br />
+
+  <strong>Níveis de Risco</strong><br />
+  <sub><code>/settings/algorithm/niveis-risco</code></sub><br /><br />
+  <img src="../assets/config algoritimos nivel de risco.jpeg" alt="Níveis de Risco" width="800" />
+  <br /><br />
+
+  <strong>Configurações de Segurança</strong><br />
+  <sub><code>/settings/security</code></sub><br /><br />
+  <img src="../assets/config seguranca.jpeg" alt="Configurações de Segurança" width="800" />
+</div>
