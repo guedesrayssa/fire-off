@@ -275,65 +275,65 @@ Abaixo estão as capturas de tela identificadas na pasta `assets/`, apresentadas
 
   <strong>Login</strong><br />
   <sub><code>/login</code></sub><br /><br />
-  <img src="../assets/login.png" alt="Login" width="520" />
+  <img src="../assets/login.png" alt="Login" width="800" />
   <br /><br />
 
   <strong>Cadastro</strong><br />
   <sub><code>/register</code></sub><br /><br />
-  <img src="../assets/criar conta.png" alt="Cadastro" width="520" />
+  <img src="../assets/criar conta.png" alt="Cadastro" width="800" />
   <br /><br />
 
   <strong>Página Inicial</strong><br />
   <sub><code>/home</code></sub><br /><br />
-  <img src="../assets/home.jpeg" alt="Página Inicial" width="520" />
+  <img src="../assets/home.jpeg" alt="Página Inicial" width="800" />
   <br /><br />
 
   <strong>Ocorrências</strong><br />
   <sub><code>/occurrences</code></sub><br /><br />
-  <img src="../assets/Ocorr_ncias _ FireOff.jpeg" alt="Ocorrências" width="520" />
+  <img src="../assets/Ocorr_ncias _ FireOff.jpeg" alt="Ocorrências" width="800" />
   <br /><br />
 
   <strong>Nova Ocorrência</strong><br />
   <sub><code>/occurrences/new</code></sub><br /><br />
-  <img src="../assets/criar ocorrencia.jpeg" alt="Nova Ocorrência" width="520" />
+  <img src="../assets/criar ocorrencia.jpeg" alt="Nova Ocorrência" width="800" />
   <br /><br />
 
   <strong>Mapa</strong><br />
   <sub><code>/map</code></sub><br /><br />
-  <img src="../assets/mapa.jpeg" alt="Mapa" width="520" />
+  <img src="../assets/mapa.jpeg" alt="Mapa" width="800" />
   <br /><br />
 
   <strong>Recursos</strong><br />
   <sub><code>/resources</code></sub><br /><br />
-  <img src="../assets/tela-recursos-pr.png" alt="Recursos" width="520" />
+  <img src="../assets/tela-recursos-pr.png" alt="Recursos" width="800" />
   <br /><br />
 
   <strong>Novo Recurso</strong><br />
   <sub><code>/resources/new</code></sub><br /><br />
-  <img src="../assets/criar recursos.jpeg" alt="Novo Recurso" width="520" />
+  <img src="../assets/criar recursos.jpeg" alt="Novo Recurso" width="800" />
   <br /><br />
 
   <strong>Configurações</strong><br />
   <sub><code>/settings</code></sub><br /><br />
-  <img src="../assets/ config.jpeg" alt="Configurações" width="520" />
+  <img src="../assets/ config.jpeg" alt="Configurações" width="800" />
   <br /><br />
 
   <strong>Configurações da Conta</strong><br />
   <sub><code>/settings/account</code></sub><br /><br />
-  <img src="../assets/config de conta.jpeg" alt="Configurações da Conta" width="520" />
+  <img src="../assets/config de conta.jpeg" alt="Configurações da Conta" width="800" />
   <br /><br />
 
   <strong>Configurações de Pesos do Algoritmo</strong><br />
   <sub><code>/settings/algorithm/pesos-algoritmo</code></sub><br /><br />
-  <img src="../assets/config algoritimo pesos.jpeg" alt="Pesos do Algoritmo" width="520" />
+  <img src="../assets/config algoritimo pesos.jpeg" alt="Pesos do Algoritmo" width="800" />
   <br /><br />
 
   <strong>Níveis de Risco</strong><br />
   <sub><code>/settings/algorithm/niveis-risco</code></sub><br /><br />
-  <img src="../assets/config algoritimos nivel de risco.jpeg" alt="Níveis de Risco" width="520" />
+  <img src="../assets/config algoritimos nivel de risco.jpeg" alt="Níveis de Risco" width="800" />
   <br /><br />
 
   <strong>Configurações de Segurança</strong><br />
   <sub><code>/settings/security</code></sub><br /><br />
-  <img src="../assets/config seguranca.jpeg" alt="Configurações de Segurança" width="520" />
+  <img src="../assets/config seguranca.jpeg" alt="Configurações de Segurança" width="800" />
 </div>
