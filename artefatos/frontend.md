@@ -50,16 +50,21 @@ As User Stories abaixo foram priorizadas e estão diretamente correlacionadas ao
 
 | Rota | Descrição |
 |------|-----------|
-| `/` | Página inicial (landing padrão Next.js) |
-| `/login` | Autenticação |
-| `/register` | Cadastro de usuário |
-| `/home` | Dashboard do operador (tela inicial) |
-| `/occurrences` | Lista/Kanban de ocorrências |
-| `/occurrences/new` | Cadastro de nova ocorrência (fluxo em etapas) |
+| `/` | Landing page da aplicação |
+| `/login` | Tela de autenticação |
+| `/register` | Tela de cadastro de usuário |
+| `/home` | Página inicial do operador com visão geral |
+| `/occurrences` | Lista e Kanban de ocorrências |
+| `/occurrences/new` | Cadastro de nova ocorrência em etapas |
 | `/resources` | Inventário de recursos |
+| `/resources/new` | Cadastro de novo recurso |
 | `/map` | Mapa interativo com focos e recursos |
-| `/settings/algorithm/pesos-algoritmo` | Configurações do algoritmo |
+| `/settings` | Página principal de configurações |
+| `/settings/account` | Configurações da conta |
+| `/settings/algorithm` | Página inicial das configurações do algoritmo |
+| `/settings/algorithm/pesos-algoritmo` | Configuração de pesos do algoritmo |
 | `/settings/algorithm/niveis-risco` | Configurações de níveis de risco |
+| `/settings/security` | Configurações de segurança |
 
 ### 2.3 Funcionalidades Entregues
 
@@ -246,6 +251,7 @@ apps/frontend/
 
 Após iniciar o servidor, as telas implementadas estarão disponíveis em:
 
+- **Landing Page:** http://localhost:3000/
 - **Login:** http://localhost:3000/login
 - **Cadastro:** http://localhost:3000/register
 - **Página Inicial (Home):** http://localhost:3000/home
