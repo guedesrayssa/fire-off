@@ -313,7 +313,7 @@ export function getMockSnapshot() {
     resourcesLegacy: resourcesLegacyState,
     incidents: mockIncidents,
     kanbanOccurrences: unifiedOccurrencesState.map(o => {
-      // Return fresh copy without hidden internal attributes for safety if needed
+
       const { _originalTempo, _originalCapacidade, ...rest } = o;
       return rest as MockOccurrence;
     }),

@@ -8,7 +8,7 @@ interface ResponseTimeChartProps {
 
 export function ResponseTimeChart({ data }: ResponseTimeChartProps) {
   const [date, setDate] = React.useState('');
-  // Just show mock value for today
+
   const averageValue = "45 min";
 
   return (

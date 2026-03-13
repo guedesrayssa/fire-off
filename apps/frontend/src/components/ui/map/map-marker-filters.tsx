@@ -8,12 +8,12 @@ export function MapMarkerFilters() {
 
   return (
     <div className="w-80 bg-dark-secondary p-4 rounded-2xl overflow-y-auto flex flex-col gap-6">
-      {/* Seção de Filtros */}
+      
       <div>
         <h3 className="font-bold text-xl mb-4">Camadas</h3>
 
         <div className="flex flex-col gap-3">
-          {/* Focos */}
+          
           <label className="flex items-center gap-2 cursor-pointer">
             <input 
               type="checkbox" 
@@ -24,7 +24,7 @@ export function MapMarkerFilters() {
             <span>Focos</span>
           </label>
 
-          {/* Recursos disponíveis */}
+          
           <label className="flex items-center gap-2 cursor-pointer">
             <input 
               type="checkbox" 
@@ -35,7 +35,7 @@ export function MapMarkerFilters() {
             <span>Recursos disponíveis</span>
           </label>
 
-          {/* Recursos em uso */}
+          
           <label className="flex items-center gap-2 cursor-pointer">
             <input 
               type="checkbox" 
@@ -46,7 +46,7 @@ export function MapMarkerFilters() {
             <span>Recursos em uso</span>
           </label>
 
-          {/* Bases */}
+          
           <div className="flex flex-col gap-2">
             <label className="flex items-center gap-2 cursor-pointer">
               <input 
@@ -58,7 +58,7 @@ export function MapMarkerFilters() {
               <span>Bases</span>
             </label>
             
-            {/* Sub-itens de Bases */}
+            
             <div className="ml-7 flex flex-col gap-2">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input 
@@ -99,7 +99,7 @@ export function MapMarkerFilters() {
             </div>
           </div>
 
-          {/* Fazendas */}
+          
           <label className="flex items-center gap-2 cursor-pointer">
             <input 
               type="checkbox" 
@@ -110,7 +110,7 @@ export function MapMarkerFilters() {
             <span>Fazendas</span>
           </label>
 
-          {/* UPs */}
+          
           <label className="flex items-center gap-2 cursor-pointer">
             <input 
               type="checkbox" 
@@ -123,10 +123,10 @@ export function MapMarkerFilters() {
         </div>
       </div>
 
-      {/* Seção de Legenda */}
+      
       <div className="border-t border-gray-700 pt-4">
         <div className="flex flex-col gap-3">
-          {/* Bases */}
+          
           <div className="flex items-center gap-3">
             <Image 
               src="/map-elements/markers/base.svg" 
@@ -137,7 +137,7 @@ export function MapMarkerFilters() {
             <span>Bases</span>
           </div>
 
-          {/* Foco nível 5 */}
+          
           <div className="flex items-center gap-3">
             <Image 
               src="/map-elements/markers/fire-level-05.svg" 
@@ -148,7 +148,7 @@ export function MapMarkerFilters() {
             <span>Foco nível 5</span>
           </div>
 
-          {/* Foco nível 4 */}
+          
           <div className="flex items-center gap-3">
             <Image 
               src="/map-elements/markers/fire-level-04.svg" 
@@ -159,7 +159,7 @@ export function MapMarkerFilters() {
             <span>Foco nível 4</span>
           </div>
 
-          {/* Foco nível 3 */}
+          
           <div className="flex items-center gap-3">
             <Image 
               src="/map-elements/markers/fire-level-03.svg" 
@@ -170,7 +170,7 @@ export function MapMarkerFilters() {
             <span>Foco nível 3</span>
           </div>
 
-          {/* Foco nível 2 */}
+          
           <div className="flex items-center gap-3">
             <Image 
               src="/map-elements/markers/fire-level-02.svg" 
@@ -181,7 +181,7 @@ export function MapMarkerFilters() {
             <span>Foco nível 2</span>
           </div>
 
-          {/* Foco nível 1 */}
+          
           <div className="flex items-center gap-3">
             <Image 
               src="/map-elements/markers/fire-level-01.svg" 

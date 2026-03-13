@@ -25,7 +25,7 @@ export const OccurrenceInfoWindow = ({
       </div>
 
       <div className="p-6 space-y-5">
-        {/* Informações básicas */}
+        
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
           <div className="text-gray-300">Status</div>
           <div className="text-white font-medium">
@@ -56,7 +56,7 @@ export const OccurrenceInfoWindow = ({
           </div>
         </div>
 
-        {/* Recursos demandados */}
+        
         <div className="pt-4">
           <h3 className="text-[#4ADE80] font-semibold mb-3 text-base">Recursos Demandados</h3>
           <div className="space-y-2">
@@ -95,7 +95,7 @@ export const OccurrenceInfoWindow = ({
           </div>
         </div>
 
-        {/* Bases sugeridas (se houver) */}
+        
         {suggestedBases && suggestedBases.length > 0 && (
           <div className="pt-2">
             <h3 className="text-[#4ADE80] font-semibold mb-3 text-base">Bases Sugeridas</h3>
@@ -112,7 +112,7 @@ export const OccurrenceInfoWindow = ({
           </div>
         )}
 
-        {/* Botões */}
+        
         <div className="pt-4 flex items-center gap-3">
           <button 
             onClick={onClose}

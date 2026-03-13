@@ -37,7 +37,7 @@ export default function RegisterPage() {
     try {
       const res = await register(form);
       saveToken(res.token);
-      // TODO: redirecionar para /home após integração
+
       window.location.href = "/home";
     } catch (err: unknown) {
       setError(
@@ -50,7 +50,7 @@ export default function RegisterPage() {
 
   return (
     <div className="flex min-h-screen w-full flex-col lg:flex-row">
-      {/* Painel esquerdo: imagem de fundo (oculto em mobile) */}
+      
       <div className="relative hidden h-[40vh] min-h-[280px] w-full lg:block lg:h-auto lg:min-h-screen lg:w-[42%]">
         <Image
           src="/beautiful-natural-landscape.jpg"
@@ -62,7 +62,7 @@ export default function RegisterPage() {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-dark-primary" />
       </div>
 
-      {/* Painel direito: formulário de cadastro */}
+      
       <div className="relative flex min-h-screen flex-1 flex-col items-center justify-center bg-dark-primary px-6 py-12 sm:px-8 sm:py-16 lg:w-[58%] lg:px-12 lg:py-20">
         <div className="pointer-events-none absolute -top-20 right-0 h-72 w-72 rounded-full bg-green-accent opacity-15 blur-[120px]" />
 
@@ -91,14 +91,14 @@ export default function RegisterPage() {
             onSubmit={handleSubmit}
             className="flex w-full max-w-[440px] flex-col gap-5"
           >
-            {/* Mensagem de erro do servidor ou validação */}
+            
             {error && (
               <div className="rounded-md bg-red-500/10 px-4 py-3 text-sm text-red-400">
                 {error}
               </div>
             )}
 
-            {/* Campo nome */}
+            
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="name"
@@ -119,7 +119,7 @@ export default function RegisterPage() {
               />
             </div>
 
-            {/* Campo email */}
+            
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="email"
@@ -140,7 +140,7 @@ export default function RegisterPage() {
               />
             </div>
 
-            {/* Campo senha com toggle de visibilidade */}
+            
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="password"
@@ -210,7 +210,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Campo confirmar senha com toggle de visibilidade */}
+            
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="confirmPassword"
@@ -280,7 +280,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Botão de submit centralizado */}
+            
             <div className="flex w-full justify-center">
               <button
                 type="submit"
