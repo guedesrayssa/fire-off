@@ -318,6 +318,85 @@ class NetworkSimplexIntegrationTest {
     }
 
     @Nested
+    @DisplayName("Grafo 3×4 com solução ótima conhecida")
+    class Graph3x4KnownOptimal {
+
+        private DynamicResourceCluster c0, c1, c2;
+        private Incident i0, i1, i2, i3;
+
+        private FlowSolution buildAndSolve() {
+            c0 = cluster();
+            c1 = cluster();
+            c2 = cluster();
+            i0 = incident();
+            i1 = incident();
+            i2 = incident();
+            i3 = incident();
+
+            Graph g = new Graph(List.of(c0, c1, c2), List.of(i0, i1, i2, i3));
+
+            // Matriz de custos (capacidades = 5)
+            g.addArc(c0, i0, 1.0, 5);
+            g.addArc(c0, i1, 4.0, 5);
+            g.addArc(c0, i2, 6.0, 5);
+            g.addArc(c0, i3, 8.0, 5);
+
+            g.addArc(c1, i0, 5.0, 5);
+            g.addArc(c1, i1, 2.0, 5);
+            g.addArc(c1, i2, 3.0, 5);
+            g.addArc(c1, i3, 7.0, 5);
+
+            g.addArc(c2, i0, 6.0, 5);
+            g.addArc(c2, i1, 5.0, 5);
+            g.addArc(c2, i2, 2.0, 5);
+            g.addArc(c2, i3, 1.0, 5);
+
+            g.setSupply(c0, 3);
+            g.setSupply(c1, 2);
+            g.setSupply(c2, 2);
+
+            g.setDemand(i0, 2);
+            g.setDemand(i1, 1);
+            g.setDemand(i2, 2);
+            g.setDemand(i3, 2);
+
+            return solver().solve(g);
+        }
+
+        private int flow(FlowSolution sol, DynamicResourceCluster c, Incident i) {
+            return sol.assignments().stream()
+                .filter(a -> a.cluster() == c && a.incident() == i)
+                .mapToInt(FlowAssignment::flow)
+                .sum();
+        }
+
+        @Test
+        @DisplayName("totalCost deve ser 14 e totalFlow deve ser 7")
+        void e21_totalCostAndTotalFlow() {
+            FlowSolution sol = buildAndSolve();
+
+            assertTrue(sol.feasible(), "Solução 3×4 deve ser viável");
+            assertEquals(7, sol.totalFlow(), "Σflow deve ser igual à demanda total (7)");
+            assertEquals(14.0, sol.totalCost(), 1e-6,
+                "Custo ótimo esperado para esta matriz 3×4 é 14");
+        }
+
+        @Test
+        @DisplayName("Fluxos ótimos esperados no 3×4")
+        void e22_expectedOptimalAssignments() {
+            FlowSolution sol = buildAndSolve();
+
+            assertEquals(2, flow(sol, c0, i0), "C0→I0 deve carregar 2");
+            assertEquals(1, flow(sol, c0, i1), "C0→I1 deve carregar 1");
+            assertEquals(2, flow(sol, c1, i2), "C1→I2 deve carregar 2");
+            assertEquals(2, flow(sol, c2, i3), "C2→I3 deve carregar 2");
+
+            assertEquals(0, flow(sol, c0, i2), "C0→I2 deve ser 0");
+            assertEquals(0, flow(sol, c1, i1), "C1→I1 deve ser 0");
+        }
+    }
+
+    @Nested
     @DisplayName("Métricas de execução")
     class Metrics {
 

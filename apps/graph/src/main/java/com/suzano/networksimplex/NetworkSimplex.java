@@ -262,6 +262,35 @@ public class NetworkSimplex implements MinCostFlowSolver {
      * <p>
      * O nó raiz artificial sempre fica em {@code effectiveNodeCount()}, de forma que a {@code tree[]} tem tamanho {@code effectiveNodeCount() + 1}.
      */
+    private int effectiveNodeCount() {
+        return graph.getNodeCount() + (slackDemand > 0 ? 1 : 0);
+    }
+
+    /**
+     * Reconstrói a lista de filhos de cada nó da árvore a partir dos ponteiros de pai.
+     * <p>
+     * Deve ser chamada após alterações estruturais de parent/parentArc em {@link #updateTree(PivotResult)}.
+     */
+    @SuppressWarnings("unchecked")
+    private void rebuildTreeChildren() {
+        int totalNodes = tree.length;
+        treeChildren = (List<Integer>[]) new ArrayList[totalNodes];
+        for (int i = 0; i < totalNodes; i++) {
+            treeChildren[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < totalNodes; i++) {
+            TreeNodeData node = tree[i];
+            if (node == null) {
+                continue;
+            }
+            int parent = node.parent;
+            if (parent >= 0 && parent < totalNodes) {
+                treeChildren[parent].add(i);
+            }
+        }
+    }
+
     private void validateBalance() {
         int totalNetSupply = 0;
         for (int i = 0; i < graph.getNodeCount(); i++) {
