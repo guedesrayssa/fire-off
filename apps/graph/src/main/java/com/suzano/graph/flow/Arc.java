@@ -85,8 +85,8 @@ public class Arc {
     public void addFlow(int delta) {
         if (delta > getResidualCapacity()) {
             throw new IllegalArgumentException(
-                "Fluxo excede capacidade residual. Residual: " + getResidualCapacity() +
-                ", delta: " + delta);
+                    "Fluxo excede capacidade residual. Residual: " + getResidualCapacity() +
+                            ", delta: " + delta);
         }
 
         this.flow += delta;
@@ -107,6 +107,23 @@ public class Arc {
      */
     public boolean isReverseArc() {
         return capacity == 0 && cluster == null;
+    }
+
+    /**
+     * Retorna o nó oposto ao nó informado nesta aresta.
+     * <p>
+     * Útil para navegar pela árvore geradora sem precisar verificar
+     * explicitamente qual extremo é origem e qual é destino.
+     *
+     * @param node índice do nó de referência (deve ser {@code from} ou {@code to})
+     * @return índice do nó oposto
+     * @throws IllegalArgumentException se {@code node} não for nenhum dos extremos desta aresta
+     */
+    public int other(int node) {
+        if (node == from) return to;
+        if (node == to) return from;
+        throw new IllegalArgumentException(
+                "Nó " + node + " não pertence a este arco " + this);
     }
 
     public int getFrom() {
@@ -132,7 +149,7 @@ public class Arc {
     public void setFlow(int flow) {
         if (flow < 0 || flow > capacity) {
             throw new IllegalArgumentException(
-                "Fluxo deve estar entre 0 e " + capacity + ". Recebido: " + flow);
+                    "Fluxo deve estar entre 0 e " + capacity + ". Recebido: " + flow);
         }
         this.flow = flow;
     }
@@ -156,7 +173,7 @@ public class Arc {
     @Override
     public String toString() {
         return String.format("Arc[%d -> %d, cost=%.2f, flow=%d/%d%s]",
-            from, to, cost, flow, capacity,
-            isReverseArc() ? " (reverse)" : "");
+                from, to, cost, flow, capacity,
+                isReverseArc() ? " (reverse)" : "");
     }
 }

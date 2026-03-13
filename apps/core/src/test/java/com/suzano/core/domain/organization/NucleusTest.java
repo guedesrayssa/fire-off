@@ -1,9 +1,9 @@
 package com.suzano.core.domain.organization;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import com.suzano.core.geo.GeoPoint;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Testes unitarios para a classe Nucleus.

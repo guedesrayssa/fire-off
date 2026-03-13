@@ -30,6 +30,12 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Google OR-Tools para validacao cruzada de algoritmos Min-Cost Flow -->
+        <dependency>
+            <groupId>com.google.ortools</groupId>
+            <artifactId>ortools-java</artifactId>
+            <version>9.12.4544</version>
+        </dependency>
     </dependencies>
 
     <build>

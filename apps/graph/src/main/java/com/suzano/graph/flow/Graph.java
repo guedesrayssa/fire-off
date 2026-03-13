@@ -3,11 +3,7 @@ package com.suzano.graph.flow;
 import com.suzano.core.domain.fire.Incident;
 import com.suzano.core.domain.resource.DynamicResourceCluster;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Grafo bipartido para o problema de Fluxo de Custo Mínimo (Min-Cost Flow).
@@ -53,6 +49,10 @@ public class Graph {
 
     // Demanda de cada nó de incidente (quantidade de recursos necessários)
     private final int[] demand;
+
+    // Valores originais de supply/demand para reset
+    private int[] originalSupply;
+    private int[] originalDemand;
 
     /**
      * Constrói um grafo bipartido a partir das listas de clusters e incidentes.
@@ -279,6 +279,29 @@ public class Graph {
         }
     }
 
+    /**
+     * Salva o estado atual de supply/demand como estado original.
+     * Deve ser chamado após configurar o grafo e antes de executar solvers.
+     */
+    public void saveOriginalState() {
+        this.originalSupply = Arrays.copyOf(supply, supply.length);
+        this.originalDemand = Arrays.copyOf(demand, demand.length);
+    }
+
+    /**
+     * Reseta completamente o grafo para o estado original.
+     * Restaura fluxos, supply e demand para valores iniciais.
+     */
+    public void fullReset() {
+        resetFlows();
+        if (originalSupply != null) {
+            System.arraycopy(originalSupply, 0, supply, 0, supply.length);
+        }
+        if (originalDemand != null) {
+            System.arraycopy(originalDemand, 0, demand, 0, demand.length);
+        }
+    }
+
     public int getNodeCount() {
         return nodeCount;
     }
@@ -332,7 +355,7 @@ public class Graph {
     public DynamicResourceCluster getCluster(int index) {
         if (index < 0 || index >= numClusters) {
             throw new IndexOutOfBoundsException(
-                "Índice de cluster inválido: " + index + ". Deve estar entre 0 e " + (numClusters - 1));
+                    "Índice de cluster inválido: " + index + ". Deve estar entre 0 e " + (numClusters - 1));
         }
         return indexToCluster.get(index);
     }
@@ -341,8 +364,8 @@ public class Graph {
         int adjustedIndex = index - numClusters;
         if (adjustedIndex < 0 || adjustedIndex >= indexToIncident.size()) {
             throw new IndexOutOfBoundsException(
-                "Índice de incidente inválido: " + index +
-                ". Deve estar entre " + numClusters + " e " + (nodeCount - 1));
+                    "Índice de incidente inválido: " + index +
+                            ". Deve estar entre " + numClusters + " e " + (nodeCount - 1));
         }
         return indexToIncident.get(adjustedIndex);
     }
@@ -364,13 +387,30 @@ public class Graph {
     private void validateNodeIndex(int index) {
         if (index < 0 || index >= nodeCount) {
             throw new IndexOutOfBoundsException(
-                "Índice de nó inválido: " + index + ". Deve estar entre 0 e " + (nodeCount - 1));
+                    "Índice de nó inválido: " + index + ". Deve estar entre 0 e " + (nodeCount - 1));
         }
     }
 
     @Override
     public String toString() {
         return String.format("Graph[nodes=%d (clusters=%d, incidents=%d), arcs=%d]",
-            nodeCount, numClusters, getNumIncidents(), allArcs.size());
+                nodeCount, numClusters, getNumIncidents(), allArcs.size());
+    }
+
+    /**
+     * Ajusta a oferta de um nó de cluster (delta pode ser negativo).
+     * A validação de sinal é feita pelo chamador.
+     */
+    public void adjustSupply(int nodeIndex, int delta) {
+        validateNodeIndex(nodeIndex);
+        supply[nodeIndex] += delta;
+    }
+
+    /**
+     * Ajusta a demanda de um nó de incidente (delta pode ser negativo).
+     */
+    public void adjustDemand(int nodeIndex, int delta) {
+        validateNodeIndex(nodeIndex);
+        demand[nodeIndex] += delta;
     }
 }

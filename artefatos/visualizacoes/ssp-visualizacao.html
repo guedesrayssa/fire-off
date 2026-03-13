@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualização do Algoritmo SSP - Successive Shortest Path</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #00d4ff;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section h2 {
+            color: #00d4ff;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            border-bottom: 2px solid #00d4ff;
+            padding-bottom: 10px;
+        }
+
+        .graph-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+        }
+
+        svg {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .node-cluster {
+            fill: #4ecdc4;
+            stroke: #fff;
+            stroke-width: 2px;
+        }
+
+        .node-incident {
+            fill: #ff6b6b;
+            stroke: #fff;
+            stroke-width: 2px;
+        }
+
+        .node-label {
+            fill: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            text-anchor: middle;
+            dominant-baseline: central;
+        }
+
+        .node-supply {
+            fill: #aaa;
+            font-size: 10px;
+            text-anchor: middle;
+        }
+
+        .arc {
+            stroke: #666;
+            stroke-width: 2px;
+            fill: none;
+        }
+
+        .arc-active {
+            stroke: #00ff88;
+            stroke-width: 4px;
+        }
+
+        .arc-path {
+            stroke: #ffcc00;
+            stroke-width: 3px;
+            stroke-dasharray: 8, 4;
+        }
+
+        .arc-label {
+            fill: #ccc;
+            font-size: 10px;
+            text-anchor: middle;
+        }
+
+        .flow-label {
+            fill: #00ff88;
+            font-size: 11px;
+            font-weight: bold;
+            text-anchor: middle;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        button:disabled {
+            background: #444;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .step-info {
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 4px solid #00d4ff;
+            padding: 15px 20px;
+            margin-top: 20px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .step-info h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .step-info p {
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .step-info .formula {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            color: #ffcc00;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric-card {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-card .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .metric-card .label {
+            color: #888;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+
+        .state-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .state-table th, .state-table td {
+            padding: 10px 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .state-table th {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+        }
+
+        .state-table td {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .arrow-marker {
+            fill: #666;
+        }
+
+        .arrow-marker-active {
+            fill: #00ff88;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Algoritmo Successive Shortest Path (SSP)</h1>
+        <p class="subtitle">Visualização Interativa - Min-Cost Flow para Alocação de Recursos</p>
+
+        <!-- Seção 1: Estrutura do Grafo Bipartido -->
+        <div class="section">
+            <h2>1. Estrutura do Grafo Bipartido</h2>
+            <div class="graph-container">
+                <svg id="graph-structure" width="800" height="400"></svg>
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #4ecdc4;"></div>
+                    <span>Rastreadores (Oferta)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ff6b6b;"></div>
+                    <span>Ocorrências (Demanda)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #666; width: 30px; height: 3px; border-radius: 0;"></div>
+                    <span>Arcos (custo, capacidade)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção 2: Demonstração Passo-a-Passo -->
+        <div class="section">
+            <h2>2. Demonstração Passo-a-Passo: 2 Rastreadores × 2 Ocorrências</h2>
+            <div class="graph-container">
+                <svg id="graph-demo" width="900" height="450"></svg>
+            </div>
+
+            <div class="controls">
+                <button id="btn-reset">⟲ Reiniciar</button>
+                <button id="btn-prev">← Anterior</button>
+                <button id="btn-next">Próximo →</button>
+                <button id="btn-auto">▶ Auto Play</button>
+            </div>
+
+            <div class="step-info" id="step-info">
+                <h3>Estado Inicial</h3>
+                <p>Clique em "Próximo" para iniciar a simulação do algoritmo SSP.</p>
+            </div>
+
+            <div class="metrics" id="metrics">
+                <div class="metric-card">
+                    <div class="value" id="metric-iteration">0</div>
+                    <div class="label">Iteração</div>
+                </div>
+                <div class="metric-card">
+                    <div class="value" id="metric-flow">0</div>
+                    <div class="label">Fluxo Total</div>
+                </div>
+                <div class="metric-card">
+                    <div class="value" id="metric-cost">0</div>
+                    <div class="label">Custo Total</div>
+                </div>
+                <div class="metric-card">
+                    <div class="value" id="metric-demand">7</div>
+                    <div class="label">Demanda Restante</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção 3: Grafo Residual -->
+        <div class="section">
+            <h2>3. Grafo Residual e Arcos Reversos</h2>
+            <div class="graph-container">
+                <svg id="graph-residual" width="900" height="400"></svg>
+            </div>
+            <div class="step-info">
+                <h3>Conceito: Grafo Residual</h3>
+                <p>Para cada arco (u, v) com fluxo f e capacidade c:</p>
+                <div class="formula">
+                    Arco Direto: capacidade residual = c - f, custo = +c<br>
+                    Arco Reverso: capacidade residual = f, custo = -c
+                </div>
+                <p>Os arcos reversos permitem "desfazer" alocações anteriores se isso reduzir o custo total.</p>
+            </div>
+        </div>
+
+        <!-- Seção 4: Potenciais de Johnson -->
+        <div class="section">
+            <h2>4. Potenciais de Johnson e Custos Reduzidos</h2>
+            <div class="graph-container">
+                <svg id="graph-potentials" width="900" height="450"></svg>
+            </div>
+            <div class="controls">
+                <button id="btn-potential-step">Próximo Passo →</button>
+                <button id="btn-potential-reset">⟲ Reiniciar</button>
+            </div>
+            <div class="step-info" id="potential-info">
+                <h3>Técnica de Johnson</h3>
+                <p>Potenciais transformam custos negativos em não-negativos, permitindo usar Dijkstra.</p>
+                <div class="formula">
+                    Custo Reduzido: c'(u,v) = c(u,v) + π(u) - π(v)
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção 5: Tabela de Estados -->
+        <div class="section">
+            <h2>5. Tabela de Estados por Iteração</h2>
+            <table class="state-table" id="state-table">
+                <thead>
+                    <tr>
+                        <th>Iteração</th>
+                        <th>Source</th>
+                        <th>Sink</th>
+                        <th>Caminho</th>
+                        <th>Fluxo Δ</th>
+                        <th>Custo Δ</th>
+                        <th>Custo Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>0</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td class="highlight">R2</td>
+                        <td class="highlight">O2</td>
+                        <td>R2 → O2</td>
+                        <td class="highlight">4</td>
+                        <td>32</td>
+                        <td>32</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td class="highlight">R1</td>
+                        <td class="highlight">O1</td>
+                        <td>R1 → O1</td>
+                        <td class="highlight">3</td>
+                        <td>30</td>
+                        <td class="highlight">62</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // ===== Dados do Problema =====
+        const nodes = [
+            { id: 'R1', type: 'cluster', x: 150, y: 150, supply: 5, label: 'R1' },
+            { id: 'R2', type: 'cluster', x: 150, y: 300, supply: 4, label: 'R2' },
+            { id: 'O1', type: 'incident', x: 650, y: 150, demand: 3, label: 'O1' },
+            { id: 'O2', type: 'incident', x: 650, y: 300, demand: 4, label: 'O2' }
+        ];
+
+        const arcs = [
+            { source: 'R1', target: 'O1', cost: 10, capacity: 5, flow: 0 },
+            { source: 'R1', target: 'O2', cost: 20, capacity: 5, flow: 0 },
+            { source: 'R2', target: 'O1', cost: 15, capacity: 4, flow: 0 },
+            { source: 'R2', target: 'O2', cost: 8, capacity: 4, flow: 0 }
+        ];
+
+        // ===== Visualização 1: Estrutura do Grafo =====
+        function drawStructureGraph() {
+            const svg = d3.select('#graph-structure');
+            svg.selectAll('*').remove();
+
+            // Definir marcador de seta
+            svg.append('defs').append('marker')
+                .attr('id', 'arrowhead')
+                .attr('viewBox', '0 -5 10 10')
+                .attr('refX', 35)
+                .attr('refY', 0)
+                .attr('markerWidth', 6)
+                .attr('markerHeight', 6)
+                .attr('orient', 'auto')
+                .append('path')
+                .attr('d', 'M0,-5L10,0L0,5')
+                .attr('fill', '#666');
+
+            // Desenhar arcos
+            arcs.forEach(arc => {
+                const source = nodes.find(n => n.id === arc.source);
+                const target = nodes.find(n => n.id === arc.target);
+
+                // Linha do arco
+                svg.append('line')
+                    .attr('class', 'arc')
+                    .attr('x1', source.x)
+                    .attr('y1', source.y)
+                    .attr('x2', target.x)
+                    .attr('y2', target.y)
+                    .attr('marker-end', 'url(#arrowhead)');
+
+                // Label do arco
+                const midX = (source.x + target.x) / 2;
+                const midY = (source.y + target.y) / 2 - 10;
+                svg.append('text')
+                    .attr('class', 'arc-label')
+                    .attr('x', midX)
+                    .attr('y', midY)
+                    .text(`c=${arc.cost}, cap=${arc.capacity}`);
+            });
+
+            // Desenhar nós
+            nodes.forEach(node => {
+                const g = svg.append('g')
+                    .attr('transform', `translate(${node.x}, ${node.y})`);
+
+                g.append('circle')
+                    .attr('r', 30)
+                    .attr('class', node.type === 'cluster' ? 'node-cluster' : 'node-incident');
+
+                g.append('text')
+                    .attr('class', 'node-label')
+                    .text(node.label);
+
+                const supplyText = node.supply !== undefined ? `sup=${node.supply}` : `dem=${node.demand}`;
+                g.append('text')
+                    .attr('class', 'node-supply')
+                    .attr('y', 45)
+                    .text(supplyText);
+            });
+
+            // Labels de categorias
+            svg.append('text')
+                .attr('x', 150)
+                .attr('y', 50)
+                .attr('text-anchor', 'middle')
+                .attr('fill', '#4ecdc4')
+                .attr('font-weight', 'bold')
+                .text('RASTREADORES');
+
+            svg.append('text')
+                .attr('x', 650)
+                .attr('y', 50)
+                .attr('text-anchor', 'middle')
+                .attr('fill', '#ff6b6b')
+                .attr('font-weight', 'bold')
+                .text('OCORRÊNCIAS');
+        }
+
+        // ===== Visualização 2: Demonstração Passo-a-Passo =====
+        let currentStep = 0;
+        let autoPlayInterval = null;
+
+        const steps = [
+            {
+                title: 'Estado Inicial',
+                description: 'Grafo inicial com todos os fluxos em zero. Potenciais π = 0 para todos os nós.',
+                flows: { 'R1-O1': 0, 'R1-O2': 0, 'R2-O1': 0, 'R2-O2': 0 },
+                potentials: { R1: 0, R2: 0, O1: 0, O2: 0 },
+                netSupply: { R1: 5, R2: 4, O1: -3, O2: -4 },
+                path: [],
+                iteration: 0,
+                totalFlow: 0,
+                totalCost: 0
+            },
+            {
+                title: 'Iteração 1: Dijkstra Multi-Source',
+                description: 'Executando Dijkstra a partir de R1 e R2. Encontrando distâncias mínimas para todos os sinks.',
+                flows: { 'R1-O1': 0, 'R1-O2': 0, 'R2-O1': 0, 'R2-O2': 0 },
+                potentials: { R1: 0, R2: 0, O1: 0, O2: 0 },
+                netSupply: { R1: 5, R2: 4, O1: -3, O2: -4 },
+                distances: { R1: 0, R2: 0, O1: 10, O2: 8 },
+                path: [],
+                highlight: ['R1', 'R2'],
+                iteration: 1,
+                totalFlow: 0,
+                totalCost: 0
+            },
+            {
+                title: 'Iteração 1: Sink Mais Próximo',
+                description: 'O2 tem a menor distância (8). Caminho escolhido: R2 → O2 (custo 8).',
+                flows: { 'R1-O1': 0, 'R1-O2': 0, 'R2-O1': 0, 'R2-O2': 0 },
+                potentials: { R1: 0, R2: 0, O1: 0, O2: 0 },
+                netSupply: { R1: 5, R2: 4, O1: -3, O2: -4 },
+                path: ['R2', 'O2'],
+                iteration: 1,
+                totalFlow: 0,
+                totalCost: 0
+            },
+            {
+                title: 'Iteração 1: Enviar Fluxo',
+                description: 'Gargalo: min(supply[R2]=4, demand[O2]=4, cap=4) = 4. Enviando 4 unidades.',
+                flows: { 'R1-O1': 0, 'R1-O2': 0, 'R2-O1': 0, 'R2-O2': 4 },
+                potentials: { R1: 0, R2: 0, O1: 10, O2: 8 },
+                netSupply: { R1: 5, R2: 0, O1: -3, O2: 0 },
+                path: ['R2', 'O2'],
+                flowSent: 4,
+                iteration: 1,
+                totalFlow: 4,
+                totalCost: 32
+            },
+            {
+                title: 'Iteração 2: Novo Dijkstra',
+                description: 'R2 agora tem supply=0. Apenas R1 é source. Custos reduzidos calculados.',
+                flows: { 'R1-O1': 0, 'R1-O2': 0, 'R2-O1': 0, 'R2-O2': 4 },
+                potentials: { R1: 0, R2: 0, O1: 10, O2: 8 },
+                netSupply: { R1: 5, R2: 0, O1: -3, O2: 0 },
+                reducedCosts: { 'R1-O1': 0, 'R1-O2': 12 },
+                highlight: ['R1'],
+                path: [],
+                iteration: 2,
+                totalFlow: 4,
+                totalCost: 32
+            },
+            {
+                title: 'Iteração 2: Caminho Escolhido',
+                description: 'O1 é o único sink com demanda. Custo reduzido R1→O1 = 0. Caminho: R1 → O1.',
+                flows: { 'R1-O1': 0, 'R1-O2': 0, 'R2-O1': 0, 'R2-O2': 4 },
+                potentials: { R1: 0, R2: 0, O1: 10, O2: 8 },
+                netSupply: { R1: 5, R2: 0, O1: -3, O2: 0 },
+                path: ['R1', 'O1'],
+                iteration: 2,
+                totalFlow: 4,
+                totalCost: 32
+            },
+            {
+                title: 'Iteração 2: Enviar Fluxo',
+                description: 'Gargalo: min(supply[R1]=5, demand[O1]=3, cap=5) = 3. Enviando 3 unidades.',
+                flows: { 'R1-O1': 3, 'R1-O2': 0, 'R2-O1': 0, 'R2-O2': 4 },
+                potentials: { R1: 0, R2: 0, O1: 10, O2: 20 },
+                netSupply: { R1: 2, R2: 0, O1: 0, O2: 0 },
+                path: ['R1', 'O1'],
+                flowSent: 3,
+                iteration: 2,
+                totalFlow: 7,
+                totalCost: 62
+            },
+            {
+                title: 'Solução Ótima Encontrada!',
+                description: 'Toda demanda foi atendida. Custo total: 62. Fluxo total: 7. Oferta não utilizada: R1=2.',
+                flows: { 'R1-O1': 3, 'R1-O2': 0, 'R2-O1': 0, 'R2-O2': 4 },
+                potentials: { R1: 0, R2: 0, O1: 10, O2: 20 },
+                netSupply: { R1: 2, R2: 0, O1: 0, O2: 0 },
+                path: [],
+                complete: true,
+                iteration: 2,
+                totalFlow: 7,
+                totalCost: 62
+            }
+        ];
+
+        function drawDemoGraph(step) {
+            const svg = d3.select('#graph-demo');
+            svg.selectAll('*').remove();
+
+            const data = steps[step];
+
+            // Definir marcadores
+            const defs = svg.append('defs');
+
+            defs.append('marker')
+                .attr('id', 'arrowhead-demo')
+                .attr('viewBox', '0 -5 10 10')
+                .attr('refX', 40)
+                .attr('refY', 0)
+                .attr('markerWidth', 6)
+                .attr('markerHeight', 6)
+                .attr('orient', 'auto')
+                .append('path')
+                .attr('d', 'M0,-5L10,0L0,5')
+                .attr('fill', '#666');
+
+            defs.append('marker')
+                .attr('id', 'arrowhead-active')
+                .attr('viewBox', '0 -5 10 10')
+                .attr('refX', 40)
+                .attr('refY', 0)
+                .attr('markerWidth', 6)
+                .attr('markerHeight', 6)
+                .attr('orient', 'auto')
+                .append('path')
+                .attr('d', 'M0,-5L10,0L0,5')
+                .attr('fill', '#00ff88');
+
+            // Posições ajustadas para o demo
+            const demoNodes = [
+                { id: 'R1', type: 'cluster', x: 200, y: 150, label: 'R1' },
+                { id: 'R2', type: 'cluster', x: 200, y: 320, label: 'R2' },
+                { id: 'O1', type: 'incident', x: 700, y: 150, label: 'O1' },
+                { id: 'O2', type: 'incident', x: 700, y: 320, label: 'O2' }
+            ];
+
+            // Desenhar arcos
+            arcs.forEach(arc => {
+                const source = demoNodes.find(n => n.id === arc.source);
+                const target = demoNodes.find(n => n.id === arc.target);
+                const arcKey = `${arc.source}-${arc.target}`;
+                const flow = data.flows[arcKey] || 0;
+                const isInPath = data.path.length === 2 &&
+                                 data.path[0] === arc.source &&
+                                 data.path[1] === arc.target;
+
+                // Linha do arco
+                svg.append('line')
+                    .attr('class', isInPath ? 'arc arc-active' : 'arc')
+                    .attr('x1', source.x)
+                    .attr('y1', source.y)
+                    .attr('x2', target.x)
+                    .attr('y2', target.y)
+                    .attr('marker-end', isInPath ? 'url(#arrowhead-active)' : 'url(#arrowhead-demo)');
+
+                // Label de custo
+                const midX = (source.x + target.x) / 2;
+                const midY = (source.y + target.y) / 2;
+                const offset = arc.source === 'R1' && arc.target === 'O2' ? 20 :
+                              arc.source === 'R2' && arc.target === 'O1' ? -20 : 0;
+
+                svg.append('text')
+                    .attr('class', 'arc-label')
+                    .attr('x', midX)
+                    .attr('y', midY + offset - 15)
+                    .text(`c=${arc.cost}`);
+
+                // Label de fluxo
+                if (flow > 0) {
+                    svg.append('text')
+                        .attr('class', 'flow-label')
+                        .attr('x', midX)
+                        .attr('y', midY + offset + 5)
+                        .text(`f=${flow}`);
+                }
+            });
+
+            // Desenhar nós
+            demoNodes.forEach(node => {
+                const g = svg.append('g')
+                    .attr('transform', `translate(${node.x}, ${node.y})`);
+
+                const isHighlighted = data.highlight && data.highlight.includes(node.id);
+                const isInPath = data.path.includes(node.id);
+                const isComplete = data.complete;
+
+                g.append('circle')
+                    .attr('r', 35)
+                    .attr('class', node.type === 'cluster' ? 'node-cluster' : 'node-incident')
+                    .style('stroke', isInPath ? '#00ff88' : isHighlighted ? '#ffcc00' : '#fff')
+                    .style('stroke-width', isInPath || isHighlighted ? '4px' : '2px')
+                    .style('filter', isComplete && data.flows[`${node.id === 'R1' || node.id === 'R2' ? node.id : ''}-${node.id === 'O1' || node.id === 'O2' ? node.id : ''}`] > 0 ?
+                           'drop-shadow(0 0 10px #00ff88)' : 'none');
+
+                g.append('text')
+                    .attr('class', 'node-label')
+                    .attr('y', -5)
+                    .text(node.label);
+
+                // Net supply
+                const netSupply = data.netSupply[node.id];
+                const supplyColor = netSupply > 0 ? '#4ecdc4' : netSupply < 0 ? '#ff6b6b' : '#888';
+                g.append('text')
+                    .attr('class', 'node-supply')
+                    .attr('y', 12)
+                    .attr('fill', supplyColor)
+                    .text(netSupply >= 0 ? `+${netSupply}` : netSupply);
+
+                // Potencial
+                if (data.potentials) {
+                    g.append('text')
+                        .attr('y', 55)
+                        .attr('fill', '#ffcc00')
+                        .attr('font-size', '11px')
+                        .attr('text-anchor', 'middle')
+                        .text(`π=${data.potentials[node.id]}`);
+                }
+            });
+
+            // Atualizar métricas
+            document.getElementById('metric-iteration').textContent = data.iteration;
+            document.getElementById('metric-flow').textContent = data.totalFlow;
+            document.getElementById('metric-cost').textContent = data.totalCost;
+            document.getElementById('metric-demand').textContent = Math.max(0, 7 - data.totalFlow);
+
+            // Atualizar info
+            const infoDiv = document.getElementById('step-info');
+            infoDiv.innerHTML = `
+                <h3>${data.title}</h3>
+                <p>${data.description}</p>
+                ${data.flowSent ? `<div class="formula">Δ fluxo = ${data.flowSent}, Δ custo = ${data.flowSent * (data.path[0] === 'R1' ? 10 : 8)}</div>` : ''}
+                ${data.distances ? `<div class="formula">Distâncias: R1=0, R2=0, O1=${data.distances.O1}, O2=${data.distances.O2}</div>` : ''}
+                ${data.reducedCosts ? `<div class="formula">Custos reduzidos: R1→O1=${data.reducedCosts['R1-O1']}, R1→O2=${data.reducedCosts['R1-O2']}</div>` : ''}
+            `;
+        }
+
+        // ===== Visualização 3: Grafo Residual =====
+        function drawResidualGraph() {
+            const svg = d3.select('#graph-residual');
+            svg.selectAll('*').remove();
+
+            const defs = svg.append('defs');
+
+            defs.append('marker')
+                .attr('id', 'arrow-forward')
+                .attr('viewBox', '0 -5 10 10')
+                .attr('refX', 35)
+                .attr('refY', 0)
+                .attr('markerWidth', 5)
+                .attr('markerHeight', 5)
+                .attr('orient', 'auto')
+                .append('path')
+                .attr('d', 'M0,-5L10,0L0,5')
+                .attr('fill', '#4ecdc4');
+
+            defs.append('marker')
+                .attr('id', 'arrow-reverse')
+                .attr('viewBox', '0 -5 10 10')
+                .attr('refX', 35)
+                .attr('refY', 0)
+                .attr('markerWidth', 5)
+                .attr('markerHeight', 5)
+                .attr('orient', 'auto')
+                .append('path')
+                .attr('d', 'M0,-5L10,0L0,5')
+                .attr('fill', '#ff6b6b');
+
+            // Estado após iteração 1
+            const resNodes = [
+                { id: 'R1', x: 200, y: 120, type: 'cluster' },
+                { id: 'R2', x: 200, y: 280, type: 'cluster' },
+                { id: 'O1', x: 700, y: 120, type: 'incident' },
+                { id: 'O2', x: 700, y: 280, type: 'incident' }
+            ];
+
+            // Arcos diretos
+            const forwardArcs = [
+                { s: 'R1', t: 'O1', res: 5, cost: 10 },
+                { s: 'R1', t: 'O2', res: 5, cost: 20 },
+                { s: 'R2', t: 'O1', res: 4, cost: 15 },
+                { s: 'R2', t: 'O2', res: 0, cost: 8, saturated: true }
+            ];
+
+            // Arcos reversos (onde há fluxo)
+            const reverseArcs = [
+                { s: 'O2', t: 'R2', res: 4, cost: -8 }
+            ];
+
+            // Desenhar arcos diretos
+            forwardArcs.forEach((arc, i) => {
+                const source = resNodes.find(n => n.id === arc.s);
+                const target = resNodes.find(n => n.id === arc.t);
+                const yOffset = (arc.s === 'R1' && arc.t === 'O2') ? 30 :
+                               (arc.s === 'R2' && arc.t === 'O1') ? -30 : 0;
+
+                if (!arc.saturated) {
+                    svg.append('line')
+                        .attr('x1', source.x + 35)
+                        .attr('y1', source.y + yOffset)
+                        .attr('x2', target.x - 35)
+                        .attr('y2', target.y + yOffset)
+                        .attr('stroke', '#4ecdc4')
+                        .attr('stroke-width', 2)
+                        .attr('marker-end', 'url(#arrow-forward)');
+
+                    svg.append('text')
+                        .attr('x', (source.x + target.x) / 2)
+                        .attr('y', (source.y + target.y) / 2 + yOffset - 10)
+                        .attr('fill', '#4ecdc4')
+                        .attr('font-size', '11px')
+                        .attr('text-anchor', 'middle')
+                        .text(`res=${arc.res}, c=+${arc.cost}`);
+                }
+            });
+
+            // Desenhar arcos reversos
+            reverseArcs.forEach(arc => {
+                const source = resNodes.find(n => n.id === arc.s);
+                const target = resNodes.find(n => n.id === arc.t);
+
+                svg.append('line')
+                    .attr('x1', source.x - 35)
+                    .attr('y1', source.y + 15)
+                    .attr('x2', target.x + 35)
+                    .attr('y2', target.y + 15)
+                    .attr('stroke', '#ff6b6b')
+                    .attr('stroke-width', 2)
+                    .attr('stroke-dasharray', '5,3')
+                    .attr('marker-end', 'url(#arrow-reverse)');
+
+                svg.append('text')
+                    .attr('x', (source.x + target.x) / 2)
+                    .attr('y', (source.y + target.y) / 2 + 35)
+                    .attr('fill', '#ff6b6b')
+                    .attr('font-size', '11px')
+                    .attr('text-anchor', 'middle')
+                    .text(`res=${arc.res}, c=${arc.cost}`);
+            });
+
+            // Desenhar nós
+            resNodes.forEach(node => {
+                const g = svg.append('g')
+                    .attr('transform', `translate(${node.x}, ${node.y})`);
+
+                g.append('circle')
+                    .attr('r', 30)
+                    .attr('fill', node.type === 'cluster' ? '#4ecdc4' : '#ff6b6b')
+                    .attr('stroke', '#fff')
+                    .attr('stroke-width', 2);
+
+                g.append('text')
+                    .attr('fill', '#fff')
+                    .attr('font-weight', 'bold')
+                    .attr('text-anchor', 'middle')
+                    .attr('dominant-baseline', 'central')
+                    .text(node.id);
+            });
+
+            // Legenda
+            svg.append('text')
+                .attr('x', 450)
+                .attr('y', 370)
+                .attr('fill', '#888')
+                .attr('text-anchor', 'middle')
+                .attr('font-size', '12px')
+                .text('Estado do grafo residual após Iteração 1 (R2→O2 saturado, arco reverso criado)');
+        }
+
+        // ===== Visualização 4: Potenciais =====
+        let potentialStep = 0;
+        const potentialSteps = [
+            { title: 'Inicial', potentials: { R1: 0, R2: 0, O1: 0, O2: 0 }, costs: { 'R1-O1': 10, 'R1-O2': 20, 'R2-O2': 8 } },
+            { title: 'Após Dijkstra 1', potentials: { R1: 0, R2: 0, O1: 10, O2: 8 }, costs: { 'R1-O1': 0, 'R1-O2': 12, 'R2-O2': 0 } },
+            { title: 'Após Dijkstra 2', potentials: { R1: 0, R2: 0, O1: 10, O2: 20 }, costs: { 'R1-O1': 0, 'R1-O2': 0 } }
+        ];
+
+        function drawPotentialsGraph() {
+            const svg = d3.select('#graph-potentials');
+            svg.selectAll('*').remove();
+
+            const data = potentialSteps[potentialStep];
+
+            const defs = svg.append('defs');
+            defs.append('marker')
+                .attr('id', 'arrow-pot')
+                .attr('viewBox', '0 -5 10 10')
+                .attr('refX', 45)
+                .attr('refY', 0)
+                .attr('markerWidth', 6)
+                .attr('markerHeight', 6)
+                .attr('orient', 'auto')
+                .append('path')
+                .attr('d', 'M0,-5L10,0L0,5')
+                .attr('fill', '#888');
+
+            const potNodes = [
+                { id: 'R1', x: 200, y: 150 },
+                { id: 'R2', x: 200, y: 320 },
+                { id: 'O1', x: 700, y: 150 },
+                { id: 'O2', x: 700, y: 320 }
+            ];
+
+            // Desenhar arcos com custos reduzidos
+            const arcsToDraw = [
+                { s: 'R1', t: 'O1', orig: 10 },
+                { s: 'R1', t: 'O2', orig: 20 },
+                { s: 'R2', t: 'O2', orig: 8 }
+            ];
+
+            arcsToDraw.forEach(arc => {
+                const source = potNodes.find(n => n.id === arc.s);
+                const target = potNodes.find(n => n.id === arc.t);
+                const reduced = data.costs[`${arc.s}-${arc.t}`];
+                const yOffset = (arc.s === 'R1' && arc.t === 'O2') ? 40 : 0;
+
+                if (reduced !== undefined) {
+                    const color = reduced === 0 ? '#00ff88' : '#ffcc00';
+
+                    svg.append('line')
+                        .attr('x1', source.x + 40)
+                        .attr('y1', source.y + yOffset)
+                        .attr('x2', target.x - 40)
+                        .attr('y2', target.y + yOffset)
+                        .attr('stroke', color)
+                        .attr('stroke-width', reduced === 0 ? 3 : 2)
+                        .attr('marker-end', 'url(#arrow-pot)');
+
+                    svg.append('text')
+                        .attr('x', (source.x + target.x) / 2)
+                        .attr('y', (source.y + target.y) / 2 + yOffset - 15)
+                        .attr('fill', color)
+                        .attr('font-size', '12px')
+                        .attr('text-anchor', 'middle')
+                        .text(`c'=${reduced}`);
+
+                    svg.append('text')
+                        .attr('x', (source.x + target.x) / 2)
+                        .attr('y', (source.y + target.y) / 2 + yOffset + 5)
+                        .attr('fill', '#888')
+                        .attr('font-size', '10px')
+                        .attr('text-anchor', 'middle')
+                        .text(`(orig=${arc.orig})`);
+                }
+            });
+
+            // Desenhar nós com potenciais
+            potNodes.forEach(node => {
+                const g = svg.append('g')
+                    .attr('transform', `translate(${node.x}, ${node.y})`);
+
+                g.append('circle')
+                    .attr('r', 40)
+                    .attr('fill', node.id.startsWith('R') ? '#4ecdc4' : '#ff6b6b')
+                    .attr('stroke', '#fff')
+                    .attr('stroke-width', 2);
+
+                g.append('text')
+                    .attr('fill', '#fff')
+                    .attr('font-weight', 'bold')
+                    .attr('font-size', '14px')
+                    .attr('text-anchor', 'middle')
+                    .attr('y', -8)
+                    .text(node.id);
+
+                g.append('text')
+                    .attr('fill', '#ffcc00')
+                    .attr('font-weight', 'bold')
+                    .attr('font-size', '16px')
+                    .attr('text-anchor', 'middle')
+                    .attr('y', 12)
+                    .text(`π=${data.potentials[node.id]}`);
+            });
+
+            // Atualizar info
+            document.getElementById('potential-info').innerHTML = `
+                <h3>${data.title}</h3>
+                <p>Potenciais atualizados garantem custos reduzidos não-negativos.</p>
+                <div class="formula">
+                    π[R1]=${data.potentials.R1}, π[R2]=${data.potentials.R2},
+                    π[O1]=${data.potentials.O1}, π[O2]=${data.potentials.O2}
+                </div>
+            `;
+        }
+
+        // ===== Event Listeners =====
+        document.getElementById('btn-next').addEventListener('click', () => {
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                drawDemoGraph(currentStep);
+            }
+        });
+
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            if (currentStep > 0) {
+                currentStep--;
+                drawDemoGraph(currentStep);
+            }
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            currentStep = 0;
+            drawDemoGraph(currentStep);
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+                autoPlayInterval = null;
+                document.getElementById('btn-auto').textContent = '▶ Auto Play';
+            }
+        });
+
+        document.getElementById('btn-auto').addEventListener('click', () => {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+                autoPlayInterval = null;
+                document.getElementById('btn-auto').textContent = '▶ Auto Play';
+            } else {
+                autoPlayInterval = setInterval(() => {
+                    if (currentStep < steps.length - 1) {
+                        currentStep++;
+                        drawDemoGraph(currentStep);
+                    } else {
+                        clearInterval(autoPlayInterval);
+                        autoPlayInterval = null;
+                        document.getElementById('btn-auto').textContent = '▶ Auto Play';
+                    }
+                }, 2000);
+                document.getElementById('btn-auto').textContent = '⏸ Pausar';
+            }
+        });
+
+        document.getElementById('btn-potential-step').addEventListener('click', () => {
+            potentialStep = (potentialStep + 1) % potentialSteps.length;
+            drawPotentialsGraph();
+        });
+
+        document.getElementById('btn-potential-reset').addEventListener('click', () => {
+            potentialStep = 0;
+            drawPotentialsGraph();
+        });
+
+        // ===== Inicialização =====
+        drawStructureGraph();
+        drawDemoGraph(0);
+        drawResidualGraph();
+        drawPotentialsGraph();
+    </script>
+</body>
+</html>

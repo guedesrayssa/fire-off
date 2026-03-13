@@ -5,11 +5,7 @@ import com.suzano.core.domain.resource.Resource;
 import com.suzano.core.enums.ResourceType;
 import com.suzano.core.geo.GeoPoint;
 
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * Estratégia de agrupamento baseada em proximidade geográfica.
@@ -39,7 +35,9 @@ import java.util.Objects;
  */
 public class ProximityResourceCluster implements ResourceCluster {
 
-    /** Raio padrão de agrupamento em quilômetros. */
+    /**
+     * Raio padrão de agrupamento em quilômetros.
+     */
     private static final double DEFAULT_GROUPING_RADIUS_KM = 5.0;
 
     private final double groupingRadiusKm;

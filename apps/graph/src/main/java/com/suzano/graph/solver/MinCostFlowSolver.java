@@ -1,6 +1,8 @@
 package com.suzano.graph.solver;
 
 import com.suzano.graph.flow.Graph;
+import com.suzano.graph.solver.model.FlowSolution;
+import com.suzano.graph.solver.model.SolverType;
 
 /**
  * Interface para algoritmos que resolvem o problema de fluxo de custo mínimo.
@@ -17,7 +19,6 @@ import com.suzano.graph.flow.Graph;
  *   <li>Métricas de execução são sempre coletadas e incluídas na solução</li>
  * </ul>
  *
- * @see SuccessiveShortestPath
  * @see FlowSolution
  */
 public interface MinCostFlowSolver {

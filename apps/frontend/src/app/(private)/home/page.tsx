@@ -1,0 +1,304 @@
+'use client';
+
+import {
+  MapComponent,
+  MapSearchFilters,
+  MapFiltersProvider,
+} from '@/components/ui/map';
+import { GoogleMapsAPIProvider } from '@/contexts/map-context';
+import { MapSearchProvider } from '@/contexts/map-search-context';
+import { Table, TableColumn } from '@/components/ui/table';
+import { InfoCard } from '@/components/specific/home/info-card';
+import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
+import { Footer } from '@/components/ui/footer';
+import { RiskHeatmap } from '@/components/specific/home/risk-heatmap';
+import { useEffect, useState } from 'react';
+import {
+  fetchOccurrences,
+  fetchStatistics,
+  acceptOccurrence,
+  type OccurrencesResponse,
+  type StatisticsResponse,
+} from '@/services/mock-api';
+import type { OccurrenceTableRow } from '@/data';
+import Link from 'next/link';
+
+const getSeverityColor = (level: number) => {
+  if (level >= 5) return 'text-[#ef4444] border-[#ef4444] shadow-[inset_0_0_4px_rgba(239,68,68,0.2),0_0_8px_rgba(239,68,68,0.2)]';
+  if (level >= 4) return 'text-[#f97316] border-[#f97316] shadow-[inset_0_0_4px_rgba(249,115,22,0.2),0_0_8px_rgba(249,115,22,0.2)]';
+  if (level >= 3) return 'text-[#eab308] border-[#eab308] shadow-[inset_0_0_4px_rgba(234,179,8,0.2),0_0_8px_rgba(234,179,8,0.2)]';
+  return 'text-[#10b981] border-[#10b981] shadow-[inset_0_0_4px_rgba(16,185,129,0.2),0_0_8px_rgba(16,185,129,0.2)]';
+};
+
+const SeverityCircle = ({ level }: { level?: number }) => {
+  if (level === undefined) return <span>-</span>;
+  return (
+    <div className={`w-8 h-8 m-auto rounded-full border-[1.5px] flex items-center justify-center text-sm font-semibold bg-transparent ${getSeverityColor(level)}`}>
+      {level}
+    </div>
+  );
+};
+
+const CapacityIndicator = ({ capacity = 1 }: { capacity?: number }) => {
+  const percentage = Math.max(0, Math.min(1, capacity));
+  const deg = percentage * 360;
+  
+  let color = '#ef4444';
+  if (percentage >= 1) color = '#10b981';
+  else if (percentage >= 0.5) color = '#f97316';
+  else if (percentage > 0) color = '#eab308';
+  
+  return (
+    <div 
+      className="w-5 h-5 rounded-full inline-block ml-3 align-middle border border-[#32445E]"
+      style={{
+        background: `conic-gradient(${color} ${deg}deg, #32445E ${deg}deg)`
+      }}
+    />
+  );
+};
+
+const CheckIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+);
+
+const baseColumns: TableColumn<OccurrenceTableRow>[] = [
+  { key: 'id', header: 'ID', width: '12%' },
+  { key: 'estado', header: 'Estado', width: '12%', align: 'center' },
+  { 
+    key: 'grauSeveridade', 
+    header: 'Grau de severidade', 
+    width: '20%', 
+    align: 'center',
+    render: (row) => <SeverityCircle level={row.severidade} />
+  },
+];
+
+const ongoingColumns: TableColumn<OccurrenceTableRow>[] = [
+  ...baseColumns,
+  { key: 'recursosAlocados', header: 'Recursos alocados', width: '35%', align: 'center' },
+  { key: 'tempoAtividade', header: 'Tempo de atividade', width: '21%', align: 'right' },
+];
+
+export default function Home() {
+  const [statistics, setStatistics] = useState<StatisticsResponse | null>(null);
+  const [occurrences, setOccurrences] = useState<OccurrencesResponse | null>(
+    null,
+  );
+
+  useEffect(() => {
+    async function loadHomeData() {
+      try {
+        const [statisticsResponse, occurrencesResponse] = await Promise.all([
+          fetchStatistics(),
+          fetchOccurrences(),
+        ]);
+
+        setStatistics(statisticsResponse);
+        setOccurrences(occurrencesResponse);
+      } catch {
+        setStatistics(null);
+        setOccurrences(null);
+      }
+    }
+
+    loadHomeData();
+  }, []);
+
+  const [acceptedOccurrence, setAcceptedOccurrence] = useState<string | null>(null);
+
+  const unattendedColumns: TableColumn<OccurrenceTableRow>[] = [
+    ...baseColumns,
+    { 
+      key: 'recursosAlocados', 
+      header: 'Recursos sugeridos/capacidade de alocação', 
+      width: '30%', 
+      align: 'center',
+      render: (row) => (
+        <div className="flex items-center justify-center">
+          <span>{row.grauSeveridade}</span>
+          <CapacityIndicator capacity={row.capacidadeAtendida} />
+        </div>
+      )
+    },
+    { key: 'tempoAtividade', header: 'Tempo de atividade', width: '15%', align: 'center' },
+    { 
+      key: 'actions', 
+      header: '', 
+      width: '11%', 
+      align: 'right',
+      render: (row) => (
+        <div className="flex items-center justify-end gap-2 pr-4">
+          <button 
+            onClick={async (e) => {
+              e.stopPropagation();
+              await acceptOccurrence(row.id);
+              const occurrencesResponse = await fetchOccurrences();
+              setOccurrences(occurrencesResponse);
+              setAcceptedOccurrence(row.id);
+              setTimeout(() => setAcceptedOccurrence(null), 5000);
+            }}
+            className="bg-emerald-500 text-white p-1.5 rounded hover:bg-emerald-600 transition-colors cursor-pointer" 
+            title="Aceitar alocação recomendada"
+          >
+             <CheckIcon />
+          </button>
+          <Link href={`/occurrences/${row.id.replace('#', '')}/edit`} onClick={(e) => e.stopPropagation()}>
+            <button className="bg-emerald-500 text-white p-1.5 rounded hover:bg-emerald-600 transition-colors cursor-pointer" title="Editar alocação">
+              <Icon name="PenToSquareSolid" size={20} />
+            </button>
+          </Link>
+        </div>
+      )
+    },
+  ];
+
+  const userName = statistics?.userName ?? 'Usuario';
+  const dashboardStatistics = statistics?.statistics;
+  const unattendedOccurrences = occurrences?.unattended ?? [];
+  const ongoingOccurrences = occurrences?.ongoing ?? [];
+
+  return (
+    <GoogleMapsAPIProvider>
+      <MapFiltersProvider>
+        <MapSearchProvider>
+          <main className="w-4/5 min-w-2xl m-auto flex flex-col gap-12 px-8 py-12">
+            <section className="flex flex-col">
+              <h1 className="text-4xl font-semibold">
+                Bem vindo(a),{' '}
+                <span className="text-green-accent">{userName}!</span>
+              </h1>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+                <InfoCard
+                  title="Ocorrências não atendidas"
+                  value={String(
+                    dashboardStatistics?.unattendedOccurrences.count ?? 0,
+                  )}
+                  icon={<Icon name="Bell1Solid" size={18} />}
+                  trend={dashboardStatistics?.unattendedOccurrences.trend}
+                  variant="primary"
+                  hasDropdown
+                  dropdownType="menu"
+                />
+
+                <InfoCard
+                  title="Ocorrências em andamento"
+                  value={String(
+                    dashboardStatistics?.ongoingOccurrences.count ?? 0,
+                  ).padStart(2, '0')}
+                  icon={<Icon name="User4Solid" size={18} />}
+                  variant="default"
+                  hasDropdown
+                  dropdownType="menu"
+                />
+
+                <InfoCard
+                  title="Recursos em uso"
+                  value={String(dashboardStatistics?.resourcesInUse.count ?? 0)}
+                  percentage={dashboardStatistics?.resourcesInUse.percentage}
+                  icon={<Icon name="BoxArchive1Solid" size={18} />}
+                  variant="default"
+                  hasDropdown
+                  dropdownType="chevron"
+                />
+
+                <InfoCard
+                  title="Recursos disponíveis"
+                  value={String(
+                    dashboardStatistics?.availableResources.count ?? 0,
+                  )}
+                  icon={<Icon name="BoxArchive1Solid" size={18} />}
+                  variant="default"
+                  hasDropdown
+                  dropdownType="chevron"
+                />
+              </div>
+
+              <div className="m-auto pt-14">
+                <Link href="/occurrences/new">
+                  <Button variant="primary">Nova ocorrência</Button>
+                </Link>
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-white text-lg font-semibold mb-4">
+                Ocorrências não atendidas
+              </h2>
+              <Table
+                columns={unattendedColumns}
+                data={unattendedOccurrences}
+                keyExtractor={(row) => row.id}
+              />
+            </section>
+
+            <section>
+              <h2 className="text-white text-lg font-semibold mb-4">
+                Ocorrências em andamento
+              </h2>
+              <Table
+                columns={ongoingColumns}
+                data={ongoingOccurrences}
+                keyExtractor={(row) => row.id}
+              />
+            </section>
+
+            <section className="w-full m-auto">
+              <div className="flex justify-between gap-8 pb-8">
+                <div className="bg-[#004D4D] px-6 pt-3 pb-10 rounded-t-2xl">
+                  <h2 className="text-white text-lg font-semibold">
+                    Visualização
+                  </h2>
+                </div>
+
+                <div className="flex-1">
+                  <MapSearchFilters />
+                </div>
+              </div>
+
+              <div className="rounded-t-4xl rounded-b-2xl overflow-hidden w-full aspect-video -mt-15">
+                <MapComponent />
+              </div>
+            </section>
+
+            <section className="w-full m-auto">
+              <div className="bg-[#004D4D] px-6 pt-3 pb-10 rounded-t-2xl inline-block mb-[-2rem]">
+                <h2 className="text-white text-lg font-semibold">
+                  Mapa de Risco de Incêndio
+                </h2>
+              </div>
+              <RiskHeatmap />
+            </section>
+          </main>
+
+          <Footer />
+
+          {acceptedOccurrence && (
+            <div className="fixed bottom-8 right-8 bg-[#1a2332] border border-emerald-500/30 shadow-2xl rounded-xl p-5 z-50 animate-in slide-in-from-bottom-5 fade-in duration-300">
+              <div className="flex items-start gap-4">
+                <div className="bg-emerald-500/20 text-emerald-500 p-2.5 rounded-full shrink-0">
+                  <CheckIcon />
+                </div>
+                <div className="flex flex-col">
+                  <h4 className="text-white font-bold text-lg mb-1 tracking-tight">Sugestão de alocação aceita ✅</h4>
+                  <p className="text-sm text-gray-400 font-medium max-w-[280px] leading-relaxed">
+                    Você pode acompanhar a ocorrência <span className="text-emerald-400 font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded text-xs">{acceptedOccurrence}</span> na página de ocorrências.
+                  </p>
+                </div>
+                <button 
+                  onClick={() => setAcceptedOccurrence(null)} 
+                  className="text-gray-500 hover:text-white transition-colors cursor-pointer p-1 -mr-2 -mt-2"
+                  title="Fechar"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </div>
+            </div>
+          )}
+        </MapSearchProvider>
+      </MapFiltersProvider>
+    </GoogleMapsAPIProvider>
+  );
+}

@@ -60,7 +60,6 @@
 - temperatura
 - direção do vento
 - altitude
-- histórico de incêndios da região
 - histórico de chuvas
 - bioma
 - topografia do terreno
