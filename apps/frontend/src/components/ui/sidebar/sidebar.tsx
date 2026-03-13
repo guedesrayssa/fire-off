@@ -11,7 +11,6 @@ const navItems: { label: string; href: string; icon: IconName }[] = [
   { label: 'Recursos', href: '/resources', icon: 'BoxArchive1Solid' },
   { label: 'Ocorrências', href: '/occurrences', icon: 'User4Solid' },
   { label: 'Mapa', href: '/map', icon: 'MapMarker1Solid' },
-  { label: 'Atualizações', href: '/updates', icon: 'FileMultipleSolid' },
 ];
 
 const settingsItems = [
@@ -27,9 +26,9 @@ export function Sidebar() {
     <aside className="flex h-full flex-col gap-6 bg-[#1a2332] p-6 text-gray-300 w-72 shadow-[0_8px_28px_0_rgba(1,5,17,0.30)]">
       {/* Logo */}
       <Image
-        className='m-auto'
-        src='/logo.svg'
-        alt='logo'
+        className="m-auto"
+        src="/logo.svg"
+        alt="logo"
         width={100}
         height={46}
         loading="eager"
@@ -66,18 +65,16 @@ export function Sidebar() {
             <Icon
               name="ChevronDownOutlined"
               size={16}
-              className={isSettingsOpen ? "text-gray-300" : "text-gray-300 -rotate-90"}
+              className={
+                isSettingsOpen ? 'text-gray-300' : 'text-gray-300 -rotate-90'
+              }
             />
           </button>
 
           {isSettingsOpen && (
             <div className="ml-9 mt-1 flex flex-col gap-1">
               {settingsItems.map((item) => (
-                <SidebarItem
-                  key={item.href}
-                  {...item}
-                  isSubItem
-                />
+                <SidebarItem key={item.href} {...item} isSubItem />
               ))}
             </div>
           )}
