@@ -12,6 +12,7 @@ import { InfoCard } from '@/components/specific/home/info-card';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/ui/footer';
+import { RiskHeatmap } from '@/components/specific/home/risk-heatmap';
 import { useEffect, useState } from 'react';
 import {
   fetchOccurrences,
@@ -260,6 +261,15 @@ export default function Home() {
               <div className="rounded-t-4xl rounded-b-2xl overflow-hidden w-full aspect-video -mt-15">
                 <MapComponent />
               </div>
+            </section>
+
+            <section className="w-full m-auto">
+              <div className="bg-[#004D4D] px-6 pt-3 pb-10 rounded-t-2xl inline-block mb-[-2rem]">
+                <h2 className="text-white text-lg font-semibold">
+                  Mapa de Risco de Incêndio
+                </h2>
+              </div>
+              <RiskHeatmap />
             </section>
           </main>
 
