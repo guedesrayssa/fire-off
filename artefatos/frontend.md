@@ -61,7 +61,6 @@ As User Stories abaixo foram priorizadas e estão diretamente correlacionadas ao
 | `/map` | Mapa interativo com focos e recursos |
 | `/settings` | Página principal de configurações |
 | `/settings/account` | Configurações da conta |
-| `/settings/algorithm` | Página inicial das configurações do algoritmo |
 | `/settings/algorithm/pesos-algoritmo` | Configuração de pesos do algoritmo |
 | `/settings/algorithm/niveis-risco` | Configurações de níveis de risco |
 | `/settings/security` | Configurações de segurança |
@@ -262,9 +261,79 @@ Após iniciar o servidor, as telas implementadas estarão disponíveis em:
 - **Novo Recurso:** http://localhost:3000/resources/new
 - **Configurações:** http://localhost:3000/settings
 - **Configurações da Conta:** http://localhost:3000/settings/account
-- **Configurações do Algoritmo:** http://localhost:3000/settings/algorithm
 - **Configurações de Pesos do Algoritmo:** http://localhost:3000/settings/algorithm/pesos-algoritmo
 - **Configurações de níveis de risco:** http://localhost:3000/settings/algorithm/niveis-risco
 - **Configurações de Segurança:** http://localhost:3000/settings/security
 
 > **Nota:** Na primeira entrega parcial, o front-end não está necessariamente integrado ao back-end. As telas utilizam dados mock para demonstração funcional.
+
+### 5.9 Fotos das páginas
+
+Abaixo estão as capturas de tela identificadas na pasta `assets/`, apresentadas na mesma ordem das rotas listadas na seção anterior.
+
+<div align="center">
+
+  <strong>Login</strong><br />
+  <sub><code>/login</code></sub><br /><br />
+  <img src="../assets/login.png" alt="Login" width="520" />
+  <br /><br />
+
+  <strong>Cadastro</strong><br />
+  <sub><code>/register</code></sub><br /><br />
+  <img src="../assets/criar conta.png" alt="Cadastro" width="520" />
+  <br /><br />
+
+  <strong>Página Inicial</strong><br />
+  <sub><code>/home</code></sub><br /><br />
+  <img src="../assets/home.jpeg" alt="Página Inicial" width="520" />
+  <br /><br />
+
+  <strong>Ocorrências</strong><br />
+  <sub><code>/occurrences</code></sub><br /><br />
+  <img src="../assets/Ocorr_ncias _ FireOff.jpeg" alt="Ocorrências" width="520" />
+  <br /><br />
+
+  <strong>Nova Ocorrência</strong><br />
+  <sub><code>/occurrences/new</code></sub><br /><br />
+  <img src="../assets/criar ocorrencia.jpeg" alt="Nova Ocorrência" width="520" />
+  <br /><br />
+
+  <strong>Mapa</strong><br />
+  <sub><code>/map</code></sub><br /><br />
+  <img src="../assets/mapa.jpeg" alt="Mapa" width="520" />
+  <br /><br />
+
+  <strong>Recursos</strong><br />
+  <sub><code>/resources</code></sub><br /><br />
+  <img src="../assets/tela-recursos-pr.png" alt="Recursos" width="520" />
+  <br /><br />
+
+  <strong>Novo Recurso</strong><br />
+  <sub><code>/resources/new</code></sub><br /><br />
+  <img src="../assets/criar recursos.jpeg" alt="Novo Recurso" width="520" />
+  <br /><br />
+
+  <strong>Configurações</strong><br />
+  <sub><code>/settings</code></sub><br /><br />
+  <img src="../assets/ config.jpeg" alt="Configurações" width="520" />
+  <br /><br />
+
+  <strong>Configurações da Conta</strong><br />
+  <sub><code>/settings/account</code></sub><br /><br />
+  <img src="../assets/config de conta.jpeg" alt="Configurações da Conta" width="520" />
+  <br /><br />
+
+  <strong>Configurações de Pesos do Algoritmo</strong><br />
+  <sub><code>/settings/algorithm/pesos-algoritmo</code></sub><br /><br />
+  <img src="../assets/config algoritimo pesos.jpeg" alt="Pesos do Algoritmo" width="520" />
+  <br /><br />
+
+  <strong>Níveis de Risco</strong><br />
+  <sub><code>/settings/algorithm/niveis-risco</code></sub><br /><br />
+  <img src="../assets/config algoritimos nivel de risco.jpeg" alt="Níveis de Risco" width="520" />
+  <br /><br />
+
+  <strong>Configurações de Segurança</strong><br />
+  <sub><code>/settings/security</code></sub><br /><br />
+  <img src="../assets/config seguranca.jpeg" alt="Configurações de Segurança" width="520" />
+</div>
