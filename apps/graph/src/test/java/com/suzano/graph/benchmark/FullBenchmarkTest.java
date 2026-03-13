@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.DoubleSummaryStatistics;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -193,5 +194,84 @@ class FullBenchmarkTest {
 
     private int extractFlow(String instanceId) {
         return Integer.parseInt(instanceId.split("_")[3].substring(1));
+    }
+
+    @Test
+    @DisplayName("Imprime tempo médio de execução por algoritmo")
+    void printAverageExecutionTimePerAlgorithm() {
+        // Configuração de teste reduzida para execução rápida
+        int clusters = 50;
+        int incidents = 100;
+        int flow = 500;
+        int numInstances = 20;
+
+        var config = new InstanceConfig(clusters, 4, incidents, flow, BASE_SEED);
+        var instances = generator.generateMultiple(config, numInstances, BASE_SEED);
+        var results = runner.run(instances);
+
+        // Calcular tempo médio por algoritmo
+        Map<SolverType, Double> avgTimePerSolver = results.stream()
+                .collect(Collectors.groupingBy(
+                        BenchmarkResult::solverType,
+                        Collectors.averagingDouble(BenchmarkResult::executionTimeMs)
+                ));
+
+        // Calcular desvio padrão por algoritmo
+        Map<SolverType, Double> stdDevPerSolver = results.stream()
+                .collect(Collectors.groupingBy(
+                        BenchmarkResult::solverType,
+                        Collectors.collectingAndThen(
+                                Collectors.toList(),
+                                list -> {
+                                    double avg = list.stream()
+                                            .mapToDouble(BenchmarkResult::executionTimeMs)
+                                            .average().orElse(0);
+                                    double variance = list.stream()
+                                            .mapToDouble(r -> Math.pow(r.executionTimeMs() - avg, 2))
+                                            .average().orElse(0);
+                                    return Math.sqrt(variance);
+                                }
+                        )
+                ));
+
+        // Imprimir resultados
+        System.out.println("\n" + "=".repeat(70));
+        System.out.println("TEMPO MÉDIO DE EXECUÇÃO POR ALGORITMO");
+        System.out.println("=".repeat(70));
+        System.out.printf("Configuração: %d clusters, %d incidentes, %d fluxo, %d instâncias%n",
+                clusters, incidents, flow, numInstances);
+        System.out.println("-".repeat(70));
+        System.out.printf("%-20s | %12s | %12s | %12s%n", "Algoritmo", "Média (ms)", "Desvio (ms)", "Iterações");
+        System.out.println("-".repeat(70));
+
+        // Calcular iterações médias
+        Map<SolverType, Double> avgIterations = results.stream()
+                .collect(Collectors.groupingBy(
+                        BenchmarkResult::solverType,
+                        Collectors.averagingDouble(r -> r.metrics().iterations())
+                ));
+
+        for (SolverType solver : List.of(SolverType.OR_TOOLS, SolverType.NETWORK_SIMPLEX, SolverType.SSP)) {
+            double avgTime = avgTimePerSolver.getOrDefault(solver, 0.0);
+            double stdDev = stdDevPerSolver.getOrDefault(solver, 0.0);
+            double avgIter = avgIterations.getOrDefault(solver, 0.0);
+            System.out.printf("%-20s | %12.4f | %12.4f | %12.1f%n", solver, avgTime, stdDev, avgIter);
+        }
+
+        System.out.println("-".repeat(70));
+
+        // Comparação relativa (OR-Tools como baseline)
+        double ortTime = avgTimePerSolver.getOrDefault(SolverType.OR_TOOLS, 1.0);
+        System.out.println("\nComparação relativa (OR-Tools = 1.0x):");
+        for (SolverType solver : List.of(SolverType.NETWORK_SIMPLEX, SolverType.SSP)) {
+            double ratio = avgTimePerSolver.getOrDefault(solver, 0.0) / ortTime;
+            System.out.printf("  %s: %.2fx%n", solver, ratio);
+        }
+        System.out.println("=".repeat(70) + "\n");
+
+        // Verificar que todos os algoritmos foram executados
+        assertTrue(avgTimePerSolver.containsKey(SolverType.OR_TOOLS), "OR-Tools deve estar presente");
+        assertTrue(avgTimePerSolver.containsKey(SolverType.NETWORK_SIMPLEX), "Network Simplex deve estar presente");
+        assertTrue(avgTimePerSolver.containsKey(SolverType.SSP), "SSP deve estar presente");
     }
 }

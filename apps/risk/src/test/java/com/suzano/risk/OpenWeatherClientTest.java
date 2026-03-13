@@ -55,10 +55,10 @@ public class OpenWeatherClientTest {
                 rain
         );
 
-        assertEquals(28.5, data.getTemperature());
-        assertEquals(65, data.getHumidity());
-        assertEquals(4.2, data.getWindSpeed());
-        assertEquals(1.5, data.getRain());
+        assertEquals(28.5, data.temperature());
+        assertEquals(65, data.humidity());
+        assertEquals(4.2, data.windSpeed());
+        assertEquals(1.5, data.rain());
     }
 
     @Test
@@ -129,10 +129,10 @@ public class OpenWeatherClientTest {
                 0
             );
 
-            assertEquals(20, data.getTemperature());
-            assertEquals(80, data.getHumidity());
-            assertEquals(5, data.getWindSpeed());
-            assertEquals(0, data.getRain());
+            assertEquals(20, data.temperature());
+            assertEquals(80, data.humidity());
+            assertEquals(5, data.windSpeed());
+            assertEquals(0, data.rain());
         }
 
 }

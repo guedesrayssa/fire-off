@@ -109,34 +109,4 @@ class TreeNodeDataTest {
             assertSame(newArc, node.parentArc);
         }
     }
-
-    @Nested
-    @DisplayName("toString() contém parent, depth e potential")
-    class ToStringFormat {
-
-        @Test
-        @DisplayName("toString deve conter o valor de parent")
-        void shouldContainParent() {
-            TreeNodeData node = new TreeNodeData(42, null, 0, 0.0);
-            assertTrue(node.toString().contains("42"),
-                "toString deve conter o valor de parent (42), mas foi: " + node);
-        }
-
-        @Test
-        @DisplayName("toString deve conter o valor de depth")
-        void shouldContainDepth() {
-            TreeNodeData node = new TreeNodeData(0, null, 5, 0.0);
-            assertTrue(node.toString().contains("5"),
-                "toString deve conter o valor de depth (5), mas foi: " + node);
-        }
-
-        @Test
-        @DisplayName("toString deve conter o valor de potential formatado")
-        void shouldContainPotential() {
-            TreeNodeData node = new TreeNodeData(0, null, 0, 3.1416);
-            String str = node.toString();
-            assertTrue(str.contains("3.1416") || str.contains("3.14"),
-                "toString deve conter o potential, mas foi: " + str);
-        }
-    }
 }

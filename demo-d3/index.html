@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Heatmap de Risco - Brasil</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+
+    h1 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    #map path {
+      cursor: pointer;
+    }
+
+    #map path:hover {
+      stroke: #000;
+      stroke-width: 1.5px;
+    }
+
+    .tooltip {
+      position: absolute;
+      background: #fff;
+      border: 1px solid #333;
+      padding: 8px;
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .legenda {
+      display: flex;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    .legenda-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .legenda-cor {
+      width: 18px;
+      height: 18px;
+      border: 1px solid #333;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mapa de Risco de Incêndio Florestal</h1>
+
+  <svg id="map" width="800" height="650"></svg>
+  <div class="tooltip" style="opacity: 0;"></div>
+
+  <div class="legenda">
+    <div class="legenda-item">
+      <div class="legenda-cor" style="background: #2ecc71;"></div>
+      <span>Baixo (0-40)</span>
+    </div>
+    <div class="legenda-item">
+      <div class="legenda-cor" style="background: #f1c40f;"></div>
+      <span>Moderado (40-80)</span>
+    </div>
+    <div class="legenda-item">
+      <div class="legenda-cor" style="background: #e67e22;"></div>
+      <span>Alto (80-120)</span>
+    </div>
+    <div class="legenda-item">
+      <div class="legenda-cor" style="background: #e74c3c;"></div>
+      <span>Muito Alto (120-160)</span>
+    </div>
+    <div class="legenda-item">
+      <div class="legenda-cor" style="background: #8b0000;"></div>
+      <span>Crítico (160-200)</span>
+    </div>
+  </div>
+
+  <script src="geo.js"></script>
+  <script src="heatmap.js"></script>
+</body>
+</html>

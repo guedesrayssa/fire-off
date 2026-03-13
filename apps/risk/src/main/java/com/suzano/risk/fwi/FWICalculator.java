@@ -20,9 +20,9 @@ public class FWICalculator {
     ) {
 
         double temperature = weather.getTemperature();
-        double humidity = weather.getHumidity();
-        double windSpeed = weather.getWindSpeed();
-        double rain = weather.getRain();
+        double humidity = weather.humidity();
+        double windSpeed = weather.windSpeed();
+        double rain = weather.rain();
 
         double ffmc = FFMC.compute(prevFFMC, temperature, humidity, windSpeed, rain);
 

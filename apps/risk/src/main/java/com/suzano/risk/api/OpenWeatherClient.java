@@ -14,37 +14,37 @@ public class OpenWeatherClient {
     private static final String API_KEY = ConfigLoader.getOpenWeatherApiKey();
 
     public WeatherData getWeatherData(double lat, double lon)
-        throws IOException, InterruptedException {
-            String url = "https://api.openweathermap.org/data/3.0/onecall" + "?lat=" + lat + "&lon=" + lon + "&units=metric" + "&appid=" + API_KEY;
-            
-            HttpClient client = HttpClient.newHttpClient();
+            throws IOException, InterruptedException {
+        String url = "https://api.openweathermap.org/data/3.0/onecall" + "?lat=" + lat + "&lon=" + lon + "&units=metric" + "&appid=" + API_KEY;
 
-            HttpRequest request = HttpRequest.newBuilder().uri(URI.create(url)).GET().build();
+        HttpClient client = HttpClient.newHttpClient();
 
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpRequest request = HttpRequest.newBuilder().uri(URI.create(url)).GET().build();
 
-            JSONObject json = new JSONObject(response.body());
-            JSONObject current = json.getJSONObject("current");
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-            double temperature = current.getDouble("temp");
-            double humidity = current.getDouble("humidity");
-            double windSpeed = current.getDouble("wind_speed");
+        JSONObject json = new JSONObject(response.body());
+        JSONObject current = json.getJSONObject("current");
 
-            double rain = 0;
+        double temperature = current.getDouble("temp");
+        double humidity = current.getDouble("humidity");
+        double windSpeed = current.getDouble("wind_speed");
 
-            if (current.has("rain")) {
-                JSONObject rainObj = current.getJSONObject("rain");
+        double rain = 0;
 
-                if (rainObj.has("1h")) {
-                    rain = rainObj.getDouble("1h");
-                }
+        if (current.has("rain")) {
+            JSONObject rainObj = current.getJSONObject("rain");
+
+            if (rainObj.has("1h")) {
+                rain = rainObj.getDouble("1h");
             }
-
-            return new WeatherData(
-                    temperature,
-                    humidity,
-                    windSpeed,
-                    rain
-            );
         }
+
+        return new WeatherData(
+                temperature,
+                humidity,
+                windSpeed,
+                rain
+        );
     }
+}

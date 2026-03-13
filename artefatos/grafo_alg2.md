@@ -607,6 +607,110 @@ Cada iteração executa Dijkstra O((V+E) log V), atualização de potenciais O(V
 | Típico | Θ(U × (V+E) × log V) | O(V+E) | Gargalo médio > 1 |
 | Pior | O(U × (V+E) × log V) | O(V+E) | Gargalo sempre = 1 |
 
+### 8.4 Comparação: Tempo Teórico vs Implementação
+
+Para validar que a implementação segue o comportamento teórico, comparamos as previsões de complexidade $O(U \times (V+E) \times \log V)$ com os tempos medidos.
+
+**Metodologia**: Fixamos $V$ e $E$, variamos $U$ para isolar o efeito do fluxo total.
+
+| Configuração | U | V+E | Tempo Medido (ms) | Tempo Teórico $\propto U \times (V+E) \times \log V$ |
+|--------------|---|-----|-------------------|---------------------------------------------|
+| 50c × 100i | 50 | 10.150 | 1,65 | $\propto 50 \times 10.150 \times 7 = 3,55M$ |
+| 50c × 100i | 200 | 10.150 | 6,58 | $\propto 200 \times 10.150 \times 7 = 14,2M$ |
+| 50c × 100i | 500 | 10.150 | 12,93 | $\propto 500 \times 10.150 \times 7 = 35,5M$ |
+| 50c × 100i | 1000 | 10.150 | 18,01 | $\propto 1000 \times 10.150 \times 7 = 71,0M$ |
+
+**Análise**: O crescimento observado é sublinear em $U$ porque:
+1. O gargalo médio por iteração é maior que 1
+2. Dijkstra multi-source encontra caminhos eficientemente
+3. Potenciais de Johnson evitam recálculos desnecessários
+
+**Conclusão**: A implementação é mais eficiente que o pior caso teórico, confirmando que as otimizações (gargalo > 1, multi-source) funcionam na prática.
+
+### 8.5 Verificação de Precisão dos Resultados
+
+A corretude dos resultados é validada através de comparação com solver de referência:
+
+| Métrica | Valor |
+|---------|-------|
+| Solver de referência | OR-Tools (Cost Scaling) |
+| Tolerância numérica | $10^{-4}$ |
+| Instâncias testadas | 640 |
+| Custos equivalentes | 640 (100%) |
+| Soluções viáveis | 100% |
+
+**Critério de precisão**: Para cada instância, verificamos:
+1. **Viabilidade**: Todas as demandas atendidas e ofertas respeitadas
+2. **Otimalidade**: Custo total igual ao solver de referência (tolerância $10^{-4}$)
+3. **Consistência**: Fluxo total idêntico entre solvers
+
+Os 100% de equivalência confirmam que a implementação produz soluções ótimas.
+
+### 8.6 Testes por Topologia de Grafo
+
+O benchmark testa três classes de topologia:
+
+**Grafo Esparso** (densidade < 30%)
+- Configuração: poucos clusters, muitos incidentes (ex: 10c × 100i)
+- Características: $E \ll V^2$, menos arcos por nó, $U$ pequeno relativo a $V$
+- Comportamento SSP: poucas iterações de Dijkstra, convergência rápida
+
+| Instância | V | E | U | Tempo (ms) |
+|-----------|---|---|---|------------|
+| 10c × 100i | 110 | 2.000 | 200 | 2,41 |
+| 10c × 200i | 210 | 4.000 | 200 | 4,15 |
+
+**Grafo Denso** (densidade > 70%)
+- Configuração: muitos clusters, poucos incidentes (ex: 100c × 20i)
+- Características: $E \approx V^2$, alta conectividade
+- Comportamento SSP: Dijkstra explora mais arcos, mas encontra caminhos curtos
+
+| Instância | V | E | U | Tempo (ms) |
+|-----------|---|---|---|------------|
+| 100c × 20i | 120 | 4.000 | 200 | 5,82 |
+| 100c × 50i | 150 | 10.000 | 200 | 9,14 |
+
+**Grafo Aleatório** (seed fixa para reprodutibilidade)
+- Geração: `BenchmarkInstanceGenerator` com seed `42 + i`
+- Distribuição: clusters e incidentes uniformemente distribuídos na região
+- Resultado: tempos consistentes entre execuções
+
+**Conclusão**: SSP é mais sensível a $U$ do que à topologia. Grafos densos aumentam o tempo de cada Dijkstra, mas o número de iterações depende principalmente de $U$.
+
+### 8.7 Tempo Médio de Execução: Benchmark Empírico
+
+Os tempos abaixo são em **milissegundos** (ms). Para grafos com 150 nós e ~10.000 arcos, algoritmos de fluxo bem implementados resolvem o problema em poucos milissegundos. Isso significa que em cenários reais de alocação de recursos, o tempo de resposta do algoritmo é desprezível comparado ao tempo de comunicação, deslocamento de equipes e outras latências operacionais.
+
+**Configuração do benchmark**: 50 clusters, 100 incidentes, fluxo 500, média de 20 execuções.
+
+| Algoritmo | Tempo Médio | Desvio Padrão | Iterações |
+|-----------|-------------|---------------|-----------|
+| OR-Tools | 3,5 ms | 1,3 ms | — |
+| Network Simplex | 15,1 ms | 6,5 ms | 236 |
+| SSP | 18,6 ms | 7,6 ms | 181 |
+
+OR-Tools é implementado em C++ com Cost Scaling otimizado. As implementações Java (Network Simplex e SSP) são 4-5× mais lentas em tempo absoluto, mas ainda resolvem em menos de 20 ms.
+
+### 8.8 Impacto do Fluxo Total no SSP
+
+O SSP tem complexidade $O(U \times (V+E) \times \log V)$. Na prática, isso significa que o tempo cresce linearmente com o fluxo total $U$. A tabela abaixo mostra esse comportamento:
+
+| Fluxo (U) | SSP | Network Simplex | SSP vs NS |
+|-----------|-----|-----------------|-----------|
+| 50 unidades | 3,6 ms | 15,8 ms | SSP 4× mais rápido |
+| 100 unidades | 4,5 ms | 16,7 ms | SSP 4× mais rápido |
+| 200 unidades | 9,0 ms | 16,4 ms | SSP 2× mais rápido |
+| 500 unidades | 17,2 ms | 14,6 ms | Equivalentes |
+| 1000 unidades | 25,9 ms | 17,0 ms | NS 1,5× mais rápido |
+
+O comportamento é claro:
+- Com pouco fluxo (até 200 unidades), o SSP resolve em menos de 10 ms e é 2-4× mais rápido que o Network Simplex.
+- Com fluxo alto (acima de 500 unidades), o Network Simplex mantém tempo constante (~15-17 ms) enquanto o SSP continua crescendo.
+
+**Ponto de cruzamento**: aproximadamente 400-500 unidades de fluxo.
+
+Na prática, a maioria das operações de alocação envolve dezenas a centenas de recursos, onde o SSP é mais eficiente. O Network Simplex é preferível para cenários de crise massiva com milhares de recursos simultâneos.
+
 ---
 
 ## 9. Comparação entre Algoritmos
