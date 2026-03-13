@@ -485,38 +485,35 @@ Observação: o cenário 3×4 foi construído para validação manual do fluxo e
 
 ### 5.4 Representações com D3 (passo a passo)
 
-As visualizações estão separadas e prontas para captura em:
+#### Figura 5.4.1 — Iteração 0 — inicialização
 
-- [artefatos/network_simplex_d3.html](artefatos/network_simplex_d3.html)
+> View: **Grafo** | Iteração: **0**
 
-As imagens devem ser salvas em:
+![Figura 5.4.1 - Grafo na iteração 0](../assets/ns-iter0.png)
 
-- [artefatos/img/network_simplex_d3](artefatos/img/network_simplex_d3)
+#### Figura 5.4.2 — Grafo D3 (Iteração 1 — pivot C0→I0, δ=2)
 
-Roteiro rápido:
-1. Abrir [artefatos/network_simplex_d3.html](artefatos/network_simplex_d3.html) no navegador.
-2. Capturar as telas indicadas abaixo.
-3. Salvar com os nomes padronizados na pasta de imagens.
+> View: **Grafo** | Iteração: **1**
 
 #### Figura 5.4.1 — Grafo D3 (Iteração 0)
 
-![Figura 4.4.1 - Grafo D3 na iteração 0](img/network_simplex_d3/ns_d3_grafo_iter0.png)
+#### Figura 5.4.3 — Grafo D3 (Iteração 2 — pivot C2→I3, δ=2)
 
 #### Figura 5.4.2 — Grafo D3 (Iteração 1)
 
-![Figura 4.4.2 - Grafo D3 na iteração 1](img/network_simplex_d3/ns_d3_grafo_iter1.png)
+![Figura 5.4.3 - Grafo na iteração 2](../assets/ns-iter2.png)
 
 #### Figura 5.4.3 — Grafo D3 (Iteração 2)
 
-![Figura 4.4.3 - Grafo D3 na iteração 2](img/network_simplex_d3/ns_d3_grafo_iter2.png)
+> View: **Grafo** | Iteração: **3**
 
 #### Figura 5.4.4 — Timeline de Pivots
 
-![Figura 4.4.4 - Timeline de pivots](img/network_simplex_d3/ns_d3_timeline.png)
+#### Figura 5.4.5 — Grafo D3 (Iteração 4 — pivot C0→I1, δ=1)
 
 #### Figura 5.4.5 — Heatmap de Custo Reduzido
 
-![Figura 4.4.5 - Heatmap de custo reduzido](img/network_simplex_d3/ns_d3_heatmap.png)
+![Figura 5.4.5 - Grafo na iteração 4](../assets/ns-iter3.png)
 
 ---
 
