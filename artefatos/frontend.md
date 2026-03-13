@@ -113,7 +113,7 @@ A implementação segue o planejamento do [prototipo_frontend.md](prototipo_fron
 ### 4.1 Mapa Interativo
 
 - **Biblioteca:** `@vis.gl/react-google-maps`, com suporte da Google Maps JavaScript API.
-- **Observação de implementação:** não estamos usando `d3` para desenhar camadas sobre o mapa. As camadas visuais acima da Google Maps API são feitas com `AdvancedMarker` e `Map` de `@vis.gl/react-google-maps`, `google.maps.Polyline` para as conexões e `@googlemaps/markerclusterer` para o agrupamento de marcadores.
+- **Observação de implementação:** O mapa é renderizado com `@vis.gl/react-google-maps` e Google Maps JavaScript API. As camadas visuais são feitas com `AdvancedMarker` e `Map`, `google.maps.Polyline` para as conexões e `@googlemaps/markerclusterer` para o agrupamento de marcadores.
 - **Elementos visuais:**
   - Focos de incêndio com ícones/cores por nível de severidade (1–5).
   - Bases operacionais com marcadores.
@@ -138,6 +138,7 @@ A implementação segue o planejamento do [prototipo_frontend.md](prototipo_fron
 ### 4.4 Gráficos (Recharts)
 
 - Uso de Recharts para KPIs e visualizações de dados quando aplicável.
+- A página inicial também apresenta um heatmap com visão nacional do risco de incêndio por município, como visualização complementar aos cards, tabelas e mapa operacional.
 
 ---
 
@@ -287,6 +288,11 @@ Abaixo estão as capturas de tela identificadas na pasta `assets/`, apresentadas
   <strong>Página Inicial</strong><br />
   <sub><code>/home</code></sub><br /><br />
   <img src="../assets/home.jpeg" alt="Página Inicial" width="800" />
+  <br /><br />
+
+  <strong>Página Inicial - Heatmap</strong><br />
+  <sub><code>/home</code></sub><br /><br />
+  <img src="../assets/d3 na home.jpeg" alt="Página Inicial" width="800" />
   <br /><br />
 
   <strong>Ocorrências</strong><br />
