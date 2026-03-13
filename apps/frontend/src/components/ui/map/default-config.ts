@@ -1,9 +1,6 @@
 import { Incident, BaseStation, ResourceType, Resource, OperationalStatus } from '@/types';
 import { mockIncidents, mockResources, mockBases, baseRegions } from '@/data';
 
-/**
- * Tipo auxiliar para exibição de bases no mapa
- */
 export type BaseStationDisplay = {
   base: BaseStation;
   region: string;
@@ -43,7 +40,6 @@ export const defaultRestrictions = {
   strictBounds: true
 };
 
-// Mapeamento de níveis de severidade para ícones e cores
 export const severityConfig = {
   1: {
     icon: '/map-elements/markers/fire-level-01.svg',
@@ -67,13 +63,8 @@ export const severityConfig = {
   },
 } as const;
 
-/**
- * Tipo auxiliar para exibição de ocorrências no mapa
- * Inclui campos calculados e formatados para a UI
- */
 export type IncidentDisplay = {
   incident: Incident;
-  // Campos calculados para UI
   activeTimeFormatted: string;
   resourceCounts: {
     trucks: number;
@@ -87,22 +78,17 @@ export type IncidentDisplay = {
   }>;
 };
 
-/**
- * Conexão entre base e ocorrência para visualização de despacho no mapa.
- */
 export type BaseIncidentConnection = {
   id: string;
   baseId: string;
   incidentId: number;
 };
 
-// Re-exportar dados mockados centralizados
 export const defaultIncidents = mockIncidents;
 export const defaultBases = mockBases;
 export const defaultResources = mockResources;
 export { baseRegions };
 
-// Mocks de despacho base -> ocorrência (linha reta no mapa)
 export const defaultBaseIncidentConnections: BaseIncidentConnection[] = [
   { id: 'conn-1', baseId: '1', incidentId: 64328 },
   { id: 'conn-2', baseId: '2', incidentId: 64329 },
@@ -111,28 +97,20 @@ export const defaultBaseIncidentConnections: BaseIncidentConnection[] = [
   { id: 'conn-5', baseId: '8', incidentId: 64335 },
 ];
 
-/**
- * Agrupa recursos por base
- */
 function getResourcesByBase(baseId: string): Resource[] {
   return defaultResources.filter(resource => {
     const baseLocation = defaultBases.find(b => b.id === baseId)?.location;
     if (!baseLocation || !resource.location) return false;
     
-    // Compara localização (recursos na mesma posição da base)
     return Math.abs(resource.location.latitude - baseLocation.latitude) < 0.0001 &&
            Math.abs(resource.location.longitude - baseLocation.longitude) < 0.0001;
   });
 }
 
-/**
- * Converte uma BaseStation em BaseStationDisplay com recursos e métricas calculadas
- */
 export function toBaseStationDisplay(base: BaseStation): BaseStationDisplay {
   const resources = getResourcesByBase(base.id);
   const region = baseRegions[base.id] || 'São Paulo - SP';
   
-  // Calcula sumário de recursos
   const resourceSummary = {
     total: resources.length,
     available: resources.filter(r => r.status === OperationalStatus.AVAILABLE).length,
@@ -161,7 +139,6 @@ export function toBaseStationDisplay(base: BaseStation): BaseStationDisplay {
     },
   };
 
-  // Raio de cobertura aproximado baseado no recurso mais rápido
   const hasAircraft = resourceSummary.byType[ResourceType.AIRCRAFT].total > 0;
   const hasTruck = resourceSummary.byType[ResourceType.TRUCK].total > 0;
   const coverageRadiusKm = hasAircraft ? 150 : hasTruck ? 50 : 30;
@@ -175,9 +152,6 @@ export function toBaseStationDisplay(base: BaseStation): BaseStationDisplay {
   };
 }
 
-/**
- * Converte um Incident em IncidentDisplay com campos calculados para UI
- */
 export function toIncidentDisplay(incident: Incident): IncidentDisplay {
   const now = Date.now();
   const createdAt = new Date(incident.createdAt).getTime();

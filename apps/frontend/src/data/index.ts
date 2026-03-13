@@ -1,9 +1,3 @@
-/**
- * Ponto de entrada centralizado para todos os dados mockados
- * Facilita a importação em outros arquivos
- */
-
-// Ocorrências
 export {
   mockIncidents,
   mockKanbanOccurrences,
@@ -13,7 +7,6 @@ export {
   type OccurrenceTableRow,
 } from './occurrences';
 
-// Recursos
 export {
   mockResources,
   mockResourcesLegacy,
@@ -23,20 +16,14 @@ export {
   type UF,
 } from './resources';
 
-// Bases
-export {
-  mockBases,
-  baseRegions,
-} from './bases';
+export { mockBases, baseRegions } from './bases';
 
-// Filtros
 export {
   mockAvailableLocations,
   mockAvailableUnits,
   type FilterOption,
 } from './filters';
 
-// Estatísticas
 export {
   mockDashboardStatistics,
   mockUserName,

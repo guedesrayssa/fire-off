@@ -1,13 +1,5 @@
-/**
- * Dados mockados de ocorrências de incêndio
- * Usado nas páginas: /home, /occurrences, /map
- */
-
 import { Incident, IncidentStatus, ResourceType } from '@/types';
 
-/**
- * Formato simplificado para tabelas do dashboard
- */
 export interface OccurrenceTableRow {
   id: string;
   estado: string;
@@ -16,9 +8,6 @@ export interface OccurrenceTableRow {
   tempoAtividade: string;
 }
 
-/**
- * Formato para o Kanban de ocorrências
- */
 export interface MockOccurrence {
   id: string;
   farm: string;
@@ -33,10 +22,6 @@ export interface MockOccurrence {
   attachmentsCount: number;
 }
 
-/**
- * Ocorrências completas no formato do backend
- * Usado no mapa e componentes que precisam de dados detalhados
- */
 export const mockIncidents: Incident[] = [
   {
     id: 64328,
@@ -168,9 +153,6 @@ export const mockIncidents: Incident[] = [
   },
 ];
 
-/**
- * Formato Kanban para a página de ocorrências
- */
 export const mockKanbanOccurrences: MockOccurrence[] = [
   {
     id: '#92372',
@@ -213,32 +195,134 @@ export const mockKanbanOccurrences: MockOccurrence[] = [
   },
 ];
 
-/**
- * Dados para tabelas do dashboard - ocorrências não atendidas
- */
 export const mockUnattendedOccurrences: OccurrenceTableRow[] = [
-  { id: '#1238291', estado: 'SP', grauSeveridade: '5 AV, 2 TE', recursosAlocados: '5 AV, 2 TE', tempoAtividade: '15 min' },
-  { id: '#627482', estado: 'MS', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '25 min' },
-  { id: '#732839', estado: 'SP', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '09 min' },
-  { id: '#920183', estado: 'MS', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '11 min' },
-  { id: '#937288', estado: 'SP', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '22 min' },
-  { id: '#1382134', estado: 'SP', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '04 min' },
-  { id: '#845672', estado: 'RJ', grauSeveridade: '4 AV, 1 TE', recursosAlocados: '4 AV, 1 TE', tempoAtividade: '18 min' },
-  { id: '#293847', estado: 'MG', grauSeveridade: '2 HE, 2 TE', recursosAlocados: '2 HE, 2 TE', tempoAtividade: '06 min' },
-  { id: '#567234', estado: 'SP', grauSeveridade: '6 AV, 3 TE', recursosAlocados: '6 AV, 3 TE', tempoAtividade: '31 min' },
-  { id: '#129384', estado: 'BA', grauSeveridade: '3 HE, 2 TE', recursosAlocados: '3 HE, 2 TE', tempoAtividade: '12 min' },
+  {
+    id: '#1238291',
+    estado: 'SP',
+    grauSeveridade: '5 AV, 2 TE',
+    recursosAlocados: '5 AV, 2 TE',
+    tempoAtividade: '15 min',
+  },
+  {
+    id: '#627482',
+    estado: 'MS',
+    grauSeveridade: '3 HE, 3 TE',
+    recursosAlocados: '3 HE, 3 TE',
+    tempoAtividade: '25 min',
+  },
+  {
+    id: '#732839',
+    estado: 'SP',
+    grauSeveridade: '3 HE, 3 TE',
+    recursosAlocados: '3 HE, 3 TE',
+    tempoAtividade: '09 min',
+  },
+  {
+    id: '#920183',
+    estado: 'MS',
+    grauSeveridade: '3 HE, 3 TE',
+    recursosAlocados: '3 HE, 3 TE',
+    tempoAtividade: '11 min',
+  },
+  {
+    id: '#937288',
+    estado: 'SP',
+    grauSeveridade: '3 HE, 3 TE',
+    recursosAlocados: '3 HE, 3 TE',
+    tempoAtividade: '22 min',
+  },
+  {
+    id: '#1382134',
+    estado: 'SP',
+    grauSeveridade: '3 HE, 3 TE',
+    recursosAlocados: '3 HE, 3 TE',
+    tempoAtividade: '04 min',
+  },
+  {
+    id: '#845672',
+    estado: 'RJ',
+    grauSeveridade: '4 AV, 1 TE',
+    recursosAlocados: '4 AV, 1 TE',
+    tempoAtividade: '18 min',
+  },
+  {
+    id: '#293847',
+    estado: 'MG',
+    grauSeveridade: '2 HE, 2 TE',
+    recursosAlocados: '2 HE, 2 TE',
+    tempoAtividade: '06 min',
+  },
+  {
+    id: '#567234',
+    estado: 'SP',
+    grauSeveridade: '6 AV, 3 TE',
+    recursosAlocados: '6 AV, 3 TE',
+    tempoAtividade: '31 min',
+  },
+  {
+    id: '#129384',
+    estado: 'BA',
+    grauSeveridade: '3 HE, 2 TE',
+    recursosAlocados: '3 HE, 2 TE',
+    tempoAtividade: '12 min',
+  },
 ];
 
-/**
- * Dados para tabelas do dashboard - ocorrências em andamento
- */
 export const mockOngoingOccurrences: OccurrenceTableRow[] = [
-  { id: '#2847562', estado: 'PR', grauSeveridade: '4 AV, 2 TE', recursosAlocados: '4 AV, 2 TE', tempoAtividade: '42 min' },
-  { id: '#1567234', estado: 'SP', grauSeveridade: '5 HE, 4 TE', recursosAlocados: '5 HE, 4 TE', tempoAtividade: '1h 05 min' },
-  { id: '#9823451', estado: 'RS', grauSeveridade: '2 AV, 1 TE', recursosAlocados: '2 AV, 1 TE', tempoAtividade: '28 min' },
-  { id: '#4728193', estado: 'MG', grauSeveridade: '3 HE, 3 TE', recursosAlocados: '3 HE, 3 TE', tempoAtividade: '37 min' },
-  { id: '#3829471', estado: 'SC', grauSeveridade: '4 AV, 2 TE', recursosAlocados: '4 AV, 2 TE', tempoAtividade: '52 min' },
-  { id: '#7192834', estado: 'RJ', grauSeveridade: '6 HE, 5 TE', recursosAlocados: '6 HE, 5 TE', tempoAtividade: '1h 23 min' },
-  { id: '#5628374', estado: 'SP', grauSeveridade: '3 AV, 2 TE', recursosAlocados: '3 AV, 2 TE', tempoAtividade: '45 min' },
-  { id: '#9283746', estado: 'GO', grauSeveridade: '2 HE, 2 TE', recursosAlocados: '2 HE, 2 TE', tempoAtividade: '33 min' },
+  {
+    id: '#2847562',
+    estado: 'PR',
+    grauSeveridade: '4 AV, 2 TE',
+    recursosAlocados: '4 AV, 2 TE',
+    tempoAtividade: '42 min',
+  },
+  {
+    id: '#1567234',
+    estado: 'SP',
+    grauSeveridade: '5 HE, 4 TE',
+    recursosAlocados: '5 HE, 4 TE',
+    tempoAtividade: '1h 05 min',
+  },
+  {
+    id: '#9823451',
+    estado: 'RS',
+    grauSeveridade: '2 AV, 1 TE',
+    recursosAlocados: '2 AV, 1 TE',
+    tempoAtividade: '28 min',
+  },
+  {
+    id: '#4728193',
+    estado: 'MG',
+    grauSeveridade: '3 HE, 3 TE',
+    recursosAlocados: '3 HE, 3 TE',
+    tempoAtividade: '37 min',
+  },
+  {
+    id: '#3829471',
+    estado: 'SC',
+    grauSeveridade: '4 AV, 2 TE',
+    recursosAlocados: '4 AV, 2 TE',
+    tempoAtividade: '52 min',
+  },
+  {
+    id: '#7192834',
+    estado: 'RJ',
+    grauSeveridade: '6 HE, 5 TE',
+    recursosAlocados: '6 HE, 5 TE',
+    tempoAtividade: '1h 23 min',
+  },
+  {
+    id: '#5628374',
+    estado: 'SP',
+    grauSeveridade: '3 AV, 2 TE',
+    recursosAlocados: '3 AV, 2 TE',
+    tempoAtividade: '45 min',
+  },
+  {
+    id: '#9283746',
+    estado: 'GO',
+    grauSeveridade: '2 HE, 2 TE',
+    recursosAlocados: '2 HE, 2 TE',
+    tempoAtividade: '33 min',
+  },
 ];

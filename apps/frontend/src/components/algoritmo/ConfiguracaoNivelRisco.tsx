@@ -58,9 +58,6 @@ export function ConfiguracaoNivelRisco() {
   }, []);
 
   const handleSalvar = useCallback(async () => {
-    // TODO: Integrar com endpoint do backend
-    console.log('Salvando configurações:', niveisRisco);
-    // Simulação de salvamento
     await new Promise((resolve) => setTimeout(resolve, 500));
   }, [niveisRisco]);
 

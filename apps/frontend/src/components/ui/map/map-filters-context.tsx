@@ -46,7 +46,6 @@ export function MapFiltersProvider({ children }: { children: ReactNode }) {
   const [filters, setFilters] = useState<MapFiltersState>(defaultFilters);
   const [isInitialized, setIsInitialized] = useState(false);
 
-  // Carregar estado do localStorage na montagem
   useEffect(() => {
     try {
       const savedFilters = localStorage.getItem(FILTERS_STORAGE_KEY);
@@ -62,7 +61,6 @@ export function MapFiltersProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Salvar filtros no localStorage quando mudarem
   useEffect(() => {
     if (!isInitialized) return;
     

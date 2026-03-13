@@ -1,6 +1,12 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from 'react';
 
 interface SidebarContextType {
   isOpen: boolean;
@@ -17,11 +23,10 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(true);
   const [isInitialized, setIsInitialized] = useState(false);
 
-  // Carregar estado do localStorage na montagem
   useEffect(() => {
     try {
       const savedState = localStorage.getItem(SIDEBAR_STORAGE_KEY);
-      
+
       if (savedState !== null) {
         setIsOpen(savedState === 'true');
       }
@@ -32,10 +37,9 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Salvar estado no localStorage quando mudar
   useEffect(() => {
     if (!isInitialized) return;
-    
+
     try {
       localStorage.setItem(SIDEBAR_STORAGE_KEY, String(isOpen));
     } catch (error) {
@@ -43,7 +47,7 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
     }
   }, [isOpen, isInitialized]);
 
-  const toggle = () => setIsOpen(prev => !prev);
+  const toggle = () => setIsOpen((prev) => !prev);
   const close = () => setIsOpen(false);
   const open = () => setIsOpen(true);
 

@@ -1,7 +1,3 @@
-/**
- * Status de uma ocorrência de incêndio.
- * Corresponde a IncidentStatus.java no backend.
- */
 export enum IncidentStatus {
   OPEN = 'OPEN',
   WAITING_OPERATOR = 'WAITING_OPERATOR',
@@ -16,10 +12,6 @@ export const incidentStatusDisplayNames: Record<IncidentStatus, string> = {
   [IncidentStatus.SOLVED]: 'Resolvida',
 };
 
-/**
- * Tipos de recursos de combate a incêndio.
- * Corresponde a ResourceType.java no backend.
- */
 export enum ResourceType {
   BRIGADE = 'BRIGADE',
   TRUCK = 'TRUCK',
@@ -34,10 +26,6 @@ export const resourceTypeDisplayNames: Record<ResourceType, string> = {
   [ResourceType.AIRCRAFT]: 'Aeronave',
 };
 
-/**
- * Status operacional de um recurso.
- * Corresponde a OperationalStatus.java no backend.
- */
 export enum OperationalStatus {
   AVAILABLE = 'AVAILABLE',
   DISPATCHED = 'DISPATCHED',
@@ -56,10 +44,6 @@ export const operationalStatusDisplayNames: Record<OperationalStatus, string> = 
   [OperationalStatus.OUT_OF_SERVICE]: 'Fora de Serviço',
 };
 
-/**
- * Fonte de origem de um reporte de incêndio.
- * Corresponde a ReportSource.java no backend.
- */
 export enum ReportSource {
   SATELLITE = 'SATELLITE',
   TOWER = 'TOWER',

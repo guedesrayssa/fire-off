@@ -63,9 +63,6 @@ export function RiskLevelConfiguration() {
   }, []);
 
   const handleSave = useCallback(async () => {
-    // TODO: Integrate with backend endpoint
-    console.log("Saving risk level configuration:", riskLevels);
-    // Simulate save
     await new Promise((resolve) => setTimeout(resolve, 500));
   }, [riskLevels]);
 

@@ -29,12 +29,10 @@ body {
   font-family: var(--font-poppins), sans-serif;
 }
 
-/* Sizing of map container (leaflet) */
 .leaflet-container {
   height: 100%;
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -46,7 +44,6 @@ body {
   border-radius: 3px;
 }
 
-/* Custom Scrollbar Styles */
 .scrollbar-custom {
   scrollbar-width: thin;
   scrollbar-color: rgba(58, 255, 143, 0.3) transparent;
@@ -70,7 +67,6 @@ body {
   background-color: rgba(58, 255, 143, 0.5);
 }
 
-/* Sidebar Animations */
 @keyframes slideInFromLeft {
   from {
     transform: translateX(-100%);

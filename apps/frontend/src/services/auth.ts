@@ -1,10 +1,3 @@
-// ============================================================
-// Auth Service - Stub para integração futura com a API
-// ============================================================
-// Quando o backend estiver pronto, basta substituir as
-// implementações abaixo pelas chamadas reais (fetch/axios).
-// ============================================================
-
 export interface LoginPayload {
   email: string;
   password: string;
@@ -29,10 +22,6 @@ export interface AuthResponse {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
-/**
- * Realiza o login do usuário.
- * TODO: Substituir pelo endpoint real do backend.
- */
 export async function login(payload: LoginPayload): Promise<AuthResponse> {
   const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
     method: "POST",
@@ -48,10 +37,6 @@ export async function login(payload: LoginPayload): Promise<AuthResponse> {
   return response.json();
 }
 
-/**
- * Realiza o cadastro de um novo usuário.
- * TODO: Substituir pelo endpoint real do backend.
- */
 export async function register(payload: RegisterPayload): Promise<AuthResponse> {
   const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
     method: "POST",
@@ -67,9 +52,6 @@ export async function register(payload: RegisterPayload): Promise<AuthResponse> 
   return response.json();
 }
 
-/**
- * Salva o token de autenticação.
- */
 export function saveToken(token: string, remember: boolean = false): void {
   if (remember) {
     localStorage.setItem("auth_token", token);
@@ -78,16 +60,10 @@ export function saveToken(token: string, remember: boolean = false): void {
   }
 }
 
-/**
- * Recupera o token de autenticação.
- */
 export function getToken(): string | null {
   return localStorage.getItem("auth_token") || sessionStorage.getItem("auth_token");
 }
 
-/**
- * Remove o token de autenticação (logout).
- */
 export function removeToken(): void {
   localStorage.removeItem("auth_token");
   sessionStorage.removeItem("auth_token");

@@ -1,13 +1,5 @@
-/**
- * Dados mockados de bases operacionais
- * Usado na página: /map
- */
-
 import { BaseStation } from '@/types';
 
-/**
- * Bases operacionais de combate a incêndio
- */
 export const mockBases: BaseStation[] = [
   { id: '1', name: 'Base Alpha', location: { latitude: -23.5459013, longitude: -46.7189684 } },
   { id: '2', name: 'Base Beta', location: { latitude: -23.5509013, longitude: -46.7189684 } },
@@ -19,9 +11,6 @@ export const mockBases: BaseStation[] = [
   { id: '8', name: 'Base Theta', location: { latitude: -23.5609013, longitude: -46.7489684 } },
 ];
 
-/**
- * Mapeamento de regiões das bases
- */
 export const baseRegions: Record<string, string> = {
   '1': 'São Paulo - SP',
   '2': 'São Paulo - SP',

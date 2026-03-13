@@ -34,7 +34,6 @@ export function InfoCard({
     <div
       className={`${bgColor} ${textColor} rounded-2xl p-5 flex flex-col justify-between min-h-[120px] relative`}
     >
-      {/* Header with icon and optional dropdown */}
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2">
           {icon && (
@@ -52,7 +51,6 @@ export function InfoCard({
         )}
       </div>
 
-      {/* Value section */}
       <div className="flex items-baseline gap-2">
         <span className="text-4xl font-bold leading-none">{value}</span>
         {percentage && (
@@ -60,7 +58,6 @@ export function InfoCard({
         )}
       </div>
 
-      {/* Trend indicator */}
       {trend && (
         <div className="flex items-center gap-1 mt-1">
           <span

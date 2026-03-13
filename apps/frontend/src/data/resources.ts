@@ -1,13 +1,5 @@
-/**
- * Dados mockados de recursos de combate a incêndio
- * Usado nas páginas: /resources, /map
- */
-
 import { Resource, ResourceType, OperationalStatus } from '@/types';
 
-/**
- * Estados brasileiros (UF)
- */
 export type UF = "AC"|"AL"|"AP"|"AM"|"BA"|"CE"|"DF"|"ES"|"GO"|"MA"|"MT"|"MS"|"MG"|
   "PA"|"PB"|"PR"|"PE"|"PI"|"RJ"|"RN"|"RS"|"RO"|"RR"|"SC"|"SP"|"SE"|"TO";
 
@@ -36,9 +28,6 @@ export interface ResourceLegacy {
   status: ResourceStatus;
 }
 
-/**
- * Recursos para a página /resources (formato legado)
- */
 export const mockResourcesLegacy: ResourceLegacy[] = [
   { id:"PLN-001", type:"PLANE", uf:"SP", baseName:"Campinas", status:"AVAILABLE" },
   { id:"PLN-002", type:"PLANE", uf:"SP", baseName:"Ribeirão Preto", status:"IN_USE" },
@@ -76,10 +65,6 @@ export const mockResourcesLegacy: ResourceLegacy[] = [
   { id:"TRK-020", type:"TRUCK", uf:"MA", baseName:"São Luís", status:"IN_USE" }
 ];
 
-/**
- * Recursos para o mapa (formato backend)
- * Distribuídos por bases operacionais
- */
 export const mockResources: Resource[] = [
   // Base Alpha
   { id: 'TRK-001', name: 'Caminhão Alpha 1', type: ResourceType.TRUCK, status: OperationalStatus.AVAILABLE, location: { latitude: -23.5459013, longitude: -46.7189684 } },

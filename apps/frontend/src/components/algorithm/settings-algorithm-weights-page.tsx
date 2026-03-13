@@ -27,7 +27,6 @@ export function SettingsAlgorithmWeightsPage() {
         setSliderValue(parsed.riskWeight);
       }
     } catch {
-      // ignore invalid stored value
     }
   }, []);
 

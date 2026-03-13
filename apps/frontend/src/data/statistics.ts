@@ -1,8 +1,3 @@
-/**
- * Dados mockados de estatísticas do dashboard
- * Usado na página: /home
- */
-
 export interface DashboardStatistics {
   unattendedOccurrences: {
     count: number;
@@ -20,9 +15,6 @@ export interface DashboardStatistics {
   };
 }
 
-/**
- * Estatísticas para os cards do dashboard
- */
 export const mockDashboardStatistics: DashboardStatistics = {
   unattendedOccurrences: {
     count: 13,
@@ -40,7 +32,4 @@ export const mockDashboardStatistics: DashboardStatistics = {
   }
 };
 
-/**
- * Nome padrão do usuário (temporário)
- */
 export const mockUserName = "Usuário";
