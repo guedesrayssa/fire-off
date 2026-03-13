@@ -1,40 +1,16 @@
-import type { GeoPoint } from "@/types/geo";
+export {
+  resourceKinds as resourceTypes,
+  resourceStatuses,
+  ufs,
+  resourceKindLabels as resourceTypeLabels,
+  resourceStatusLabels,
+  kindToResourceType,
+  resourceTypeToKind,
+} from "@/types/resource-management";
 
-export const resourceTypes = ["PLANE", "HELICOPTER", "TRUCK"] as const;
-export type ResourceType = (typeof resourceTypes)[number];
-
-export const resourceStatuses = ["IN_USE", "AVAILABLE", "MAINTENANCE"] as const;
-export type ResourceStatus = (typeof resourceStatuses)[number];
-
-export const ufs = [
-  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA",
-  "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN",
-  "RS", "RO", "RR", "SC", "SP", "SE", "TO",
-] as const;
-export type UF = (typeof ufs)[number];
-
-/**
- * @deprecated Use Resource do @/types
- * Tipo legado para recursos - use o novo tipo Resource do @/types
- */
-export type ResourceOld = {
-  id: string;
-  type: ResourceType;
-  uf: UF;
-  baseName: string;
-  status: ResourceStatus;
-  location?: GeoPoint;
-  linkedBaseId?: string;
-};
-
-export const resourceTypeLabels: Record<ResourceType, string> = {
-  PLANE: "Aviao",
-  HELICOPTER: "Helicoptero",
-  TRUCK: "Caminhao",
-};
-
-export const resourceStatusLabels: Record<ResourceStatus, string> = {
-  IN_USE: "Em uso",
-  AVAILABLE: "Disponivel",
-  MAINTENANCE: "Em manutencao",
-};
+export type {
+  ManagedResource as ResourceOld,
+  ResourceKind as ResourceType,
+  ResourceStatusOption as ResourceStatus,
+  UF,
+} from "@/types/resource-management";

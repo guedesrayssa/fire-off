@@ -1,10 +1,10 @@
 import { JSX } from "react";
-import { ResourceStatus, ResourceTypeOld } from "@/data";
+import type { ResourceStatus, ResourceType } from "./types";
 
 const basePill = "inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-sm font-medium leading-none tracking-tight";
 
 export const statusBadges: Record<ResourceStatus, JSX.Element> = {
-    IN_USE: (
+    DISPATCHED: (
         <span className={`${basePill} border-[#3d9eff]/35 bg-[#3d9eff]/10 text-white`}>
             <span className="text-[15px] text-[#3d9eff]"> ● </span> Em uso </span> ),
     AVAILABLE: (
@@ -18,7 +18,7 @@ export const statusBadges: Record<ResourceStatus, JSX.Element> = {
 const baseType =
   "inline-flex items-center rounded-md border px-2 py-1 text-sm font-medium leading-none";
 
-export const typeBadges: Record<ResourceTypeOld, JSX.Element> = {
+export const typeBadges: Record<ResourceType, JSX.Element> = {
     PLANE: (
         <span className={`${baseType} border-white/15 bg-white/5 text-white/90`}> Aviao </span>
     ),

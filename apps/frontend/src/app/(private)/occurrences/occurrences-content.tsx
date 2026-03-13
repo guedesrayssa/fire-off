@@ -123,8 +123,8 @@ function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
   const [occurrences, setOccurrences] = useState<MockOccurrence[]>(initialData);
 
   useEffect(() => {
-    setOccurrences(loadOccurrences());
-  }, []);
+    setOccurrences(loadOccurrences(initialData));
+  }, [initialData]);
 
   const searchQuery = searchParams?.get('search')?.toLowerCase() || '';
   const filterLocation = searchParams?.get('location') || '';

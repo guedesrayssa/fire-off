@@ -5,6 +5,23 @@ import { Icon } from '../icon';
 import { Button } from '../button';
 import Link from 'next/link';
 
+function getScrollableAncestor(element: HTMLElement | null): HTMLElement | null {
+  let current = element?.parentElement ?? null;
+
+  while (current) {
+    const style = window.getComputedStyle(current);
+    const isScrollable = /(auto|scroll)/.test(style.overflowY);
+
+    if (isScrollable && current.scrollHeight > current.clientHeight) {
+      return current;
+    }
+
+    current = current.parentElement;
+  }
+
+  return null;
+}
+
 const navItems = [
   { href: '/home', label: 'Início', icon: 'Home2Solid' as const },
   { href: '/resources', label: 'Recursos', icon: 'BoxArchive1Solid' as const },
@@ -34,14 +51,18 @@ export function Footer() {
         </nav>
 
         <Button 
+          type='button'
           rounded='full' 
           variant='primary' 
           className='aspect-square'
-          onClick={() => {
+          onClick={(event) => {
+            const buttonElement = event.currentTarget;
+            const ancestorScroller = getScrollableAncestor(buttonElement);
             const scrollContainer = document.getElementById('main-scroll-container');
-            if (scrollContainer) {
-              scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
-            }
+
+            ancestorScroller?.scrollTo({ top: 0, behavior: 'smooth' });
+            scrollContainer?.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         >
           <Icon name='ArrowUpwardOutlined' />

@@ -1,19 +1,21 @@
-import { MockOccurrence, mockKanbanOccurrences } from '@/data/occurrences';
+import type { MockOccurrence } from '@/data';
 import { IncidentStatus } from '@/types';
 
 const STORE_KEY = 'fireoff_occurrences';
 
-export function loadOccurrences(): MockOccurrence[] {
-  if (typeof window === 'undefined') return mockKanbanOccurrences;
+export function loadOccurrences(
+  fallbackData: MockOccurrence[] = [],
+): MockOccurrence[] {
+  if (typeof window === 'undefined') return fallbackData;
   const stored = localStorage.getItem(STORE_KEY);
   if (stored) {
     try {
       return JSON.parse(stored) as MockOccurrence[];
     } catch {
-      return mockKanbanOccurrences;
+      return fallbackData;
     }
   }
-  return mockKanbanOccurrences;
+  return fallbackData;
 }
 
 export function saveOccurrences(data: MockOccurrence[]) {
