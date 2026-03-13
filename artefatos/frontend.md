@@ -199,22 +199,52 @@ npm start
 
 ```
 apps/frontend/
-├── src/
-│   ├── app/                 # Rotas (App Router)
-│   │   ├── (public)/        # Login, Register
-│   │   └── (private)/       # Home, Occurrences, Map, Resources, Settings
-│   ├── components/          # Componentes reutilizáveis e específicos
-│   ├── contexts/            # Contextos React (mapa, sidebar, etc.)
-│   ├── data/                # Dados mock (ocorrências, recursos, bases)
-│   ├── services/            # Serviços (auth, etc.)
-│   └── types/               # Tipos TypeScript
-├── package.json
-└── README.md
+├── public/                              # Arquivos estáticos e assets do mapa
+│   └── map-elements/
+│       └── markers/
+└── src/
+    ├── app/                             # Rotas e layouts com App Router
+    │   ├── (public)/                    # Rotas públicas
+    │   │   ├── login/
+    │   │   └── register/
+    │   ├── (private)/                   # Rotas autenticadas
+    │   │   ├── home/
+    │   │   ├── map/
+    │   │   ├── occurrences/
+    │   │   │   └── new/
+    │   │   ├── resources/
+    │   │   │   └── new/
+    │   │   └── settings/
+    │   │       ├── account/
+    │   │       ├── algorithm/
+    │   │       │   ├── niveis-risco/
+    │   │       │   └── pesos-algoritmo/
+    │   │       └── security/
+    ├── components/                      # Componentes reutilizáveis e específicos
+    │   ├── algorithm/
+    │   ├── algoritmo/
+    │   ├── specific/
+    │   │   ├── home/
+    │   │   │   └── info-card/
+    │   │   └── occurrences/
+    │   └── ui/
+    │       ├── button/
+    │       ├── filterButton/
+    │       ├── footer/
+    │       ├── header/
+    │       ├── icon/
+    │       ├── map/
+    │       ├── sidebar/
+    │       └── table/
+    ├── contexts/                        # Contextos React de mapa e navegação
+    ├── data/                            # Dados mock e filtros
+    ├── services/                        # Serviços da aplicação
+    └── types/                           # Tipos e enums TypeScript
 ```
 
 ### 5.8 Acesso Rápido às Telas Principais
 
-Após iniciar o servidor, as telas principais estarão disponíveis em:
+Após iniciar o servidor, as telas implementadas estarão disponíveis em:
 
 - **Login:** http://localhost:3000/login
 - **Cadastro:** http://localhost:3000/register
@@ -223,8 +253,12 @@ Após iniciar o servidor, as telas principais estarão disponíveis em:
 - **Nova Ocorrência:** http://localhost:3000/occurrences/new
 - **Mapa:** http://localhost:3000/map
 - **Recursos:** http://localhost:3000/resources
-- **Novo recurso** http://localhost:3000/resources/new
-- **Configurações do Algoritmo:** http://localhost:3000/settings/pesos-algoritmo
+- **Novo Recurso:** http://localhost:3000/resources/new
+- **Configurações:** http://localhost:3000/settings
+- **Configurações da Conta:** http://localhost:3000/settings/account
+- **Configurações do Algoritmo:** http://localhost:3000/settings/algorithm
+- **Configurações de Pesos do Algoritmo:** http://localhost:3000/settings/algorithm/pesos-algoritmo
 - **Configurações de níveis de risco:** http://localhost:3000/settings/algorithm/niveis-risco
+- **Configurações de Segurança:** http://localhost:3000/settings/security
 
 > **Nota:** Na primeira entrega parcial, o front-end não está necessariamente integrado ao back-end. As telas utilizam dados mock para demonstração funcional.
