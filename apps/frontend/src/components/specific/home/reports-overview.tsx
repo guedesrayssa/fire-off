@@ -1,15 +1,14 @@
 'use client';
 import * as React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
-import {
-  mockReports,
-  processData,
-} from '../../../app/(private)/home/mock-report';
 import { Calendar } from '@/components/ui/filterButton/filter-calendar';
 
-export function ReportsOverview() {
-  const data = processData(mockReports);
-  const totalReports = mockReports.length;
+interface ReportsOverviewProps {
+  data: { name: string; value: number; color: string }[];
+}
+
+export function ReportsOverview({ data }: ReportsOverviewProps) {
+  const totalReports = data.reduce((acc, curr) => acc + curr.value, 0);
   const [date, setDate] = React.useState('');
 
   return (

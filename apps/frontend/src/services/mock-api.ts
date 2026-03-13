@@ -65,6 +65,33 @@ export async function acceptOccurrence(id: string): Promise<{ success: boolean }
   return parseResponse<{ success: boolean }>(response);
 }
 
+export async function createOccurrence(occurrence: MockOccurrence): Promise<{ success: boolean }> {
+  const response = await fetch(`${API_BASE_URL}/api/occurrences/add`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(occurrence)
+  });
+  return parseResponse<{ success: boolean }>(response);
+}
+
+export async function updateOccurrenceStatusApi(id: string, status: string): Promise<{ success: boolean }> {
+  const response = await fetch(`${API_BASE_URL}/api/occurrences/status`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, status })
+  });
+  return parseResponse<{ success: boolean }>(response);
+}
+
+export async function editOccurrenceApi(id: string, updates: Partial<MockOccurrence>): Promise<{ success: boolean }> {
+  const response = await fetch(`${API_BASE_URL}/api/occurrences/edit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, ...updates })
+  });
+  return parseResponse<{ success: boolean }>(response);
+}
+
 export async function fetchResources(): Promise<ResourcesResponse> {
   const response = await fetch(`${API_BASE_URL}/api/resources`);
   return parseResponse<ResourcesResponse>(response);

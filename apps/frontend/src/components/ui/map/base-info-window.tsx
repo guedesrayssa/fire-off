@@ -30,7 +30,7 @@ export const BaseInfoWindow = ({ baseDisplay, onClose }: BaseInfoWindowProps) =>
       </div>
 
       <div className="p-6 space-y-5">
-        {/* Status de Disponibilidade */}
+        
         <div className="bg-[#2C3949] rounded-lg p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-300 text-sm font-medium">Disponibilidade</span>
@@ -53,11 +53,11 @@ export const BaseInfoWindow = ({ baseDisplay, onClose }: BaseInfoWindowProps) =>
           </div>
         </div>
 
-        {/* Recursos por Tipo */}
+        
         <div>
           <h3 className="text-[#4ADE80] font-semibold mb-3 text-base">Recursos da Base</h3>
           <div className="space-y-3">
-            {/* Caminhões-Pipa */}
+            
             {truckData.total > 0 && (
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2 text-white">
@@ -78,7 +78,7 @@ export const BaseInfoWindow = ({ baseDisplay, onClose }: BaseInfoWindowProps) =>
               </div>
             )}
 
-            {/* Aeronaves */}
+            
             {aircraftData.total > 0 && (
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2 text-white">
@@ -99,7 +99,7 @@ export const BaseInfoWindow = ({ baseDisplay, onClose }: BaseInfoWindowProps) =>
               </div>
             )}
 
-            {/* Brigadas */}
+            
             {brigadeData.total > 0 && (
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2 text-white">
@@ -120,7 +120,7 @@ export const BaseInfoWindow = ({ baseDisplay, onClose }: BaseInfoWindowProps) =>
               </div>
             )}
 
-            {/* Veículos 4x4 */}
+            
             {vehicleData.total > 0 && (
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2 text-white">
@@ -143,7 +143,7 @@ export const BaseInfoWindow = ({ baseDisplay, onClose }: BaseInfoWindowProps) =>
           </div>
         </div>
 
-        {/* Informações Operacionais */}
+        
         <div className="border-t border-gray-600 pt-4">
           <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             <div className="text-gray-300">Raio de Cobertura</div>
@@ -154,7 +154,7 @@ export const BaseInfoWindow = ({ baseDisplay, onClose }: BaseInfoWindowProps) =>
           </div>
         </div>
 
-        {/* Botão Fechar */}
+        
         <button 
           onClick={onClose}
           className="w-full bg-gray-600 hover:bg-gray-700 text-white font-medium px-6 py-2 rounded-lg transition-colors text-sm mt-2"

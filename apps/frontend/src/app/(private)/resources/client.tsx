@@ -9,7 +9,6 @@ import { resourceStatusLabels, resourceTypeLabels } from "./types";
 import { statusBadges, typeBadges } from "./typesBadge";
 import type { ResourceOld as Resource } from "./types";
 
-// contador de tipos de status
 function countResourceStatus(resources: Resource[]) {
   return resources.reduce(
     (accumulator, resource) => {

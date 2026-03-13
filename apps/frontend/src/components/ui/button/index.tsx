@@ -26,7 +26,7 @@ export function Button({
   disabled = false,
   ...props
 }: ButtonProps) {
-  // Definir cores baseadas na variante
+
   const variantStyles = {
     default: {
       bg: bgColor || 'bg-[#4d5358]',
@@ -40,14 +40,12 @@ export function Button({
     },
   };
 
-  // Definir tamanhos
   const sizeStyles = {
     sm: 'px-3 py-1.5 text-sm',
     md: 'px-4 py-2 text-base',
     lg: 'px-6 py-3 text-lg',
   };
 
-  // Definir border radius
   const roundedStyles = {
     none: 'rounded-none',
     sm: 'rounded-sm',

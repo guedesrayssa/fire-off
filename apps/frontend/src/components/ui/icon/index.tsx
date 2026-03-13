@@ -1,6 +1,6 @@
 import { Lineicons } from '@lineiconshq/react-lineicons';
 import {
-  // Solid icons
+
   Home2Solid,
   BoxArchive1Solid,
   User4Solid,
@@ -16,7 +16,7 @@ import {
   Car2Solid,
   Car4Solid,
   Car6Solid,
-  // Outlined icons
+
   User4Outlined,
   Gear1Outlined,
   EyeOutlined,
@@ -33,7 +33,7 @@ import {
 } from '@lineiconshq/free-icons';
 
 const icons = {
-  // Solid icons
+
   Home2Solid,
   BoxArchive1Solid,
   User4Solid,
@@ -49,7 +49,7 @@ const icons = {
   Car2Solid,
   Car4Solid,
   Car6Solid,
-  // Outlined icons
+
   User4Outlined,
   Gear1Outlined,
   EyeOutlined,

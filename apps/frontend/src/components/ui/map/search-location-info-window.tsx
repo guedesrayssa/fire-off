@@ -18,7 +18,7 @@ export const SearchLocationInfoWindow = ({
       </div>
 
       <div className="p-6 space-y-5">
-        {/* Informações básicas */}
+        
         <div className="space-y-3">
           <div className="text-sm">
             <div className="text-gray-300 mb-1">Endereço</div>
@@ -50,7 +50,7 @@ export const SearchLocationInfoWindow = ({
           )}
         </div>
 
-        {/* Botão Fechar */}
+        
         <button 
           onClick={onClose}
           className="w-full bg-gray-600 hover:bg-gray-700 text-white font-medium px-6 py-2 rounded-lg transition-colors text-sm mt-2"

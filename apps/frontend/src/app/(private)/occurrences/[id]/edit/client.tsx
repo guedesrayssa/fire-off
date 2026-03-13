@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { defaultMapCenter, defaultRestrictions } from '@/components/ui/map';
 import type { GeoPoint } from '@/types/geo';
 import type { MockOccurrence } from '@/data';
-import { loadOccurrences, saveOccurrences } from '../../store';
+import { fetchOccurrences, editOccurrenceApi } from '@/services/mock-api';
 import { IncidentStatus } from '@/types';
 import { useEffect } from 'react';
 
@@ -29,19 +29,27 @@ export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: s
   const [confirmed, setConfirmed] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const allOccurrences = loadOccurrences();
-    const occurrence = allOccurrences.find((o: MockOccurrence) => o.id === occurrenceId);
-    if (occurrence) {
-      if (occurrence.centerLocation) {
-        setLocation({
-          latitude: occurrence.centerLocation.lat,
-          longitude: occurrence.centerLocation.lng
-        });
+    async function load() {
+      try {
+        const resp = await fetchOccurrences();
+        const allOccurrences = resp.kanban;
+        const occurrence = allOccurrences.find((o: MockOccurrence) => o.id === occurrenceId);
+        if (occurrence) {
+          if (occurrence.centerLocation) {
+            setLocation({
+              latitude: occurrence.centerLocation.lat,
+              longitude: occurrence.centerLocation.lng
+            });
+          }
+          setConfirmed(occurrence.currentStatus === IncidentStatus.IN_PROGRESS || occurrence.currentStatus === IncidentStatus.SOLVED);
+          setChannels({ whatsapp: true, satellite: false, radio: true });
+          setCurrentStep(4);
+        }
+      } catch (err) {
+        console.error(err);
       }
-      setConfirmed(occurrence.currentStatus === IncidentStatus.IN_PROGRESS || occurrence.currentStatus === IncidentStatus.SOLVED);
-      setChannels({ whatsapp: true, satellite: false, radio: true });
-      setCurrentStep(4);
     }
+    load();
   }, [occurrenceId]);
 
   const handleMapClick = (e: MapMouseEvent) => {
@@ -71,26 +79,18 @@ export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: s
     if (currentStep < 4) setCurrentStep(4);
   };
 
-  const submitOccurrence = () => {
-    const allOccurrences = loadOccurrences();
-    const index = allOccurrences.findIndex((o: MockOccurrence) => o.id === occurrenceId);
+  const submitOccurrence = async () => {
+    const newStatus = confirmed ? IncidentStatus.IN_PROGRESS : IncidentStatus.OPEN;
     
-    if (index >= 0) {
-      const occ = allOccurrences[index];
-      occ.centerLocation = location
+    await editOccurrenceApi(occurrenceId, {
+      centerLocation: location
         ? { lat: location.latitude, lng: location.longitude }
-        : occ.centerLocation;
-      
-      const newStatus = confirmed ? IncidentStatus.IN_PROGRESS : IncidentStatus.OPEN;
-      if (occ.currentStatus !== newStatus) {
-         occ.currentStatus = newStatus;
-         occ.statusHistory.push(newStatus);
-         occ.level = confirmed ? 5 : 2;
-         occ.riskFactor = confirmed ? 4.5 : 1.2;
-         occ.resourceDemands = confirmed ? { Caminhões: 2 } : {};
-      }
-      saveOccurrences(allOccurrences);
-    }
+        : undefined,
+      currentStatus: newStatus,
+      level: confirmed ? 5 : 2,
+      riskFactor: confirmed ? 4.5 : 1.2,
+      resourceDemands: confirmed ? { Caminhões: 2 } : {},
+    });
     
     router.push('/occurrences');
   };

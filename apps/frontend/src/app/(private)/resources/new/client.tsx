@@ -22,7 +22,6 @@ import {
   type UF,
 } from "../types";
 
-// Tipo estendido para incluir propriedades adicionais usadas no formulário
 type Resource = ResourceOld & {
   location?: GeoPoint;
   linkedBaseId?: string;

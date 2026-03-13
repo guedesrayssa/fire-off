@@ -12,8 +12,10 @@ import { InfoCard } from '@/components/specific/home/info-card';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/ui/footer';
-import { RiskHeatmap } from '@/components/specific/home/risk-heatmap';
-import { useEffect, useState } from 'react';
+import { ReportsOverview } from '@/components/specific/home/reports-overview';
+import { ResponseTimeChart } from '@/components/specific/home/response-time-chart';
+import { OccurrencesFilterBar } from '@/components/specific/occurrences/ocurrencesfilterbar';
+import { useEffect, useState, Suspense } from 'react';
 import {
   fetchOccurrences,
   fetchStatistics,
@@ -23,6 +25,7 @@ import {
 } from '@/services/mock-api';
 import type { OccurrenceTableRow } from '@/data';
 import Link from 'next/link';
+import { RiskHeatmap } from '@/components/specific/home/risk-heatmap';
 
 const getSeverityColor = (level: number) => {
   if (level >= 5) return 'text-[#ef4444] border-[#ef4444] shadow-[inset_0_0_4px_rgba(239,68,68,0.2),0_0_8px_rgba(239,68,68,0.2)]';
@@ -82,6 +85,7 @@ const ongoingColumns: TableColumn<OccurrenceTableRow>[] = [
 ];
 
 export default function Home() {
+  const [role, setRole] = useState<'operador' | 'executivo'>('operador');
   const [statistics, setStatistics] = useState<StatisticsResponse | null>(null);
   const [occurrences, setOccurrences] = useState<OccurrencesResponse | null>(
     null,
@@ -102,6 +106,9 @@ export default function Home() {
         setOccurrences(null);
       }
     }
+
+    const storedRole = localStorage.getItem('user_role') as 'operador' | 'executivo';
+    if (storedRole) setRole(storedRole);
 
     loadHomeData();
   }, []);
@@ -216,23 +223,41 @@ export default function Home() {
                 />
               </div>
 
-              <div className="m-auto pt-14">
-                <Link href="/occurrences/new">
-                  <Button variant="primary">Nova ocorrência</Button>
-                </Link>
-              </div>
+              {role === 'operador' && (
+                <div className="m-auto pt-14">
+                  <Link href="/occurrences/new">
+                    <Button variant="primary">Nova ocorrência</Button>
+                  </Link>
+                </div>
+              )}
             </section>
 
-            <section>
-              <h2 className="text-white text-lg font-semibold mb-4">
-                Ocorrências não atendidas
-              </h2>
-              <Table
-                columns={unattendedColumns}
-                data={unattendedOccurrences}
-                keyExtractor={(row) => row.id}
-              />
-            </section>
+            {role === 'executivo' && (
+              <>
+                <section className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full mt-8">
+                  <ReportsOverview data={dashboardStatistics?.reportsOverview || []} />
+                  <ResponseTimeChart data={dashboardStatistics?.responseTime || []} />
+                </section>
+                <div className="w-full">
+                  <Suspense fallback={<div className="h-10 w-full bg-[#1A2332] rounded-lg animate-pulse" />}>
+                    <OccurrencesFilterBar />
+                  </Suspense>
+                </div>
+              </>
+            )}
+
+            {role === 'operador' && (
+              <section>
+                <h2 className="text-white text-lg font-semibold mb-4">
+                  Ocorrências não atendidas
+                </h2>
+                <Table
+                  columns={unattendedColumns}
+                  data={unattendedOccurrences}
+                  keyExtractor={(row) => row.id}
+                />
+              </section>
+            )}
 
             <section>
               <h2 className="text-white text-lg font-semibold mb-4">

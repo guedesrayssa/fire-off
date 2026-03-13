@@ -10,8 +10,9 @@ import {
   mockResourcesLegacy,
   mockUnattendedOccurrences,
   mockUserName,
+  type MockOccurrence,
 } from "@/data";
-import { OperationalStatus } from "@/types";
+import { OperationalStatus, IncidentStatus } from "@/types";
 import {
   kindToResourceType,
   type ManagedResource,
@@ -211,22 +212,97 @@ export function upsertResourceLegacy(resource: ManagedResource): ManagedResource
   return [...resourcesLegacyState];
 }
 
-let unattendedOccurrencesState = [...mockUnattendedOccurrences];
-let ongoingOccurrencesState = [...mockOngoingOccurrences];
+function parseResourceDemands(recursos: string): Record<string, number> {
+  const demands: Record<string, number> = {};
+  if (!recursos) return demands;
+  recursos.split(',').forEach(part => {
+    const [q, t] = part.trim().split(' ');
+    if (q && t) demands[t] = parseInt(q);
+  });
+  return demands;
+}
+
+function formatResourceDemands(demands: Record<string, number>): string {
+  return Object.entries(demands).map(([k, v]) => `${v} ${k}`).join(', ');
+}
+
+type UnifiedOccurrenceContext = MockOccurrence & { _originalTempo?: string, _originalCapacidade?: number };
+
+let unifiedOccurrencesState: UnifiedOccurrenceContext[] = [
+  ...mockKanbanOccurrences.map(k => ({ ...k, _originalTempo: 'N/A', _originalCapacidade: 1.0 })),
+  ...mockUnattendedOccurrences.map(row => ({
+    id: row.id,
+    level: row.severidade || 2,
+    farm: `Fazenda ${row.estado}`,
+    centerLocation: { lat: -23.5505, lng: -46.6333 },
+    currentStatus: IncidentStatus.OPEN,
+    riskFactor: 0.8,
+    estimatedAreaHectares: 15.5,
+    resourceDemands: parseResourceDemands(row.recursosAlocados),
+    statusHistory: [IncidentStatus.OPEN],
+    commentsCount: 0,
+    attachmentsCount: 0,
+    _originalTempo: row.tempoAtividade,
+    _originalCapacidade: row.capacidadeAtendida,
+  })),
+  ...mockOngoingOccurrences.map(row => ({
+    id: row.id,
+    level: row.severidade || 2,
+    farm: `Fazenda ${row.estado}`,
+    centerLocation: { lat: -23.5505, lng: -46.6333 },
+    currentStatus: IncidentStatus.IN_PROGRESS,
+    riskFactor: 0.8,
+    estimatedAreaHectares: 15.5,
+    resourceDemands: parseResourceDemands(row.recursosAlocados),
+    statusHistory: [IncidentStatus.OPEN, IncidentStatus.IN_PROGRESS],
+    commentsCount: 0,
+    attachmentsCount: 0,
+    _originalTempo: row.tempoAtividade,
+    _originalCapacidade: 1.0,
+  }))
+];
 
 export function acceptOccurrenceAllocation(id: string) {
-  const index = unattendedOccurrencesState.findIndex((item) => item.id === id);
-  if (index >= 0) {
-    const item = unattendedOccurrencesState[index];
-    unattendedOccurrencesState.splice(index, 1);
-    
-    const updatedItem = {
-      ...item,
-      tempoAtividade: '0 min'
-    };
-    
-    ongoingOccurrencesState = [updatedItem, ...ongoingOccurrencesState];
+  const occurrence = unifiedOccurrencesState.find(item => item.id === id);
+  if (occurrence) {
+    if (occurrence.currentStatus === IncidentStatus.OPEN) {
+       occurrence.currentStatus = IncidentStatus.IN_PROGRESS;
+       occurrence.statusHistory.push(IncidentStatus.IN_PROGRESS);
+       occurrence._originalTempo = '0 min';
+    }
   }
+}
+
+export function updateMockOccurrenceStatus(id: string, newStatus: IncidentStatus) {
+  const occurrence = unifiedOccurrencesState.find(item => item.id === id);
+  if (occurrence && occurrence.currentStatus !== newStatus) {
+    occurrence.currentStatus = newStatus;
+    occurrence.statusHistory.push(newStatus);
+  }
+}
+
+export function addMockOccurrence(occurrence: MockOccurrence) {
+  unifiedOccurrencesState = [occurrence, ...unifiedOccurrencesState];
+}
+
+export function editMockOccurrence(id: string, updates: Partial<MockOccurrence>) {
+  const index = unifiedOccurrencesState.findIndex(o => o.id === id);
+  if (index >= 0) {
+    unifiedOccurrencesState[index] = { ...unifiedOccurrencesState[index], ...updates };
+  }
+}
+
+function toTableRow(occ: UnifiedOccurrenceContext) {
+  const formatted = formatResourceDemands(occ.resourceDemands);
+  return {
+    id: occ.id,
+    estado: occ.farm.replace('Fazenda ', ''),
+    grauSeveridade: formatted || 'N/A',
+    severidade: occ.level,
+    capacidadeAtendida: occ._originalCapacidade ?? 1.0,
+    recursosAlocados: formatted || 'N/A',
+    tempoAtividade: occ._originalTempo || 'N/A',
+  };
 }
 
 export function getMockSnapshot() {
@@ -236,9 +312,13 @@ export function getMockSnapshot() {
     resources: mockResources,
     resourcesLegacy: resourcesLegacyState,
     incidents: mockIncidents,
-    kanbanOccurrences: mockKanbanOccurrences,
-    unattendedOccurrences: unattendedOccurrencesState,
-    ongoingOccurrences: ongoingOccurrencesState,
+    kanbanOccurrences: unifiedOccurrencesState.map(o => {
+
+      const { _originalTempo, _originalCapacidade, ...rest } = o;
+      return rest as MockOccurrence;
+    }),
+    unattendedOccurrences: unifiedOccurrencesState.filter(o => o.currentStatus === IncidentStatus.OPEN).map(toTableRow),
+    ongoingOccurrences: unifiedOccurrencesState.filter(o => o.currentStatus === IncidentStatus.IN_PROGRESS).map(toTableRow),
     statistics: mockDashboardStatistics,
     userName: mockUserName,
   };

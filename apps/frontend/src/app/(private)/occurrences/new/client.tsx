@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { defaultMapCenter, defaultRestrictions } from '@/components/ui/map';
 import type { GeoPoint } from '@/types/geo';
-import { addOccurrence } from '../store';
+import { createOccurrence } from '@/services/mock-api';
 import { IncidentStatus } from '@/types';
 export default function NewOccurrenceClient() {
   const router = useRouter();
@@ -26,7 +26,6 @@ export default function NewOccurrenceClient() {
 
   const [confirmed, setConfirmed] = useState<boolean | null>(null);
 
-  // Auto-advance logics
   const handleMapClick = (e: MapMouseEvent) => {
     if (e.detail.latLng) {
       setLocation({
@@ -54,8 +53,8 @@ export default function NewOccurrenceClient() {
     if (currentStep < 4) setCurrentStep(4);
   };
 
-  const submitOccurrence = () => {
-    addOccurrence({
+  const submitOccurrence = async () => {
+    await createOccurrence({
       id: `#${Math.floor(10000 + Math.random() * 90000)}`,
       farm: 'Fazenda Estrelinhas',
       centerLocation: location

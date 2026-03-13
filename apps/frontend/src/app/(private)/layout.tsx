@@ -26,7 +26,7 @@ function MainRoutesLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={`flex h-full overflow-hidden ${isOpen ? 'lg:gap-8' : ''}`}>
-      {/* Desktop Sidebar - com animação de slide */}
+      
       <div
         className={`hidden lg:block transition-all duration-300 ease-in-out relative z-30 ${
           isOpen ? 'w-64' : 'w-0'
@@ -37,7 +37,7 @@ function MainRoutesLayout({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      {/* Mobile Sidebar - com overlay e animação */}
+      
       {isOpen && (
         <>
           <div
