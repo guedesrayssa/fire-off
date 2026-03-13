@@ -495,23 +495,23 @@ Observação: o cenário 3×4 foi construído para validação manual do fluxo e
 
 > View: **Grafo** | Iteração: **1**
 
-#### Figura 5.4.1 — Grafo D3 (Iteração 0)
+![Figura 5.4.2 - Grafo na iteração 1](../assets/ns-iter1.png)
 
 #### Figura 5.4.3 — Grafo D3 (Iteração 2 — pivot C2→I3, δ=2)
 
-#### Figura 5.4.2 — Grafo D3 (Iteração 1)
+> View: **Grafo** | Iteração: **2**
 
 ![Figura 5.4.3 - Grafo na iteração 2](../assets/ns-iter2.png)
 
-#### Figura 5.4.3 — Grafo D3 (Iteração 2)
+#### Figura 5.4.4 — Grafo D3 (Iteração 3 — pivot C1→I2, δ=2)
 
 > View: **Grafo** | Iteração: **3**
 
-#### Figura 5.4.4 — Timeline de Pivots
+![Figura 5.4.4 - Grafo na iteração 3](../assets/ns-iter4.png)
 
 #### Figura 5.4.5 — Grafo D3 (Iteração 4 — pivot C0→I1, δ=1)
 
-#### Figura 5.4.5 — Heatmap de Custo Reduzido
+> View: **Grafo** | Iteração: **4**
 
 ![Figura 5.4.5 - Grafo na iteração 4](../assets/ns-iter3.png)
 
