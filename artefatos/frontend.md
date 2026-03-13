@@ -1,4 +1,4 @@
-# Documentação da Implementação do Front-End 
+# Documentação da Implementação do Front-End
 
 Este documento consolida a implementação em código do front-end do projeto, desenvolvido com base no [Protótipo de Frontend](prototipo_frontend.md) e alinhado aos requisitos definidos no [Entendimento de UX](entendimento_ux.md).
 
@@ -213,6 +213,7 @@ Após iniciar o servidor, as telas principais estarão disponíveis em:
 - **Nova Ocorrência:** http://localhost:3000/occurrences/new
 - **Mapa:** http://localhost:3000/map
 - **Recursos:** http://localhost:3000/resources
+- **Novo recurso** http://localhost:3000/resources/new
 - **Configurações do Algoritmo:** http://localhost:3000/settings/pesos-algoritmo
 - **Configurações de níveis de risco:** http://localhost:3000/settings/algorithm/niveis-risco
 
