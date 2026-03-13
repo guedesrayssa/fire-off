@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { defaultMapCenter, defaultRestrictions } from "@/components/ui/map";
 import type { GeoPoint } from "@/types/geo";
+import { IncidentStatus } from "@/types";
 
 import { addOccurrence } from "../store";
 import { IncidentStatus } from "@/types";

@@ -2,20 +2,18 @@
 
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
-import type { ResourceLegacy } from "@/data";
 import { Icon } from "@/components/ui/icon";
-import { loadResources } from "./store";
+import { fetchResources } from "@/services/mock-api";
+import { loadResources, saveResources } from "./store";
 import { resourceStatusLabels, resourceTypeLabels } from "./types";
 import { statusBadges, typeBadges } from "./typesBadge";
-
-// Tipo Resource agora vem de @/data como ResourceLegacy
-type Resource = ResourceLegacy;
+import type { ResourceOld as Resource } from "./types";
 
 // contador de tipos de status
 function countResourceStatus(resources: Resource[]) {
   return resources.reduce(
     (accumulator, resource) => {
-      if (resource.status === "IN_USE") accumulator.inUse += 1;
+      if (resource.status === "DISPATCHED") accumulator.inUse += 1;
       if (resource.status === "AVAILABLE") accumulator.available += 1;
       if (resource.status === "MAINTENANCE") accumulator.maintenance += 1;
       return accumulator;
@@ -39,8 +37,14 @@ export default function ResourcesClient() {
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    function refreshResources() {
-      setResources(loadResources());
+    async function refreshResources() {
+      try {
+        const response = await fetchResources();
+        saveResources(response.legacy);
+        setResources(response.legacy);
+      } catch {
+        setResources(loadResources());
+      }
     }
 
     refreshResources();
@@ -70,17 +74,17 @@ export default function ResourcesClient() {
     a.localeCompare(b),
   );
   const statusOptions = [...new Set(resources.map((resource) => resource.status))];
-  const typeOptions = [...new Set(resources.map((resource) => resource.type))];
+  const typeOptions = [...new Set(resources.map((resource) => resource.kind))];
 
   const filteredResources = resources.filter((resource) => {
     const matchesUf = selectedUf === "TODOS" || resource.uf === selectedUf;
     const matchesBase = selectedBase === "TODOS" || resource.baseName === selectedBase;
     const matchesStatus = selectedStatus === "TODOS" || resource.status === selectedStatus;
-    const matchesType = selectedType === "TODOS" || resource.type === selectedType;
+    const matchesType = selectedType === "TODOS" || resource.kind === selectedType;
     const matchesSearch =
       search === "" ||
       normalize(
-        [resource.type, resource.id, resource.uf, resource.baseName, resource.status].join(" "),
+        [resource.kind, resource.id, resource.uf, resource.baseName, resource.status].join(" "),
       ).includes(normalize(search));
 
     return matchesUf && matchesBase && matchesStatus && matchesType && matchesSearch;
@@ -199,7 +203,7 @@ export default function ResourcesClient() {
                   key={resource.id}
                   className="grid grid-cols-[160px_160px_140px_1fr_180px_72px] items-center gap-4 rounded-[15px] border border-white/5 px-2 py-2 text-white"
                 >
-                  <div className="font-semibold tracking-tight">{typeBadges[resource.type]}</div>
+                  <div className="font-semibold tracking-tight">{typeBadges[resource.kind]}</div>
                   <div>{resource.id}</div>
                   <div>{resource.uf}</div>
                   <div>{resource.baseName}</div>

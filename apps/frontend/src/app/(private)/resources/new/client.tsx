@@ -11,15 +11,19 @@ import type { GeoPoint } from "@/types/geo";
 import { loadResources, upsertResource } from "../store";
 import { statusBadges, typeBadges } from "../typesBadge";
 import {
+  kindToResourceType,
   resourceStatuses,
   resourceTypeLabels,
   resourceTypes,
   ufs,
+  type ResourceOld,
+  type ResourceStatus,
+  type ResourceType,
+  type UF,
 } from "../types";
-import type { ResourceLegacy, ResourceTypeOld, ResourceStatus, UF } from "@/data";
 
 // Tipo estendido para incluir propriedades adicionais usadas no formulário
-type Resource = ResourceLegacy & {
+type Resource = ResourceOld & {
   location?: GeoPoint;
   linkedBaseId?: string;
 };
@@ -39,12 +43,16 @@ const fieldClassName =
   "w-full rounded-3xl border border-gray-700/50 bg-[#202C3F] px-4 py-3 text-sm text-gray-200 placeholder:text-gray-400 focus:border-emerald-500/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/50";
 
 function createInitialResource(): Resource {
+  const kind = resourceTypes[0];
+
   return {
     id: "",
-    type: resourceTypes[0] as ResourceTypeOld,
-    uf: "SP" as UF,
+    name: "",
+    kind,
+    type: kindToResourceType(kind),
+    uf: "SP",
     baseName: "",
-    status: "AVAILABLE" as ResourceStatus,
+    status: resourceStatuses[1],
   };
 }
 
@@ -169,7 +177,7 @@ export default function NewResourceClient({
       setResource({
         ...existingResource,
         linkedBaseId: matchedBase?.id,
-        location: undefined, // ResourceLegacy não tem location, precisa ser setado manualmente
+        location: undefined,
       });
       setIsEditing(true);
       setErrorMessage("");
@@ -266,6 +274,7 @@ export default function NewResourceClient({
     upsertResource({
       ...resource,
       id: normalizedId,
+      name: normalizedId,
       baseName: resource.baseName.trim(),
     });
 
@@ -419,7 +428,7 @@ export default function NewResourceClient({
               </div>
               <div>
                 <p className="text-white/45">Tipo</p>
-                <div className="mt-2">{typeBadges[resource.type as ResourceTypeOld]}</div>
+                <div className="mt-2">{typeBadges[resource.kind]}</div>
               </div>
               <div>
                 <p className="text-white/45">UF</p>
@@ -463,7 +472,7 @@ export default function NewResourceClient({
                 <label
                   key={type}
                   className={`flex cursor-pointer items-center gap-3 rounded-[15px] border px-4 py-3 transition-colors ${
-                    resource.type === type
+                    resource.kind === type
                       ? "border-emerald-500/40 bg-emerald-500/10"
                       : "border-white/10 bg-[#202C3F] hover:border-white/20"
                   }`}
@@ -471,8 +480,11 @@ export default function NewResourceClient({
                   <input
                     type="radio"
                     name="resource-type"
-                    checked={resource.type === type}
-                    onChange={() => updateResource("type", type as ResourceTypeOld)}
+                    checked={resource.kind === type}
+                    onChange={() => {
+                      updateResource("kind", type as ResourceType);
+                      updateResource("type", kindToResourceType(type as ResourceType));
+                    }}
                     className="h-4 w-4 accent-emerald-500"
                   />
                   <span className="flex flex-col gap-1">
@@ -516,7 +528,7 @@ export default function NewResourceClient({
           summary={
             <div>
               <p className="text-white/45">Status selecionado</p>
-              <div className="mt-2">{statusBadges[resource.status as ResourceStatus]}</div>
+              <div className="mt-2">{statusBadges[resource.status]}</div>
             </div>
           }
         >
@@ -534,10 +546,10 @@ export default function NewResourceClient({
                   type="radio"
                   name="resource-status"
                   checked={resource.status === status}
-                  onChange={() => updateResource("status", status as ResourceStatus)}
+                  onChange={() => updateResource("status", status)}
                   className="h-4 w-4 accent-emerald-500"
                 />
-                <span>{statusBadges[status as ResourceStatus]}</span>
+                <span>{statusBadges[status]}</span>
               </label>
             ))}
           </div>
@@ -591,7 +603,7 @@ export default function NewResourceClient({
               </div>
               <div>
                 <p className="text-white/45">Status inicial</p>
-                <div className="mt-2">{statusBadges[resource.status as ResourceStatus]}</div>
+                <div className="mt-2">{statusBadges[resource.status]}</div>
               </div>
             </div>
           </div>

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { GoogleMapsAPIProvider } from "@/contexts/map-context";
-import { mockResourcesLegacy as mockResources } from "@/data";
+import { getDefaultResources } from "../store";
 import NewResourceClient from "./client";
 
 export const metadata: Metadata = {
   title: "Cadastro de recurso",
 };
 
-const baseOptions = [...new Set(mockResources.map((resource) => resource.baseName))]
+const baseOptions = [...new Set(getDefaultResources().map((resource) => resource.baseName))]
   .sort((a, b) => a.localeCompare(b));
 
 type NewResourcePageProps = {

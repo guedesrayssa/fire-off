@@ -1,20 +1,63 @@
-import { mockResourcesLegacy, type ResourceLegacy } from "@/data";
+import { mockResourcesLegacy } from "@/data";
+import { OperationalStatus } from "@/types";
+import {
+  kindToResourceType,
+  type ResourceOld,
+  type ResourceStatus,
+  type ResourceType,
+} from "./types";
 
-let resourcesState: ResourceLegacy[] = [...mockResourcesLegacy];
+function mapLegacyTypeToKind(type: string): ResourceType {
+  if (type === "TRUCK") {
+    return "TRUCK";
+  }
 
-export function getDefaultResources(): ResourceLegacy[] {
-  return [...mockResourcesLegacy];
+  return type === "HELICOPTER" ? "HELICOPTER" : "PLANE";
 }
 
-export function loadResources(): ResourceLegacy[] {
+function mapLegacyStatusToOperationalStatus(status: string): ResourceStatus {
+  if (status === "AVAILABLE") {
+    return OperationalStatus.AVAILABLE;
+  }
+
+  if (status === "MAINTENANCE") {
+    return OperationalStatus.MAINTENANCE;
+  }
+
+  return OperationalStatus.DISPATCHED;
+}
+
+function seedResources(): ResourceOld[] {
+  return mockResourcesLegacy.map((resource) => {
+    const kind = mapLegacyTypeToKind(resource.type);
+
+    return {
+      id: resource.id,
+      name: resource.id,
+      kind,
+      type: kindToResourceType(kind),
+      uf: resource.uf,
+      baseName: resource.baseName,
+      status: mapLegacyStatusToOperationalStatus(resource.status),
+    };
+  });
+}
+
+let resourcesState: ResourceOld[] = seedResources();
+
+export function getDefaultResources(): ResourceOld[] {
+  return seedResources();
+}
+
+export function loadResources(): ResourceOld[] {
   return [...resourcesState];
 }
 
-export function saveResources(resources: ResourceLegacy[]) {
+export function saveResources(resources: ResourceOld[]) {
   resourcesState = [...resources];
 }
 
-export function upsertResource(resource: ResourceLegacy) {
+export function upsertResource(resource: ResourceOld) {
   const resources = loadResources();
   const nextResources = [...resources];
   const resourceIndex = nextResources.findIndex(({ id }) => id === resource.id);
