@@ -211,6 +211,24 @@ export function upsertResourceLegacy(resource: ManagedResource): ManagedResource
   return [...resourcesLegacyState];
 }
 
+let unattendedOccurrencesState = [...mockUnattendedOccurrences];
+let ongoingOccurrencesState = [...mockOngoingOccurrences];
+
+export function acceptOccurrenceAllocation(id: string) {
+  const index = unattendedOccurrencesState.findIndex((item) => item.id === id);
+  if (index >= 0) {
+    const item = unattendedOccurrencesState[index];
+    unattendedOccurrencesState.splice(index, 1);
+    
+    const updatedItem = {
+      ...item,
+      tempoAtividade: '0 min'
+    };
+    
+    ongoingOccurrencesState = [updatedItem, ...ongoingOccurrencesState];
+  }
+}
+
 export function getMockSnapshot() {
   return {
     bases: mockBases,
@@ -219,8 +237,8 @@ export function getMockSnapshot() {
     resourcesLegacy: resourcesLegacyState,
     incidents: mockIncidents,
     kanbanOccurrences: mockKanbanOccurrences,
-    unattendedOccurrences: mockUnattendedOccurrences,
-    ongoingOccurrences: mockOngoingOccurrences,
+    unattendedOccurrences: unattendedOccurrencesState,
+    ongoingOccurrences: ongoingOccurrencesState,
     statistics: mockDashboardStatistics,
     userName: mockUserName,
   };
