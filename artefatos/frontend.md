@@ -63,8 +63,9 @@ As User Stories abaixo foram priorizadas e estão diretamente correlacionadas ao
 
 ### 2.3 Funcionalidades Entregues
 
-- **Página inicial (Dashboard):** Cards de resumo (ocorrências não atendidas, em andamento, recursos em uso/disponíveis), tabelas de ocorrências, mapa em tempo real e botão "Nova ocorrência".
-- **Cadastro de ocorrências:** Fluxo em etapas (localização no mapa, canal de recebimento, confirmação do fogo, criação).
+- **Página inicial (Gestor Executivo):** Cards de resumo (ocorrências em andamento, recursos em uso/disponíveis), tabelas de ocorrências, mapa em tempo real e gráficos de KPIs.
+- **Página inicial (Operador):** Cards de resumo (ocorrências não atendidas, em andamento, recursos em uso/disponíveis), tabelas de ocorrências, mapa em tempo real e botão "Nova ocorrência".
+- **Cadastro de ocorrências:** Fluxo em etapas (canal de recebimento, confirmação do fogo, criação).
 - **Tomada de decisão do operador:** Kanban com drag-and-drop, visualização de recursos sugeridos, indicadores de severidade e botão "Verificar" para aceitar/ajustar alocação.
 - **Mapa interativo:** Focos coloridos por severidade, bases operacionais, recursos, painéis de camadas e filtros.
 
