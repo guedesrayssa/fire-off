@@ -1,41 +1,42 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
-import type { ChangeEvent, SyntheticEvent } from "react";
-import { login, saveToken, type LoginPayload } from "@/services/auth";
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState } from 'react';
+import type { ChangeEvent, SyntheticEvent } from 'react';
+import { login, saveToken, type LoginPayload } from '@/services/auth';
 
 export default function LoginPage() {
   const [form, setForm] = useState<LoginPayload>({
-    email: "",
-    password: "",
+    email: '',
+    password: '',
     remember: false,
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
+  const [showDevWarning, setShowDevWarning] = useState(false);
 
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const { name, value, type, checked } = e.target;
     setForm((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: type === 'checkbox' ? checked : value,
     }));
   }
 
   async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError("");
+    setError('');
     setLoading(true);
 
     try {
       const res = await login(form);
       saveToken(res.token, form.remember);
       // TODO: redirecionar para /home após integração
-      window.location.href = "/home";
+      window.location.href = '/home';
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Erro ao realizar login");
+      setError(err instanceof Error ? err.message : 'Erro ao realizar login');
     } finally {
       setLoading(false);
     }
@@ -93,10 +94,7 @@ export default function LoginPage() {
 
             {/* Campo email */}
             <div className="flex flex-col gap-2">
-              <label
-                htmlFor="email"
-                className="text-sm font-medium text-light"
-              >
+              <label htmlFor="email" className="text-sm font-medium text-light">
                 Email
               </label>
               <div className="relative">
@@ -128,7 +126,7 @@ export default function LoginPage() {
                 <input
                   id="password"
                   name="password"
-                  type={showPassword ? "text" : "password"}
+                  type={showPassword ? 'text' : 'password'}
                   required
                   placeholder="Sua senha"
                   value={form.password}
@@ -144,12 +142,14 @@ export default function LoginPage() {
                     setShowPassword((v) => !v);
                   }}
                   className="absolute right-2 top-1/2 z-10 flex h-8 min-w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-gray transition-colors hover:text-dark-primary focus:outline-none focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary"
-                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                   tabIndex={0}
                 >
                   <i
                     className={
-                      showPassword ? "lni lni-eye-close text-lg" : "lni lni-eye text-lg"
+                      showPassword
+                        ? 'lni lni-eye-close text-lg'
+                        : 'lni lni-eye text-lg'
                     }
                   />
                 </button>
@@ -168,12 +168,17 @@ export default function LoginPage() {
                 />
                 Lembrar
               </label>
-              <Link
-                href="#"
-                className="text-sm font-medium text-green-accent transition-opacity hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary rounded"
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setShowDevWarning(true);
+                  setTimeout(() => setShowDevWarning(false), 3000);
+                }}
+                className="text-sm font-medium text-green-accent transition-opacity hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary rounded cursor-pointer"
               >
                 Esqueceu a senha?
-              </Link>
+              </button>
             </div>
 
             {/* Botão de submit centralizado */}
@@ -183,7 +188,7 @@ export default function LoginPage() {
                 disabled={loading}
                 className="h-11 w-2/3 rounded-md bg-green-accent px-6 py-2.5 text-base font-semibold text-dark-primary transition-all hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {loading ? "Entrando..." : "Log In"}
+                {loading ? 'Entrando...' : 'Log In'}
               </button>
             </div>
           </form>
@@ -191,7 +196,7 @@ export default function LoginPage() {
           <div className="mt-8 w-full border-t border-dark-secondary" />
 
           <p className="mt-5 text-center text-sm text-green-accent">
-            Não possui conta?{" "}
+            Não possui conta?{' '}
             <Link
               href="/register"
               className="font-semibold transition-opacity hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary rounded"
@@ -201,6 +206,13 @@ export default function LoginPage() {
           </p>
         </div>
       </div>
+
+      {showDevWarning && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border border-yellow-500/20 bg-yellow-500/10 px-4 py-3 text-sm font-medium text-yellow-400 shadow-xl backdrop-blur-md transition-all">
+          <i className="lni lni-warning text-xl" />
+          <span>Em desenvolvimento</span>
+        </div>
+      )}
     </div>
   );
 }

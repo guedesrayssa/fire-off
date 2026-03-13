@@ -1,7 +1,7 @@
 import { ViewToggle } from '@/components/specific/occurrences/view-toggle';
 import { Metadata } from 'next';
 import { Suspense } from 'react';
-import { OccurrencesFilterBar } from '@/components/specific/ocorrencias/ocurrencesfilterbar';
+import { OccurrencesFilterBar } from '@/components/specific/occurrences/ocurrencesfilterbar';
 import { mockKanbanOccurrences } from '@/data';
 import { OccurrencesContent } from './occurrences-content';
 
