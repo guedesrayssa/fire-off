@@ -15,6 +15,7 @@ import {
   mockUserName,
   type OccurrenceTableRow
 } from '@/data';
+import Link from 'next/link';
 
 const occurrenceColumns: TableColumn<OccurrenceTableRow>[] = [
   {
@@ -100,7 +101,9 @@ export default function Home() {
               </div>
 
               <div className='m-auto pt-14'>
-                <Button variant='primary'>Nova ocorrência</Button>
+                <Link href="/occurrences/new">
+                  <Button variant='primary'>Nova ocorrência</Button>
+                </Link>
               </div>
             </section>
 

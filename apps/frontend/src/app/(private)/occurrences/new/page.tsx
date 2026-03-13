@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GoogleMapsAPIProvider } from "@/components/ui/map";
+import { GoogleMapsAPIProvider } from "@/contexts/map-context";
 import NewOccurrenceClient from "./client";
 
 export const metadata: Metadata = {
