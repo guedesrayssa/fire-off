@@ -8,7 +8,7 @@ import { defaultMapCenter, defaultRestrictions } from "@/components/ui/map";
 import type { GeoPoint } from "@/types/geo";
 
 import { addOccurrence } from "../store";
-
+import { IncidentStatus } from "@/types";
 export default function NewOccurrenceClient() {
   const router = useRouter();
 
@@ -60,12 +60,12 @@ export default function NewOccurrenceClient() {
       id: `#${Math.floor(10000 + Math.random() * 90000)}`,
       farm: 'Fazenda Estrelinhas',
       centerLocation: location ? { lat: location.latitude, lng: location.longitude } : { lat: -23.5, lng: -46.6 },
-      currentStatus: confirmed ? 'IN_PROGRESS' : 'OPEN',
+      currentStatus: confirmed ? IncidentStatus.IN_PROGRESS : IncidentStatus.OPEN,
       level: confirmed ? 5 : 2,
       riskFactor: confirmed ? 4.5 : 1.2,
       estimatedAreaHectares: 10,
       resourceDemands: confirmed ? { 'Caminhões': 2 } : {},
-      statusHistory: [confirmed ? 'IN_PROGRESS' : 'OPEN'],
+      statusHistory: [confirmed ? IncidentStatus.IN_PROGRESS : IncidentStatus.OPEN],
       commentsCount: 0,
       attachmentsCount: 0,
     });
