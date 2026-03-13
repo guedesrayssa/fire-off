@@ -43,7 +43,7 @@ As User Stories abaixo foram priorizadas e estão diretamente correlacionadas ao
 | TypeScript | ^5 | Tipagem estática |
 | Tailwind CSS | ^4.2.1 | Estilização |
 | Recharts | ^3.8.0 | Gráficos e visualizações |
-| Leaflet / @vis.gl/react-google-maps | - | Mapas interativos |
+| @vis.gl/react-google-maps / Google Maps JavaScript API | - | Mapas interativos e renderização das camadas do mapa |
 | Poppins (Google Fonts) | - | Tipografia (conforme protótipo) |
 
 ### 2.2 Estrutura de Rotas
@@ -112,7 +112,8 @@ A implementação segue o planejamento do [prototipo_frontend.md](prototipo_fron
 
 ### 4.1 Mapa Interativo
 
-- **Biblioteca:** `@vis.gl/react-google-maps` e Leaflet.
+- **Biblioteca:** `@vis.gl/react-google-maps`, com suporte da Google Maps JavaScript API.
+- **Observação de implementação:** não estamos usando `d3` para desenhar camadas sobre o mapa. As camadas visuais acima da Google Maps API são feitas com `AdvancedMarker` e `Map` de `@vis.gl/react-google-maps`, `google.maps.Polyline` para as conexões e `@googlemaps/markerclusterer` para o agrupamento de marcadores.
 - **Elementos visuais:**
   - Focos de incêndio com ícones/cores por nível de severidade (1–5).
   - Bases operacionais com marcadores.
@@ -155,7 +156,7 @@ O projeto utiliza as dependências definidas em `apps/frontend/package.json`. Pr
 
 - Next.js, React, TypeScript
 - Tailwind CSS, Recharts
-- @vis.gl/react-google-maps, Leaflet (mapas)
+- @vis.gl/react-google-maps, Google Maps JavaScript API e @googlemaps/markerclusterer (mapas)
 - @lineiconshq/react-lineicons (ícones)
 
 ### 5.3 Instalação
