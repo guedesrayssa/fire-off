@@ -54,6 +54,17 @@ export async function fetchOccurrences(): Promise<OccurrencesResponse> {
   return parseResponse<OccurrencesResponse>(response);
 }
 
+export async function acceptOccurrence(id: string): Promise<{ success: boolean }> {
+  const response = await fetch(`${API_BASE_URL}/api/occurrences/accept`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ id })
+  });
+  return parseResponse<{ success: boolean }>(response);
+}
+
 export async function fetchResources(): Promise<ResourcesResponse> {
   const response = await fetch(`${API_BASE_URL}/api/resources`);
   return parseResponse<ResourcesResponse>(response);
