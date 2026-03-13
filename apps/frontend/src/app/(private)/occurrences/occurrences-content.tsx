@@ -4,7 +4,8 @@ import { useSearchParams } from 'next/navigation';
 import { useState, useEffect, Suspense } from 'react';
 import { MockOccurrence } from '@/data';
 import { IncidentStatus } from '@/types';
-import { loadOccurrences, updateOccurrenceStatus } from './store';
+import { loadOccurrences, updateOccurrenceStatus } from './store'; // Deprecated import, will be removed
+import { fetchOccurrences, updateOccurrenceStatusApi } from '@/services/mock-api';
 
 interface OccurrenceCardProps {
   data: MockOccurrence;
@@ -123,7 +124,7 @@ function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
   const [occurrences, setOccurrences] = useState<MockOccurrence[]>(initialData);
 
   useEffect(() => {
-    setOccurrences(loadOccurrences(initialData));
+    setOccurrences(initialData);
   }, [initialData]);
 
   const searchQuery = searchParams?.get('search')?.toLowerCase() || '';
@@ -133,12 +134,23 @@ function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
     e.preventDefault();
   };
 
-  const handleDrop = (e: React.DragEvent, status: IncidentStatus) => {
+  const handleDrop = async (e: React.DragEvent, status: IncidentStatus) => {
     e.preventDefault();
     const id = e.dataTransfer.getData('occurrenceId');
     if (id) {
-      updateOccurrenceStatus(id, status);
-      setOccurrences(loadOccurrences());
+      setOccurrences(prev => prev.map(o => o.id === id ? { 
+        ...o, 
+        currentStatus: status, 
+        statusHistory: [...o.statusHistory, status] 
+      } : o));
+      
+      try {
+        await updateOccurrenceStatusApi(id, status);
+        const latest = await fetchOccurrences();
+        setOccurrences(latest.kanban);
+      } catch (err) {
+        console.error(err);
+      }
     }
   };
 

@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showDevWarning, setShowDevWarning] = useState(false);
+  const [role, setRole] = useState<'operador' | 'executivo'>('operador');
 
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const { name, value, type, checked } = e.target;
@@ -33,7 +34,7 @@ export default function LoginPage() {
     try {
       const res = await login(form);
       saveToken(res.token, form.remember);
-      // TODO: redirecionar para /home após integração
+      localStorage.setItem('user_role', role);
       window.location.href = '/home';
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erro ao realizar login');
@@ -44,7 +45,6 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen w-full flex-col lg:flex-row">
-      {/* Painel esquerdo: imagem de fundo (oculto em mobile) */}
       <div className="relative hidden h-[40vh] min-h-70 w-full lg:block lg:h-auto lg:min-h-screen lg:w-[42%]">
         <Image
           src="/beautiful-natural-landscape.jpg"
@@ -56,7 +56,6 @@ export default function LoginPage() {
         <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent via-transparent to-dark-primary" />
       </div>
 
-      {/* Painel direito: formulário de login */}
       <div className="relative flex min-h-screen flex-1 flex-col items-center justify-center bg-dark-primary px-6 py-12 sm:px-8 sm:py-16 lg:w-[58%] lg:px-12 lg:py-20">
         <div className="pointer-events-none absolute -top-20 right-0 h-72 w-72 rounded-full bg-green-accent opacity-15 blur-[120px]" />
 
@@ -81,18 +80,37 @@ export default function LoginPage() {
             </p>
           </div>
 
+          <div className="mb-6 flex bg-[#1A2332] rounded-lg p-1 w-full max-w-110">
+            <button
+              type="button"
+              onClick={() => setRole('operador')}
+              className={`flex-1 py-2 text-sm font-semibold rounded-md transition-colors cursor-pointer ${
+                role === 'operador' ? 'bg-[#25B583] text-[#0f172a]' : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              Visão Operador
+            </button>
+            <button
+              type="button"
+              onClick={() => setRole('executivo')}
+              className={`flex-1 py-2 text-sm font-semibold rounded-md transition-colors cursor-pointer ${
+                role === 'executivo' ? 'bg-[#25B583] text-[#0f172a]' : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              Visão Executivo
+            </button>
+          </div>
+
           <form
             onSubmit={handleSubmit}
             className="flex w-full max-w-110 flex-col gap-5"
           >
-            {/* Mensagem de erro do servidor */}
             {error && (
               <div className="rounded-md bg-red-500/10 px-4 py-3 text-sm text-red-400">
                 {error}
               </div>
             )}
 
-            {/* Campo email */}
             <div className="flex flex-col gap-2">
               <label htmlFor="email" className="text-sm font-medium text-light">
                 Email
@@ -113,7 +131,6 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Campo senha com toggle de visibilidade */}
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="password"
@@ -134,7 +151,6 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   className="h-11 w-full rounded-md bg-light px-4 py-2.5 pl-14 pr-11 text-base text-dark-primary placeholder-gray outline-none transition-shadow focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary"
                 />
-                {/* Botão acima do input (z-10) e com área clicável mínima para acessibilidade */}
                 <button
                   type="button"
                   onClick={(e) => {
