@@ -58,7 +58,8 @@ As User Stories abaixo foram priorizadas e estão diretamente correlacionadas ao
 | `/occurrences/new` | Cadastro de nova ocorrência (fluxo em etapas) |
 | `/resources` | Inventário de recursos |
 | `/map` | Mapa interativo com focos e recursos |
-| `/settings/algorithm` | Configurações do algoritmo |
+| `/settings/algorithm/pesos-algoritmo` | Configurações do algoritmo |
+| `/settings/algorithm/niveis-risco` | Configurações de níveis de risco |
 
 ### 2.3 Funcionalidades Entregues
 
@@ -89,9 +90,17 @@ A implementação segue o planejamento do [prototipo_frontend.md](prototipo_fron
 | Melhoria/Diferença | Justificativa |
 |--------------------|---------------|
 | Uso de dados mock | Primeira entrega sem integração com back-end; dados em `src/data/` para demonstração funcional. |
-| Fonte Geist em `/` | Página raiz ainda usa template padrão Next.js; área autenticada usa Poppins conforme protótipo. |
 | Configurações de algoritmo | Tela extra para pesos do algoritmo (tempo x risco), alinhada à modelagem matemática. |
 
+### 3.2 Itens que não foram implementados
+
+&ensp;Algumas páginas e funcionalidades que foram mapeadas no protótipo não foram implementadas no frontend, devido à limitações das informações disponibilizadas pelo parceiro ou por conta da reavaliação da necessidade dessas funcionalidades pela equipe de desenvolvimento.
+
+| Item | Justificativa |
+|------|---------------|
+| Tela de configurações de recursos por nível | Não foi implementada pois era uma funcionalidade "duplicada" da tela de Configurações de níveis de risco. |
+| Tela de configurações de alocação personalizada | Não foi implementada pois era uma funcionalidade "duplicada" da tela de Configurações de níveis de risco.|
+| Tela da sidebar de "Atualizações" | Não foi implementada pois era uma funcionalidade que não era possível de ser implementada |
 ---
 
 ## 4. Visualização de Dados (Canvas/Mapa e Gráficos)
