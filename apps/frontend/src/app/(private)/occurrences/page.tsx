@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { Suspense } from 'react';
 import { OccurrencesPageClient } from './occurrences-page-client';
 
 export const metadata: Metadata = {
@@ -6,5 +7,9 @@ export const metadata: Metadata = {
 };
 
 export default function Ocorrencias() {
-  return <OccurrencesPageClient />;
+  return (
+    <Suspense fallback={<div className="flex-1 flex items-center justify-center text-gray-400">Carregando...</div>}>
+      <OccurrencesPageClient />
+    </Suspense>
+  );
 }

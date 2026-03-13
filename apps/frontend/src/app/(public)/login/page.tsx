@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import type { ChangeEvent, SyntheticEvent } from 'react';
-import { login, saveToken, type LoginPayload } from '@/services/auth';
+import type { LoginPayload } from '@/services/auth';
 
 export default function LoginPage() {
   const [form, setForm] = useState<LoginPayload>({
@@ -30,16 +30,9 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
 
-    try {
-      const res = await login(form);
-      saveToken(res.token, form.remember);
-      // TODO: redirecionar para /home após integração
-      window.location.href = '/home';
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Erro ao realizar login');
-    } finally {
-      setLoading(false);
-    }
+    // TODO: remover bypass temporário quando backend estiver pronto
+    // Bypass temporário - redireciona direto para home
+    window.location.href = '/home';
   }
 
   return (
