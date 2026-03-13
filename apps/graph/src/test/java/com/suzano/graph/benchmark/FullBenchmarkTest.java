@@ -1,23 +1,25 @@
 package com.suzano.graph.benchmark;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
 import com.suzano.graph.benchmark.BenchmarkInstance.InstanceConfig;
 import com.suzano.graph.solver.MinCostFlowSolver;
 import com.suzano.graph.solver.impl.networksimplex.NetworkSimplex;
 import com.suzano.graph.solver.impl.ortools.OrToolsMinCostFlowSolver;
 import com.suzano.graph.solver.impl.ssp.SuccessiveShortestPathSolver;
 import com.suzano.graph.solver.model.SolverType;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.*;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
-
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("Full Benchmark Suite")
 class FullBenchmarkTest {

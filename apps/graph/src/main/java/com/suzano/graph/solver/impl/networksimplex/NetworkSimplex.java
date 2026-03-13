@@ -1,5 +1,10 @@
 package com.suzano.graph.solver.impl.networksimplex;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 import com.suzano.graph.flow.Arc;
 import com.suzano.graph.flow.Graph;
 import com.suzano.graph.solver.MinCostFlowSolver;
@@ -7,11 +12,6 @@ import com.suzano.graph.solver.model.FlowAssignment;
 import com.suzano.graph.solver.model.FlowSolution;
 import com.suzano.graph.solver.model.SolverMetrics;
 import com.suzano.graph.solver.model.SolverType;
-
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
 /**
  * Implementação do algoritmo Network Simplex para o problema de Fluxo de Custo Mínimo.
@@ -265,7 +265,7 @@ public class NetworkSimplex implements MinCostFlowSolver {
     private int effectiveNodeCount() {
         return graph.getNodeCount() + (slackDemand > 0 ? 1 : 0);
     }
-
+    
     /**
      * Cria os arcos artificiais com custo {@code bigM} que formam a spanning tree inicial.
      * <p>

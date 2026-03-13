@@ -1,12 +1,12 @@
 package com.suzano.graph.solver.impl.ssp;
 
-import com.suzano.graph.flow.Arc;
-import com.suzano.graph.flow.Graph;
-
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.PriorityQueue;
+
+import com.suzano.graph.flow.Arc;
+import com.suzano.graph.flow.Graph;
 
 /**
  * Algoritmo de Dijkstra customizado para Redes de Fluxo.
