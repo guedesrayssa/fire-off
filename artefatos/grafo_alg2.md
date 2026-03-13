@@ -69,13 +69,76 @@ Esta seção define os conceitos fundamentais utilizados ao longo do documento.
 
 ---
 
-## 2. Estrutura de Dados do Grafo
+## 2. Pré-processamento: Clusterização e Risco
 
-### 2.1 Diagrama do Grafo Bipartido
+### 2.1 Por que agrupar recursos?
+
+Cada recurso de combate a incêndio (caminhão, brigada, aeronave) possui uma **localização individual** que muda ao longo do tempo — pode estar na base, em campo, ou em trânsito. Modelar cada recurso como um nó separado no grafo tornaria o problema inviável em cenários com centenas ou milhares de ativos.
+
+A solução é agrupar recursos próximos do mesmo tipo em **clusters dinâmicos**. Cada cluster vira um único nó no grafo com capacidade igual à quantidade de recursos agrupados. O centroide do cluster representa a posição média e é usado para calcular distâncias até as ocorrências.
+
+**Benefícios**:
+- Reduz $|V|$ de milhares para dezenas de nós
+- Mantém precisão geográfica razoável (recursos próximos têm tempos de resposta similares)
+- Permite recalcular clusters a cada execução conforme recursos se movimentam
+
+### 2.2 Algoritmos de Agrupamento
+
+Duas estratégias de clustering estão implementadas:
+
+**Proximidade Simples** (`ProximityResourceCluster`): Agrupa recursos dentro de um raio configurável (padrão: 5 km). Abordagem incremental — cada recurso entra no cluster mais próximo compatível ou cria um novo.
+
+**DBSCAN** (`DBScanResourceCluster`): Algoritmo baseado em densidade que identifica clusters de formas arbitrárias e marca pontos isolados como ruído. Parâmetros: $\varepsilon$ (raio de vizinhança) e $minPts$ (mínimo de pontos para formar cluster).
+
+Ambos os algoritmos:
+1. Separam recursos por tipo (brigadas com brigadas, caminhões com caminhões)
+2. Calculam o centroide como média das coordenadas
+3. Agregam velocidade média e tempo de mobilização para estimar tempo de resposta
+
+**Exemplo**: 50 brigadas espalhadas em uma região podem formar 8-12 clusters, cada um com 4-6 brigadas. O grafo final terá ~10 nós de oferta em vez de 50.
+
+### 2.3 Cálculo de Risco com FWI
+
+O nível de risco $R_j$ de cada ocorrência segue o modelo **FWI (Fire Weather Index)**, desenvolvido pelo Serviço Florestal Canadense (Van Wagner, 1987) e adotado internacionalmente.
+
+O FWI combina seis componentes derivados de variáveis meteorológicas:
+
+| Componente | Descrição |
+|------------|-----------|
+| **FFMC** (Fine Fuel Moisture Code) | Umidade da camada superficial de combustível |
+| **DMC** (Duff Moisture Code) | Umidade da camada orgânica média |
+| **DC** (Drought Code) | Déficit hídrico profundo do solo |
+| **ISI** (Initial Spread Index) | Velocidade esperada de propagação inicial |
+| **BUI** (Buildup Index) | Quantidade total de combustível disponível |
+| **FWI** | Índice final combinado (escala 0-100+) |
+
+**Entradas do modelo**:
+- Temperatura (°C)
+- Umidade relativa do ar (%)
+- Velocidade do vento (km/h)
+- Precipitação acumulada em 24h (mm)
+
+**Integração com o custo de arco**:
+
+O risco $R_j$ é normalizado para escala [0,1] e entra na fórmula de custo:
+
+$$c_{i,j,t} = \alpha \cdot \hat{T}_{i,j,t} + \beta \cdot (1 - \hat{R}_j)$$
+
+- $\hat{T}_{i,j,t}$: tempo de deslocamento normalizado
+- $\hat{R}_j$: risco normalizado (0 = baixo, 1 = crítico)
+- $\alpha, \beta$: pesos de política operacional
+
+Ocorrências de **alto risco** (próximas a 1) recebem custo baixo via o termo $(1 - \hat{R}_j)$, incentivando alocação prioritária mesmo que estejam mais distantes.
+
+---
+
+## 3. Estrutura de Dados do Grafo
+
+### 3.1 Diagrama do Grafo Bipartido
 
 ![Grafo Bipartido](visualizacoes/img/grafo-bipartido.png)
 
-### 2.2 Definição Formal dos Componentes
+### 3.2 Definição Formal dos Componentes
 
 **Nós de Oferta (Clusters)**: Representam agrupamentos geográficos de recursos
 - Índices: `0` a `numClusters - 1`
@@ -92,7 +155,7 @@ Esta seção define os conceitos fundamentais utilizados ao longo do documento.
 - `capacity`: quantidade máxima de recursos pelo arco
 - `flow`: fluxo atual (variável de decisão)
 
-### 2.3 Fórmulas de Dimensionamento
+### 3.3 Fórmulas de Dimensionamento
 
 **Número de nós**:
 $$V = |C| + |I|$$
@@ -110,7 +173,7 @@ O fator 2 contabiliza arcos diretos e reversos (grafo residual).
 - $V = 30 \times 4 + 50 = 170$ nós
 - $E = 2 \times 120 \times 50 = 12.000$ arcos (incluindo reversos)
 
-### 2.4 Código Java das Classes Principais
+### 3.4 Código Java das Classes Principais
 
 ```java
 // Grafo bipartido para Min-Cost Flow
@@ -154,7 +217,7 @@ public class Arc {
 
 [Ver código completo](../apps/graph/src/main/java/com/suzano/graph/flow/Arc.java)
 
-### 2.5 Grafo Residual
+### 3.5 Grafo Residual
 
 O grafo residual é central no SSP. Para cada arco $(u, v)$ no grafo original:
 
@@ -169,7 +232,7 @@ O arco reverso representa a possibilidade de **desfazer** uma alocação anterio
 
 ![Grafo Residual](visualizacoes/img/grafo-residual.png)
 
-### 2.6 Leitura de Dados de Entrada
+### 3.6 Leitura de Dados de Entrada
 
 O grafo é construído a partir de:
 
@@ -195,9 +258,9 @@ graph.setDemand(incident, incident.getDemandedResources());
 
 ---
 
-## 3. Algoritmo SSP
+## 4. Algoritmo SSP
 
-### 3.1 Visão Geral
+### 4.1 Visão Geral
 
 O SSP encontra caminhos de custo mínimo no grafo residual para enviar fluxo de nós com excesso (oferta) para nós com déficit (demanda). A cada iteração:
 
@@ -206,7 +269,7 @@ O SSP encontra caminhos de custo mínimo no grafo residual para enviar fluxo de 
 3. Envia o máximo de fluxo pelo caminho encontrado
 4. Atualiza potenciais para manter custos reduzidos não-negativos
 
-### 3.2 O Problema dos Custos Negativos
+### 4.2 O Problema dos Custos Negativos
 
 O algoritmo de Dijkstra assume custos **não-negativos**. Com custos negativos (arcos reversos), Dijkstra pode:
 - Retornar caminhos incorretos
@@ -217,7 +280,7 @@ O algoritmo de Dijkstra assume custos **não-negativos**. Com custos negativos (
 
 **Solução**: Usar potenciais de Johnson para transformar custos negativos em não-negativos.
 
-### 3.3 Potenciais de Johnson
+### 4.3 Potenciais de Johnson
 
 Um **potencial** $\pi(v)$ é um valor numérico associado a cada nó $v$. Os potenciais são usados para recalcular os custos dos arcos de forma que:
 
@@ -226,7 +289,7 @@ Um **potencial** $\pi(v)$ é um valor numérico associado a cada nó $v$. Os pot
 
 **Origem**: Donald B. Johnson (1977), *"Efficient Algorithms for Shortest Paths in Sparse Networks"*, Journal of the ACM.
 
-### 3.4 Custos Reduzidos
+### 4.4 Custos Reduzidos
 
 O **custo reduzido** de um arco $(u, v)$ é definido como:
 
@@ -248,7 +311,7 @@ Reorganizando: $c(u, v) + d(u) - d(v) \geq 0$
 
 Se usarmos $\pi = d$ (potenciais = distâncias), então $c'(u, v) \geq 0$.
 
-### 3.5 Dijkstra Multi-Source
+### 4.5 Dijkstra Multi-Source
 
 A implementação usa Dijkstra multi-source para considerar todas as fontes simultaneamente:
 
@@ -277,7 +340,7 @@ public class Dijkstra {
 
 Em grafos bipartidos onde clusters não estão conectados entre si, um Dijkstra single-source a partir de um único cluster não consegue "ver" os outros clusters. O multi-source garante que encontramos o caminho **globalmente ótimo** considerando todas as fontes disponíveis.
 
-### 3.6 Atualização de Potenciais
+### 4.6 Atualização de Potenciais
 
 Após cada Dijkstra, os potenciais são atualizados:
 
@@ -285,7 +348,7 @@ $$\pi(v) \leftarrow \pi(v) + d(v)$$
 
 Onde $d(v)$ é a distância mínima encontrada. Esta atualização mantém a invariante de custos reduzidos não-negativos para a próxima iteração.
 
-### 3.7 Pseudocódigo
+### 4.7 Pseudocódigo
 
 ```
 Algoritmo SSP(G):
@@ -329,15 +392,15 @@ Algoritmo SSP(G):
     3. Retornar fluxo ótimo e custo total
 ```
 
-### 3.8 Detalhes de implementação
+### 4.8 Detalhes de implementação
 
 A implementação usa potenciais de Johnson para viabilizar Dijkstra O((V+E) log V) em vez de Bellman-Ford O(V·E). O Dijkstra é multi-source para garantir otimalidade global. Um heap binário mantém a fila de prioridade. Custos reduzidos negativos (por erros de ponto flutuante) são truncados para zero. O array `sourceNode[]` rastreia qual fonte originou cada caminho.
 
 ---
 
-## 4. Demonstração Passo-a-Passo
+## 5. Demonstração Passo-a-Passo
 
-### 4.1 Caso de Teste: 2 Rastreadores × 2 Ocorrências
+### 5.1 Caso de Teste: 2 Rastreadores × 2 Ocorrências
 
 **Configuração do problema**:
 - **Rastreadores (Oferta)**: R1 (nó 0, supply=5), R2 (nó 1, supply=4)
@@ -347,7 +410,7 @@ A implementação usa potenciais de Johnson para viabilizar Dijkstra O((V+E) log
 ![Estado Inicial](visualizacoes/img/sso-estado-inicial.png)
 
 
-### 4.2 Solução Ótima (calculada manualmente)
+### 5.2 Solução Ótima (calculada manualmente)
 
 **Demanda total**: 3 + 4 = 7 recursos
 **Oferta total**: 5 + 4 = 9 recursos (suficiente)
@@ -361,7 +424,7 @@ A implementação usa potenciais de Johnson para viabilizar Dijkstra O((V+E) log
 - R2→O2: **4 unidades** (custo = 4 × 8 = 32)
 - **Custo total: 62**
 
-### 4.3 Execução do SSP
+### 5.3 Execução do SSP
 
 ---
 
@@ -405,7 +468,7 @@ A implementação usa potenciais de Johnson para viabilizar Dijkstra O((V+E) log
 
 ![Solução Final](visualizacoes/img/ssp-iteracao-2.png)
 
-### 4.4 Tabela de Verificação
+### 5.4 Tabela de Verificação
 
 | Restrição | Valor | Verificação |
 |-----------|-------|-------------|
@@ -417,15 +480,15 @@ A implementação usa potenciais de Johnson para viabilizar Dijkstra O((V+E) log
 
 ---
 
-## 5. Validação com OR-Tools
+## 6. Validação com OR-Tools
 
-### 5.1 O que é OR-Tools
+### 6.1 O que é OR-Tools
 
 O Google OR-Tools é uma biblioteca de otimização combinatória desenvolvida pelo Google. Para Min-Cost Flow, implementa o algoritmo Cost Scaling (Goldberg-Tarjan, 1990).
 
 Complexidade do Cost Scaling: $O(V^2 \cdot E \cdot \log(V \cdot C))$
 
-### 5.2 Metodologia de Validação
+### 6.2 Metodologia de Validação
 
 ```java
 // Validação: custo SSP == custo OR-Tools (dentro da tolerância)
@@ -437,7 +500,7 @@ boolean costMatch = Math.abs(sspResult.totalCost() - ortResult.totalCost()) < 1e
 assertTrue(costMatch, "Custos devem ser equivalentes");
 ```
 
-### 5.3 Código da Validação
+### 6.3 Código da Validação
 
 ```java
 // Trecho do BenchmarkRunner.java
@@ -456,15 +519,15 @@ for (var instance : instances) {
 }
 ```
 
-### 5.4 Resultados da Validação
+### 6.4 Resultados da Validação
 
 As 640 instâncias testadas apresentaram custos equivalentes entre SSP e OR-Tools (tolerância 10⁻⁴). A implementação do SSP produz soluções de custo mínimo equivalentes ao Cost Scaling.
 
 ---
 
-## 6. Resultados do Benchmark
+## 7. Resultados do Benchmark
 
-### 6.1 Ambiente de Execução
+### 7.1 Ambiente de Execução
 
 **Configuração**:
 - Java 21 (LTS)
@@ -472,7 +535,7 @@ As 640 instâncias testadas apresentaram custos equivalentes entre SSP e OR-Tool
 - Maven Surefire Plugin 3.2.3
 - Sistema: macOS Darwin 25.3.0
 
-### 6.2 Metodologia de Geração de Instâncias
+### 7.2 Metodologia de Geração de Instâncias
 
 **Região geográfica**: Vale do Paraíba (SP)
 - Bounding box: lat [-23.8, -22.5], lon [-46.5, -44.5]
@@ -482,11 +545,11 @@ As 640 instâncias testadas apresentaram custos equivalentes entre SSP e OR-Tool
 **Fórmula de custo**:
 $$c_{i,j,t} = \alpha \cdot \hat{T}_{i,j,t} + \beta \cdot (1 - \hat{R}_j)$$
 
-### 6.3 Configurações Testadas
+### 7.3 Configurações Testadas
 
 Foram testadas 640 instâncias no total (4 valores de clusters × 4 valores de incidentes × 4 valores de fluxo × 10 instâncias por configuração). Parâmetros: clusters (10, 30, 50, 100), incidentes (20, 50, 100, 200), fluxo (50, 200, 500, 1000).
 
-### 6.4 Benchmark Consolidado
+### 7.4 Benchmark Consolidado
 
 A tabela abaixo resume os tempos médios (ms) por dimensão do problema:
 
@@ -504,7 +567,7 @@ A tabela abaixo resume os tempos médios (ms) por dimensão do problema:
 
 **Observacoes principais**: SSP escala linearmente com fluxo U (mais rapido para U<500); Network Simplex e independente de U; OR-Tools (Cost Scaling) e o mais rapido em todos os cenarios.
 
-### 6.5 Análise dos Resultados
+### 7.5 Análise dos Resultados
 
 **SSP depende do fluxo U**: Os dados confirmam a teoria - SSP escala linearmente com o fluxo total. Para U=50, SSP e ~10x mais rapido que para U=1000, contrastando com Network Simplex que mantém tempo constante.
 
@@ -516,9 +579,9 @@ A tabela abaixo resume os tempos médios (ms) por dimensão do problema:
 
 ---
 
-## 7. Análise de Complexidade
+## 8. Análise de Complexidade
 
-### 7.1 Definição das Variáveis
+### 8.1 Definição das Variáveis
 
 - **V**: Número de nós (clusters + incidentes)
 - **E**: Número de arcos (incluindo reversos)
@@ -526,7 +589,7 @@ A tabela abaixo resume os tempos médios (ms) por dimensão do problema:
 
 Cada iteração executa Dijkstra O((V+E) log V), atualização de potenciais O(V) e augmentação de fluxo O(V), totalizando O((V+E) log V) por iteração.
 
-### 7.2 Análise por Caso
+### 8.2 Análise por Caso
 
 **Melhor caso Omega((V+E) log V)**: Ocorre quando U=1 (apenas uma unidade de fluxo). Uma única execução de Dijkstra resolve o problema.
 
@@ -536,7 +599,7 @@ Cada iteração executa Dijkstra O((V+E) log V), atualização de potenciais O(V
 
 **Complexidade de espaço O(V+E)**: Linear no tamanho do grafo (lista de adjacência, arrays de distâncias/potenciais, heap).
 
-### 7.3 Tabela de Complexidade
+### 8.3 Tabela de Complexidade
 
 | Caso | Tempo | Espaço | Condição |
 |------|-------|--------|----------|
@@ -546,9 +609,9 @@ Cada iteração executa Dijkstra O((V+E) log V), atualização de potenciais O(V
 
 ---
 
-## 8. Comparação entre Algoritmos
+## 9. Comparação entre Algoritmos
 
-### 8.1 Comparação Network Simplex vs SSP
+### 9.1 Comparação Network Simplex vs SSP
 
 | Aspecto | Network Simplex | SSP |
 |---------|-----------------|-----|
@@ -560,7 +623,7 @@ Cada iteração executa Dijkstra O((V+E) log V), atualização de potenciais O(V
 | **Ideal quando** | U grande (>500) | U pequeno (<500) |
 | **Implementacao** | Mais complexa | Mais simples |
 
-### 8.2 Recomendacoes de Uso
+### 9.2 Recomendacoes de Uso
 
 - **Operacao tipica (U < 500)**: Usar SSP - mais rapido e gera rotas nativamente
 - **Crise massiva (U > 1000)**: Usar Network Simplex - independente de U
@@ -569,16 +632,16 @@ Cada iteração executa Dijkstra O((V+E) log V), atualização de potenciais O(V
 
 ---
 
-## 9. Conclusão
+## 10. Conclusão
 
-### 9.1 Resumo
+### 10.1 Resumo
 
 - SSP é mais rápido que Network Simplex para U < 500
 - A implementação foi validada contra OR-Tools (640 instâncias, 100% equivalência)
 - Potenciais de Johnson permitem usar Dijkstra em vez de Bellman-Ford
 - Dijkstra multi-source garante otimalidade global em grafos bipartidos desconexos
 
-### 9.2 Extensões possíveis
+### 10.2 Extensões possíveis
 
 1. Substituir heap binário por Fibonacci Heap: O(E + V log V) em vez de O((V+E) log V)
 2. Paralelizar Dijkstra para múltiplos sinks
