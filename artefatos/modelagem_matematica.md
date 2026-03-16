@@ -388,13 +388,13 @@ $$\sum_{i \in I} x_{i,j,t} \geq dem_{j,t} \quad \forall j, t$$
 
 &ensp;A mudança de formulação traz implicações importantes na estrutura do problema:
 
-**Formulação Anterior (Binária)**:
+Formulação Anterior (Binária):
 - Variáveis: $x_{ij} \in \{0, 1\}$ para cada alocação possível
 - Se há $n$ recursos individuais e $m$ ocorrências: até $n \times m$ variáveis binárias
 - Exemplo: 100 recursos + 50 ocorrências = 5.000 variáveis binárias
 - Complexidade: exponencial no pior caso
 
-**Formulação Atual (Fluxo Contínuo com Integralidade Garantida)**:
+Formulação Atual (Fluxo Contínuo):
 - Variáveis: $x_{i,j,t} \geq 0$ contínuas para cada $(rastreador, ocorrência, tipo)$
 - Se há $|I|$ rastreadores, $|J|$ ocorrências e $|T|$ tipos: $|I| \times |J| \times |T|$ variáveis
 - Exemplo: 10 rastreadores + 50 ocorrências + 5 tipos = 2.500 variáveis
@@ -403,7 +403,7 @@ $$\sum_{i \in I} x_{i,j,t} \geq dem_{j,t} \quad \forall j, t$$
 
 ### Ganhos de Eficiência Prática
 
-**Escalabilidade**:
+Escalabilidade:
 
 - Problemas anteriores com 100 recursos e 50 incêndios eram computacionalmente desafiadores
 - Com modelagem de fluxo, é viável escalar para centenas de rastreadores, milhares de ocorrências
@@ -424,11 +424,11 @@ O problema de Fluxo de Custo Mínimo (MCNF) possui diversos algoritmos clássico
 | **Cost Scaling** | $O(V^2 \cdot E \cdot \log(V \cdot C))$ | Usa técnica de escalonamento. Bom para grafos densos com custos grandes. |
 | **Network Simplex** | $O(V \cdot E \cdot \log V)$ prático | Especialização do Simplex para redes. Extremamente eficiente na prática. |
 
-**Justificativa da seleção de SSP e Network Simplex:**
+Justificativa da seleção de SSP e Network Simplex:
 
-1. **Adequação à estrutura do problema**: Nosso grafo bipartido de transporte possui estrutura esparsa ($E = O(|I| \cdot |J| \cdot |T|)$) e fluxo total moderado. Cycle-Canceling e Cost Scaling são mais adequados para grafos densos ou com custos de grande magnitude, características ausentes no problema da Suzano.
+1. Adequação à estrutura do problema: nosso grafo bipartido de transporte possui estrutura esparsa ($E = O(|I| \cdot |J| \cdot |T|)$) e fluxo total moderado. Cycle-Canceling e Cost Scaling são mais adequados para grafos densos ou com custos de grande magnitude, características ausentes no problema da Suzano.
 
-2. **Abordagens complementares**: SSP representa uma abordagem incremental (fluxo-a-fluxo), enquanto Network Simplex opera de forma global (otimização simultânea). Essa distinção permite avaliar trade-offs relevantes para o contexto operacional.
+2. Abordagens complementares: SSP representa uma abordagem incremental (fluxo-a-fluxo), enquanto Network Simplex opera de forma global (otimização simultânea). Essa distinção permite avaliar trade-offs relevantes para o contexto operacional.
 
 ### 12.2. Análise Detalhada dos Algoritmos Selecionados
 
@@ -482,20 +482,20 @@ Onde $\hat{T}_{i,j,t}$ é o tempo normalizado e $\hat{R}_j$ é o risco normaliza
 ### 5. Extração de Resultados (Outputs)
 
 * **Fluxo Gerado:** Matriz de atribuição indicando qual grupo de recurso atendeu qual requisito de foco.
-* **Cálculo da Rota:** **Nativa.** Como o trajeto é calculado via Dijkstra em cada iteração, o caminho geográfico exato (lista de coordenadas/vértices) é obtido sem necessidade de processamento extra.
+* **Cálculo da Rota:** Nativo. Como o trajeto é calculado via Dijkstra em cada iteração, o caminho geográfico exato (lista de coordenadas/vértices) é obtido sem necessidade de processamento extra.
 * **Custo Total:** Soma acumulada do custo de todas as rotas utilizadas, garantindo o mínimo gasto operacional.
 
 ### 6. Vantagens e Desvantagens (Visão Operacional)
 
 | Aspecto | Vantagens | Desvantagens |
 |---------|-----------|--------------|
-| **Rastreabilidade** | Cada iteração gera o caminho completo via Dijkstra, permitindo rastrear exatamente a rota de cada recurso despachado. | — |
-| **Incrementalidade** | Permite interrupção a qualquer momento com solução parcial válida. Útil para decisões urgentes no COI. | Solução parcial não garante otimalidade global. |
-| **Complexidade** | Eficiente quando o número de caminhos aumentantes $K$ é pequeno. Em grafos com capacidades grandes, $K \ll U$. | Performance proporcional a $K$. Em grafos com capacidades unitárias, $K = U$, o que pode ser proibitivo para $U > 10.000$. |
-| **Implementação** | Algoritmo conceitualmente simples, baseado em Dijkstra modificado. | Requer cuidado com potenciais de nós (técnica de Johnson) para evitar custos negativos no grafo residual. |
-| **Adaptabilidade** | Fácil inclusão de restrições adicionais (prioridades, janelas de tempo). | Cada modificação pode exigir recálculo completo. |
+| Rastreabilidade | Cada iteração gera o caminho completo via Dijkstra, permitindo rastrear exatamente a rota de cada recurso despachado. | — |
+| Incrementalidade | Permite interrupção a qualquer momento com solução parcial válida. Útil para decisões urgentes no COI. | Solução parcial não garante otimalidade global. |
+| Complexidade | Eficiente quando o número de caminhos aumentantes $K$ é pequeno. Em grafos com capacidades grandes, $K \ll U$. | Performance proporcional a $K$. Em grafos com capacidades unitárias, $K = U$, o que pode ser proibitivo para $U > 10.000$. |
+| Implementação | Algoritmo conceitualmente simples, baseado em Dijkstra modificado. | Requer cuidado com potenciais de nós (técnica de Johnson) para evitar custos negativos no grafo residual. |
+| Adaptabilidade | Fácil inclusão de restrições adicionais (prioridades, janelas de tempo). | Cada modificação pode exigir recálculo completo. |
 
-**Aplicabilidade ao cenário Suzano**: Adequado para operações onde o número de caminhos aumentantes é moderado (tipicamente grafos menores com ~100 ocorrências). Para cenários onde $K$ pode ser muito grande ou quando se deseja performance mais previsível, recomenda-se Network Simplex.
+Aplicabilidade ao cenário Suzano: adequado para operações onde o número de caminhos aumentantes é moderado (tipicamente grafos menores com ~100 ocorrências). Para cenários onde $K$ pode ser muito grande ou quando se deseja performance mais previsível, o Network Simplex é mais indicado.
 
 ---
 
@@ -503,7 +503,7 @@ Onde $\hat{T}_{i,j,t}$ é o tempo normalizado e $\hat{R}_j$ é o risco normaliza
 
 ### 1. Definição e Conceito
 
-O **Network Simplex** é uma adaptação altamente otimizada do algoritmo Simplex de Programação Linear, desenhado especificamente para estruturas de grafos. Ele resolve o problema de **Fluxo de Custo Mínimo (MCNF)** tratando a rede como um sistema de equações lineares. Em vez de buscar caminhos individuais, o algoritmo trabalha com o conceito de **Árvores Geradoras Básicas**, movendo fluxos por toda a rede simultaneamente para encontrar o equilíbrio de custo mais baixo possível.
+O Network Simplex é uma adaptação do algoritmo Simplex de Programação Linear, desenhado especificamente para estruturas de grafos. Ele resolve o problema de Fluxo de Custo Mínimo tratando a rede como um sistema de equações lineares. Em vez de buscar caminhos individuais, o algoritmo trabalha com o conceito de Árvores Geradoras Básicas, movendo fluxos por toda a rede simultaneamente para encontrar o equilíbrio de custo mais baixo possível.
 
 ### 2. Modelagem do Problema (Contexto Suzano)
 
@@ -536,21 +536,21 @@ O **Network Simplex** é uma adaptação altamente otimizada do algoritmo Simple
 ### 5. Extração de Resultados (Outputs)
 
 * **Fluxo Gerado:** Uma matriz final de fluxos otimizados para cada aresta.
-* **Cálculo da Rota:** **Não nativo.** O Simplex informa "quanto" deve passar por cada caminho, mas não gera automaticamente a lista de vértices da rota. Para obter o trajeto para o motorista, é necessário realizar uma busca (como DFS ou Dijkstra) sobre os arcos que receberam fluxo positivo no resultado final.
+* **Cálculo da Rota:** Não nativo. O Simplex informa "quanto" deve passar por cada caminho, mas não gera automaticamente a lista de vértices da rota. Para obter o trajeto para o motorista, é necessário realizar uma busca (como DFS ou Dijkstra) sobre os arcos que receberam fluxo positivo no resultado final.
 * **Custo Total:** Entrega o valor mínimo absoluto possível para a operação global.
 
 ### 6. Vantagens e Desvantagens (Visão Operacional)
 
 | Aspecto | Vantagens | Desvantagens |
 |---------|-----------|--------------|
-| **Otimalidade** | Garante solução ótima global. Cada iteração melhora estritamente o custo total até convergência. | — |
-| **Independência do fluxo** | Performance depende apenas da topologia do grafo, não do volume de fluxo. Ideal para cenários com muitos recursos a despachar. | — |
-| **Rastreabilidade** | — | Não gera rotas automaticamente. Requer pós-processamento (DFS/BFS) sobre arestas com fluxo positivo para extrair caminhos. |
-| **Complexidade de Implementação** | Estrutura bem documentada na literatura (Ahuja et al., 1993). | Requer estruturas de dados especializadas (árvores dinâmicas, atualização de potenciais). |
-| **Interruptibilidade** | — | Solução intermediária durante execução não é necessariamente viável. Deve-se aguardar convergência. |
-| **Robustez Numérica** | Menos sensível a erros de arredondamento que o Simplex tradicional devido à estrutura de rede. | Pode apresentar ciclagem em casos degenerados sem regras anti-ciclagem. |
+| Otimalidade | Garante solução ótima global. Cada iteração melhora estritamente o custo total até convergência. | — |
+| Independência do fluxo | Performance depende apenas da topologia do grafo, não do volume de fluxo. Adequado para cenários com muitos recursos a despachar. | — |
+| Rastreabilidade | — | Não gera rotas automaticamente. Requer pós-processamento (DFS/BFS) sobre arestas com fluxo positivo para extrair caminhos. |
+| Complexidade de implementação | Estrutura bem documentada na literatura (Ahuja et al., 1993). | Requer estruturas de dados especializadas (árvores dinâmicas, atualização de potenciais). |
+| Interruptibilidade | — | Solução intermediária durante execução não é necessariamente viável. Deve-se aguardar convergência. |
+| Robustez numérica | Menos sensível a erros de arredondamento que o Simplex tradicional devido à estrutura de rede. | Pode apresentar ciclagem em casos degenerados sem regras anti-ciclagem. |
 
-**Aplicabilidade ao cenário Suzano**: Recomendado como algoritmo principal para produção. Capaz de processar cenários com 50+ rastreadores, 200+ ocorrências e 10+ tipos de recursos em tempo real (< 1 segundo).
+Aplicabilidade ao cenário Suzano: recomendado como algoritmo principal para produção. Capaz de processar cenários com 50+ rastreadores, 200+ ocorrências e 10+ tipos de recursos em tempo real (< 1 segundo).
 
 ### 12.3. Análise Comparativa e Justificativa de Escolha
 
@@ -558,11 +558,11 @@ O **Network Simplex** é uma adaptação altamente otimizada do algoritmo Simple
 
 | Critério | SSP | Network Simplex | Relevância para Suzano |
 |----------|-----|-----------------|------------------------|
-| **Complexidade temporal** | $O(K \cdot (E + V \log V))$, $K$ = caminhos aumentantes | $O(V \cdot E \cdot \log V)$ prático (pior caso exponencial) | Alta: tempo de resposta crítico em emergências |
-| **Dependência do fluxo total** | Proporcional ao número de iterações $K$ (tipicamente $K \leq U$) | Independente de $U$ | Alta: frota pode crescer |
-| **Geração de rotas** | Nativa (Dijkstra) | Requer pós-processamento | Média: rotas podem ser calculadas separadamente |
-| **Interruptibilidade** | Sim, com solução parcial válida | Não recomendado | Baixa: decisões completas são preferíveis |
-| **Robustez em escala** | Degrada quando $K$ (caminhos aumentantes) é grande | Estável até $10^5$ nós | Alta: cenário pode escalar |
+| Complexidade temporal | $O(K \cdot (E + V \log V))$, $K$ = caminhos aumentantes | $O(V \cdot E \cdot \log V)$ prático (pior caso exponencial) | Alta: tempo de resposta crítico em emergências |
+| Dependência do fluxo total | Proporcional ao número de iterações $K$ (tipicamente $K \leq U$) | Independente de $U$ | Alta: frota pode crescer |
+| Geração de rotas | Nativa (Dijkstra) | Requer pós-processamento | Média: rotas podem ser calculadas separadamente |
+| Interruptibilidade | Sim, com solução parcial válida | Não recomendado | Baixa: decisões completas são preferíveis |
+| Robustez em escala | Degrada quando $K$ (caminhos aumentantes) é grande | Estável até $10^5$ nós | Alta: cenário pode escalar |
 
 #### Estimativa de Performance para Cenário Típico da Suzano
 
@@ -611,7 +611,7 @@ As instâncias devem refletir cenários operacionais realistas da Suzano, varian
 | Ocorrências | $\|J\|$ | 20, 50, 100, 200 | Desde dia típico até crise severa em período de seca |
 | Fluxo total | $U$ | 50, 200, 500, 1000 | Mobilização parcial até acionamento total da frota |
 
-**Geração dos dados**: Para cada combinação de parâmetros, gerar instâncias com:
+Geração dos dados: para cada combinação de parâmetros, gerar instâncias com:
 
 - Posições geográficas dos rastreadores distribuídas uniformemente na área de atuação
 - Ocorrências com distribuição espacial aleatória (simulando aleatoriedade dos focos)
@@ -622,19 +622,19 @@ As instâncias devem refletir cenários operacionais realistas da Suzano, varian
 
 | Métrica | Descrição | Relevância |
 |---------|-----------|------------|
-| **Iterações** | Número de iterações até convergência | Indica eficiência algorítmica independente de hardware |
-| **Operações de Dijkstra** (SSP) | Chamadas ao algoritmo de caminho mínimo | Componente dominante da complexidade do SSP |
-| **Pivoteamentos** (Network Simplex) | Trocas de arcos na árvore geradora | Componente dominante da complexidade do Simplex |
-| **Custo da solução** | Valor de $Z^*$ na convergência | Deve ser idêntico para ambos (validação de corretude) |
-| **Variância entre execuções** | Desvio padrão das métricas | Indica estabilidade do algoritmo |
+| Iterações | Número de iterações até convergência | Indica eficiência algorítmica independente de hardware |
+| Operações de Dijkstra (SSP) | Chamadas ao algoritmo de caminho mínimo | Componente dominante da complexidade do SSP |
+| Pivoteamentos (Network Simplex) | Trocas de arcos na árvore geradora | Componente dominante da complexidade do Simplex |
+| Custo da solução | Valor de $Z^*$ na convergência | Deve ser idêntico para ambos (validação de corretude) |
+| Variância entre execuções | Desvio padrão das métricas | Indica estabilidade do algoritmo |
 
 #### Procedimento Experimental
 
-1. **Geração**: Para cada combinação de parâmetros, gerar 10 instâncias aleatórias
-2. **Execução**: Aplicar SSP e Network Simplex em cada instância
-3. **Registro**: Coletar todas as métricas definidas
-4. **Validação**: Verificar que $Z^*_{SSP} = Z^*_{Simplex}$ (tolerância $< 10^{-6}$)
-5. **Análise**: Calcular médias e desvios padrão por configuração
+1. Geração: para cada combinação de parâmetros, gerar 10 instâncias aleatórias
+2. Execução: aplicar SSP e Network Simplex em cada instância
+3. Registro: coletar todas as métricas definidas
+4. Validação: verificar que $Z^*_{SSP} = Z^*_{Simplex}$ (tolerância $< 10^{-6}$)
+5. Análise: calcular médias e desvios padrão por configuração
 
 #### Hipóteses a Validar
 
@@ -642,17 +642,17 @@ Com base na análise teórica, espera-se observar:
 
 | Hipótese | Predição Teórica | Critério de Validação |
 |----------|------------------|----------------------|
-| **H1**: SSP escala com número de caminhos aumentantes $K$ | Iterações $= K$, onde $K \leq U$ | Correlação $r > 0.9$ entre $K$ e tempo de execução |
-| **H2**: Network Simplex independe do fluxo total | Iterações constantes para mesmo grafo | Variação $< 10\%$ ao variar demandas com $(I, J, T)$ fixos |
-| **H3**: SSP superior para grafos pequenos | Menos operações que Simplex para grafos com $< 200$ nós | SSP com menos operações em $> 80\%$ dos casos |
-| **H4**: Simplex superior para grafos grandes ou $K$ grande | Menos operações que SSP quando $K > 500$ | Simplex com menos operações em $> 80\%$ dos casos |
+| H1: SSP escala com número de caminhos aumentantes $K$ | Iterações $= K$, onde $K \leq U$ | Correlação $r > 0.9$ entre $K$ e tempo de execução |
+| H2: Network Simplex independe do fluxo total | Iterações constantes para mesmo grafo | Variação $< 10\%$ ao variar demandas com $(I, J, T)$ fixos |
+| H3: SSP superior para grafos pequenos | Menos operações que Simplex para grafos com $< 200$ nós | SSP com menos operações em $> 80\%$ dos casos |
+| H4: Simplex superior para grafos grandes ou $K$ grande | Menos operações que SSP quando $K > 500$ | Simplex com menos operações em $> 80\%$ dos casos |
 
 #### Resultados Esperados
 
 A execução dos benchmarks permitirá:
-1. **Validar ou refutar** as hipóteses derivadas da análise teórica
-2. **Identificar o ponto de crossover** — valor de $U$ onde Network Simplex passa a superar SSP
-3. **Calibrar a recomendação** para o cenário específico da Suzano com base em evidência empírica
+1. Validar ou refutar as hipóteses derivadas da análise teórica
+2. Identificar o ponto de crossover, ou seja, o valor de $U$ onde Network Simplex passa a superar SSP
+3. Calibrar a recomendação para o cenário específico da Suzano com base em evidência empírica
 
 ---
 
