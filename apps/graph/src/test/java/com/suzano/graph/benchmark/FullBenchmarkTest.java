@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
 import java.util.Map;
@@ -72,6 +73,9 @@ class FullBenchmarkTest {
 
         // Gerar relatório completo
         String markdown = report.generateMarkdown(allResults);
+
+        // Imprimir tempo médio por configuração completa (c, i, f)
+        printExecutionTimeByConfiguration(allResults);
 
         // Gerar tabelas agregadas
         StringBuilder sb = new StringBuilder();
@@ -171,6 +175,52 @@ class FullBenchmarkTest {
         assertTrue(sspMatches == sspTotal, "SSP: todos os custos devem ser equivalentes ao OR-Tools");
     }
 
+    private void printExecutionTimeByConfiguration(List<BenchmarkResult> results) {
+        Map<ConfigKey, Map<SolverType, Double>> avgByConfig = results.stream()
+                .collect(Collectors.groupingBy(
+                        r -> new ConfigKey(
+                                extractClusters(r.instanceId()),
+                                extractIncidents(r.instanceId()),
+                                extractFlow(r.instanceId())
+                        ),
+                        Collectors.groupingBy(
+                                BenchmarkResult::solverType,
+                                Collectors.averagingDouble(BenchmarkResult::executionTimeMs)
+                        )
+                ));
+
+        System.out.println("\n" + "=".repeat(90));
+        System.out.println("TEMPO MEDIO POR CONFIGURACAO (clusters, incidentes, fluxo)");
+        System.out.println("=".repeat(90));
+        System.out.printf("%-9s | %-10s | %-7s | %16s | %10s | %13s | %8s | %8s%n",
+                "Clusters", "Incidentes", "Fluxo", "OR-Tools (ms)", "NS (ms)", "SSP (ms)", "NS/ORT", "SSP/ORT");
+        System.out.println("-".repeat(90));
+
+        avgByConfig.keySet().stream()
+                .sorted(Comparator
+                        .comparingInt(ConfigKey::clusters)
+                        .thenComparingInt(ConfigKey::incidents)
+                        .thenComparingInt(ConfigKey::flow))
+                .forEach(config -> {
+                    var bySolver = avgByConfig.getOrDefault(config, Map.of());
+                    double ort = bySolver.getOrDefault(SolverType.OR_TOOLS, 0.0);
+                    double ns = bySolver.getOrDefault(SolverType.NETWORK_SIMPLEX, 0.0);
+                    double ssp = bySolver.getOrDefault(SolverType.SSP, 0.0);
+
+                    System.out.printf("%-9d | %-10d | %-7d | %16.4f | %10.4f | %13.4f | %8.2f | %8.2f%n",
+                            config.clusters(),
+                            config.incidents(),
+                            config.flow(),
+                            ort,
+                            ns,
+                            ssp,
+                            ort > 0 ? ns / ort : 0,
+                            ort > 0 ? ssp / ort : 0);
+                });
+
+        System.out.println("=".repeat(90));
+    }
+
     private Map<Integer, Map<SolverType, Double>> avgTimeBy(
             List<BenchmarkResult> results,
             java.util.function.Function<String, Integer> extractor) {
@@ -194,6 +244,9 @@ class FullBenchmarkTest {
 
     private int extractFlow(String instanceId) {
         return Integer.parseInt(instanceId.split("_")[3].substring(1));
+    }
+
+    private record ConfigKey(int clusters, int incidents, int flow) {
     }
 
     @Test

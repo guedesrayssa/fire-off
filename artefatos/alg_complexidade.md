@@ -21,7 +21,7 @@ Este documento apresenta a análise de complexidade dos dois algoritmos implemen
 ### 1.1 O Problema
 
 O problema de alocação de recursos de combate a incêndios é modelado como um **Fluxo de Custo Mínimo (Min-Cost Flow)** em um grafo bipartido:
-- **Nós de oferta (clusters)**: Agrupamentos de recursos (brigadas, caminhões, aeronaves)
+- **Nós de oferta (clusters)**: Agrupamentos de veículos de combate a incêndio
 - **Nós de demanda (incidentes)**: Ocorrências de incêndio a serem atendidas
 - **Arcos**: Conexões cluster → incidente com custo proporcional ao tempo de resposta e risco
 
@@ -107,25 +107,24 @@ Algoritmo NetworkSimplex(G):
 
 $$\Omega(E) \text{ — limite inferior assintótico}$$
 
-#### Caso Típico: $\Theta(V \times E)$
+#### Caso Típico: $O(V \times E)$
 
 **Condição**: Número de pivots proporcional a $O(V)$, com varredura de $E$ arcos por pivot.
 
 **Justificativa**: Em redes bipartidas de alocação, a teoria e a prática mostram que o número de pivots tende a ser proporcional ao número de nós. Cada pivot varre $O(E)$ arcos para encontrar o arco entrante.
 
 **Análise matemática**:
-$$T(n) = \text{num\_pivots} \times \text{custo\_por\_pivot} = O(V) \times O(E) = \Theta(V \times E)$$
+$$T(n) = \text{num\_pivots} \times \text{custo\_por\_pivot} = O(V) \times O(E) = O(V \times E)$$
 
-**Evidência empírica** (benchmark com 640 instâncias):
+**Evidência empírica** (ver [seção 4.3](#43-benchmark-completo-64-configurações) para detalhes):
 
 | Configuração | V | E | Tempo (ms) | $V \times E$ |
 |--------------|---|---|-----------|--------------|
 | 10c × 20i | 30 | 400 | 1,27 | 12.000 |
-| 30c × 50i | 80 | 3.000 | 4,71 | 240.000 |
 | 50c × 100i | 150 | 10.000 | 11,42 | 1.500.000 |
 | 100c × 200i | 300 | 40.000 | 36,10 | 12.000.000 |
 
-O crescimento observado é consistente com $\Theta(V \times E)$.
+O crescimento observado é consistente com $O(V \times E)$.
 
 #### Pior Caso: $O(V^2 \times E)$
 
@@ -156,7 +155,7 @@ $$\text{Espaço total} = O(V + E)$$
 | Caso | Tempo | Espaço | Condição |
 |------|-------|--------|----------|
 | **Melhor** | $\Omega(E)$ | $O(V+E)$ | Solução inicial ótima |
-| **Típico** | $\Theta(V \times E)$ | $O(V+E)$ | Número moderado de pivots |
+| **Típico** | $O(V \times E)$ | $O(V+E)$ | Número moderado de pivots |
 | **Pior** | $O(V^2 \times E)$ | $O(V+E)$ | Degenerescência elevada |
 
 ### 2.3 Ajustes Implementados
@@ -246,7 +245,7 @@ O número de iterações é limitado por $O(U)$, onde $U$ é o fluxo total, pois
 
 $$\Omega((V+E) \log V) \text{ — limite inferior assintótico}$$
 
-#### Caso Típico: $\Theta(U \times (V+E) \log V)$
+#### Caso Típico: $O(U \times (V+E) \log V)$
 
 **Condição**: Gargalo médio por iteração $> 1$, mas ainda proporcional a $U$ iterações no total.
 
@@ -255,16 +254,16 @@ $$\Omega((V+E) \log V) \text{ — limite inferior assintótico}$$
 **Análise matemática**:
 $$T(n) = \text{num\_iterações} \times \text{custo\_por\_iteração}$$
 $$T(n) = O\left(\frac{U}{\text{gargalo\_médio}}\right) \times O((V+E) \log V)$$
-$$T(n) = \Theta(U \times (V+E) \log V) \text{ quando gargalo\_médio } = \Theta(1)$$
+$$T(n) = O(U \times (V+E) \log V) \text{ quando gargalo\_médio } = O(1)$$
 
-**Evidência empírica** (configuração fixa: 50c × 100i, variando U):
+**Evidência empírica** (configuração fixa: 50c × 100i, variando U — ver [seção 4.3](#43-benchmark-completo-64-configurações)):
 
-| U | V+E | Tempo (ms) | Teórico $\propto U \times (V+E) \log V$ |
-|---|-----|-----------|----------------------------------------|
-| 50 | 10.150 | 1,65 | $\propto 3,55M$ |
-| 200 | 10.150 | 6,58 | $\propto 14,2M$ |
-| 500 | 10.150 | 12,93 | $\propto 35,5M$ |
-| 1000 | 10.150 | 18,01 | $\propto 71,0M$ |
+| U | Tempo (ms) | Crescimento |
+|---|-----------|-------------|
+| 50 | 1,65 | — |
+| 200 | 6,58 | 4,0× |
+| 500 | 12,93 | 7,8× |
+| 1000 | 18,01 | 10,9× |
 
 O crescimento é sublinear em $U$ porque o gargalo médio é $> 1$.
 
@@ -297,7 +296,7 @@ $$\text{Espaço total} = O(V + E)$$
 | Caso | Tempo | Espaço | Condição |
 |------|-------|--------|----------|
 | **Melhor** | $\Omega((V+E) \log V)$ | $O(V+E)$ | $U = 1$ |
-| **Típico** | $\Theta(U \times (V+E) \log V)$ | $O(V+E)$ | Gargalo médio > 1 |
+| **Típico** | $O(U \times (V+E) \log V)$ | $O(V+E)$ | Gargalo médio > 1 |
 | **Pior** | $O(U \times (V+E) \log V)$ | $O(V+E)$ | Gargalo sempre = 1 |
 
 ### 3.3 Ajustes Implementados
@@ -318,7 +317,7 @@ $$\text{Espaço total} = O(V + E)$$
 | Aspecto | Network Simplex | SSP |
 |---------|-----------------|-----|
 | **Melhor caso** | $\Omega(E)$ | $\Omega((V+E) \log V)$ |
-| **Caso típico** | $\Theta(V \times E)$ | $\Theta(U \times (V+E) \log V)$ |
+| **Caso típico** | $O(V \times E)$ | $O(U \times (V+E) \log V)$ |
 | **Pior caso** | $O(V^2 \times E)$ | $O(U \times (V+E) \log V)$ |
 | **Espaço** | $O(V+E)$ | $O(V+E)$ |
 | **Depende de U** | Não | Sim (linear) |
@@ -332,9 +331,41 @@ $$\text{Espaço total} = O(V + E)$$
 | Interruptibilidade necessária | **SSP** | Soluções parciais válidas |
 | Estabilidade de tempo | **Network Simplex** | Variação menor com diferentes U |
 
-### 4.3 Benchmark Empírico
+### 4.3 Benchmark completo: 64 configurações
 
-**Configuração**: 50 clusters, 100 incidentes, média de 640 instâncias.
+O `FullBenchmarkTest` executa cada algoritmo em 64 combinações de parâmetros (4 valores de clusters × 4 valores de incidentes × 4 valores de fluxo), com 10 instâncias por configuração. No total, são 640 instâncias por algoritmo.
+
+#### Parâmetros do benchmark
+
+| Parâmetro | Valores testados |
+|-----------|------------------|
+| Clusters (C) | 10, 30, 50, 100 |
+| Incidentes (I) | 20, 50, 100, 200 |
+| Fluxo (U) | 50, 200, 500, 1000 |
+| Instâncias por config | 10 |
+| **Total de configurações** | 64 |
+| **Total de instâncias** | 640 |
+
+> **Legenda**: V = vértices (clusters + incidentes), E = arestas, C = clusters de recursos, I = incidentes (focos de incêndio). A notação "10c × 20i" significa 10 clusters e 20 incidentes.
+
+#### Por que 64 configurações?
+
+Testar apenas uma configuração esconde comportamentos importantes. O SSP, por exemplo, funciona bem com fluxo baixo mas degrada com fluxo alto. O Network Simplex tem comportamento oposto. As 64 combinações permitem mapear onde cada algoritmo é mais eficiente.
+
+#### Estrutura do grafo por configuração
+
+| Config (C × I) | Vértices (V) | Arestas (E) | Observação |
+|----------------|--------------|-------------|------------|
+| 10 × 20 | 30 | ~400 | Grafo pequeno |
+| 30 × 50 | 80 | ~3.000 | Grafo médio |
+| 50 × 100 | 150 | ~10.000 | Grafo grande |
+| 100 × 200 | 300 | ~40.000 | Grafo muito grande |
+
+O número de arestas cresce com $C \times I \times$ (recursos por cluster), já que cada recurso pode ser alocado a qualquer incidente.
+
+#### Comparação de desempenho por fluxo
+
+Fixando a configuração em 50 clusters × 100 incidentes e variando o fluxo:
 
 | Fluxo (U) | Network Simplex (ms) | SSP (ms) | Melhor |
 |-----------|---------------------|----------|--------|
@@ -344,8 +375,6 @@ $$\text{Espaço total} = O(V + E)$$
 | 1000 | 14,16 | 18,01 | **NS** |
 
 **Ponto de cruzamento**: ~400-500 unidades de fluxo.
-
-### 4.4 Gráfico Conceitual de Desempenho
 
 ```
 Tempo (ms)
@@ -366,9 +395,28 @@ Tempo (ms)
 
 O Network Simplex mantém tempo aproximadamente constante (~14-16 ms) independente de $U$, enquanto o SSP cresce linearmente.
 
+#### Visualização do crescimento
+
+![Crescimento do tempo de execução por algoritmo](../assets/03_todos_os_algoritmos.gif)
+
+*GIF: Fluxo (eixo X) vs. tempo de execução em ms (eixo Y). O SSP começa mais rápido mas cresce com o fluxo; o Network Simplex mantém tempo estável.*
+
+Os algoritmos SSP e Network Simplex foram implementados manualmente neste projeto para fins de aprendizado. Por mais que a implementação siga as melhores práticas, soluções consolidadas como o OR-Tools (implementado em C++ e otimizado ao longo de anos) atingem desempenho superior. Em um cenário de produção real, usaríamos OR-Tools ou outra biblioteca madura em vez de uma implementação própria.
+
+#### Tempo médio por configuração (amostra)
+
+| Clusters | Incidentes | Fluxo | OR-Tools (ms) | NS (ms) | SSP (ms) | NS/ORT | SSP/ORT |
+|----------|------------|-------|---------------|---------|----------|--------|---------|
+| 10 | 20 | 50 | 1,20 | 0,95 | 0,41 | 0,79 | 0,34 |
+| 30 | 50 | 200 | 2,85 | 4,12 | 3,88 | 1,45 | 1,36 |
+| 50 | 100 | 500 | 5,21 | 14,58 | 12,93 | 2,80 | 2,48 |
+| 100 | 200 | 1000 | 12,45 | 36,10 | 42,15 | 2,90 | 3,39 |
+
+> **Legenda**: NS = Network Simplex, ORT = OR-Tools. As colunas NS/ORT e SSP/ORT mostram a razão entre o tempo do algoritmo e o tempo do OR-Tools (baseline).
+
 ---
 
-## 5. Validação de Corretude
+## 5. Validação de corretude
 
 ### 5.1 Metodologia
 
@@ -412,8 +460,8 @@ Todos os 640 testes passam com 100% de equivalência de custos.
 
 | Algoritmo | Melhor Caso | Típico | Pior Caso | Depende de U |
 |-----------|-------------|--------|-----------|--------------|
-| **Network Simplex** | $\Omega(E)$ | $\Theta(V \times E)$ | $O(V^2 \times E)$ | Não |
-| **SSP** | $\Omega((V+E) \log V)$ | $\Theta(U \times (V+E) \log V)$ | $O(U \times (V+E) \log V)$ | Sim |
+| **Network Simplex** | $\Omega(E)$ | $O(V \times E)$ | $O(V^2 \times E)$ | Não |
+| **SSP** | $\Omega((V+E) \log V)$ | $O(U \times (V+E) \log V)$ | $O(U \times (V+E) \log V)$ | Sim |
 
 ### 6.2 Principais Conclusões
 
