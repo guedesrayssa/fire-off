@@ -1,0 +1,159 @@
+package com.suzano.backend.incident.controller;
+
+import com.suzano.backend.incident.dto.CreateIncidentRequestDTO;
+import com.suzano.backend.incident.dto.IncidentResponseDTO;
+import com.suzano.backend.incident.service.IncidentService;
+import com.suzano.core.enums.IncidentStatus;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Controller REST para gerenciamento de incidentes.
+ * <p>
+ * Endpoints disponiveis:
+ * <ul>
+ *   <li>GET /api/incidents - Listar todos</li>
+ *   <li>GET /api/incidents/{id} - Buscar por ID</li>
+ *   <li>GET /api/incidents/status/{status} - Filtrar por status</li>
+ *   <li>GET /api/incidents/active - Listar ativos ordenados por risco</li>
+ *   <li>POST /api/incidents - Criar novo</li>
+ *   <li>POST /api/incidents/{id}/confirm - Confirmar incidente</li>
+ *   <li>POST /api/incidents/{id}/solve - Resolver incidente</li>
+ *   <li>DELETE /api/incidents/{id} - Remover</li>
+ * </ul>
+ *
+ * @see IncidentService
+ */
+@RestController
+@RequestMapping("/api/incidents")
+public class IncidentController {
+
+    private final IncidentService service;
+
+    /**
+     * Construtor com injecao de dependencias.
+     *
+     * @param service service de incidentes
+     */
+    public IncidentController(IncidentService service) {
+        this.service = service;
+    }
+
+    /**
+     * Lista todos os incidentes.
+     *
+     * @return lista de incidentes
+     */
+    @GetMapping
+    public List<IncidentResponseDTO> findAll() {
+        return service.findAll();
+    }
+
+    /**
+     * Busca incidente por ID.
+     *
+     * @param id UUID do incidente
+     * @return incidente encontrado
+     */
+    @GetMapping("/{id}")
+    public IncidentResponseDTO findById(@PathVariable UUID id) {
+        return service.findById(id);
+    }
+
+    /**
+     * Lista incidentes filtrados por status.
+     *
+     * @param status status desejado (OPEN, WAITING_OPERATOR, IN_PROGRESS, SOLVED)
+     * @return lista de incidentes com o status
+     */
+    @GetMapping("/status/{status}")
+    public List<IncidentResponseDTO> findByStatus(@PathVariable IncidentStatus status) {
+        return service.findByStatus(status);
+    }
+
+    /**
+     * Lista incidentes ativos ordenados por risco decrescente.
+     * <p>
+     * Considera ativos: OPEN, WAITING_OPERATOR, IN_PROGRESS.
+     *
+     * @return lista de incidentes ativos
+     */
+    @GetMapping("/active")
+    public List<IncidentResponseDTO> findAllActive() {
+        return service.findAllActive();
+    }
+
+    /**
+     * Busca incidentes dentro de um raio.
+     *
+     * @param latitude     latitude do ponto central
+     * @param longitude    longitude do ponto central
+     * @param radiusMeters raio de busca em metros (default 10000)
+     * @return lista de incidentes dentro do raio
+     */
+    @GetMapping("/nearby")
+    public List<IncidentResponseDTO> findNearby(
+            @RequestParam double latitude,
+            @RequestParam double longitude,
+            @RequestParam(defaultValue = "10000") double radiusMeters) {
+        return service.findWithinRadius(latitude, longitude, radiusMeters);
+    }
+
+    /**
+     * Cria um novo incidente.
+     *
+     * @param request DTO com dados do incidente
+     * @param userId  UUID do usuario (via header X-User-Id)
+     * @return incidente criado
+     */
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public IncidentResponseDTO create(
+            @Valid @RequestBody CreateIncidentRequestDTO request,
+            @RequestHeader(value = "X-User-Id", required = false) UUID userId) {
+        return service.create(request, userId);
+    }
+
+    /**
+     * Confirma um incidente (verificado em campo).
+     *
+     * @param id     UUID do incidente
+     * @param userId UUID do usuario (via header X-User-Id)
+     * @return incidente atualizado
+     */
+    @PostMapping("/{id}/confirm")
+    public IncidentResponseDTO confirm(
+            @PathVariable UUID id,
+            @RequestHeader(value = "X-User-Id", required = false) UUID userId) {
+        return service.confirm(id, userId);
+    }
+
+    /**
+     * Resolve um incidente.
+     *
+     * @param id     UUID do incidente
+     * @param userId UUID do usuario (via header X-User-Id)
+     * @return incidente atualizado
+     */
+    @PostMapping("/{id}/solve")
+    public IncidentResponseDTO solve(
+            @PathVariable UUID id,
+            @RequestHeader(value = "X-User-Id", required = false) UUID userId) {
+        return service.solve(id, userId);
+    }
+
+    /**
+     * Remove um incidente.
+     *
+     * @param id UUID do incidente
+     */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID id) {
+        service.delete(id);
+    }
+}

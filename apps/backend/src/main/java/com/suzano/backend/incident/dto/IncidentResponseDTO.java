@@ -1,0 +1,78 @@
+package com.suzano.backend.incident.dto;
+
+import com.suzano.backend.incident.entity.IncidentEntity;
+import com.suzano.core.enums.IncidentStatus;
+
+import java.time.Instant;
+import java.util.UUID;
+
+/**
+ * DTO de resposta para incidentes.
+ * <p>
+ * Expoe os dados do incidente para a API sem expor a entidade JPA diretamente.
+ * Converte o Point do PostGIS para latitude/longitude separados.
+ * <p>
+ * Exemplo de resposta:
+ * <pre>
+ * {
+ *   "id": "550e8400-e29b-41d4-a716-446655440000",
+ *   "latitude": -23.5505,
+ *   "longitude": -46.6333,
+ *   "riskFactor": 3.5,
+ *   "level": 3,
+ *   "status": "OPEN",
+ *   "statusDisplayName": "Aberta",
+ *   "confirmed": false,
+ *   "createdAt": "2025-03-19T10:30:00Z",
+ *   "solvedAt": null
+ * }
+ * </pre>
+ */
+public record IncidentResponseDTO(
+        UUID id,
+        Double latitude,
+        Double longitude,
+        Double riskFactor,
+        Integer level,
+        IncidentStatus status,
+        String statusDisplayName,
+        Boolean confirmed,
+        UUID productiveUnitId,
+        UUID createdBy,
+        Instant createdAt,
+        Instant solvedAt
+) {
+
+    /**
+     * Converte uma entidade JPA para o DTO de resposta.
+     * <p>
+     * Extrai latitude (Y) e longitude (X) do Point do PostGIS.
+     *
+     * @param entity entidade JPA do incidente
+     * @return DTO de resposta
+     */
+    public static IncidentResponseDTO from(IncidentEntity entity) {
+        Double latitude = null;
+        Double longitude = null;
+
+        if (entity.getLocation() != null) {
+            latitude = entity.getLocation().getY();
+            longitude = entity.getLocation().getX();
+        }
+
+        return new IncidentResponseDTO(
+                entity.getId(),
+                latitude,
+                longitude,
+                entity.getRiskFactor(),
+                entity.getLevel(),
+                entity.getStatus(),
+                entity.getStatus().getDisplayName(),
+                entity.getConfirmed(),
+                entity.getProductiveUnitId(),
+                entity.getCreatedBy(),
+                entity.getCreatedAt(),
+                entity.getSolvedAt()
+        );
+    }
+}
