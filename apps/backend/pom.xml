@@ -85,6 +85,13 @@
             <version>${neo4j-driver.version}</version>
         </dependency>
 
+        <!-- Dotenv support -->
+        <dependency>
+            <groupId>me.paulschwarz</groupId>
+            <artifactId>spring-dotenv</artifactId>
+            <version>4.0.0</version>
+        </dependency>
+
         <!-- Testing -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

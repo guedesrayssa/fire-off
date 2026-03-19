@@ -67,3 +67,6 @@ simulacao_visual/
 config.properties
 demo-d3/
 /docs
+
+# Environment variables
+.env
