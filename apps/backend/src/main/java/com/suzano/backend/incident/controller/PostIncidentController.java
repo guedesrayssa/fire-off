@@ -1,6 +1,7 @@
-package com.suzano.backend.controller.incident;
+package com.suzano.backend.incident.controller;
 
-import com.suzano.backend.service.IncidentService;
+import com.suzano.backend.incident.dto.CreateIncidentRequestDTO;
+import com.suzano.backend.incident.service.IncidentService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,7 +20,7 @@ public class PostIncidentController {
     }
 
     @PostMapping
-    public ResponseEntity<String> postIncident(@RequestBody String body) {
+    public ResponseEntity<String> postIncident(@RequestBody CreateIncidentRequestDTO body) {
         String response = incidentService.create(body);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

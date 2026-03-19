@@ -1,6 +1,7 @@
-package com.suzano.backend.service;
+package com.suzano.backend.incident.service;
 
-import com.suzano.backend.repository.IncidentRepository;
+import com.suzano.backend.incident.dto.CreateIncidentRequestDTO;
+import com.suzano.backend.incident.repository.IncidentRepository;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -12,7 +13,7 @@ public class IncidentService {
         this.incidentRepository = incidentRepository;
     }
 
-    public String create(String body) {
+    public String create(CreateIncidentRequestDTO body) {
         return incidentRepository.save(body);
     }
 }
