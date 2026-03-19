@@ -69,6 +69,8 @@ public interface IncidentRepository extends JpaRepository<IncidentEntity, UUID> 
     long countByStatus(IncidentStatus status);
 
     /**
+     * TODO: Suportar filtrar por status de ocorrencia (OPEN, WAITING_OPERATOR, IN_PROGRESS) e ordenar por risco decrescente.
+     *
      * Busca incidentes dentro de um raio a partir de um ponto.
      * Utiliza funcao ST_DWithin do PostGIS para calculo de distancia.
      *
@@ -90,4 +92,6 @@ public interface IncidentRepository extends JpaRepository<IncidentEntity, UUID> 
             @Param("longitude") double longitude,
             @Param("radiusMeters") double radiusMeters
     );
+
 }
+
