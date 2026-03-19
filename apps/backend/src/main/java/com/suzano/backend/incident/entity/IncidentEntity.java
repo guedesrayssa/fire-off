@@ -2,6 +2,8 @@ package com.suzano.backend.incident.entity;
 
 import com.suzano.core.enums.IncidentStatus;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcType;
+import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 import org.locationtech.jts.geom.Point;
 
 import java.time.Instant;
@@ -61,7 +63,8 @@ public class IncidentEntity {
      * Status atual do incidente no ciclo de vida.
      */
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @JdbcType(PostgreSQLEnumJdbcType.class)
+    @Column(nullable = false, columnDefinition = "incident_status")
     private IncidentStatus status = IncidentStatus.OPEN;
 
     /**

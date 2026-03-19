@@ -136,14 +136,9 @@ public class IncidentService {
 
         incident = repository.save(incident);
 
-        // Criar reporte associado ao incidente
-        ReportEntity report = new ReportEntity(
-                incident,
-                request.sources(),
-                location
-        );
-
-        reportRepository.save(report);
+        // TODO: Criar reporte associado ao incidente quando resolver mapeamento de enum array
+        // ReportEntity report = new ReportEntity(incident, request.sources(), location);
+        // reportRepository.save(report);
 
         return IncidentResponseDTO.from(incident);
     }
