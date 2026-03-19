@@ -67,8 +67,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 }
             }
         } catch (Exception e) {
-            // Token invalido ou expirado — segue sem autenticacao
-            logger.debug("JWT authentication failed: " + e.getMessage());
+            logger.error("JWT authentication failed: ", e);
         }
 
         filterChain.doFilter(request, response);
