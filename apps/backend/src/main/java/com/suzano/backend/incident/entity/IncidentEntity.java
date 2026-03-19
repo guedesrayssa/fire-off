@@ -106,15 +106,35 @@ public class IncidentEntity {
     }
 
     /**
-     * Cria um novo incidente com os dados obrigatorios.
+     * Cria um novo incidente com localizacao e confirmacao.
+     * <p>
+     * O riskFactor e level sao inicializados com valores default (0.0 e 1)
+     * e devem ser calculados posteriormente pelo modulo risk.
+     *
+     * @param location  localizacao geografica (PostGIS Point)
+     * @param confirmed se o incidente foi confirmado em campo
+     * @param createdBy UUID do usuario que esta criando
+     */
+    public IncidentEntity(Point location, Boolean confirmed, UUID createdBy) {
+        this.location = location;
+        this.confirmed = confirmed;
+        this.createdBy = createdBy;
+        this.riskFactor = 0.0;
+        this.level = 1;
+        this.createdAt = Instant.now();
+    }
+
+    /**
+     * Cria um novo incidente com todos os dados.
      *
      * @param location   localizacao geografica (PostGIS Point)
      * @param riskFactor fator de risco (0.0 a 5.0)
      * @param level      nivel de severidade (1 a 5)
+     * @param confirmed  se o incidente foi confirmado em campo
      * @param createdBy  UUID do usuario que esta criando
      * @throws IllegalArgumentException se riskFactor ou level estiverem fora dos limites
      */
-    public IncidentEntity(Point location, Double riskFactor, Integer level, UUID createdBy) {
+    public IncidentEntity(Point location, Double riskFactor, Integer level, Boolean confirmed, UUID createdBy) {
         if (riskFactor < 0 || riskFactor > 5) {
             throw new IllegalArgumentException("Fator de risco deve estar entre 0 e 5");
         }
@@ -125,6 +145,7 @@ public class IncidentEntity {
         this.location = location;
         this.riskFactor = riskFactor;
         this.level = level;
+        this.confirmed = confirmed;
         this.createdBy = createdBy;
         this.createdAt = Instant.now();
     }

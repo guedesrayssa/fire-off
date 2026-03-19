@@ -3,13 +3,13 @@ package com.suzano.backend.incident.service;
 import com.suzano.backend.incident.dto.CreateIncidentRequestDTO;
 import com.suzano.backend.incident.dto.IncidentResponseDTO;
 import com.suzano.backend.incident.entity.IncidentEntity;
+import com.suzano.backend.incident.entity.ReportEntity;
 import com.suzano.backend.incident.repository.IncidentRepository;
+import com.suzano.backend.incident.repository.ReportRepository;
 import com.suzano.backend.shared.exception.NotFoundException;
+import com.suzano.backend.shared.geo.GeoPointConverter;
 import com.suzano.core.enums.IncidentStatus;
-import org.locationtech.jts.geom.Coordinate;
-import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.Point;
-import org.locationtech.jts.geom.PrecisionModel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,20 +36,17 @@ import java.util.UUID;
 public class IncidentService {
 
     private final IncidentRepository repository;
-
-    /**
-     * GeometryFactory para criar objetos Point do JTS/PostGIS.
-     * SRID 4326 = WGS84 (sistema de coordenadas GPS padrao).
-     */
-    private final GeometryFactory geometryFactory = new GeometryFactory(new PrecisionModel(), 4326);
+    private final ReportRepository reportRepository;
 
     /**
      * Construtor com injecao de dependencias.
      *
-     * @param repository repositorio JPA de incidentes
+     * @param repository       repositorio JPA de incidentes
+     * @param reportRepository repositorio JPA de reportes
      */
-    public IncidentService(IncidentRepository repository) {
+    public IncidentService(IncidentRepository repository, ReportRepository reportRepository) {
         this.repository = repository;
+        this.reportRepository = reportRepository;
     }
 
     /**
@@ -116,10 +113,11 @@ public class IncidentService {
     }
 
     /**
-     * Cria um novo incidente.
+     * Cria um novo incidente com seus reportes.
      * <p>
      * Converte latitude/longitude do DTO para Point do PostGIS.
-     * O incidente e criado com status OPEN.
+     * O incidente e criado com status OPEN e riskFactor/level default.
+     * O modulo risk deve calcular e atualizar esses valores posteriormente.
      *
      * @param request   DTO com dados do incidente
      * @param createdBy UUID do usuario que esta criando
@@ -127,22 +125,27 @@ public class IncidentService {
      */
     @Transactional
     public IncidentResponseDTO create(CreateIncidentRequestDTO request, UUID createdBy) {
-        // Criar Point do PostGIS a partir de lat/lng
-        // Atencao: MakePoint recebe (X, Y) = (longitude, latitude)
-        Point location = geometryFactory.createPoint(
-                new Coordinate(request.longitude(), request.latitude())
-        );
+        Point location = GeoPointConverter.createPoint(request.latitude(), request.longitude());
 
-        IncidentEntity entity = new IncidentEntity(
+        // Criar incidente com valores default para riskFactor e level
+        IncidentEntity incident = new IncidentEntity(
                 location,
-                request.riskFactor(),
-                request.level(),
+                request.confirmed(),
                 createdBy
         );
 
-        entity = repository.save(entity);
+        incident = repository.save(incident);
 
-        return IncidentResponseDTO.from(entity);
+        // Criar reporte associado ao incidente
+        ReportEntity report = new ReportEntity(
+                incident,
+                request.sources(),
+                location
+        );
+
+        reportRepository.save(report);
+
+        return IncidentResponseDTO.from(incident);
     }
 
     /**
