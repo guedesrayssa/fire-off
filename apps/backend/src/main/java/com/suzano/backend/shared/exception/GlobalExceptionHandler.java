@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import java.time.Instant;
 import java.util.HashMap;
@@ -49,6 +50,45 @@ public class GlobalExceptionHandler {
         ex.getBindingResult().getFieldErrors().forEach(error ->
                 fieldErrors.put(error.getField(), error.getDefaultMessage())
         );
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", Instant.now());
+        body.put("status", HttpStatus.BAD_REQUEST.value());
+        body.put("error", "Bad Request");
+        body.put("message", "Erro de validacao");
+        body.put("fields", fieldErrors);
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    /**
+     * Trata excecoes de validacao do Spring 6.1+ (HandlerMethodValidationException).
+     * <p>
+     * No Spring Boot 3.2+, validacoes em records podem lancar esta excecao
+     * em vez de MethodArgumentNotValidException.
+     *
+     * @param ex excecao de validacao
+     * @return resposta HTTP 400 com detalhes dos campos invalidos
+     */
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<Map<String, Object>> handleMethodValidation(HandlerMethodValidationException ex) {
+        Map<String, String> fieldErrors = new HashMap<>();
+
+        ex.getAllValidationResults().forEach(result -> {
+            String paramName = result.getMethodParameter().getParameterName();
+            result.getResolvableErrors().forEach(error -> {
+                String field = paramName != null ? paramName : "unknown";
+                // Tenta extrair o nome do campo do codigo de erro
+                if (error.getCodes() != null && error.getCodes().length > 0) {
+                    String code = error.getCodes()[0];
+                    String[] parts = code.split("\\.");
+                    if (parts.length > 1) {
+                        field = parts[parts.length - 1];
+                    }
+                }
+                fieldErrors.put(field, error.getDefaultMessage());
+            });
+        });
 
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", Instant.now());
