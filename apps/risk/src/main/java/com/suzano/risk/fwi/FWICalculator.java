@@ -19,7 +19,7 @@ public class FWICalculator {
             double prevDC
     ) {
 
-        double temperature = weather.getTemperature();
+        double temperature = weather.temperature();
         double humidity = weather.humidity();
         double windSpeed = weather.windSpeed();
         double rain = weather.rain();
