@@ -29,6 +29,7 @@
         <spring-boot.version>3.2.2</spring-boot.version>
         <junit.version>5.10.1</junit.version>
         <neo4j-driver.version>5.15.0</neo4j-driver.version>
+        <flyway.version>10.8.1</flyway.version>
     </properties>
 
     <dependencyManagement>
@@ -52,6 +53,13 @@
                 <groupId>com.suzano</groupId>
                 <artifactId>graph</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+
+            <!-- Flyway PostgreSQL -->
+            <dependency>
+                <groupId>org.flywaydb</groupId>
+                <artifactId>flyway-database-postgresql</artifactId>
+                <version>${flyway.version}</version>
             </dependency>
 
             <!-- Testing -->

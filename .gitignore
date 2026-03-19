@@ -66,3 +66,4 @@ simulacao_visual/
 # api keys
 config.properties
 demo-d3/
+/docs
