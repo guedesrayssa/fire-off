@@ -30,6 +30,7 @@
         <junit.version>5.10.1</junit.version>
         <neo4j-driver.version>5.15.0</neo4j-driver.version>
         <flyway.version>10.8.1</flyway.version>
+        <jjwt.version>0.12.6</jjwt.version>
     </properties>
 
     <dependencyManagement>
