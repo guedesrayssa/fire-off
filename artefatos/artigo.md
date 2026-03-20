@@ -360,6 +360,119 @@ Ao transformar decisões tradicionalmente subjetivas em recomendações baseadas
 
 
 # 4. Resultados e evidências finais
+O algoritmo de otimização representa o núcleo técnico deste projeto desenvolvido para a Suzano, sendo o instrumento fundamental para a viabilização da distribuição do fluxo mínimo. Portanto, esta seção dedica-se exclusivamente à apresentação dos resultados obtidos pelos dois algoritmos implementados: o Successive Shortest Path (SSP) e o Network Simplex.
+
+Inicialmente, serão analisados os componentes de código e as estruturas de dados que compõem cada solução. Em seguida, a exposição focará na demonstração do desempenho através de métricas quantitativas, tabelas comparativas e gráficos de eficiência. Para validar a robustez e a precisão dos resultados, as implementações propostas serão confrontadas com a Google OR-Tools — uma biblioteca de referência (production-ready) para otimização combinatória —, servindo como base de comparação em relação a algoritmos consolidados no mercado.
+
+O **Google OR-Tools** é uma biblioteca production-ready para otimização combinatória. Para o problema de Min-Cost Flow, utiliza o algoritmo **Cost Scaling** (Goldberg-Tarjan), reconhecido como um dos mais eficientes na prática.
+
+## 4.1  Implementação e Estrutura de Classes
+Esta subseção descreve as classes fundamentais desenvolvidas para a implementação dos algoritmos de otimização. Embora existam módulos compartilhados de alta relevância — como a classe DynamicResourceCluster.java, responsável pelo agrupamento dinâmico de recursos —, o foco desta análise recai sobre as classes que detêm a lógica central e os componentes críticos de execução do SSP e do Network Simplex.
+
+A arquitetura foi projetada para garantir a modularidade, permitindo que componentes de infraestrutura (como o cluster de recursos) forneçam suporte consistente a ambas as implementações, enquanto as especificidades de cada técnica de fluxo de custo mínimo permanecem isoladas em suas respectivas classes core.
+
+**Tabela 1: Descrição das Classes dos Algoritmos de Fluxo de Custo Mínimo**
+
+| Algoritmo | Classe | Responsabilidade Técnica |
+| :--- | :--- | :--- |
+| **SSP** | `Dijkstra.java` | Motor de busca que localiza o caminho mais curto no grafo residual em cada iteração, utilizando potenciais de nós. |
+| **SSP** | `SuccessiveShortestPathSolver.java` | Orquestrador principal que satura as demandas de suprimento enviando fluxo sucessivamente pelos menores caminhos. |
+| **Network Simplex** | `NetworkSimplex.java` | Implementa o ciclo do Simplex para redes, gerenciando a base da árvore e a seleção de arcos de entrada. |
+| **Network Simplex** | `TreeNodeData.java` | Armazena e atualiza as propriedades estruturais da árvore (pai, profundidade e ordem de visitação). |
+| **Network Simplex** | `Cycle.java` | Identifica o ciclo formado na base, calcula o gargalo de capacidade e realiza o aumento do fluxo. |
+| **Network Simplex** | `PivotResult.java` | Objeto de transferência que encapsula os resultados de cada operação de pivoteamento (troca de base). |
+
+---
+
+## 4.2. Metodologia e Métricas de Avaliação
+
+Para garantir a reprodutibilidade dos benchmarks, os experimentos foram conduzidos sob as seguintes especificações:
+
+* **Ambiente de Execução**: Java 21 (LTS) em ambiente macOS (Darwin 25.3.0), utilizando a JVM HotSpot 64-bit e automação via Maven Surefire Plugin 3.2.3.
+* **Geração de Instâncias**: Foram testadas **640 instâncias** baseadas na malha geográfica do **Vale do Paraíba (SP)**, com semente de reprodutibilidade fixa.
+* **Função de Custo**: O custo dos arcos foi calculado pela fórmula:
+    $$c_{i,j,t} = \alpha \cdot \hat{T}_{i,j,t} + \beta \cdot (1 - \hat{R}_j)$$
+    Onde $\hat{T}$ representa o tempo de deslocamento e $\hat{R}$ a disponibilidade de recursos.
+
+### Métricas Principais:
+1.  **Tempo de Execução (ms)**: Essencial para validar a viabilidade em tempo real.
+2.  **Custo Total do Fluxo**: Utilizado para validar a otimalidade (comparação com OR-Tools).
+3.  **Desvio de Precisão**: Tolerância estabelecida em $10^{-4}$ para garantir equivalência matemática.
+
+## 4.3 Benchmarking Consolidado
+
+A validação de corretude foi absoluta: em 100% das 640 instâncias, os algoritmos próprios atingiram o mesmo custo ótimo da Google OR-Tools. As tabelas abaixo consolidam o desempenho temporal médio:
+
+**Tabela 2: Tempo Médio vs. Estrutura da Rede (ms)**
+
+| Dimensão | Valor | Network Simplex (ms) | SSP (ms) | OR-Tools (ms) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Clusters** | 10 | 1,27 | 3,07 | 0,41 |
+| | 100 | 36,10 | 16,22 | 2,92 |
+| **Incidentes** | 20 | 1,15 | 0,99 | 0,39 |
+| | 200 | 36,45 | 25,56 | 3,00 |
+
+**Tabela 3: Tempo Médio vs. Volume de Fluxo (U)**
+
+| Fluxo (U) | Network Simplex (ms) | SSP (ms) | OR-Tools (ms) |
+| :--- | :--- | :--- | :--- |
+| 50 | 10,69 | 1,65 | 0,65 |
+| 500 | 14,58 | 12,93 | 1,90 |
+| 1000 | 14,16 | 18,01 | 2,46 |
+
+
+<div align="center">
+
+**Figura 5 — Análise de desempenho computacional**
+
+<img src="../assets/analise-desempenho-computacional.png" width="70%">
+
+<p align="justify">
+    À esquerda, o gráfico demonstra a escalabilidade dos algoritmos em relação ao número de clusters, evidenciando a eficiência do <b>SSP</b> em redes mais extensas. À direita, a análise de sensibilidade ao volume de fluxo (<b>u</b>) destaca a estabilidade do <b>Network Simplex</b> em cenários de alta demanda, contrastando com o crescimento linear característico do <b>SSP</b>. A biblioteca <b>Google OR-Tools</b> é utilizada como referência de desempenho (<i>baseline</i>).
+</p>
+
+*Fonte: Material produzido pelos autores (2026).*
+
+</div>
+
+## 4.4 Análise e Discussão
+
+Nesta seção, os resultados são interpretados sob a ótica da complexidade algorítmica e da aplicabilidade prática no cenário logístico.
+
+### 4.4.1 Fluxo de Análise: Successive Shortest Path (SSP)
+
+O desempenho do SSP demonstrou uma dependência direta do volume de carga total ($U$). Como previsto teoricamente, o tempo escala linearmente com $U$, tornando-o extremamente eficiente para fluxos baixos ($U \le 200$). Além disso, o SSP lidou melhor com o aumento de clusters do que o Simplex, pois o custo de encontrar caminhos aumentadores cresce de forma mais controlada do que a manutenção da árvore de base.
+
+### 4.4.2 Fluxo de Análise: Network Simplex
+
+O Network Simplex apresentou um comportamento orientado à topologia da rede:
+* **Sensibilidade Estrutural**: O tempo de execução é afetado primordialmente pelo número de incidentes e clusters. O salto para 36,45 ms em instâncias maiores deve-se ao custo de atualização dos potenciais de nós e busca de ciclos na árvore geradora a cada pivot.
+* **Estabilidade de Carga**: O diferencial do Simplex reside na sua independência em relação ao volume de fluxo. Entre $U=500$ e $U=1000$, o tempo permaneceu praticamente constante, tornando-o a escolha ideal para problemas de alta demanda volumétrica.
+
+## 4.4.3 Identificação do Ponto de Equilíbrio (Crossover)
+Para determinar a aplicabilidade prática de cada solver, identificou-se o ponto de transição onde um algoritmo supera o outro em eficiência.
+
+<div align="center">
+
+Figura 6 — Análise do ponto de equilíbrio (Crossover) entre Solvers
+
+
+<img src="../assets/crossover_analise.png" width="65%">
+
+<p align="justify">
+O gráfico detalha a transição de eficiência entre as implementações. Observa-se que, para demandas inferiores a aproximadamente 580 unidades de fluxo, o <b>SSP</b> apresenta o melhor tempo de resposta. Acima deste limiar, a estabilidade do <b>Network Simplex</b> torna-o a solução mais robusta para operações de larga escala.
+</p>
+
+Fonte: Material produzido pelos autores (2026).
+
+</div>
+
+## 4.4.4 Considerações Finais e Aplicabilidade
+
+Embora a Google OR-Tools permaneça como a referência absoluta de velocidade, as implementações desenvolvidas mostraram-se robustas e *Production-Ready*. O tempo máximo registrado (~45 ms) é negligenciável diante do ciclo de decisão da Suzano. 
+
+A identificação do **Ponto de Crossover** (<b>U</b> \approx 580$) permite a implementação de uma lógica de despacho híbrida: o solver **SSP** para reajustes rápidos de rota (baixa complexidade) e o **Network Simplex** para a otimização completa do turno (alta demanda). Esta flexibilidade garante que o motor de otimização opere sempre em sua zona de máxima performance, entregando otimalidade matemática com desempenho compatível às exigências industriais.
+
 
 # 5. Conclusão final e discussão
 
