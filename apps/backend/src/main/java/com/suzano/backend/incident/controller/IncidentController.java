@@ -101,8 +101,9 @@ public class IncidentController {
             @RequestParam double latitude,
             @RequestParam double longitude,
             @RequestParam(required = false) List<IncidentStatus> status,
+            @RequestParam boolean filterByStatus,
             @RequestParam(defaultValue = "10000") double radiusMeters) {
-        return service.findWithinRadius(latitude, longitude, radiusMeters, status);
+        return service.findWithinRadius(latitude, longitude, radiusMeters, filterByStatus, status);
     }
 
     /**

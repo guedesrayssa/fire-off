@@ -111,13 +111,14 @@ public class IncidentService {
             double latitude,
             double longitude,
             double radiusMeters,
+            boolean filterByStatus,
             List<IncidentStatus> status
     ) {
 
-        List<String> normalizedStatus =
-                (status == null || status.isEmpty()) ? null : status.stream().map(IncidentStatus::name).toList();
+        List<IncidentStatus> normalizedStatus =
+                (status == null || status.isEmpty()) ? null : status;
 
-        return repository.findWithinRadius(latitude, longitude, radiusMeters, normalizedStatus).stream()
+        return repository.findWithinRadius(latitude, longitude, radiusMeters, filterByStatus, normalizedStatus).stream()
                 .map(IncidentResponseDTO::from)
                 .toList();
     }
