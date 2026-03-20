@@ -85,12 +85,13 @@ public interface IncidentRepository extends JpaRepository<IncidentEntity, UUID> 
                 location,
                 ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326)::geography,
                 :radiusMeters
-            )
+            ) and incident_status=:status
             """, nativeQuery = true)
     List<IncidentEntity> findWithinRadius(
             @Param("latitude") double latitude,
             @Param("longitude") double longitude,
-            @Param("radiusMeters") double radiusMeters
+            @Param("radiusMeters") double radiusMeters,
+            @Param("status") List<String> status
     );
 
 }

@@ -104,10 +104,20 @@ public class IncidentService {
      * @param latitude     latitude do ponto central
      * @param longitude    longitude do ponto central
      * @param radiusMeters raio de busca em metros
+     * @param status   lista opcional de status aceitos (se vier vazio não filtra por status)
      * @return lista de incidentes dentro do raio
      */
-    public List<IncidentResponseDTO> findWithinRadius(double latitude, double longitude, double radiusMeters) {
-        return repository.findWithinRadius(latitude, longitude, radiusMeters).stream()
+    public List<IncidentResponseDTO> findWithinRadius(
+            double latitude,
+            double longitude,
+            double radiusMeters,
+            List<IncidentStatus> status
+    ) {
+
+        List<String> normalizedStatus =
+                (status == null || status.isEmpty()) ? null : status.stream().map(IncidentStatus::name).toList();
+
+        return repository.findWithinRadius(latitude, longitude, radiusMeters, normalizedStatus).stream()
                 .map(IncidentResponseDTO::from)
                 .toList();
     }
