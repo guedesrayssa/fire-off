@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { defaultMapCenter, defaultRestrictions } from '@/components/ui/map';
 import type { GeoPoint } from '@/types/geo';
-import { createincident } from '@/services/mock-api';
+import { incidentService } from '@/services/incident.service';
+import { ReportSource } from '@/types/incident';
 import { IncidentStatus } from '@/types';
 export default function NewincidentClient() {
   const router = useRouter();
@@ -54,26 +55,24 @@ export default function NewincidentClient() {
   };
 
   const submitincident = async () => {
-    await createincident({
-      id: `#${Math.floor(10000 + Math.random() * 90000)}`,
-      farm: 'Fazenda Estrelinhas',
-      centerLocation: location
-        ? { lat: location.latitude, lng: location.longitude }
-        : { lat: -23.5, lng: -46.6 },
-      currentStatus: confirmed
-        ? IncidentStatus.IN_PROGRESS
-        : IncidentStatus.OPEN,
-      level: confirmed ? 5 : 2,
-      riskFactor: confirmed ? 4.5 : 1.2,
-      estimatedAreaHectares: 10,
-      resourceDemands: confirmed ? { Caminhões: 2 } : {},
-      statusHistory: [
-        confirmed ? IncidentStatus.IN_PROGRESS : IncidentStatus.OPEN,
-      ],
-      commentsCount: 0,
-      attachmentsCount: 0,
-    });
-    router.push('/incidents');
+    const sources: ReportSource[] = [];
+    if (channels.whatsapp) sources.push(ReportSource.CITIZEN);
+    if (channels.satellite) sources.push(ReportSource.SATELLITE);
+    if (channels.radio) sources.push(ReportSource.PATROL);
+    
+    if (sources.length === 0) sources.push(ReportSource.SATELLITE);
+
+    await incidentService.create(
+      {
+        latitude: location?.latitude ?? -23.5505,
+        longitude: location?.longitude ?? -46.6333,
+        sources,
+        confirmed: confirmed === true,
+      },
+      '123e4567-e89b-12d3-a456-426614174000' // mock frontend user id
+    );
+
+    router.push('/incident');
   };
 
   const Step = ({

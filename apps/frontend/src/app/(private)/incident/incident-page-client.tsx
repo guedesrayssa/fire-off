@@ -3,7 +3,7 @@
 import { ViewToggle } from '@/components/specific/incident/view-toggle';
 import { Suspense } from 'react';
 import { IncidentFilterBar } from '@/components/specific/incident/incidentfilterbar';
-import { IncidentContent } from './incidents-content';
+import { IncidentContent } from './incident-content';
 import { IncidentResponseDTO } from '@/types/incident';
 
 interface Props {

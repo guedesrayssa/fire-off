@@ -7,10 +7,32 @@ export enum ReportSource {
 }
 
 export interface IncidentRequestDTO {
-  latitude: number; // <= 90 > e >= =90
-  longitude: number; // >= -180 e <= 180
+  latitude: number;
+  longitude: number;
   sources: Array<ReportSource>;
   confirmed: boolean;
+}
+
+export interface UpdateIncidentRequestDTO {
+  latitude: number;
+  longitude: number;
+  level: number;
+  confirmed: boolean;
+  estimatedAreaHectares?: number;
+  productiveUnitId?: string;
+}
+
+export interface ProductiveUnitView {
+  id: string;
+  name: string;
+  code: string;
+  areaHectares: number;
+}
+
+export interface StatusHistoryEntry {
+  from: string;
+  to: string;
+  changedAt: string;
 }
 
 export interface IncidentResponseDTO {
@@ -20,9 +42,12 @@ export interface IncidentResponseDTO {
   riskFactor: number;
   level: number;
   status: string;
+  statusDisplayName: string;
   confirmed: boolean;
-  productiveUnitId: number;
-  createdBy: number;
-  createdAt: Date;
-  solvedAt: Date;
+  estimatedAreaHectares?: number;
+  productiveUnit: ProductiveUnitView | null;
+  createdBy: string;
+  createdAt: string;
+  solvedAt?: string;
+  statusHistory: StatusHistoryEntry[];
 }

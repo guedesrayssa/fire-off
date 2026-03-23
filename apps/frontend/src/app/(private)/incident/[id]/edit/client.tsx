@@ -5,8 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { defaultMapCenter, defaultRestrictions } from '@/components/ui/map';
 import type { GeoPoint } from '@/types/geo';
-import type { Mockincident } from '@/data';
-import { fetchincidents, editincidentApi } from '@/services/mock-api';
+import { incidentService } from '@/services/incident.service';
 import { IncidentStatus } from '@/types';
 import { useEffect } from 'react';
 
@@ -35,23 +34,15 @@ export default function EditincidentClient({
   useEffect(() => {
     async function load() {
       try {
-        const resp = await fetchincidents();
-        const allincidents = resp.kanban;
-        const incident = allincidents.find(
-          (o: Mockincident) => o.id === incidentId,
-        );
+        const incident = await incidentService.findById(incidentId);
+
         if (incident) {
-          if (incident.centerLocation) {
-            setLocation({
-              latitude: incident.centerLocation.lat,
-              longitude: incident.centerLocation.lng,
-            });
-          }
-          setConfirmed(
-            incident.currentStatus === IncidentStatus.IN_PROGRESS ||
-              incident.currentStatus === IncidentStatus.SOLVED,
-          );
-          setChannels({ whatsapp: true, satellite: false, radio: true });
+          setLocation({
+            latitude: incident.latitude,
+            longitude: incident.longitude,
+          });
+          setConfirmed(incident.confirmed);
+          setChannels({ whatsapp: true, satellite: true, radio: false });
           setCurrentStep(4);
         }
       } catch (err) {
@@ -89,21 +80,15 @@ export default function EditincidentClient({
   };
 
   const submitincident = async () => {
-    const newStatus = confirmed
-      ? IncidentStatus.IN_PROGRESS
-      : IncidentStatus.OPEN;
-
-    await editincidentApi(incidentId, {
-      centerLocation: location
-        ? { lat: location.latitude, lng: location.longitude }
-        : undefined,
-      currentStatus: newStatus,
+    await incidentService.update(incidentId, {
+      latitude: location?.latitude ?? -23.55,
+      longitude: location?.longitude ?? -46.63,
       level: confirmed ? 5 : 2,
-      riskFactor: confirmed ? 4.5 : 1.2,
-      resourceDemands: confirmed ? { Caminhões: 2 } : {},
+      confirmed: confirmed === true,
+      estimatedAreaHectares: 10, // Exemplo
     });
 
-    router.push('/incidents');
+    router.push('/incident');
   };
 
   const Step = ({

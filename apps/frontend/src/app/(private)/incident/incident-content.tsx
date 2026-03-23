@@ -6,7 +6,7 @@ import { IncidentStatus } from '@/types';
 import { IncidentResponseDTO } from '@/types/incident';
 import { incidentService } from '@/services/incident.service';
 import { KanbanColumn } from '@/components/specific/incident/kanban-column';
-import { incidentDetailsModal } from '@/components/specific/incident/incident-details-modal';
+import { incidentDetailsModal as IncidentDetailsModal } from '@/components/specific/incident/incident-details-modal';
 
 function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
   const searchParams = useSearchParams();
@@ -45,7 +45,7 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
       );
 
       try {
-        // await updateincidentStatusApi(id, status); -> preciso que criem uma rota de update que recebe o status de troca
+        await incidentService.updateStatus(id, status);
         const latest = await incidentService.findAllActive();
         setIncidents(latest);
       } catch (err) {
@@ -58,10 +58,10 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
     const matchesSearch =
       searchQuery === '' ||
       d.id.toLowerCase().includes(searchQuery) ||
-      d.productiveUnitId.toString().toLowerCase().includes(searchQuery);
+      (d.productiveUnit?.name || '').toLowerCase().includes(searchQuery);
 
     const matchesLocation =
-      filterLocation === '' || d.productiveUnitId.toString() === filterLocation;
+      filterLocation === '' || (d.productiveUnit?.id || '') === filterLocation;
 
     return matchesSearch && matchesLocation;
   });
@@ -132,10 +132,10 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
                           Nível {item.level}
                         </div>
                         <span className="font-bold text-gray-200 w-20">
-                          ID {item.id}
+                          ID {item.id.substring(0, 8)}
                         </span>
                         <span className="text-gray-300 w-48 truncate">
-                          {item.productiveUnitId}
+                          {item.productiveUnit?.name || 'Sem Unidade'}
                         </span>
                       </div>
                       <button
@@ -193,16 +193,19 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
       )}
 
       {selectedItem && (
-        <incidentDetailsModal
+        <IncidentDetailsModal
           item={selectedItem}
           onClose={() => setSelectedItem(null)}
           onStatusChange={(newStatus) => {
             setIncidents((prev) =>
               prev.map((o) =>
                 o.id === selectedItem.id
-                  ? { ...o, status: newStatus }
-                  : // ? { ...o, status: newStatus, statusHistory: [...o.statusHistory, newStatus] } -> quando imlpemetar reotrno do histórico
-                    o,
+                  ? { 
+                      ...o, 
+                      status: newStatus, 
+                      statusHistory: [...(o.statusHistory || []), { from: o.status, to: newStatus, changedAt: new Date().toISOString() }] 
+                    }
+                  : o,
               ),
             );
             setSelectedItem((prev) =>
