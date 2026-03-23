@@ -1,4 +1,6 @@
-package com.suzano.risk.fwi;/**
+package com.suzano.risk.fwi;
+
+/**
  * O Fire Weather Index (FWI) é um sistema desenvolvido pelo Canadian Forest
  * Service para estimar o potencial de propagação de incêndios florestais com
  * base em condições meteorológicas. O modelo utiliza variáveis como
@@ -16,14 +18,33 @@ package com.suzano.risk.fwi;/**
  * Report 35.
  * 
  * @author Grupo 04
- * @version 0.3
- * @since Sprint 3
+ * @version 0.4
+ * @since Sprint 4
  */
 
 
 
-public class BUI { // estima a quantidade total de combustível disponível para queima e varia de 0 a 200 aprox.
+public class BUI {
 
+    /**
+     * Calcula o Buildup Index (BUI).
+     * <p>
+     * O BUI estima a quantidade total de combustivel disponivel para queima,
+     * combinando DMC (camada intermediaria) e DC (camada profunda).
+     * Varia de 0 a ~200, onde valores maiores indicam mais combustivel disponivel.
+     * </p>
+     * <p>
+     * O calculo considera:
+     * <ul>
+     *   <li>Quando DMC e baixo relativo ao DC: combustivel superficial domina</li>
+     *   <li>Quando DMC e alto relativo ao DC: combustivel medio domina</li>
+     * </ul>
+     * </p>
+     *
+     * @param dmc Duff Moisture Code calculado
+     * @param dc  Drought Code calculado
+     * @return BUI calculado (minimo 0), onde maior = mais combustivel disponivel
+     */
     public static double compute(double dmc, double dc) {
 
         double bui;
