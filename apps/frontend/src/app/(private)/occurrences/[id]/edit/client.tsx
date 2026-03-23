@@ -81,7 +81,7 @@ export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: s
 
   const submitOccurrence = async () => {
     const newStatus = confirmed ? IncidentStatus.IN_PROGRESS : IncidentStatus.OPEN;
-    
+
     await editOccurrenceApi(occurrenceId, {
       centerLocation: location
         ? { lat: location.latitude, lng: location.longitude }
@@ -91,7 +91,7 @@ export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: s
       riskFactor: confirmed ? 4.5 : 1.2,
       resourceDemands: confirmed ? { Caminhões: 2 } : {},
     });
-    
+
     router.push('/occurrences');
   };
 

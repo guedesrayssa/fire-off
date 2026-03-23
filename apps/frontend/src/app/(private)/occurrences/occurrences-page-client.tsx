@@ -1,27 +1,16 @@
 'use client';
 
 import { ViewToggle } from '@/components/specific/occurrences/view-toggle';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense } from 'react';
 import { OccurrencesFilterBar } from '@/components/specific/occurrences/ocurrencesfilterbar';
 import { OccurrencesContent } from './occurrences-content';
-import { fetchOccurrences, type OccurrencesResponse } from '@/services/mock-api';
+import { OccurrencesResponseDTO } from '@/types/occurrences';
 
-export function OccurrencesPageClient() {
-  const [occurrencesData, setOccurrencesData] = useState<OccurrencesResponse['kanban']>([]);
+interface Props {
+  dataBase: OccurrencesResponseDTO[];
+}
 
-  useEffect(() => {
-    async function loadData() {
-      try {
-        const response = await fetchOccurrences();
-        setOccurrencesData(response.kanban);
-      } catch {
-        setOccurrencesData([]);
-      }
-    }
-
-    loadData();
-  }, []);
-
+export function OccurrencesPageClient({ dataBase }: Props) {
   return (
     <main className="flex-1 p-12 lg:p-16 min-h-full flex flex-col gap-10 bg-background">
       <div className="flex justify-between items-center w-full">
@@ -35,7 +24,7 @@ export function OccurrencesPageClient() {
         </Suspense>
       </div>
       <OccurrencesFilterBar />
-      <OccurrencesContent data={occurrencesData} />
+      <OccurrencesContent data={dataBase} />
     </main>
   );
 }
