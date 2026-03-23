@@ -8,7 +8,7 @@ import { Calendar } from '@/components/ui/filterButton/filter-calendar';
 import { Icon } from '@/components/ui/icon';
 import { mockAvailableLocations, mockAvailableUnits } from '@/data';
 
-export function OccurrencesFilterBar() {
+export function IncidentFilterBar() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -106,7 +106,7 @@ export function OccurrencesFilterBar() {
           </div>
 
           <Link
-            href="/occurrences/new"
+            href="/incidents/new"
             className="flex items-center justify-center bg-emerald-400 text-background px-6 py-3 rounded-lg font-bold text-base hover:bg-emerald-500 transition-colors cursor-pointer shrink-0"
           >
             Nova Ocorrência
@@ -219,7 +219,6 @@ export function OccurrencesFilterBar() {
           </div>
         </div>
       )}
-
     </>
   );
 }

@@ -1,16 +1,16 @@
 import { Incident, IncidentStatus, ResourceType } from '@/types';
 
-export interface OccurrenceTableRow {
+export interface incidentTableRow {
   id: string;
   estado: string;
   grauSeveridade: string;
   severidade?: number;
-  capacidadeAtendida?: number; 
+  capacidadeAtendida?: number;
   recursosAlocados: string;
   tempoAtividade: string;
 }
 
-export interface MockOccurrence {
+export interface Mockincident {
   id: string;
   farm: string;
   centerLocation: { lat: number; lng: number };
@@ -155,7 +155,7 @@ export const mockIncidents: Incident[] = [
   },
 ];
 
-export const mockKanbanOccurrences: MockOccurrence[] = [
+export const mockKanbanincidents: Mockincident[] = [
   {
     id: '#92372',
     level: 2,
@@ -197,7 +197,7 @@ export const mockKanbanOccurrences: MockOccurrence[] = [
   },
 ];
 
-export const mockUnattendedOccurrences: OccurrenceTableRow[] = [
+export const mockUnattendedincidents: incidentTableRow[] = [
   {
     id: '#1238291',
     estado: 'SP',
@@ -290,7 +290,7 @@ export const mockUnattendedOccurrences: OccurrenceTableRow[] = [
   },
 ];
 
-export const mockOngoingOccurrences: OccurrenceTableRow[] = [
+export const mockOngoingincidents: incidentTableRow[] = [
   {
     id: '#2847562',
     estado: 'PR',

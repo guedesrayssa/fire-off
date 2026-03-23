@@ -7,7 +7,7 @@ import { Icon } from '../icon';
 const navItems = [
   { href: '/home', label: 'Início', icon: 'Home2Solid' as const },
   { href: '/resources', label: 'Recursos', icon: 'BoxArchive1Solid' as const },
-  { href: '/occurrences', label: 'Ocorrências', icon: 'User4Solid' as const },
+  { href: '/incidents', label: 'Ocorrências', icon: 'User4Solid' as const },
   { href: '/map', label: 'Mapa', icon: 'MapMarker1Solid' as const },
 ];
 
@@ -18,7 +18,7 @@ export function Navbar() {
     <nav className="flex items-center bg-white text-black rounded-3xl overflow-hidden">
       {navItems.map((item) => {
         const isActive = pathname === item.href;
-        
+
         return (
           <Link
             key={item.href}
@@ -30,7 +30,11 @@ export function Navbar() {
             }`}
           >
             <Icon name={item.icon} size={20} className="lg:hidden" />
-            <span className={`hidden lg:inline ${isActive ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
+            <span
+              className={`hidden lg:inline ${isActive ? 'font-bold' : 'font-medium'}`}
+            >
+              {item.label}
+            </span>
           </Link>
         );
       })}

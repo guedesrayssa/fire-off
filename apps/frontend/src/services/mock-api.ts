@@ -1,7 +1,7 @@
 import type {
   DashboardStatistics,
-  MockOccurrence,
-  OccurrenceTableRow,
+  Mockincident,
+  incidentTableRow,
 } from '@/data';
 import type { BaseStation, Incident, Resource } from '@/types';
 import type { ManagedResource } from '@/types/resource-management';

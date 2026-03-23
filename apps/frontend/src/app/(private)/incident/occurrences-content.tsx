@@ -3,25 +3,22 @@
 import { useSearchParams } from 'next/navigation';
 import { useState, useEffect, Suspense } from 'react';
 import { IncidentStatus } from '@/types';
-import { OccurrencesResponseDTO } from '@/types/occurrences';
-import { occurrencesService } from '@/services/occurrences.service';
-import { KanbanColumn } from '@/components/specific/occurrences/kanban-column';
-import { OccurrenceDetailsModal } from '@/components/specific/occurrences/occurrence-details-modal';
+import { IncidentResponseDTO } from '@/types/incident';
+import { incidentService } from '@/services/incident.service';
+import { KanbanColumn } from '@/components/specific/incident/kanban-column';
+import { incidentDetailsModal } from '@/components/specific/incident/incident-details-modal';
 
-function InnerContent({
-  data: initialData,
-}: {
-  data: OccurrencesResponseDTO[];
-}) {
+function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
   const searchParams = useSearchParams();
   const view = searchParams?.get('view') || 'quadro';
-  const [selectedItem, setSelectedItem] =
-    useState<OccurrencesResponseDTO | null>(null);
-  const [occurrences, setOccurrences] =
-    useState<OccurrencesResponseDTO[]>(initialData);
+  const [selectedItem, setSelectedItem] = useState<IncidentResponseDTO | null>(
+    null,
+  );
+  const [incidents, setIncidents] =
+    useState<IncidentResponseDTO[]>(initialData);
 
   useEffect(() => {
-    setOccurrences(initialData);
+    setIncidents(initialData);
   }, [initialData]);
 
   const searchQuery = searchParams?.get('search')?.toLowerCase() || '';
@@ -33,9 +30,9 @@ function InnerContent({
 
   const handleDrop = async (e: React.DragEvent, status: IncidentStatus) => {
     e.preventDefault();
-    const id = e.dataTransfer.getData('occurrenceId');
+    const id = e.dataTransfer.getData('incidentId');
     if (id) {
-      setOccurrences((prev) =>
+      setIncidents((prev) =>
         prev.map((o) =>
           o.id === id
             ? {
@@ -48,16 +45,16 @@ function InnerContent({
       );
 
       try {
-        // await updateOccurrenceStatusApi(id, status); -> preciso que criem uma rota de update que recebe o status de troca
-        const latest = await occurrencesService.findAllActive();
-        setOccurrences(latest);
+        // await updateincidentStatusApi(id, status); -> preciso que criem uma rota de update que recebe o status de troca
+        const latest = await incidentService.findAllActive();
+        setIncidents(latest);
       } catch (err) {
         console.error(err);
       }
     }
   };
 
-  const filteredData = occurrences.filter((d) => {
+  const filteredData = incidents.filter((d) => {
     const matchesSearch =
       searchQuery === '' ||
       d.id.toLowerCase().includes(searchQuery) ||
@@ -118,7 +115,7 @@ function InnerContent({
                       key={item.id}
                       draggable
                       onDragStart={(e) => {
-                        e.dataTransfer.setData('occurrenceId', item.id);
+                        e.dataTransfer.setData('incidentId', item.id);
                       }}
                       className="bg-[#202C3F] p-5 rounded-lg flex items-center justify-between cursor-grab active:cursor-grabbing hover:border-gray-600 border border-transparent transition-colors"
                     >
@@ -196,11 +193,11 @@ function InnerContent({
       )}
 
       {selectedItem && (
-        <OccurrenceDetailsModal
+        <incidentDetailsModal
           item={selectedItem}
           onClose={() => setSelectedItem(null)}
           onStatusChange={(newStatus) => {
-            setOccurrences((prev) =>
+            setIncidents((prev) =>
               prev.map((o) =>
                 o.id === selectedItem.id
                   ? { ...o, status: newStatus }
@@ -218,7 +215,7 @@ function InnerContent({
   );
 }
 
-export function OccurrencesContent(props: { data: OccurrencesResponseDTO[] }) {
+export function IncidentContent(props: { data: IncidentResponseDTO[] }) {
   return (
     <Suspense
       fallback={

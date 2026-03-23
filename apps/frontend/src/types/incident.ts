@@ -1,19 +1,19 @@
 export enum ReportSource {
-    SATELLITE = 'SATELLITE',
-    TOWER = 'TOWER',
-    PATROL = 'PATROL',
-    CITIZEN = 'CITIZEN',
-    AIRCRAFT = 'AIRCRAFT'
+  SATELLITE = 'SATELLITE',
+  TOWER = 'TOWER',
+  PATROL = 'PATROL',
+  CITIZEN = 'CITIZEN',
+  AIRCRAFT = 'AIRCRAFT',
 }
 
-export interface OccurrenceRequestDTO {
+export interface IncidentRequestDTO {
   latitude: number; // <= 90 > e >= =90
   longitude: number; // >= -180 e <= 180
   sources: Array<ReportSource>;
   confirmed: boolean;
 }
 
-export interface OccurrencesResponseDTO {
+export interface IncidentResponseDTO {
   id: string;
   latitude: number;
   longitude: number;

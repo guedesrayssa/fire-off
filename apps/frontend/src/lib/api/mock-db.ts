@@ -1,24 +1,24 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import {
   baseRegions,
   mockBases,
   mockDashboardStatistics,
   mockIncidents,
-  mockKanbanOccurrences,
-  mockOngoingOccurrences,
+  mockKanbanincidents,
+  mockOngoingincidents,
   mockResources,
   mockResourcesLegacy,
-  mockUnattendedOccurrences,
+  mockUnattendedincidents,
   mockUserName,
-  type MockOccurrence,
-} from "@/data";
-import { OperationalStatus, IncidentStatus } from "@/types";
+  type Mockincident,
+} from '@/data';
+import { OperationalStatus, IncidentStatus } from '@/types';
 import {
   kindToResourceType,
   type ManagedResource,
   type ResourceKind,
   type ResourceStatusOption,
-} from "@/types/resource-management";
+} from '@/types/resource-management';
 
 type PersistedUser = {
   id: string;
@@ -41,13 +41,13 @@ type RegisterUserInput = {
 };
 
 const AUTH_DEFAULT_USER = {
-  name: "Usuario Demo",
-  email: "demo@fireoff.com",
-  password: "123456",
+  name: 'Usuario Demo',
+  email: 'demo@fireoff.com',
+  password: '123456',
 };
 
 function createPasswordHash(password: string, salt: string): string {
-  return createHash("sha256").update(`${salt}:${password}`).digest("hex");
+  return createHash('sha256').update(`${salt}:${password}`).digest('hex');
 }
 
 function normalizeEmail(email: string): string {
@@ -63,7 +63,7 @@ function toPublicUser(user: PersistedUser): PublicUser {
 }
 
 function seedUsers(): PersistedUser[] {
-  const salt = randomBytes(16).toString("hex");
+  const salt = randomBytes(16).toString('hex');
 
   return [
     {
@@ -78,19 +78,21 @@ function seedUsers(): PersistedUser[] {
 
 let users: PersistedUser[] = seedUsers();
 function mapLegacyTypeToKind(type: string): ResourceKind {
-  if (type === "TRUCK") {
-    return "TRUCK";
+  if (type === 'TRUCK') {
+    return 'TRUCK';
   }
 
-  return type === "HELICOPTER" ? "HELICOPTER" : "PLANE";
+  return type === 'HELICOPTER' ? 'HELICOPTER' : 'PLANE';
 }
 
-function mapLegacyStatusToOperationalStatus(status: string): ResourceStatusOption {
-  if (status === "AVAILABLE") {
+function mapLegacyStatusToOperationalStatus(
+  status: string,
+): ResourceStatusOption {
+  if (status === 'AVAILABLE') {
     return OperationalStatus.AVAILABLE;
   }
 
-  if (status === "MAINTENANCE") {
+  if (status === 'MAINTENANCE') {
     return OperationalStatus.MAINTENANCE;
   }
 
@@ -132,24 +134,26 @@ export function registerUser(input: RegisterUserInput): PublicUser {
   const password = input.password;
 
   if (name.length < 2) {
-    throw new Error("Nome deve ter ao menos 2 caracteres");
+    throw new Error('Nome deve ter ao menos 2 caracteres');
   }
 
-  if (!email || !email.includes("@")) {
-    throw new Error("Email invalido");
+  if (!email || !email.includes('@')) {
+    throw new Error('Email invalido');
   }
 
   if (password.length < 6) {
-    throw new Error("Senha deve ter ao menos 6 caracteres");
+    throw new Error('Senha deve ter ao menos 6 caracteres');
   }
 
-  const alreadyExists = users.some((user) => normalizeEmail(user.email) === email);
+  const alreadyExists = users.some(
+    (user) => normalizeEmail(user.email) === email,
+  );
 
   if (alreadyExists) {
-    throw new Error("Email ja cadastrado");
+    throw new Error('Email ja cadastrado');
   }
 
-  const salt = randomBytes(16).toString("hex");
+  const salt = randomBytes(16).toString('hex');
   const persistedUser: PersistedUser = {
     id: randomUUID(),
     name,
@@ -163,24 +167,29 @@ export function registerUser(input: RegisterUserInput): PublicUser {
   return toPublicUser(persistedUser);
 }
 
-export function authenticateUser(emailInput: string, password: string): PublicUser {
+export function authenticateUser(
+  emailInput: string,
+  password: string,
+): PublicUser {
   const email = normalizeEmail(emailInput);
-  const user = users.find((registeredUser) => normalizeEmail(registeredUser.email) === email);
+  const user = users.find(
+    (registeredUser) => normalizeEmail(registeredUser.email) === email,
+  );
 
   if (!user) {
-    throw new Error("Credenciais invalidas");
+    throw new Error('Credenciais invalidas');
   }
 
-  const [salt, storedHash] = user.passwordHash.split(".");
+  const [salt, storedHash] = user.passwordHash.split('.');
 
   if (!salt || !storedHash) {
-    throw new Error("Credenciais invalidas");
+    throw new Error('Credenciais invalidas');
   }
 
   const computedHash = createPasswordHash(password, salt);
 
   if (computedHash !== storedHash) {
-    throw new Error("Credenciais invalidas");
+    throw new Error('Credenciais invalidas');
   }
 
   return toPublicUser(user);
@@ -195,13 +204,19 @@ export function listResourcesLegacy(): ManagedResource[] {
   return [...resourcesLegacyState];
 }
 
-export function saveResourcesLegacy(resources: ManagedResource[]): ManagedResource[] {
+export function saveResourcesLegacy(
+  resources: ManagedResource[],
+): ManagedResource[] {
   resourcesLegacyState = [...resources];
   return [...resourcesLegacyState];
 }
 
-export function upsertResourceLegacy(resource: ManagedResource): ManagedResource[] {
-  const index = resourcesLegacyState.findIndex((item) => item.id === resource.id);
+export function upsertResourceLegacy(
+  resource: ManagedResource,
+): ManagedResource[] {
+  const index = resourcesLegacyState.findIndex(
+    (item) => item.id === resource.id,
+  );
 
   if (index >= 0) {
     resourcesLegacyState[index] = resource;
@@ -215,7 +230,7 @@ export function upsertResourceLegacy(resource: ManagedResource): ManagedResource
 function parseResourceDemands(recursos: string): Record<string, number> {
   const demands: Record<string, number> = {};
   if (!recursos) return demands;
-  recursos.split(',').forEach(part => {
+  recursos.split(',').forEach((part) => {
     const [q, t] = part.trim().split(' ');
     if (q && t) demands[t] = parseInt(q);
   });
@@ -223,14 +238,23 @@ function parseResourceDemands(recursos: string): Record<string, number> {
 }
 
 function formatResourceDemands(demands: Record<string, number>): string {
-  return Object.entries(demands).map(([k, v]) => `${v} ${k}`).join(', ');
+  return Object.entries(demands)
+    .map(([k, v]) => `${v} ${k}`)
+    .join(', ');
 }
 
-type UnifiedOccurrenceContext = MockOccurrence & { _originalTempo?: string, _originalCapacidade?: number };
+type UnifiedincidentContext = Mockincident & {
+  _originalTempo?: string;
+  _originalCapacidade?: number;
+};
 
-let unifiedOccurrencesState: UnifiedOccurrenceContext[] = [
-  ...mockKanbanOccurrences.map(k => ({ ...k, _originalTempo: 'N/A', _originalCapacidade: 1.0 })),
-  ...mockUnattendedOccurrences.map(row => ({
+let unifiedincidentsState: UnifiedincidentContext[] = [
+  ...mockKanbanincidents.map((k) => ({
+    ...k,
+    _originalTempo: 'N/A',
+    _originalCapacidade: 1.0,
+  })),
+  ...mockUnattendedincidents.map((row) => ({
     id: row.id,
     level: row.severidade || 2,
     farm: `Fazenda ${row.estado}`,
@@ -245,7 +269,7 @@ let unifiedOccurrencesState: UnifiedOccurrenceContext[] = [
     _originalTempo: row.tempoAtividade,
     _originalCapacidade: row.capacidadeAtendida,
   })),
-  ...mockOngoingOccurrences.map(row => ({
+  ...mockOngoingincidents.map((row) => ({
     id: row.id,
     level: row.severidade || 2,
     farm: `Fazenda ${row.estado}`,
@@ -259,40 +283,46 @@ let unifiedOccurrencesState: UnifiedOccurrenceContext[] = [
     attachmentsCount: 0,
     _originalTempo: row.tempoAtividade,
     _originalCapacidade: 1.0,
-  }))
+  })),
 ];
 
-export function acceptOccurrenceAllocation(id: string) {
-  const occurrence = unifiedOccurrencesState.find(item => item.id === id);
-  if (occurrence) {
-    if (occurrence.currentStatus === IncidentStatus.OPEN) {
-       occurrence.currentStatus = IncidentStatus.IN_PROGRESS;
-       occurrence.statusHistory.push(IncidentStatus.IN_PROGRESS);
-       occurrence._originalTempo = '0 min';
+export function acceptincidentAllocation(id: string) {
+  const incident = unifiedincidentsState.find((item) => item.id === id);
+  if (incident) {
+    if (incident.currentStatus === IncidentStatus.OPEN) {
+      incident.currentStatus = IncidentStatus.IN_PROGRESS;
+      incident.statusHistory.push(IncidentStatus.IN_PROGRESS);
+      incident._originalTempo = '0 min';
     }
   }
 }
 
-export function updateMockOccurrenceStatus(id: string, newStatus: IncidentStatus) {
-  const occurrence = unifiedOccurrencesState.find(item => item.id === id);
-  if (occurrence && occurrence.currentStatus !== newStatus) {
-    occurrence.currentStatus = newStatus;
-    occurrence.statusHistory.push(newStatus);
+export function updateMockincidentStatus(
+  id: string,
+  newStatus: IncidentStatus,
+) {
+  const incident = unifiedincidentsState.find((item) => item.id === id);
+  if (incident && incident.currentStatus !== newStatus) {
+    incident.currentStatus = newStatus;
+    incident.statusHistory.push(newStatus);
   }
 }
 
-export function addMockOccurrence(occurrence: MockOccurrence) {
-  unifiedOccurrencesState = [occurrence, ...unifiedOccurrencesState];
+export function addMockincident(incident: Mockincident) {
+  unifiedincidentsState = [incident, ...unifiedincidentsState];
 }
 
-export function editMockOccurrence(id: string, updates: Partial<MockOccurrence>) {
-  const index = unifiedOccurrencesState.findIndex(o => o.id === id);
+export function editMockincident(id: string, updates: Partial<Mockincident>) {
+  const index = unifiedincidentsState.findIndex((o) => o.id === id);
   if (index >= 0) {
-    unifiedOccurrencesState[index] = { ...unifiedOccurrencesState[index], ...updates };
+    unifiedincidentsState[index] = {
+      ...unifiedincidentsState[index],
+      ...updates,
+    };
   }
 }
 
-function toTableRow(occ: UnifiedOccurrenceContext) {
+function toTableRow(occ: UnifiedincidentContext) {
   const formatted = formatResourceDemands(occ.resourceDemands);
   return {
     id: occ.id,
@@ -312,13 +342,16 @@ export function getMockSnapshot() {
     resources: mockResources,
     resourcesLegacy: resourcesLegacyState,
     incidents: mockIncidents,
-    kanbanOccurrences: unifiedOccurrencesState.map(o => {
-
+    kanbanincidents: unifiedincidentsState.map((o) => {
       const { _originalTempo, _originalCapacidade, ...rest } = o;
-      return rest as MockOccurrence;
+      return rest as Mockincident;
     }),
-    unattendedOccurrences: unifiedOccurrencesState.filter(o => o.currentStatus === IncidentStatus.OPEN).map(toTableRow),
-    ongoingOccurrences: unifiedOccurrencesState.filter(o => o.currentStatus === IncidentStatus.IN_PROGRESS).map(toTableRow),
+    unattendedincidents: unifiedincidentsState
+      .filter((o) => o.currentStatus === IncidentStatus.OPEN)
+      .map(toTableRow),
+    ongoingincidents: unifiedincidentsState
+      .filter((o) => o.currentStatus === IncidentStatus.IN_PROGRESS)
+      .map(toTableRow),
     statistics: mockDashboardStatistics,
     userName: mockUserName,
   };

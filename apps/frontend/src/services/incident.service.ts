@@ -1,10 +1,9 @@
-import { OccurrenceRequestDTO, OccurrencesResponseDTO } from '@/types/occurrences';
+import { IncidentRequestDTO, IncidentResponseDTO } from '@/types/incident';
 
 const API_URL = process.env.NEXT_PUBLIC_APi_URL;
 
-export const occurrencesService = {
-
-  async findAll(): Promise<OccurrencesResponseDTO[]> {
+export const incidentService = {
+  async findAll(): Promise<IncidentResponseDTO[]> {
     const response = await fetch(`${API_URL}/incidents`, {
       method: 'GET',
       headers: {
@@ -18,7 +17,7 @@ export const occurrencesService = {
     return response.json();
   },
 
-  async findById(id: number): Promise<OccurrencesResponseDTO> {
+  async findById(id: number): Promise<IncidentResponseDTO> {
     const response = await fetch(`${API_URL}/incidents/${id}`, {
       method: 'GET',
       headers: {
@@ -27,12 +26,13 @@ export const occurrencesService = {
       cache: 'no-store', // a lista sempre esteja atualizada
     });
 
-    if (!response.ok) throw new Error('Falha ao buscar ocorrências por id no Java');
+    if (!response.ok)
+      throw new Error('Falha ao buscar ocorrências por id no Java');
 
     return response.json();
   },
 
-  async findByStatus(status: string): Promise<OccurrencesResponseDTO> {
+  async findByStatus(status: string): Promise<IncidentResponseDTO> {
     const response = await fetch(`${API_URL}/incidents/status/${status}`, {
       method: 'GET',
       headers: {
@@ -41,12 +41,13 @@ export const occurrencesService = {
       cache: 'no-store', // a lista sempre esteja atualizada
     });
 
-    if (!response.ok) throw new Error('Falha ao buscar ocorrências por status no Java');
+    if (!response.ok)
+      throw new Error('Falha ao buscar ocorrências por status no Java');
 
     return response.json();
   },
 
-  async findAllActive(): Promise<OccurrencesResponseDTO[]> {
+  async findAllActive(): Promise<IncidentResponseDTO[]> {
     const response = await fetch(`${API_URL}/incidents/active`, {
       method: 'GET',
       headers: {
@@ -55,32 +56,44 @@ export const occurrencesService = {
       cache: 'no-store', // a lista sempre esteja atualizada
     });
 
-    if (!response.ok) throw new Error('Falha ao buscar ocorrências ativas no Java');
+    if (!response.ok)
+      throw new Error('Falha ao buscar ocorrências ativas no Java');
 
     return response.json();
   },
 
-  async findNearby(latitude: number, longitude: number, radiusMeters: number): Promise<OccurrencesResponseDTO[]> {
+  async findNearby(
+    latitude: number,
+    longitude: number,
+    radiusMeters: number,
+  ): Promise<IncidentResponseDTO[]> {
     const params = new URLSearchParams({
       latitude: latitude.toString(),
       longitude: longitude.toString(),
       radiusMetes: radiusMeters.toString(),
     });
 
-    const response = await fetch(`${API_URL}/incidents/nearby?${params.toString()}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
+    const response = await fetch(
+      `${API_URL}/incidents/nearby?${params.toString()}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        cache: 'no-store', // a lista sempre esteja atualizada
       },
-      cache: 'no-store', // a lista sempre esteja atualizada
-    });
+    );
 
-    if (!response.ok) throw new Error('Falha ao buscar ocorrências dentro de um raio no Java');
+    if (!response.ok)
+      throw new Error('Falha ao buscar ocorrências dentro de um raio no Java');
 
     return response.json();
   },
 
-  async create(request: OccurrenceRequestDTO, userId: string): Promise<OccurrenceRequestDTO[]> {
+  async create(
+    request: IncidentRequestDTO,
+    userId: string,
+  ): Promise<IncidentRequestDTO[]> {
     const response = await fetch(`${API_URL}/incidents`, {
       method: 'POST',
       headers: {
@@ -96,7 +109,7 @@ export const occurrencesService = {
     return response.json();
   },
 
-  async confirm(id: number, userId: string): Promise<OccurrenceRequestDTO[]> {
+  async confirm(id: number, userId: string): Promise<IncidentRequestDTO[]> {
     const response = await fetch(`${API_URL}/incidents/${id}/confirm`, {
       method: 'PUT',
       headers: {
@@ -111,7 +124,7 @@ export const occurrencesService = {
     return response.json();
   },
 
-  async solve(id: number, userId: string): Promise<OccurrenceRequestDTO[]> {
+  async solve(id: number, userId: string): Promise<IncidentRequestDTO[]> {
     const response = await fetch(`${API_URL}/incidents/${id}/solve`, {
       method: 'PUT',
       headers: {
@@ -126,7 +139,7 @@ export const occurrencesService = {
     return response.json();
   },
 
-  async delete(id: number): Promise<OccurrenceRequestDTO[]> {
+  async delete(id: number): Promise<IncidentRequestDTO[]> {
     const response = await fetch(`${API_URL}/incidents/${id}`, {
       method: 'DELETE',
       headers: {

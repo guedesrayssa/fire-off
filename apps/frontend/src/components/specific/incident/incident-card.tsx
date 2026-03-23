@@ -1,16 +1,16 @@
-import { OccurrencesResponseDTO } from '@/types/occurrences';
+import { IncidentResponseDTO } from '@/types/incident';
 
-interface OccurrenceCardProps {
-  data: OccurrencesResponseDTO;
+interface incidentCardProps {
+  data: IncidentResponseDTO;
   onView: () => void;
 }
 
-export function OccurrenceCard({ data, onView }: OccurrenceCardProps) {
+export function incidentCard({ data, onView }: incidentCardProps) {
   return (
     <div
       draggable
       onDragStart={(e) => {
-        e.dataTransfer.setData('occurrenceId', data.id);
+        e.dataTransfer.setData('incidentId', data.id);
       }}
       className="bg-[#202C3F] border border-gray-700/50 rounded-xl p-5 flex flex-col gap-5 cursor-grab active:cursor-grabbing hover:border-gray-500 transition-colors"
     >

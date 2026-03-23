@@ -1,16 +1,16 @@
 'use client';
 
-import { ViewToggle } from '@/components/specific/occurrences/view-toggle';
+import { ViewToggle } from '@/components/specific/incident/view-toggle';
 import { Suspense } from 'react';
-import { OccurrencesFilterBar } from '@/components/specific/occurrences/ocurrencesfilterbar';
-import { OccurrencesContent } from './occurrences-content';
-import { OccurrencesResponseDTO } from '@/types/occurrences';
+import { IncidentFilterBar } from '@/components/specific/incident/incidentfilterbar';
+import { IncidentContent } from './incidents-content';
+import { IncidentResponseDTO } from '@/types/incident';
 
 interface Props {
-  dataBase: OccurrencesResponseDTO[];
+  dataBase: IncidentResponseDTO[];
 }
 
-export function OccurrencesPageClient({ dataBase }: Props) {
+export function IncidentPageClient({ dataBase }: Props) {
   return (
     <main className="flex-1 p-12 lg:p-16 min-h-full flex flex-col gap-10 bg-background">
       <div className="flex justify-between items-center w-full">
@@ -23,8 +23,8 @@ export function OccurrencesPageClient({ dataBase }: Props) {
           <ViewToggle />
         </Suspense>
       </div>
-      <OccurrencesFilterBar />
-      <OccurrencesContent data={dataBase} />
+      <IncidentFilterBar />
+      <IncidentContent data={dataBase} />
     </main>
   );
 }

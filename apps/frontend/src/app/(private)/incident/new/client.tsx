@@ -1,16 +1,14 @@
 'use client';
 
 import { Map, type MapMouseEvent } from '@vis.gl/react-google-maps';
+import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { defaultMapCenter, defaultRestrictions } from '@/components/ui/map';
 import type { GeoPoint } from '@/types/geo';
-import type { MockOccurrence } from '@/data';
-import { fetchOccurrences, editOccurrenceApi } from '@/services/mock-api';
+import { createincident } from '@/services/mock-api';
 import { IncidentStatus } from '@/types';
-import { useEffect } from 'react';
-
-export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: string }) {
+export default function NewincidentClient() {
   const router = useRouter();
 
   const [currentStep, setCurrentStep] = useState(1);
@@ -27,30 +25,6 @@ export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: s
   });
 
   const [confirmed, setConfirmed] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const resp = await fetchOccurrences();
-        const allOccurrences = resp.kanban;
-        const occurrence = allOccurrences.find((o: MockOccurrence) => o.id === occurrenceId);
-        if (occurrence) {
-          if (occurrence.centerLocation) {
-            setLocation({
-              latitude: occurrence.centerLocation.lat,
-              longitude: occurrence.centerLocation.lng
-            });
-          }
-          setConfirmed(occurrence.currentStatus === IncidentStatus.IN_PROGRESS || occurrence.currentStatus === IncidentStatus.SOLVED);
-          setChannels({ whatsapp: true, satellite: false, radio: true });
-          setCurrentStep(4);
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    }
-    load();
-  }, [occurrenceId]);
 
   const handleMapClick = (e: MapMouseEvent) => {
     if (e.detail.latLng) {
@@ -79,20 +53,27 @@ export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: s
     if (currentStep < 4) setCurrentStep(4);
   };
 
-  const submitOccurrence = async () => {
-    const newStatus = confirmed ? IncidentStatus.IN_PROGRESS : IncidentStatus.OPEN;
-
-    await editOccurrenceApi(occurrenceId, {
+  const submitincident = async () => {
+    await createincident({
+      id: `#${Math.floor(10000 + Math.random() * 90000)}`,
+      farm: 'Fazenda Estrelinhas',
       centerLocation: location
         ? { lat: location.latitude, lng: location.longitude }
-        : undefined,
-      currentStatus: newStatus,
+        : { lat: -23.5, lng: -46.6 },
+      currentStatus: confirmed
+        ? IncidentStatus.IN_PROGRESS
+        : IncidentStatus.OPEN,
       level: confirmed ? 5 : 2,
       riskFactor: confirmed ? 4.5 : 1.2,
+      estimatedAreaHectares: 10,
       resourceDemands: confirmed ? { Caminhões: 2 } : {},
+      statusHistory: [
+        confirmed ? IncidentStatus.IN_PROGRESS : IncidentStatus.OPEN,
+      ],
+      commentsCount: 0,
+      attachmentsCount: 0,
     });
-
-    router.push('/occurrences');
+    router.push('/incidents');
   };
 
   const Step = ({
@@ -150,7 +131,7 @@ export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: s
         {currentStep === 1 ? (
           <div className="h-[360px] w-full mt-2 overflow-hidden rounded-[18px] border border-gray-700/50 relative">
             <Map
-              mapId="occurrence-creation-map"
+              mapId="incident-creation-map"
               defaultZoom={11}
               defaultCenter={defaultMapCenter}
               mapTypeId="satellite"
@@ -270,14 +251,14 @@ export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: s
           </p>
 
           <button
-            onClick={submitOccurrence}
+            onClick={submitincident}
             className={`px-6 py-2.5 rounded-md font-semibold text-white transition-colors cursor-pointer ${
               confirmed
                 ? 'bg-[#D32F2F] hover:bg-[#B71C1C]'
                 : 'bg-[#00937a] hover:bg-[#007f6b]'
             }`}
           >
-            Salvar Alterações
+            Criar Ocorrência
           </button>
 
           <p className="mt-4 text-xs font-medium text-gray-600">

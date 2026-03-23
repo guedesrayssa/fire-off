@@ -1,11 +1,11 @@
 export {
   mockIncidents,
-  mockKanbanOccurrences,
-  mockUnattendedOccurrences,
-  mockOngoingOccurrences,
-  type MockOccurrence,
-  type OccurrenceTableRow,
-} from './occurrences';
+  mockKanbanincidents,
+  mockUnattendedincidents,
+  mockOngoingincidents,
+  type Mockincident,
+  type incidentTableRow,
+} from './incidents';
 
 export {
   mockResources,

@@ -1,15 +1,15 @@
 import { IncidentStatus } from '@/types';
-import { OccurrencesResponseDTO } from '@/types/occurrences';
-import { OccurrenceCard } from './occurrence-card';
+import { incidentsResponseDTO } from '@/types/incidents';
+import { incidentCard } from './incident-card';
 
 interface KanbanColumnProps {
   title: string;
   count: number;
   status: IncidentStatus;
-  items: OccurrencesResponseDTO[];
+  items: incidentsResponseDTO[];
   onDrop: (e: React.DragEvent, status: IncidentStatus) => void;
   onDragOver: (e: React.DragEvent) => void;
-  onViewItem: (item: OccurrencesResponseDTO) => void;
+  onViewItem: (item: incidentsResponseDTO) => void;
 }
 
 export function KanbanColumn({
@@ -51,7 +51,7 @@ export function KanbanColumn({
         </svg>
       </div>
       {items.map((item) => (
-        <OccurrenceCard
+        <incidentCard
           key={item.id}
           data={item}
           onView={() => onViewItem(item)}

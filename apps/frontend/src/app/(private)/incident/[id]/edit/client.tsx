@@ -1,14 +1,20 @@
 'use client';
 
 import { Map, type MapMouseEvent } from '@vis.gl/react-google-maps';
-import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { defaultMapCenter, defaultRestrictions } from '@/components/ui/map';
 import type { GeoPoint } from '@/types/geo';
-import { createOccurrence } from '@/services/mock-api';
+import type { Mockincident } from '@/data';
+import { fetchincidents, editincidentApi } from '@/services/mock-api';
 import { IncidentStatus } from '@/types';
-export default function NewOccurrenceClient() {
+import { useEffect } from 'react';
+
+export default function EditincidentClient({
+  incidentId,
+}: {
+  incidentId: string;
+}) {
   const router = useRouter();
 
   const [currentStep, setCurrentStep] = useState(1);
@@ -25,6 +31,35 @@ export default function NewOccurrenceClient() {
   });
 
   const [confirmed, setConfirmed] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const resp = await fetchincidents();
+        const allincidents = resp.kanban;
+        const incident = allincidents.find(
+          (o: Mockincident) => o.id === incidentId,
+        );
+        if (incident) {
+          if (incident.centerLocation) {
+            setLocation({
+              latitude: incident.centerLocation.lat,
+              longitude: incident.centerLocation.lng,
+            });
+          }
+          setConfirmed(
+            incident.currentStatus === IncidentStatus.IN_PROGRESS ||
+              incident.currentStatus === IncidentStatus.SOLVED,
+          );
+          setChannels({ whatsapp: true, satellite: false, radio: true });
+          setCurrentStep(4);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    load();
+  }, [incidentId]);
 
   const handleMapClick = (e: MapMouseEvent) => {
     if (e.detail.latLng) {
@@ -53,27 +88,22 @@ export default function NewOccurrenceClient() {
     if (currentStep < 4) setCurrentStep(4);
   };
 
-  const submitOccurrence = async () => {
-    await createOccurrence({
-      id: `#${Math.floor(10000 + Math.random() * 90000)}`,
-      farm: 'Fazenda Estrelinhas',
+  const submitincident = async () => {
+    const newStatus = confirmed
+      ? IncidentStatus.IN_PROGRESS
+      : IncidentStatus.OPEN;
+
+    await editincidentApi(incidentId, {
       centerLocation: location
         ? { lat: location.latitude, lng: location.longitude }
-        : { lat: -23.5, lng: -46.6 },
-      currentStatus: confirmed
-        ? IncidentStatus.IN_PROGRESS
-        : IncidentStatus.OPEN,
+        : undefined,
+      currentStatus: newStatus,
       level: confirmed ? 5 : 2,
       riskFactor: confirmed ? 4.5 : 1.2,
-      estimatedAreaHectares: 10,
       resourceDemands: confirmed ? { Caminhões: 2 } : {},
-      statusHistory: [
-        confirmed ? IncidentStatus.IN_PROGRESS : IncidentStatus.OPEN,
-      ],
-      commentsCount: 0,
-      attachmentsCount: 0,
     });
-    router.push('/occurrences');
+
+    router.push('/incidents');
   };
 
   const Step = ({
@@ -131,7 +161,7 @@ export default function NewOccurrenceClient() {
         {currentStep === 1 ? (
           <div className="h-[360px] w-full mt-2 overflow-hidden rounded-[18px] border border-gray-700/50 relative">
             <Map
-              mapId="occurrence-creation-map"
+              mapId="incident-creation-map"
               defaultZoom={11}
               defaultCenter={defaultMapCenter}
               mapTypeId="satellite"
@@ -251,14 +281,14 @@ export default function NewOccurrenceClient() {
           </p>
 
           <button
-            onClick={submitOccurrence}
+            onClick={submitincident}
             className={`px-6 py-2.5 rounded-md font-semibold text-white transition-colors cursor-pointer ${
               confirmed
                 ? 'bg-[#D32F2F] hover:bg-[#B71C1C]'
                 : 'bg-[#00937a] hover:bg-[#007f6b]'
             }`}
           >
-            Criar Ocorrência
+            Salvar Alterações
           </button>
 
           <p className="mt-4 text-xs font-medium text-gray-600">

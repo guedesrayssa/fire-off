@@ -1,17 +1,17 @@
 import { IncidentStatus } from '@/types';
-import { OccurrencesResponseDTO } from '@/types/occurrences';
+import { IncidentResponseDTO } from '@/types/incident';
 
-interface OccurrenceDetailsModalProps {
-  item: OccurrencesResponseDTO;
+interface incidentDetailsModalProps {
+  item: IncidentResponseDTO;
   onClose: () => void;
   onStatusChange: (newStatus: IncidentStatus) => void;
 }
 
-export function OccurrenceDetailsModal({
+export function incidentDetailsModal({
   item,
   onClose,
   onStatusChange,
-}: OccurrenceDetailsModalProps) {
+}: incidentDetailsModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-5">
       <div className="bg-[#1a2332] border border-gray-700/50 w-full max-w-2xl rounded-xl shadow-2xl relative flex flex-col">
