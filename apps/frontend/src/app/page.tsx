@@ -6,7 +6,7 @@ import Link from 'next/link';
 export default function Home() {
   return (
     <div className="flex w-full flex-col">
-    
+      {/* Primeira div: Logo, texto e botão */}
       <div className="relative h-screen w-full">
         <Image
           src="/beautiful-natural-landscape.jpg"
@@ -22,10 +22,10 @@ export default function Home() {
               <Image
                 src="/logo-fireoff.svg"
                 alt="FireOff"
-                width={200}
-                height={60}
+                width={400}
+                height={120}
                 priority
-                className="h-12 w-auto sm:h-16"
+                className="h-24 w-auto sm:h-32"
               />
             </div>
             <p className="mb-8 text-xl text-light/70 sm:text-2xl">
@@ -40,6 +40,7 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Segunda div: Texto esquerda, imagem direita */}
       <div className="flex flex-1 flex-col items-center justify-center bg-dark-primary px-6 py-12 sm:px-8 sm:py-16">
         <div className="z-10 grid w-full max-w-6xl grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <div className="flex flex-col text-left">
@@ -53,27 +54,28 @@ export default function Home() {
               e minimizar danos ambientais.
             </p>
           </div>
-          <div className="flex justify-center">
+          <div className="flex justify-end">
             <Image
-              src="/beautiful-natural-landscape.jpg"
+              src="/floresta-de-cima.png"
               alt="Monitoramento de incêndios"
-              width={400}
-              height={300}
-              className="rounded-lg object-cover"
+              width={600}
+              height={450}
+              className="rounded-lg object-cover -mr-6"
             />
           </div>
         </div>
       </div>
 
+      {/* Quarta div: Imagem esquerda, texto direita */}
       <div className="flex flex-1 flex-col items-center justify-center bg-dark-primary px-6 py-12 sm:px-8 sm:py-16">
         <div className="z-10 grid w-full max-w-6xl grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div className="flex justify-center">
+          <div className="flex justify-start">
             <Image
-              src="/beautiful-natural-landscape.jpg"
+              src="/floresta-de-cima.png"
               alt="Gestão de recursos"
-              width={400}
-              height={300}
-              className="rounded-lg object-cover"
+              width={600}
+              height={450}
+              className="rounded-lg object-cover -ml-6"
             />
           </div>
           <div className="flex flex-col text-left">
@@ -90,6 +92,7 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Terceira div: Botão centralizado */}
       <div className="flex flex-1 flex-col items-center justify-center bg-dark-primary px-6 py-12 sm:px-8 sm:py-16">
         <div className="z-10 flex w-full max-w-110 flex-col items-center text-center">
           <Link href="/login">
