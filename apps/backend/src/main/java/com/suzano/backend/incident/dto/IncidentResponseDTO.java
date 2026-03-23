@@ -101,12 +101,26 @@ public record IncidentResponseDTO(
         }
     }
 
+    /**
+     * View simplificada da unidade produtiva vinculada ao incidente.
+     *
+     * @param id identificador da unidade
+     * @param name nome da unidade
+     * @param code codigo unico da unidade
+     * @param areaHectares area em hectares
+     */
     public record ProductiveUnitView(
             UUID id,
             String name,
             String code,
             Double areaHectares
     ) {
+        /**
+         * Converte entidade para view.
+         *
+         * @param entity entidade JPA (pode ser null)
+         * @return view ou null se entidade for null
+         */
         public static ProductiveUnitView from(SimulacaoProductiveUnitEntity entity) {
             if (entity == null) {
                 return null;
@@ -121,6 +135,13 @@ public record IncidentResponseDTO(
         }
     }
 
+    /**
+     * Entrada no historico de transicao de status.
+     *
+     * @param from status anterior (null se criacao)
+     * @param to novo status
+     * @param changedAt timestamp da transicao
+     */
     public record StatusHistoryEntry(
             IncidentStatus from,
             IncidentStatus to,

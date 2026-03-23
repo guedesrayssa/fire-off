@@ -6,6 +6,12 @@ import org.locationtech.jts.geom.Point;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * Entidade JPA representando uma base de operacao.
+ *
+ * <p>Bases sao pontos fisicos onde recursos de combate a incendio
+ * ficam estacionados e de onde sao despachados.</p>
+ */
 @Entity
 @Table(name = "base_stations")
 public class BaseStationEntity {

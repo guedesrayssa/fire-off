@@ -6,6 +6,15 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+/**
+ * DTO de requisicao para criacao de unidade produtiva.
+ *
+ * @param name nome da unidade (obrigatorio)
+ * @param code codigo unico da unidade (obrigatorio)
+ * @param latitude coordenada latitude (-90 a 90)
+ * @param longitude coordenada longitude (-180 a 180)
+ * @param areaHectares area em hectares (deve ser positivo)
+ */
 public record CreateProductiveUnitRequestDTO(
         @NotBlank String name,
         @NotBlank String code,

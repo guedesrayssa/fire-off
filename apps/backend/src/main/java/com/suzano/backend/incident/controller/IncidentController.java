@@ -23,6 +23,8 @@ import java.util.UUID;
  *   <li>GET /api/incidents/status/{status} - Filtrar por status</li>
  *   <li>GET /api/incidents/active - Listar ativos ordenados por risco</li>
  *   <li>POST /api/incidents - Criar novo</li>
+ *   <li>PUT /api/incidents/{id} - Editar incidente</li>
+ *   <li>PATCH /api/incidents/{id}/status - Atualizar status</li>
  *   <li>POST /api/incidents/{id}/confirm - Confirmar incidente</li>
  *   <li>POST /api/incidents/{id}/solve - Resolver incidente</li>
  *   <li>DELETE /api/incidents/{id} - Remover</li>
@@ -123,6 +125,13 @@ public class IncidentController {
         return service.create(request, userId);
     }
 
+    /**
+     * Atualiza dados de um incidente.
+     *
+     * @param id      UUID do incidente
+     * @param request dados a serem atualizados
+     * @return incidente atualizado
+     */
     @PutMapping("/{id}")
     public IncidentResponseDTO update(
             @PathVariable("id") UUID id,
@@ -130,6 +139,15 @@ public class IncidentController {
         return service.update(id, request);
     }
 
+    /**
+     * Atualiza o status de um incidente.
+     * <p>
+     * Adiciona entrada no historico de status.
+     *
+     * @param id      UUID do incidente
+     * @param request novo status
+     * @return incidente atualizado com historico
+     */
     @PatchMapping("/{id}/status")
     public IncidentResponseDTO updateStatus(
             @PathVariable("id") UUID id,
@@ -176,6 +194,11 @@ public class IncidentController {
         service.delete(id);
     }
 
+    /**
+     * DTO interno para requisicao de atualizacao de status.
+     *
+     * @param status novo status como string (sera convertido para enum)
+     */
     private record UpdateIncidentStatusRequest(
             @NotNull(message = "Status e obrigatorio")
             String status

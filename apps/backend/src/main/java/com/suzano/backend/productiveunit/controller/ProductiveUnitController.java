@@ -16,6 +16,14 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * REST controller para gerenciamento de unidades produtivas.
+ *
+ * <p>Expoe endpoints para CRUD de unidades produtivas (areas florestais)
+ * onde incidentes podem ocorrer.</p>
+ *
+ * @see ProductiveUnitService
+ */
 @RestController
 @RequestMapping("/api/productive-units")
 public class ProductiveUnitController {
@@ -26,16 +34,33 @@ public class ProductiveUnitController {
         this.productiveUnitService = productiveUnitService;
     }
 
+    /**
+     * Lista todas as unidades produtivas cadastradas.
+     *
+     * @return lista de unidades (pode ser vazia)
+     */
     @GetMapping
     public List<ProductiveUnitResponseDTO> findAll() {
         return productiveUnitService.findAll();
     }
 
+    /**
+     * Busca uma unidade produtiva por ID.
+     *
+     * @param id identificador unico da unidade
+     * @return dados da unidade encontrada
+     */
     @GetMapping("/{id}")
     public ProductiveUnitResponseDTO findById(@PathVariable UUID id) {
         return productiveUnitService.findById(id);
     }
 
+    /**
+     * Cria uma nova unidade produtiva.
+     *
+     * @param request dados da unidade a ser criada
+     * @return dados da unidade criada com ID gerado
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProductiveUnitResponseDTO create(@Valid @RequestBody CreateProductiveUnitRequestDTO request) {

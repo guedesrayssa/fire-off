@@ -11,6 +11,12 @@ import org.locationtech.jts.geom.Point;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * Entidade JPA representando uma unidade produtiva.
+ *
+ * <p>Unidades produtivas sao areas florestais da Suzano onde
+ * incidentes de fogo podem ocorrer.</p>
+ */
 @Entity
 @Table(name = "productive_units")
 public class ProductiveUnitEntity {

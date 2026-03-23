@@ -5,6 +5,13 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+/**
+ * DTO de requisicao para criacao de base de operacao.
+ *
+ * @param name nome da base (obrigatorio)
+ * @param latitude coordenada latitude (-90 a 90)
+ * @param longitude coordenada longitude (-180 a 180)
+ */
 public record CreateBaseStationRequestDTO(
         @NotBlank(message = "Nome e obrigatorio")
         String name,
