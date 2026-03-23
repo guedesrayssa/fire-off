@@ -55,6 +55,14 @@ public interface ResourceRepository extends JpaRepository<ResourceEntity, UUID> 
     List<ResourceEntity> findByAssignedIncidentId(UUID incidentId);
 
     /**
+     * Conta recursos por uma lista de status operacionais.
+     *
+     * @param statuses lista de status considerados
+     * @return quantidade de recursos com qualquer um dos status informados
+     */
+    long countByStatusIn(List<OperationalStatus> statuses);
+
+    /**
      * Busca todos os recursos disponiveis ordenados por nome.
      *
      * @return lista de recursos disponiveis
