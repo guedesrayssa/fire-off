@@ -298,7 +298,11 @@ Depois, desenvolveu-se um protótipo de alta fidelidade, mais próximo da implem
 
 Após a validação com stakeholders, o desenvolvimento da interface foi feito com as ferramentas React e Next.js. React é um framework altamente utilizado para a construção de interfaces por facilitar a criação de componentes reutilizáveis e dinâmicos, enquanto o Next.js é um framework do React conhecido por facilitar o desenvolvimento de aplicações web com renderização server-side, roteamento de APIs e melhor performance em ambientes para escalabilidade.
 
-[foto da versão final do front-end, a ser adicionada]
+<div align="center">
+<p>Figura 5 - Interface final da aplicação web</p>
+<img src="../assets/interface_final.png" width="80%">
+<p>Fonte: material produzido pelos autores (2026).</p>
+</div>
 
 Assim, a interface foi construída com foco em usabilidade em cenários de alta pressão operacional, priorizando clareza visual, redução de carga cognitiva e rapidez na interpretação das recomendações geradas pelo modelo. Dessa forma, a aplicação web atua como a camada de operacionalização prática da modelagem matemática proposta.
 
