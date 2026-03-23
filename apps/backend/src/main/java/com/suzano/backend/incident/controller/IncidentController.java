@@ -2,8 +2,10 @@ package com.suzano.backend.incident.controller;
 
 import com.suzano.backend.incident.dto.CreateIncidentRequestDTO;
 import com.suzano.backend.incident.dto.IncidentResponseDTO;
+import com.suzano.backend.incident.dto.UpdateIncidentRequestDTO;
 import com.suzano.backend.incident.service.IncidentService;
 import com.suzano.core.enums.IncidentStatus;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -60,7 +62,7 @@ public class IncidentController {
      * @return incidente encontrado
      */
     @GetMapping("/{id}")
-    public IncidentResponseDTO findById(@PathVariable UUID id) {
+    public IncidentResponseDTO findById(@PathVariable("id") UUID id) {
         return service.findById(id);
     }
 
@@ -71,7 +73,7 @@ public class IncidentController {
      * @return lista de incidentes com o status
      */
     @GetMapping("/status/{status}")
-    public List<IncidentResponseDTO> findByStatus(@PathVariable IncidentStatus status) {
+    public List<IncidentResponseDTO> findByStatus(@PathVariable("status") IncidentStatus status) {
         return service.findByStatus(status);
     }
 
@@ -98,11 +100,11 @@ public class IncidentController {
      */
     @GetMapping("/nearby")
     public List<IncidentResponseDTO> findNearby(
-            @RequestParam double latitude,
-            @RequestParam double longitude,
-            @RequestParam(required = false) List<IncidentStatus> status,
-            @RequestParam boolean filterByStatus,
-            @RequestParam(defaultValue = "10000") double radiusMeters) {
+            @RequestParam("latitude") double latitude,
+            @RequestParam("longitude") double longitude,
+            @RequestParam(value = "status", required = false) List<IncidentStatus> status,
+            @RequestParam("filterByStatus") boolean filterByStatus,
+            @RequestParam(value = "radiusMeters", defaultValue = "10000") double radiusMeters) {
         return service.findWithinRadius(latitude, longitude, radiusMeters, filterByStatus, status);
     }
 
@@ -121,6 +123,20 @@ public class IncidentController {
         return service.create(request, userId);
     }
 
+    @PutMapping("/{id}")
+    public IncidentResponseDTO update(
+            @PathVariable("id") UUID id,
+            @Valid @RequestBody UpdateIncidentRequestDTO request) {
+        return service.update(id, request);
+    }
+
+    @PatchMapping("/{id}/status")
+    public IncidentResponseDTO updateStatus(
+            @PathVariable("id") UUID id,
+            @Valid @RequestBody UpdateIncidentStatusRequest request) {
+        return service.updateStatus(id, IncidentStatus.valueOf(request.status()));
+    }
+
     /**
      * Confirma um incidente (verificado em campo).
      *
@@ -130,7 +146,7 @@ public class IncidentController {
      */
     @PostMapping("/{id}/confirm")
     public IncidentResponseDTO confirm(
-            @PathVariable UUID id,
+            @PathVariable("id") UUID id,
             @RequestHeader(value = "X-User-Id", required = false) UUID userId) {
         return service.confirm(id, userId);
     }
@@ -144,7 +160,7 @@ public class IncidentController {
      */
     @PostMapping("/{id}/solve")
     public IncidentResponseDTO solve(
-            @PathVariable UUID id,
+            @PathVariable("id") UUID id,
             @RequestHeader(value = "X-User-Id", required = false) UUID userId) {
         return service.solve(id, userId);
     }
@@ -156,7 +172,13 @@ public class IncidentController {
      */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) {
+    public void delete(@PathVariable("id") UUID id) {
         service.delete(id);
+    }
+
+    private record UpdateIncidentStatusRequest(
+            @NotNull(message = "Status e obrigatorio")
+            String status
+    ) {
     }
 }

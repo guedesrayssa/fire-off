@@ -1,9 +1,13 @@
 package com.suzano.backend.incident.dto;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.suzano.backend.incident.entity.IncidentEntity;
+import com.suzano.backend.incident.entity.SimulacaoProductiveUnitEntity;
 import com.suzano.core.enums.IncidentStatus;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -37,11 +41,18 @@ public record IncidentResponseDTO(
         IncidentStatus status,
         String statusDisplayName,
         Boolean confirmed,
-        UUID productiveUnitId,
+        Double estimatedAreaHectares,
+        ProductiveUnitView productiveUnit,
         UUID createdBy,
         Instant createdAt,
-        Instant solvedAt
+        Instant solvedAt,
+        List<StatusHistoryEntry> statusHistory
+
 ) {
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().findAndRegisterModules();
+    private static final TypeReference<List<StatusHistoryEntry>> STATUS_HISTORY_TYPE = new TypeReference<>() {
+    };
 
     /**
      * Converte uma entidade JPA para o DTO de resposta.
@@ -69,10 +80,51 @@ public record IncidentResponseDTO(
                 entity.getStatus(),
                 entity.getStatus().getDisplayName(),
                 entity.getConfirmed(),
-                entity.getProductiveUnitId(),
+                entity.getEstimatedAreaHectares(),
+                ProductiveUnitView.from(entity.getProductiveUnit()),
                 entity.getCreatedBy(),
                 entity.getCreatedAt(),
-                entity.getSolvedAt()
+                entity.getSolvedAt(),
+                parseStatusHistory(entity.getStatusHistory())
         );
+    }
+
+    private static List<StatusHistoryEntry> parseStatusHistory(String statusHistory) {
+        if (statusHistory == null || statusHistory.isBlank()) {
+            return List.of();
+        }
+
+        try {
+            return OBJECT_MAPPER.readValue(statusHistory, STATUS_HISTORY_TYPE);
+        } catch (Exception ex) {
+            throw new IllegalStateException("Nao foi possivel converter statusHistory do incidente", ex);
+        }
+    }
+
+    public record ProductiveUnitView(
+            UUID id,
+            String name,
+            String code,
+            Double areaHectares
+    ) {
+        public static ProductiveUnitView from(SimulacaoProductiveUnitEntity entity) {
+            if (entity == null) {
+                return null;
+            }
+
+            return new ProductiveUnitView(
+                    entity.getId(),
+                    entity.getName(),
+                    entity.getCode(),
+                    entity.getAreaHectares()
+            );
+        }
+    }
+
+    public record StatusHistoryEntry(
+            IncidentStatus from,
+            IncidentStatus to,
+            Instant changedAt
+    ) {
     }
 }
