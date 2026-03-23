@@ -1,18 +1,25 @@
 package com.suzano.backend.incident.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.suzano.backend.incident.dto.CreateIncidentRequestDTO;
 import com.suzano.backend.incident.dto.IncidentResponseDTO;
+import com.suzano.backend.incident.dto.UpdateIncidentRequestDTO;
 import com.suzano.backend.incident.entity.IncidentEntity;
 import com.suzano.backend.incident.entity.ReportEntity;
+import com.suzano.backend.incident.entity.SimulacaoProductiveUnitEntity;
 import com.suzano.backend.incident.repository.IncidentRepository;
 import com.suzano.backend.incident.repository.ReportRepository;
 import com.suzano.backend.shared.exception.NotFoundException;
 import com.suzano.backend.shared.geo.GeoPointConverter;
 import com.suzano.core.enums.IncidentStatus;
+import jakarta.persistence.EntityManager;
 import org.locationtech.jts.geom.Point;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,8 +42,13 @@ import java.util.UUID;
 @Service
 public class IncidentService {
 
+    private static final TypeReference<List<IncidentResponseDTO.StatusHistoryEntry>> STATUS_HISTORY_TYPE = new TypeReference<>() {
+    };
+
     private final IncidentRepository repository;
     private final ReportRepository reportRepository;
+    private final EntityManager entityManager;
+    private final ObjectMapper objectMapper;
 
     /**
      * Construtor com injecao de dependencias.
@@ -44,9 +56,16 @@ public class IncidentService {
      * @param repository       repositorio JPA de incidentes
      * @param reportRepository repositorio JPA de reportes
      */
-    public IncidentService(IncidentRepository repository, ReportRepository reportRepository) {
+    public IncidentService(
+            IncidentRepository repository,
+            ReportRepository reportRepository,
+            EntityManager entityManager,
+            ObjectMapper objectMapper
+    ) {
         this.repository = repository;
         this.reportRepository = reportRepository;
+        this.entityManager = entityManager;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -54,6 +73,7 @@ public class IncidentService {
      *
      * @return lista de DTOs de resposta
      */
+    @Transactional(readOnly = true)
     public List<IncidentResponseDTO> findAll() {
         return repository.findAll().stream()
                 .map(IncidentResponseDTO::from)
@@ -67,6 +87,7 @@ public class IncidentService {
      * @return DTO de resposta
      * @throws NotFoundException se o incidente nao existir
      */
+    @Transactional(readOnly = true)
     public IncidentResponseDTO findById(UUID id) {
         IncidentEntity entity = repository.findById(id)
                 .orElseThrow(() -> NotFoundException.forEntity("Incidente", id));
@@ -79,6 +100,7 @@ public class IncidentService {
      * @param status status desejado
      * @return lista de incidentes com o status especificado
      */
+    @Transactional(readOnly = true)
     public List<IncidentResponseDTO> findByStatus(IncidentStatus status) {
         return repository.findByStatus(status).stream()
                 .map(IncidentResponseDTO::from)
@@ -92,6 +114,7 @@ public class IncidentService {
      *
      * @return lista de incidentes ativos, do mais critico para o menos critico
      */
+    @Transactional(readOnly = true)
     public List<IncidentResponseDTO> findAllActive() {
         return repository.findAllActiveOrderByRisk().stream()
                 .map(IncidentResponseDTO::from)
@@ -107,6 +130,7 @@ public class IncidentService {
      * @param status   lista opcional de status aceitos (se vier vazio não filtra por status)
      * @return lista de incidentes dentro do raio
      */
+    @Transactional(readOnly = true)
     public List<IncidentResponseDTO> findWithinRadius(
             double latitude,
             double longitude,
@@ -144,6 +168,9 @@ public class IncidentService {
                 request.confirmed(),
                 createdBy
         );
+        incident.setStatusHistory(serializeStatusHistory(List.of(
+                new IncidentResponseDTO.StatusHistoryEntry(null, incident.getStatus(), incident.getCreatedAt())
+        )));
 
         incident = repository.save(incident);
 
@@ -152,6 +179,20 @@ public class IncidentService {
         reportRepository.save(report);
 
         return IncidentResponseDTO.from(incident);
+    }
+
+    @Transactional
+    public IncidentResponseDTO update(UUID id, UpdateIncidentRequestDTO request) {
+        IncidentEntity entity = findIncident(id);
+
+        entity.setLocation(GeoPointConverter.createPoint(request.latitude(), request.longitude()));
+        entity.setLevel(request.level());
+        entity.setConfirmed(request.confirmed());
+        entity.setEstimatedAreaHectares(request.estimatedAreaHectares());
+        entity.setProductiveUnit(resolveProductiveUnit(request.productiveUnitId()));
+
+        entity = repository.save(entity);
+        return IncidentResponseDTO.from(entity);
     }
 
     /**
@@ -164,8 +205,7 @@ public class IncidentService {
      */
     @Transactional
     public IncidentResponseDTO confirm(UUID id, UUID confirmedBy) {
-        IncidentEntity entity = repository.findById(id)
-                .orElseThrow(() -> NotFoundException.forEntity("Incidente", id));
+        IncidentEntity entity = findIncident(id);
 
         entity.setConfirmed(true);
         entity = repository.save(entity);
@@ -185,19 +225,14 @@ public class IncidentService {
      */
     @Transactional
     public IncidentResponseDTO advanceStatus(UUID id) {
-        IncidentEntity entity = repository.findById(id)
-                .orElseThrow(() -> NotFoundException.forEntity("Incidente", id));
+        IncidentEntity entity = findIncident(id);
+        return updateStatus(entity, entity.getStatus().next());
+    }
 
-        IncidentStatus nextStatus = entity.getStatus().next();
-        entity.setStatus(nextStatus);
-
-        if (nextStatus == IncidentStatus.SOLVED) {
-            entity.solve();
-        }
-
-        entity = repository.save(entity);
-
-        return IncidentResponseDTO.from(entity);
+    @Transactional
+    public IncidentResponseDTO updateStatus(UUID id, IncidentStatus newStatus) {
+        IncidentEntity entity = findIncident(id);
+        return updateStatus(entity, newStatus);
     }
 
     /**
@@ -211,13 +246,7 @@ public class IncidentService {
      */
     @Transactional
     public IncidentResponseDTO solve(UUID id, UUID solvedBy) {
-        IncidentEntity entity = repository.findById(id)
-                .orElseThrow(() -> NotFoundException.forEntity("Incidente", id));
-
-        entity.solve();
-        entity = repository.save(entity);
-
-        return IncidentResponseDTO.from(entity);
+        return updateStatus(id, IncidentStatus.SOLVED);
     }
 
     /**
@@ -230,9 +259,70 @@ public class IncidentService {
      */
     @Transactional
     public void delete(UUID id) {
-        IncidentEntity entity = repository.findById(id)
-                .orElseThrow(() -> NotFoundException.forEntity("Incidente", id));
+        IncidentEntity entity = findIncident(id);
 
         repository.delete(entity);
+    }
+
+    private IncidentEntity findIncident(UUID id) {
+        return repository.findById(id)
+                .orElseThrow(() -> NotFoundException.forEntity("Incidente", id));
+    }
+
+    private SimulacaoProductiveUnitEntity resolveProductiveUnit(UUID productiveUnitId) {
+        if (productiveUnitId == null) {
+            return null;
+        }
+
+        SimulacaoProductiveUnitEntity productiveUnit =
+                entityManager.find(SimulacaoProductiveUnitEntity.class, productiveUnitId);
+
+        if (productiveUnit == null) {
+            throw NotFoundException.forEntity("Unidade produtiva", productiveUnitId);
+        }
+
+        return productiveUnit;
+    }
+
+    private IncidentResponseDTO updateStatus(IncidentEntity entity, IncidentStatus newStatus) {
+        if (entity.getStatus() == newStatus) {
+            throw new IllegalStateException("Incidente ja esta com status " + newStatus);
+        }
+
+        IncidentStatus previousStatus = entity.getStatus();
+        entity.setStatus(newStatus);
+
+        if (newStatus == IncidentStatus.SOLVED) {
+            entity.setSolvedAt(Instant.now());
+        } else {
+            entity.setSolvedAt(null);
+        }
+
+        List<IncidentResponseDTO.StatusHistoryEntry> history = new ArrayList<>(readStatusHistory(entity.getStatusHistory()));
+        history.add(new IncidentResponseDTO.StatusHistoryEntry(previousStatus, newStatus, Instant.now()));
+        entity.setStatusHistory(serializeStatusHistory(history));
+
+        entity = repository.save(entity);
+        return IncidentResponseDTO.from(entity);
+    }
+
+    private List<IncidentResponseDTO.StatusHistoryEntry> readStatusHistory(String statusHistory) {
+        if (statusHistory == null || statusHistory.isBlank()) {
+            return List.of();
+        }
+
+        try {
+            return objectMapper.readValue(statusHistory, STATUS_HISTORY_TYPE);
+        } catch (Exception ex) {
+            throw new IllegalStateException("Nao foi possivel ler statusHistory do incidente", ex);
+        }
+    }
+
+    private String serializeStatusHistory(List<IncidentResponseDTO.StatusHistoryEntry> history) {
+        try {
+            return objectMapper.writeValueAsString(history);
+        } catch (Exception ex) {
+            throw new IllegalStateException("Nao foi possivel serializar statusHistory do incidente", ex);
+        }
     }
 }

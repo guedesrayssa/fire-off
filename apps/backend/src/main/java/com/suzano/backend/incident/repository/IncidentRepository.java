@@ -87,7 +87,7 @@ public interface IncidentRepository extends JpaRepository<IncidentEntity, UUID> 
             :radiusMeters
         )
         AND (:filterByStatus = FALSE OR status IN (:status))
-        ORDER BY risk_level DESC
+        ORDER BY risk_factor DESC
         """, nativeQuery = true)
     List<IncidentEntity> findWithinRadius(
             @Param("latitude") double latitude,
