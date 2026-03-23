@@ -1,0 +1,32 @@
+package com.suzano.backend.base.service;
+
+import com.suzano.backend.base.dto.BaseStationResponseDTO;
+import com.suzano.backend.base.entity.BaseStationEntity;
+import com.suzano.backend.base.repository.BaseStationRepository;
+import com.suzano.backend.shared.exception.NotFoundException;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class BaseStationService {
+
+    private final BaseStationRepository repository;
+
+    public BaseStationService(BaseStationRepository repository) {
+        this.repository = repository;
+    }
+
+    public List<BaseStationResponseDTO> findAll() {
+        return repository.findAll().stream()
+                .map(BaseStationResponseDTO::from)
+                .toList();
+    }
+
+    public BaseStationResponseDTO findById(UUID id) {
+        BaseStationEntity entity = repository.findById(id)
+                .orElseThrow(() -> NotFoundException.forEntity("Base de operacao", id));
+        return BaseStationResponseDTO.from(entity);
+    }
+}
