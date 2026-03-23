@@ -80,18 +80,21 @@ public interface IncidentRepository extends JpaRepository<IncidentEntity, UUID> 
      * @return lista de incidentes dentro do raio
      */
     @Query(value = """
-            SELECT * FROM incidents
-            WHERE ST_DWithin(
-                location,
-                ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326)::geography,
-                :radiusMeters
-            )
-            """, nativeQuery = true)
+        SELECT * FROM incidents
+        WHERE ST_DWithin(
+            location,
+            ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326)::geography,
+            :radiusMeters
+        )
+        AND (:filterByStatus = FALSE OR status IN (:status))
+        ORDER BY risk_level DESC
+        """, nativeQuery = true)
     List<IncidentEntity> findWithinRadius(
             @Param("latitude") double latitude,
             @Param("longitude") double longitude,
-            @Param("radiusMeters") double radiusMeters
+            @Param("radiusMeters") double radiusMeters,
+            @Param("filterByStatus") boolean filterByStatus,
+            @Param("status") List<IncidentStatus> status
     );
 
 }
-

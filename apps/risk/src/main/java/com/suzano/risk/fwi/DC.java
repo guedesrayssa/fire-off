@@ -18,13 +18,33 @@ package com.suzano.risk.fwi;
  * Report 35.
  * 
  * @author Grupo 04
- * @version 0.3
- * @since Sprint 3
+ * @version 0.4
+ * @since Sprint 4
  */
 
 public class DC {
 
-    public static double compute(double temperature, double rain, double prevDC) { // o dc mede a seca profunda no solo e varia de 0 a 800 aprox.
+    /**
+     * Calcula o Drought Code (DC).
+     * <p>
+     * O DC mede o deficit de umidade nas camadas profundas do solo florestal.
+     * Varia de 0 a ~800, onde valores maiores indicam seca mais severa e
+     * maior disponibilidade de combustivel profundo.
+     * </p>
+     * <p>
+     * O calculo considera:
+     * <ul>
+     *   <li>Efeito da chuva efetiva (acima de 2.8mm)</li>
+     *   <li>Taxa de secagem baseada na temperatura</li>
+     * </ul>
+     * </p>
+     *
+     * @param temperature temperatura do ar em graus Celsius
+     * @param rain        precipitacao nas ultimas 24h em mm
+     * @param prevDC      DC do dia anterior (valor inicial tipico: 15.0)
+     * @return DC calculado (0-800), onde maior = solo mais seco
+     */
+    public static double compute(double temperature, double rain, double prevDC) {
 
         double dc = prevDC;
 

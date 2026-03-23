@@ -92,6 +92,7 @@ public class IncidentController {
      *
      * @param latitude     latitude do ponto central
      * @param longitude    longitude do ponto central
+     * @param status       lista opcional de status aceitos (se vier vazio não filtra por status)
      * @param radiusMeters raio de busca em metros (default 10000)
      * @return lista de incidentes dentro do raio
      */
@@ -99,15 +100,17 @@ public class IncidentController {
     public List<IncidentResponseDTO> findNearby(
             @RequestParam double latitude,
             @RequestParam double longitude,
+            @RequestParam(required = false) List<IncidentStatus> status,
+            @RequestParam boolean filterByStatus,
             @RequestParam(defaultValue = "10000") double radiusMeters) {
-        return service.findWithinRadius(latitude, longitude, radiusMeters);
+        return service.findWithinRadius(latitude, longitude, radiusMeters, filterByStatus, status);
     }
 
     /**
      * Cria um novo incidente.
      *
      * @param request DTO com dados do incidente
-     * @param userId  UUID do usuario (via header X-User-Id)
+     * @param userId  UUID do usuário (via header X-User-Id)
      * @return incidente criado
      */
     @PostMapping

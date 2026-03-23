@@ -18,13 +18,35 @@ package com.suzano.risk.fwi;
  * Report 35.
  * 
  * @author Grupo 04
- * @version 0.3
- * @since Sprint 3
+ * @version 0.4
+ * @since Sprint 4
  */
 
 public class FWI {
 
-    public static double compute(double isi, double bui) { // Mede a intensidade potencial de um incêndio e varia de 0 a 100 aprox.
+    /**
+     * Calcula o Fire Weather Index (FWI) final.
+     * <p>
+     * O FWI mede a intensidade potencial de um incendio florestal, combinando
+     * a velocidade de propagacao (ISI) com o combustivel disponivel (BUI).
+     * Varia de 0 a ~100, onde valores maiores indicam maior risco.
+     * </p>
+     * <p>
+     * Classificacao tipica:
+     * <ul>
+     *   <li>0-5: Muito baixo</li>
+     *   <li>5-10: Baixo</li>
+     *   <li>10-20: Moderado</li>
+     *   <li>20-30: Alto</li>
+     *   <li>30+: Muito alto/Extremo</li>
+     * </ul>
+     * </p>
+     *
+     * @param isi Initial Spread Index calculado
+     * @param bui Buildup Index calculado
+     * @return FWI calculado, onde maior = maior intensidade potencial
+     */
+    public static double compute(double isi, double bui) {
 
         double bb; // variavel intermediaria que representa a energia potencial do fogo antes da escala final do índice.
 
