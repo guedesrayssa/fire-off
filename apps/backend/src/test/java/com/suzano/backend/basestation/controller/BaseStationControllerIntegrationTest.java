@@ -1,7 +1,7 @@
-package com.suzano.backend.base.controller;
+package com.suzano.backend.baseStation.controller;
 
-import com.suzano.backend.base.entity.BaseStationEntity;
-import com.suzano.backend.base.repository.BaseStationRepository;
+import com.suzano.backend.baseStation.entity.BaseStationEntity;
+import com.suzano.backend.baseStation.repository.BaseStationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

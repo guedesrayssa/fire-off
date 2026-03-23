@@ -1,8 +1,8 @@
-package com.suzano.backend.base.service;
+package com.suzano.backend.baseStation.service;
 
-import com.suzano.backend.base.dto.BaseStationResponseDTO;
-import com.suzano.backend.base.entity.BaseStationEntity;
-import com.suzano.backend.base.repository.BaseStationRepository;
+import com.suzano.backend.baseStation.dto.BaseStationResponseDTO;
+import com.suzano.backend.baseStation.entity.BaseStationEntity;
+import com.suzano.backend.baseStation.repository.BaseStationRepository;
 import com.suzano.backend.shared.exception.NotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

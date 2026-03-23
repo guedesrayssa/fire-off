@@ -1,7 +1,7 @@
-package com.suzano.backend.base.controller;
+package com.suzano.backend.baseStation.controller;
 
-import com.suzano.backend.base.dto.BaseStationResponseDTO;
-import com.suzano.backend.base.service.BaseStationService;
+import com.suzano.backend.baseStation.dto.BaseStationResponseDTO;
+import com.suzano.backend.baseStation.service.BaseStationService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;

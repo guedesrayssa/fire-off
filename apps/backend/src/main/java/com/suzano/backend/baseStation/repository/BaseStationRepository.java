@@ -1,6 +1,6 @@
-package com.suzano.backend.base.repository;
+package com.suzano.backend.baseStation.repository;
 
-import com.suzano.backend.base.entity.BaseStationEntity;
+import com.suzano.backend.baseStation.entity.BaseStationEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

@@ -1,6 +1,6 @@
-package com.suzano.backend.base.dto;
+package com.suzano.backend.baseStation.dto;
 
-import com.suzano.backend.base.entity.BaseStationEntity;
+import com.suzano.backend.baseStation.entity.BaseStationEntity;
 
 import java.time.Instant;
 import java.util.UUID;

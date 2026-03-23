@@ -1,4 +1,4 @@
-package com.suzano.backend.base.entity;
+package com.suzano.backend.baseStation.entity;
 
 import jakarta.persistence.*;
 import org.locationtech.jts.geom.Point;
