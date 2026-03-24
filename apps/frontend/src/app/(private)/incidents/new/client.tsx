@@ -68,11 +68,10 @@ export default function NewincidentClient() {
         longitude: location?.longitude ?? -46.6333,
         sources,
         confirmed: confirmed === true,
-      },
-      '123e4567-e89b-12d3-a456-426614174000' // mock frontend user id
+      }
     );
 
-    router.push('/incident');
+    router.push('/incidents');
   };
 
   const Step = ({

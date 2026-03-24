@@ -1,5 +1,5 @@
 import { Incident, BaseStation, ResourceType, Resource, OperationalStatus } from '@/types';
-import { mockIncidents, mockResources, mockBases, baseRegions } from '@/data';
+import { mockResources, mockBases, baseRegions } from '@/data';
 
 export type BaseStationDisplay = {
   base: BaseStation;
@@ -84,7 +84,7 @@ export type BaseIncidentConnection = {
   incidentId: number;
 };
 
-export const defaultIncidents = mockIncidents;
+export const defaultIncidents: Incident[] = [];
 export const defaultBases = mockBases;
 export const defaultResources = mockResources;
 export { baseRegions };

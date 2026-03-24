@@ -1,14 +1,11 @@
-import { Metadata } from 'next';
 import { Suspense } from 'react';
 import { IncidentPageClient } from './incident-page-client';
-import { incidentService } from '@/services/incident.service';
 
-export const metadata: Metadata = {
+export const metadata = {
   title: 'Ocorrências',
 };
 
-export default async function Ocorrencias() {
-  const data = await incidentService.findAllActive();
+export default function Incidents() {
   return (
     <Suspense
       fallback={
@@ -17,7 +14,7 @@ export default async function Ocorrencias() {
         </div>
       }
     >
-      <IncidentPageClient dataBase={data} />
+      <IncidentPageClient />
     </Suspense>
   );
 }

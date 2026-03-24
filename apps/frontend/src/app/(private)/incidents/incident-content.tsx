@@ -46,7 +46,7 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
 
       try {
         await incidentService.updateStatus(id, status);
-        const latest = await incidentService.findAllActive();
+        const latest = await incidentService.findAll();
         setIncidents(latest);
       } catch (err) {
         console.error(err);

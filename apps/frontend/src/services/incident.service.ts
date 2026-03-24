@@ -1,15 +1,34 @@
-import { IncidentRequestDTO, UpdateIncidentRequestDTO, IncidentResponseDTO } from '@/types/incident';
+import {
+  IncidentRequestDTO,
+  UpdateIncidentRequestDTO,
+  IncidentResponseDTO,
+} from '@/types/incident';
 
-const API_URL = process.env.NEXT_PUBLIC_APi_URL;
+import { getToken } from './auth';
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+function getHeaders(customHeaders: Record<string, string> = {}) {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...customHeaders,
+  };
+
+  if (typeof window !== 'undefined') {
+    const token = getToken();
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+  }
+  return headers;
+}
 
 export const incidentService = {
   async findAll(): Promise<IncidentResponseDTO[]> {
     const response = await fetch(`${API_URL}/incidents`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      cache: 'no-store', // a lista sempre esteja atualizada
+      headers: getHeaders(),
+      cache: 'no-store',
     });
 
     if (!response.ok) throw new Error('Falha ao buscar ocorrências no Java');
@@ -20,13 +39,12 @@ export const incidentService = {
   async findById(id: string): Promise<IncidentResponseDTO> {
     const response = await fetch(`${API_URL}/incidents/${id}`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(),
       cache: 'no-store',
     });
 
-    if (!response.ok) throw new Error('Falha ao buscar incidentes por id no Java');
+    if (!response.ok)
+      throw new Error('Falha ao buscar incidentes por id no Java');
 
     return response.json();
   },
@@ -34,13 +52,12 @@ export const incidentService = {
   async findByStatus(status: string): Promise<IncidentResponseDTO[]> {
     const response = await fetch(`${API_URL}/incidents/status/${status}`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(),
       cache: 'no-store',
     });
 
-    if (!response.ok) throw new Error('Falha ao buscar ocorrências por status no Java');
+    if (!response.ok)
+      throw new Error('Falha ao buscar ocorrências por status no Java');
 
     return response.json();
   },
@@ -48,13 +65,12 @@ export const incidentService = {
   async findAllActive(): Promise<IncidentResponseDTO[]> {
     const response = await fetch(`${API_URL}/incidents/active`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(),
       cache: 'no-store',
     });
 
-    if (!response.ok) throw new Error('Falha ao buscar ocorrências ativas no Java');
+    if (!response.ok)
+      throw new Error('Falha ao buscar ocorrências ativas no Java');
 
     return response.json();
   },
@@ -64,7 +80,7 @@ export const incidentService = {
     longitude: number,
     radiusMeters: number,
     filterByStatus: boolean = false,
-    status?: string[]
+    status?: string[],
   ): Promise<IncidentResponseDTO[]> {
     const params = new URLSearchParams({
       latitude: latitude.toString(),
@@ -72,52 +88,58 @@ export const incidentService = {
       radiusMeters: radiusMeters.toString(),
       filterByStatus: filterByStatus.toString(),
     });
-    
+
     if (status && status.length > 0) {
-      status.forEach(s => params.append('status', s));
+      status.forEach((s) => params.append('status', s));
     }
 
-    const response = await fetch(`${API_URL}/incidents/nearby?${params.toString()}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
+    const response = await fetch(
+      `${API_URL}/incidents/nearby?${params.toString()}`,
+      {
+        method: 'GET',
+        headers: getHeaders(),
+        cache: 'no-store',
       },
-      cache: 'no-store',
-    });
+    );
 
-    if (!response.ok) throw new Error('Falha ao buscar ocorrências dentro de um raio no Java');
+    if (!response.ok)
+      throw new Error('Falha ao buscar ocorrências dentro de um raio no Java');
 
     return response.json();
   },
 
   async create(
     request: IncidentRequestDTO,
-    userId: string,
+    userId?: string,
   ): Promise<IncidentResponseDTO> {
+    const headers = getHeaders();
+    if (userId) {
+      headers['X-User-Id'] = userId;
+    }
+
     const response = await fetch(`${API_URL}/incidents`, {
       method: 'POST',
-      headers: {
-        'X-User-Id': userId,
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify(request),
       cache: 'no-store',
     });
 
-    if (!response.ok) throw new Error('Falha ao criar ocorrência no Java');
+    if (!response.ok) {
+      const respError = await response.text();
+      console.error('Falha ao criar ocorrência no Java HTTP:', response.status, respError);
+      throw new Error(`Falha ao criar ocorrência no Java (HTTP ${response.status})`);
+    }
 
     return response.json();
   },
-  
+
   async update(
     id: string,
     request: UpdateIncidentRequestDTO,
   ): Promise<IncidentResponseDTO> {
     const response = await fetch(`${API_URL}/incidents/${id}`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(),
       body: JSON.stringify(request),
       cache: 'no-store',
     });
@@ -127,20 +149,16 @@ export const incidentService = {
     return response.json();
   },
 
-  async updateStatus(
-    id: string,
-    status: string,
-  ): Promise<IncidentResponseDTO> {
+  async updateStatus(id: string, status: string): Promise<IncidentResponseDTO> {
     const response = await fetch(`${API_URL}/incidents/${id}/status`, {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(),
       body: JSON.stringify({ status }),
       cache: 'no-store',
     });
 
-    if (!response.ok) throw new Error('Falha ao atualizar status da ocorrência no Java');
+    if (!response.ok)
+      throw new Error('Falha ao atualizar status da ocorrência no Java');
 
     return response.json();
   },
@@ -148,10 +166,7 @@ export const incidentService = {
   async confirm(id: string, userId: string): Promise<IncidentResponseDTO> {
     const response = await fetch(`${API_URL}/incidents/${id}/confirm`, {
       method: 'POST',
-      headers: {
-        'X-User-Id': userId,
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders({ 'X-User-Id': userId }),
       cache: 'no-store',
     });
 
@@ -163,10 +178,7 @@ export const incidentService = {
   async solve(id: string, userId: string): Promise<IncidentResponseDTO> {
     const response = await fetch(`${API_URL}/incidents/${id}/solve`, {
       method: 'POST',
-      headers: {
-        'X-User-Id': userId,
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders({ 'X-User-Id': userId }),
       cache: 'no-store',
     });
 
@@ -178,9 +190,7 @@ export const incidentService = {
   async delete(id: string): Promise<void> {
     const response = await fetch(`${API_URL}/incidents/${id}`, {
       method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(),
       cache: 'no-store',
     });
 

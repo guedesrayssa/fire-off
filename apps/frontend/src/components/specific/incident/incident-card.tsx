@@ -1,11 +1,11 @@
 import { IncidentResponseDTO } from '@/types/incident';
 
-interface incidentCardProps {
+interface IncidentCardProps {
   data: IncidentResponseDTO;
   onView: () => void;
 }
 
-export function incidentCard({ data, onView }: incidentCardProps) {
+export function IncidentCard({ data, onView }: IncidentCardProps) {
   return (
     <div
       draggable
@@ -64,15 +64,13 @@ export function incidentCard({ data, onView }: incidentCardProps) {
         <div className="flex justify-between items-center text-base">
           <span className="font-bold text-gray-200">ID {data.id}</span>
         </div>
-        <span className="text-gray-300 text-base">{data.productiveUnitId}</span>
+        <span className="text-gray-300 text-base">{data.productiveUnit?.name || 'Unidade'}</span>
       </div>
 
       <div className="text-base text-gray-300">
         <span className="text-gray-400">Recursos demandados:</span>
         <br />
-        {Object.entries(data.solvedAt) // trocar depois pela resposta do algoritmo
-          .map(([key, val]) => `${val}x ${key}`)
-          .join(', ')}
+        Buscando...
       </div>
 
       <div className="flex justify-between items-center mt-2">

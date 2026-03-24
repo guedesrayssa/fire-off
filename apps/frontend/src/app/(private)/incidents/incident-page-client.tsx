@@ -1,16 +1,21 @@
 'use client';
 
 import { ViewToggle } from '@/components/specific/incident/view-toggle';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { IncidentFilterBar } from '@/components/specific/incident/incidentfilterbar';
 import { IncidentContent } from './incident-content';
 import { IncidentResponseDTO } from '@/types/incident';
+import { incidentService } from '@/services/incident.service';
 
-interface Props {
-  dataBase: IncidentResponseDTO[];
-}
+export function IncidentPageClient() {
+  const [dataBase, setDataBase] = useState<IncidentResponseDTO[]>([]);
 
-export function IncidentPageClient({ dataBase }: Props) {
+  useEffect(() => {
+    incidentService.findAll()
+      .then(setDataBase)
+      .catch(console.error);
+  }, []);
+
   return (
     <main className="flex-1 p-12 lg:p-16 min-h-full flex flex-col gap-10 bg-background">
       <div className="flex justify-between items-center w-full">

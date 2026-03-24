@@ -14,16 +14,11 @@ import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/ui/footer';
 import { ReportsOverview } from '@/components/specific/home/reports-overview';
 import { ResponseTimeChart } from '@/components/specific/home/response-time-chart';
-import { incidentsFilterBar } from '@/components/specific/incident/ocurrencesfilterbar';
+import { IncidentFilterBar } from '@/components/specific/incident/incidentfilterbar';
 import { useEffect, useState, Suspense } from 'react';
-import {
-  fetchincidents,
-  fetchStatistics,
-  acceptincident,
-  type incidentsResponse,
-  type StatisticsResponse,
-} from '@/services/mock-api';
-import type { incidentTableRow } from '@/data';
+import { fetchStatistics, type StatisticsResponse } from '@/services/mock-api';
+import { incidentService } from '@/services/incident.service';
+import { IncidentResponseDTO } from '@/types/incident';
 import Link from 'next/link';
 import { RiskHeatmap } from '@/components/specific/home/risk-heatmap';
 
@@ -82,52 +77,54 @@ const CheckIcon = () => (
   </svg>
 );
 
-const baseColumns: TableColumn<incidentTableRow>[] = [
-  { key: 'id', header: 'ID', width: '12%' },
-  { key: 'estado', header: 'Estado', width: '12%', align: 'center' },
+const baseColumns: TableColumn<IncidentResponseDTO>[] = [
+  { key: 'id', header: 'ID', width: '12%', render: (row) => row.id.substring(0, 8) },
+  { key: 'statusDisplayName', header: 'Estado', width: '12%', align: 'center' },
   {
-    key: 'grauSeveridade',
-    header: 'Grau de severidade',
+    key: 'level',
+    header: 'Nível',
     width: '20%',
     align: 'center',
-    render: (row) => <SeverityCircle level={row.severidade} />,
+    render: (row) => <SeverityCircle level={row.level} />,
   },
 ];
 
-const ongoingColumns: TableColumn<incidentTableRow>[] = [
+const ongoingColumns: TableColumn<IncidentResponseDTO>[] = [
   ...baseColumns,
   {
-    key: 'recursosAlocados',
-    header: 'Recursos alocados',
+    key: 'productiveUnit',
+    header: 'Unidade Produtiva',
     width: '35%',
     align: 'center',
+    render: (row) => row.productiveUnit?.name || 'Não informada',
   },
   {
-    key: 'tempoAtividade',
-    header: 'Tempo de atividade',
+    key: 'createdAt',
+    header: 'Registro',
     width: '21%',
     align: 'right',
+    render: (row) => new Date(row.createdAt).toLocaleDateString('pt-BR'),
   },
 ];
 
 export default function Home() {
   const [role, setRole] = useState<'operador' | 'executivo'>('operador');
   const [statistics, setStatistics] = useState<StatisticsResponse | null>(null);
-  const [incidents, setincidents] = useState<incidentsResponse | null>(null);
+  const [incidents, setincidents] = useState<IncidentResponseDTO[]>([]);
 
   useEffect(() => {
     async function loadHomeData() {
       try {
         const [statisticsResponse, incidentsResponse] = await Promise.all([
           fetchStatistics(),
-          fetchincidents(),
+          incidentService.findAllActive(),
         ]);
 
         setStatistics(statisticsResponse);
         setincidents(incidentsResponse);
       } catch {
         setStatistics(null);
-        setincidents(null);
+        setincidents([]);
       }
     }
 
@@ -141,25 +138,26 @@ export default function Home() {
 
   const [acceptedincident, setAcceptedincident] = useState<string | null>(null);
 
-  const unattendedColumns: TableColumn<incidentTableRow>[] = [
+  const unattendedColumns: TableColumn<IncidentResponseDTO>[] = [
     ...baseColumns,
     {
-      key: 'recursosAlocados',
-      header: 'Recursos sugeridos/capacidade de alocação',
+      key: 'productiveUnit',
+      header: 'Unidade / Capacidade',
       width: '30%',
       align: 'center',
       render: (row) => (
         <div className="flex items-center justify-center">
-          <span>{row.grauSeveridade}</span>
-          <CapacityIndicator capacity={row.capacidadeAtendida} />
+          <span>{row.productiveUnit?.name || 'S/N'}</span>
+          <CapacityIndicator capacity={0.5} />
         </div>
       ),
     },
     {
-      key: 'tempoAtividade',
-      header: 'Tempo de atividade',
+      key: 'createdAt',
+      header: 'Registro',
       width: '15%',
       align: 'center',
+      render: (row) => new Date(row.createdAt).toLocaleDateString('pt-BR'),
     },
     {
       key: 'actions',
@@ -171,24 +169,24 @@ export default function Home() {
           <button
             onClick={async (e) => {
               e.stopPropagation();
-              await acceptincident(row.id);
-              const incidentsResponse = await fetchincidents();
+              await incidentService.confirm(row.id, '123e4567-e89b-12d3-a456-426614174000');
+              const incidentsResponse = await incidentService.findAllActive();
               setincidents(incidentsResponse);
-              setAcceptedincident(row.id);
+              setAcceptedincident(row.id.substring(0, 8));
               setTimeout(() => setAcceptedincident(null), 5000);
             }}
             className="bg-emerald-500 text-white p-1.5 rounded hover:bg-emerald-600 transition-colors cursor-pointer"
-            title="Aceitar alocação recomendada"
+            title="Aceitar"
           >
             <CheckIcon />
           </button>
           <Link
-            href={`/incidents/${row.id.replace('#', '')}/edit`}
+            href={`/incident/${row.id}/edit`}
             onClick={(e) => e.stopPropagation()}
           >
             <button
               className="bg-emerald-500 text-white p-1.5 rounded hover:bg-emerald-600 transition-colors cursor-pointer"
-              title="Editar alocação"
+              title="Editar"
             >
               <Icon name="PenToSquareSolid" size={20} />
             </button>
@@ -200,8 +198,8 @@ export default function Home() {
 
   const userName = statistics?.userName ?? 'Usuario';
   const dashboardStatistics = statistics?.statistics;
-  const unattendedincidents = incidents?.unattended ?? [];
-  const ongoingincidents = incidents?.ongoing ?? [];
+  const unattendedincidents = incidents.filter(i => i.status === 'OPEN' || i.status === 'WAITING_OPERATOR');
+  const ongoingincidents = incidents.filter(i => i.status === 'IN_PROGRESS');
 
   return (
     <GoogleMapsAPIProvider>
@@ -262,7 +260,7 @@ export default function Home() {
 
               {role === 'operador' && (
                 <div className="m-auto pt-14">
-                  <Link href="/incidents/new">
+                  <Link href="/incident/new">
                     <Button variant="primary">Nova ocorrência</Button>
                   </Link>
                 </div>
@@ -285,7 +283,7 @@ export default function Home() {
                       <div className="h-10 w-full bg-[#1A2332] rounded-lg animate-pulse" />
                     }
                   >
-                    <incidentsFilterBar />
+                    <IncidentFilterBar />
                   </Suspense>
                 </div>
               </>
