@@ -5,14 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/incidents/nearby"
-  params:
-    - name: latitude
-      value: "{{nearbyLatitude}}"
-      type: query
-    - name: longitude
-      value: "{{nearbyLongitude}}"
-      type: query
+  url: "{{baseUrl}}/api/incidents/nearby?latitude={{nearbyLatitude}}&longitude={{nearbyLongitude}}"
   headers:
     - name: Accept
       value: application/json

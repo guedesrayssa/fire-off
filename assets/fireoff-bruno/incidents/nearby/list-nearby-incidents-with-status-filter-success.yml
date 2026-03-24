@@ -5,26 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/incidents/nearby"
-  params:
-    - name: latitude
-      value: "{{nearbyLatitude}}"
-      type: query
-    - name: longitude
-      value: "{{nearbyLongitude}}"
-      type: query
-    - name: filterByStatus
-      value: "{{nearbyFilterByStatus}}"
-      type: query
-    - name: status
-      value: "{{nearbyStatus1}}"
-      type: query
-    - name: status
-      value: "{{nearbyStatus2}}"
-      type: query
-    - name: radiusMeters
-      value: "{{nearbyRadiusMeters}}"
-      type: query
+  url: "{{baseUrl}}/api/incidents/nearby?latitude={{nearbyLatitude}}&longitude={{nearbyLongitude}}&filterByStatus={{nearbyFilterByStatus}}&status={{nearbyStatus1}}&status={{nearbyStatus2}}&radiusMeters={{nearbyRadiusMeters}}"
   headers:
     - name: Accept
       value: application/json
@@ -55,4 +36,4 @@ settings:
 docs: |-
   Lists nearby incidents with explicit status filtering.
   Required variables: nearbyLatitude, nearbyLongitude, nearbyFilterByStatus, nearbyStatus1, nearbyStatus2, nearbyRadiusMeters, accessToken.
-  Query parameters are provided through http.params.
+  Query parameters are provided directly in the URL template.
