@@ -51,7 +51,7 @@ public class ProductiveUnitController {
      * @return dados da unidade encontrada
      */
     @GetMapping("/{id}")
-    public ProductiveUnitResponseDTO findById(@PathVariable UUID id) {
+    public ProductiveUnitResponseDTO findById(@PathVariable("id") UUID id) {
         return productiveUnitService.findById(id);
     }
 
