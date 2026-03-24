@@ -37,13 +37,29 @@ runtime:
         bru.setEnvVar("selectedResourceName", `Recurso ${suffix}`, { persist: true });
     - type: after-response
       code: |-
-        if (res.status >= 200 && res.status < 300 && res.body?.id) {
+        if (res.status === 201 && res.body?.id) {
           bru.setEnvVar("selectedResourceId", res.body.id, { persist: true });
           bru.setEnvVar("selectedResourceName", res.body.name, { persist: true });
           if (res.body.status === "AVAILABLE") {
             bru.setEnvVar("availableResourceId", res.body.id, { persist: true });
           }
         }
+    - type: tests
+      code: |-
+        test("should create a resource", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("should return the persisted resource payload", function () {
+          const body = res.getBody();
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.name).to.contain("Recurso");
+          expect(body.type).to.equal("BRIGADE");
+          expect(body.status).to.equal("AVAILABLE");
+          expect(body.latitude).to.equal(-23.5505);
+          expect(body.longitude).to.equal(-46.6333);
+          expect(body.baseStationId).to.be.a("string").and.not.empty;
+        });
 
 settings:
   encodeUrl: true

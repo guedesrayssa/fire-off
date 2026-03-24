@@ -36,6 +36,17 @@ runtime:
             bru.setEnvVar("selectedResourceName", res.body.name, { persist: true });
           }
         }
+    - type: tests
+      code: |-
+        test("should dispatch the selected resource", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return the dispatched status", function () {
+          const body = res.getBody();
+          expect(body.status).to.equal("DISPATCHED");
+          expect(body.statusDisplayName).to.equal("Despachado");
+        });
 
 settings:
   encodeUrl: true

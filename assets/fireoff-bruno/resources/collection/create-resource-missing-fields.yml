@@ -29,6 +29,21 @@ runtime:
       code: |-
         const suffix = Date.now();
         bru.setEnvVar("selectedResourceName", `Recurso ${suffix}`, { persist: true });
+    - type: tests
+      code: |-
+        test("should reject an empty resource payload", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+        test("should report all required resource fields", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Bad Request");
+          expect(body.fields).to.have.property("name");
+          expect(body.fields).to.have.property("type");
+          expect(body.fields).to.have.property("latitude");
+          expect(body.fields).to.have.property("longitude");
+          expect(body.fields).to.have.property("baseStationId");
+        });
 
 settings:
   encodeUrl: true

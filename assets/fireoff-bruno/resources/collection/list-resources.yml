@@ -17,6 +17,19 @@ http:
     - name: Authorization
       value: Bearer {{accessToken}}
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should list resources", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return an array payload", function () {
+          const body = res.getBody();
+          expect(body).to.be.an("array");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0
