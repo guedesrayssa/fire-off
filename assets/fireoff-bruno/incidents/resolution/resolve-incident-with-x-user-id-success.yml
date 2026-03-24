@@ -1,0 +1,36 @@
+docs: |-
+  Purpose: Resolve an in progress incident with an explicit X-User-Id.
+  Required vars: baseUrl, accessToken, inProgressIncidentId, userId.
+
+info:
+  name: Resolve Incident With X-User-Id - Success
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/incidents/{{inProgressIncidentId}}/solve"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+    - name: X-User-Id
+      value: "{{userId}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("incidentId", res.body.id, { persist: true });
+          bru.setEnvVar("solvedIncidentId", res.body.id, { persist: true });
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

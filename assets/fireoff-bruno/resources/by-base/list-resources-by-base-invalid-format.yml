@@ -1,0 +1,29 @@
+info:
+  name: List Resources By Base - Invalid Base ID
+  type: http
+  seq: 6
+
+docs: |-
+  Validates the base identifier format used in the base-scoped listing endpoint.
+  Mandatory variables: `baseUrl`, `accessToken`, `invalidResourceId`.
+  This request does not update runtime state.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/resources/base/{{invalidResourceId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  variables:
+    - name: invalidResourceId
+      value: abc
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

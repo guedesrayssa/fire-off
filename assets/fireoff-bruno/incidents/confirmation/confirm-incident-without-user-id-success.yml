@@ -1,0 +1,34 @@
+info:
+  name: Confirm Incident Without X-User-Id - Success
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/incidents/{{incidentId}}/confirm"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("incidentId", res.body.id, { persist: true });
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Confirms an incident without sending X-User-Id.
+  Required variables: incidentId, accessToken.
+  The incident must exist before execution.

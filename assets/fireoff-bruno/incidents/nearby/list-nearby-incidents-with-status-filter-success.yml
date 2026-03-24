@@ -1,0 +1,58 @@
+info:
+  name: List Nearby Incidents With Status Filter - Success
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/incidents/nearby"
+  params:
+    - name: latitude
+      value: "{{nearbyLatitude}}"
+      type: query
+    - name: longitude
+      value: "{{nearbyLongitude}}"
+      type: query
+    - name: filterByStatus
+      value: "{{nearbyFilterByStatus}}"
+      type: query
+    - name: status
+      value: "{{nearbyStatus1}}"
+      type: query
+    - name: status
+      value: "{{nearbyStatus2}}"
+      type: query
+    - name: radiusMeters
+      value: "{{nearbyRadiusMeters}}"
+      type: query
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  variables:
+    - name: nearbyLatitude
+      value: -23.5505
+    - name: nearbyLongitude
+      value: -46.6333
+    - name: nearbyFilterByStatus
+      value: true
+    - name: nearbyStatus1
+      value: OPEN
+    - name: nearbyStatus2
+      value: IN_PROGRESS
+    - name: nearbyRadiusMeters
+      value: 10000
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Lists nearby incidents with explicit status filtering.
+  Required variables: nearbyLatitude, nearbyLongitude, nearbyFilterByStatus, nearbyStatus1, nearbyStatus2, nearbyRadiusMeters, accessToken.
+  Query parameters are provided through http.params.

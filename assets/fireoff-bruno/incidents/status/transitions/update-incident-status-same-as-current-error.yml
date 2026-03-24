@@ -1,0 +1,31 @@
+docs: |-
+  Purpose: Validate incident status updates when the requested status matches the current one.
+  Required vars: baseUrl, accessToken, openIncidentId.
+  Body fields: status.
+
+info:
+  name: Update Incident Status Same As Current - Error
+  type: http
+  seq: 7
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/incidents/{{openIncidentId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "OPEN"
+      }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

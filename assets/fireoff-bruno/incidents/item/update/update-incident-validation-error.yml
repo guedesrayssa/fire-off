@@ -1,0 +1,35 @@
+docs: |-
+  Purpose: Validate incident update payload rules.
+  Required vars: baseUrl, accessToken, incidentId.
+  Body fields: latitude, longitude, level, confirmed, estimatedAreaHectares.
+
+info:
+  name: Update Incident Validation Error
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/incidents/{{incidentId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "latitude": -22.9000,
+        "longitude": -43.2000,
+        "level": 7,
+        "confirmed": true,
+        "estimatedAreaHectares": -1
+      }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

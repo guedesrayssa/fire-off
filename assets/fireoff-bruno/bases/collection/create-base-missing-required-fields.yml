@@ -1,0 +1,30 @@
+info:
+  name: Create Base - Missing Required Fields
+  type: http
+  seq: 3
+
+docs: |-
+  Verifies validation when the create payload is empty.
+  Requires `accessToken`.
+  No response data is persisted.
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/bases"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {}
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,40 @@
+docs: |-
+  Purpose: Move an in progress incident to SOLVED.
+  Required vars: baseUrl, accessToken, inProgressIncidentId.
+  Body fields: status.
+
+info:
+  name: Update Incident Status To Solved - Success
+  type: http
+  seq: 3
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/incidents/{{inProgressIncidentId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "SOLVED"
+      }
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("incidentId", res.body.id, { persist: true });
+          bru.setEnvVar("solvedIncidentId", res.body.id, { persist: true });
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

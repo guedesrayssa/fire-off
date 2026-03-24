@@ -1,0 +1,38 @@
+info:
+  name: List Nearby Incidents - Missing Filter By Status - Failure
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/incidents/nearby"
+  params:
+    - name: latitude
+      value: "{{nearbyLatitude}}"
+      type: query
+    - name: longitude
+      value: "{{nearbyLongitude}}"
+      type: query
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  variables:
+    - name: nearbyLatitude
+      value: -23.5505
+    - name: nearbyLongitude
+      value: -46.6333
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Exercises validation when filterByStatus is omitted.
+  Required variables: nearbyLatitude, nearbyLongitude, accessToken.
+  The request intentionally omits filterByStatus.

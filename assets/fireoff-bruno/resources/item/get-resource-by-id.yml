@@ -1,0 +1,36 @@
+info:
+  name: Get Resource By ID - Success
+  type: http
+  seq: 2
+
+docs: |-
+  Retrieves a resource by its current selected identifier.
+  Mandatory variables: `baseUrl`, `accessToken`, `selectedResourceId`.
+  The request may update the selected resource variables on success.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/resources/{{selectedResourceId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("selectedResourceId", res.body.id, { persist: true });
+          bru.setEnvVar("selectedResourceName", res.body.name, { persist: true });
+          if (res.body.status === "AVAILABLE") {
+            bru.setEnvVar("availableResourceId", res.body.id, { persist: true });
+          }
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

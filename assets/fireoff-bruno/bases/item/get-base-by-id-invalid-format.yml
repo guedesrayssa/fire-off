@@ -1,0 +1,29 @@
+info:
+  name: Get Base By ID - Invalid Format
+  type: http
+  seq: 3
+
+docs: |-
+  Verifies validation for an invalid base id format.
+  Requires `invalidBaseId` and `accessToken`.
+  No response data is persisted.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/bases/{{invalidBaseId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  variables:
+    - name: invalidBaseId
+      value: abc
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

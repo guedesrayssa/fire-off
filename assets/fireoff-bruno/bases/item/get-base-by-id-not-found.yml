@@ -1,0 +1,29 @@
+info:
+  name: Get Base By ID - Not Found
+  type: http
+  seq: 2
+
+docs: |-
+  Verifies the not-found response for a missing base id.
+  Requires `missingBaseId` and `accessToken`.
+  No response data is persisted.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/bases/{{missingBaseId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  variables:
+    - name: missingBaseId
+      value: 99999999-9999-9999-9999-999999999999
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

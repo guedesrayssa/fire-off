@@ -1,0 +1,36 @@
+info:
+  name: Create Productive Unit - Invalid Latitude
+  type: http
+  seq: 4
+
+docs: |-
+  Sends a payload with an invalid latitude value.
+  Requires `baseUrl`, `accessToken`, and `productiveUnitName`.
+  The latitude value is intentionally outside the valid range.
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/productive-units"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{productiveUnitName}}",
+        "code": "UP-LAT-INVALIDA",
+        "latitude": 100,
+        "longitude": -46.6333,
+        "areaHectares": 1500.0
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

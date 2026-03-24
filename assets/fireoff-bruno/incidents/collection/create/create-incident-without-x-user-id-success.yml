@@ -1,0 +1,45 @@
+docs: |-
+  Purpose: Create an incident without X-User-Id and persist the new incident id.
+  Required vars: baseUrl, accessToken.
+  Body fields: latitude, longitude, sources, confirmed.
+
+info:
+  name: Create Incident Without X-User-Id - Success
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/incidents"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "latitude": -22.9068,
+        "longitude": -43.1729,
+        "sources": [
+          "PATROL"
+        ],
+        "confirmed": false
+      }
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status >= 200 && res.status < 300 && res.body?.id) {
+          bru.setEnvVar("incidentId", res.body.id, { persist: true });
+          bru.setEnvVar("openIncidentId", res.body.id, { persist: true });
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

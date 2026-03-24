@@ -1,0 +1,36 @@
+info:
+  name: Create Productive Unit - Invalid Area Hectares
+  type: http
+  seq: 6
+
+docs: |-
+  Sends a payload with an invalid area value.
+  Requires `baseUrl`, `accessToken`, and `productiveUnitName`.
+  The area value is intentionally zero to fail validation.
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/productive-units"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{productiveUnitName}}",
+        "code": "UP-AREA-INVALIDA",
+        "latitude": -23.5505,
+        "longitude": -46.6333,
+        "areaHectares": 0
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

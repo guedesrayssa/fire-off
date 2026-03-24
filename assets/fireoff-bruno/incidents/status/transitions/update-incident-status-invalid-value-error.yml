@@ -1,0 +1,31 @@
+docs: |-
+  Purpose: Validate incident status updates with an invalid status value.
+  Required vars: baseUrl, accessToken, incidentId.
+  Body fields: status.
+
+info:
+  name: Update Incident Status Invalid Value - Error
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/incidents/{{incidentId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "INVALID"
+      }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

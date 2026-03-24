@@ -1,0 +1,27 @@
+docs: |-
+  Purpose: Validate resolution when the incident does not exist.
+  Required vars: baseUrl, accessToken, missingIncidentId, userId.
+
+info:
+  name: Resolve Incident Not Found - Error
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/incidents/{{missingIncidentId}}/solve"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+    - name: X-User-Id
+      value: "{{userId}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

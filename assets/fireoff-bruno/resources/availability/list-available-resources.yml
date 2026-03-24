@@ -1,0 +1,34 @@
+info:
+  name: List Available Resources - Success
+  type: http
+  seq: 7
+
+docs: |-
+  Lists resources that are currently available for dispatch.
+  Mandatory variables: `baseUrl`, `accessToken`.
+  On success, the first resource becomes the selected and available resource.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/resources/available"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && Array.isArray(res.body) && res.body.length > 0 && res.body[0]?.id) {
+          bru.setEnvVar("availableResourceId", res.body[0].id, { persist: true });
+          bru.setEnvVar("selectedResourceId", res.body[0].id, { persist: true });
+          bru.setEnvVar("selectedResourceName", res.body[0].name, { persist: true });
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

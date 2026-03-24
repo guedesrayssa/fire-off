@@ -1,0 +1,23 @@
+docs: |-
+  Purpose: Validate incident deletion when the incident does not exist.
+  Required vars: baseUrl, accessToken, missingIncidentId.
+
+info:
+  name: Delete Incident Not Found - Error
+  type: http
+  seq: 2
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/incidents/{{missingIncidentId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

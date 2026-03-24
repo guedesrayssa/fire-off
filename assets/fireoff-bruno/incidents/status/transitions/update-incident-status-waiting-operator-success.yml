@@ -1,0 +1,40 @@
+docs: |-
+  Purpose: Move an open incident to WAITING_OPERATOR.
+  Required vars: baseUrl, accessToken, openIncidentId.
+  Body fields: status.
+
+info:
+  name: Update Incident Status To Waiting Operator - Success
+  type: http
+  seq: 1
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/incidents/{{openIncidentId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "WAITING_OPERATOR"
+      }
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("incidentId", res.body.id, { persist: true });
+          bru.setEnvVar("waitingOperatorIncidentId", res.body.id, { persist: true });
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

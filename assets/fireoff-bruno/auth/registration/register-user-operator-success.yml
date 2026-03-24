@@ -1,0 +1,50 @@
+docs: |-
+  Creates an operator user and seeds session fixtures.
+  Required: {{baseUrl}}, {{testUserPassword}}.
+  The request script generates the unique name and email before sending.
+
+info:
+  name: Register User - Operator Success
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/register"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{testUserName}}",
+        "email": "{{testUserEmail}}",
+        "password": "{{testUserPassword}}",
+        "role": "OPERADOR"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("testUserName", `Bruno FireOff ${suffix}`, { persist: true });
+        bru.setEnvVar("testUserEmail", `bruno.fireoff.${suffix}@example.com`, { persist: true });
+    - type: after-response
+      code: |-
+        if (res.status >= 200 && res.status < 300 && res.body?.accessToken) {
+          bru.setEnvVar("accessToken", res.body.accessToken, { persist: true });
+          bru.setEnvVar("refreshToken", res.body.refreshToken, { persist: true });
+          if (res.body.user?.id) {
+            bru.setEnvVar("userId", res.body.user.id, { persist: true });
+          }
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

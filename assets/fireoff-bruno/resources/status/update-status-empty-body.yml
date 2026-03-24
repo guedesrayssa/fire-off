@@ -1,0 +1,30 @@
+info:
+  name: Update Resource Status - Empty Body
+  type: http
+  seq: 6
+
+docs: |-
+  Verifies body validation when updating resource status.
+  Mandatory variables: `baseUrl`, `accessToken`, `selectedResourceId`.
+  This request intentionally sends an empty JSON body.
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/resources/{{selectedResourceId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {}
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

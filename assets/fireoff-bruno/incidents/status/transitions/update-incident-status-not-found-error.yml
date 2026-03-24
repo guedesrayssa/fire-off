@@ -1,0 +1,31 @@
+docs: |-
+  Purpose: Validate incident status updates when the incident does not exist.
+  Required vars: baseUrl, accessToken, missingIncidentId.
+  Body fields: status.
+
+info:
+  name: Update Incident Status Not Found - Error
+  type: http
+  seq: 8
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/incidents/{{missingIncidentId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "WAITING_OPERATOR"
+      }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

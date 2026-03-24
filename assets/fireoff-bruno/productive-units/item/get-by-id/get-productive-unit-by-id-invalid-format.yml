@@ -1,0 +1,30 @@
+info:
+  name: Get Productive Unit By ID - Invalid Format
+  type: http
+  seq: 3
+
+docs: |-
+  Verifies the invalid-format path for a productive unit id.
+  Requires `baseUrl`, `accessToken`, and `invalidProductiveUnitId`.
+  A pre-request script sets the semantic variable to the invalid fixture value.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/productive-units/{{invalidProductiveUnitId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("invalidProductiveUnitId", "abc");
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

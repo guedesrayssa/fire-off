@@ -1,0 +1,30 @@
+info:
+  name: Create Productive Unit - Missing Required Fields
+  type: http
+  seq: 3
+
+docs: |-
+  Sends an empty payload to verify required-field validation.
+  Requires `baseUrl` and `accessToken`.
+  The request body is intentionally empty.
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/productive-units"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {}
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

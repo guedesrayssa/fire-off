@@ -1,0 +1,47 @@
+info:
+  name: Create Base - Invalid Latitude
+  type: http
+  seq: 4
+
+docs: |-
+  Verifies validation when latitude is outside the accepted range.
+  Requires `accessToken`, `baseName`, `baseLatitude`, and `baseLongitude`.
+  Generates `baseName` in `before-request`.
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/bases"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{baseName}}",
+        "latitude": {{baseLatitude}},
+        "longitude": {{baseLongitude}}
+      }
+
+runtime:
+  variables:
+    - name: baseLatitude
+      value: 91
+    - name: baseLongitude
+      value: -46.6333
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("baseName", `Base Latitude Invalid ${suffix}`, { persist: true });
+        bru.setEnvVar("baseStationName", `Base Latitude Invalid ${suffix}`, { persist: true });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

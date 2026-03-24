@@ -1,0 +1,36 @@
+docs: |-
+  Purpose: Validate incident creation with an invalid longitude value.
+  Required vars: baseUrl, accessToken.
+  Body fields: latitude, longitude, sources, confirmed.
+
+info:
+  name: Create Incident Invalid Longitude - Error
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/incidents"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "latitude": -23.5505,
+        "longitude": -190.0,
+        "sources": [
+          "SATELLITE"
+        ],
+        "confirmed": false
+      }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

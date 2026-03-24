@@ -1,0 +1,52 @@
+info:
+  name: Create Resource - Success
+  type: http
+  seq: 2
+
+docs: |-
+  Creates a new resource under the current base station.
+  Mandatory variables: `baseUrl`, `accessToken`, `baseStationId`.
+  `selectedResourceName` is generated in `before-request`.
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/resources"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{selectedResourceName}}",
+        "type": "BRIGADE",
+        "latitude": -23.5505,
+        "longitude": -46.6333,
+        "baseStationId": "{{baseStationId}}"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("selectedResourceName", `Recurso ${suffix}`, { persist: true });
+    - type: after-response
+      code: |-
+        if (res.status >= 200 && res.status < 300 && res.body?.id) {
+          bru.setEnvVar("selectedResourceId", res.body.id, { persist: true });
+          bru.setEnvVar("selectedResourceName", res.body.name, { persist: true });
+          if (res.body.status === "AVAILABLE") {
+            bru.setEnvVar("availableResourceId", res.body.id, { persist: true });
+          }
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

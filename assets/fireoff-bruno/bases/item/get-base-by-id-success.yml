@@ -1,0 +1,37 @@
+info:
+  name: Get Base By ID - Success
+  type: http
+  seq: 1
+
+docs: |-
+  Fetches a base by id.
+  Requires `baseId` and `accessToken`.
+  Persists `baseId` and `baseName` from the response.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/bases/{{baseId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("baseId", res.body.id, { persist: true });
+          bru.setEnvVar("baseStationId", res.body.id, { persist: true });
+          if (res.body?.name) {
+            bru.setEnvVar("baseName", res.body.name, { persist: true });
+            bru.setEnvVar("baseStationName", res.body.name, { persist: true });
+          }
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

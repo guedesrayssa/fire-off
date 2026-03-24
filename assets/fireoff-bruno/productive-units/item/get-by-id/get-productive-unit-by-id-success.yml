@@ -1,0 +1,34 @@
+info:
+  name: Get Productive Unit By ID - Success
+  type: http
+  seq: 1
+
+docs: |-
+  Retrieves one productive unit by id.
+  Requires `baseUrl`, `accessToken`, and `productiveUnitId`.
+  The id is expected to come from the create flow or a seeded environment.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/productive-units/{{productiveUnitId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("productiveUnitId", res.body.id, { persist: true });
+          bru.setEnvVar("productiveUnitName", res.body.name, { persist: true });
+          bru.setEnvVar("productiveUnitCode", res.body.code, { persist: true });
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

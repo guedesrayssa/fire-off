@@ -1,0 +1,24 @@
+info:
+  name: List Productive Units - Success
+  type: http
+  seq: 1
+
+docs: |-
+  Lists all productive units available in the collection.
+  Requires `baseUrl` and `accessToken`.
+  No request body is sent.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/productive-units"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

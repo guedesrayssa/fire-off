@@ -1,0 +1,43 @@
+docs: |-
+  Authenticates a user and stores the issued tokens.
+  Required: {{baseUrl}}, {{testUserEmail}}, {{testUserPassword}}.
+  On success, persists accessToken, refreshToken, and userId.
+
+info:
+  name: Login - Success
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/login"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{testUserEmail}}",
+        "password": "{{testUserPassword}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status >= 200 && res.status < 300 && res.body?.accessToken) {
+          bru.setEnvVar("accessToken", res.body.accessToken, { persist: true });
+          bru.setEnvVar("refreshToken", res.body.refreshToken, { persist: true });
+          if (res.body.user?.id) {
+            bru.setEnvVar("userId", res.body.user.id, { persist: true });
+          }
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

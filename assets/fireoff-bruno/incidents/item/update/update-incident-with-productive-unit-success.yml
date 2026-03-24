@@ -1,0 +1,36 @@
+docs: |-
+  Purpose: Update an incident and attach a productive unit.
+  Required vars: baseUrl, accessToken, incidentId, productiveUnitId.
+  Body fields: latitude, longitude, level, confirmed, estimatedAreaHectares, productiveUnitId.
+
+info:
+  name: Update Incident With Productive Unit - Success
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/incidents/{{incidentId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "latitude": -22.9000,
+        "longitude": -43.2000,
+        "level": 3,
+        "confirmed": true,
+        "estimatedAreaHectares": 12.0,
+        "productiveUnitId": "{{productiveUnitId}}"
+      }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

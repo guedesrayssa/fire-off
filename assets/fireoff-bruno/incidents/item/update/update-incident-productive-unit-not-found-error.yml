@@ -1,0 +1,37 @@
+docs: |-
+  Purpose: Validate incident update when the productive unit does not exist.
+  Required vars: baseUrl, accessToken, incidentId, missingProductiveUnitId.
+  Body fields: latitude, longitude, level, confirmed, estimatedAreaHectares, productiveUnitId.
+
+info:
+  name: Update Incident Productive Unit Not Found - Error
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/incidents/{{incidentId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "latitude": -22.9000,
+        "longitude": -43.2000,
+        "level": 4,
+        "confirmed": true,
+        "estimatedAreaHectares": 15.0,
+        "productiveUnitId": "{{missingProductiveUnitId}}"
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

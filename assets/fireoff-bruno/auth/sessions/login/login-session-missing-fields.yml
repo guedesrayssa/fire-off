@@ -1,0 +1,28 @@
+docs: |-
+  Validates login payload validation.
+  Required: {{baseUrl}}.
+  Sends an empty body to confirm required fields are enforced.
+
+info:
+  name: Login - Missing Fields
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/login"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {}
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

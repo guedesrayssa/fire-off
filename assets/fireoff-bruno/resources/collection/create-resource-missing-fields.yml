@@ -1,0 +1,37 @@
+info:
+  name: Create Resource - Missing Required Fields
+  type: http
+  seq: 3
+
+docs: |-
+  Validates required fields during resource creation.
+  Mandatory variables: `baseUrl`, `accessToken`, `baseStationId`.
+  `selectedResourceName` is generated in `before-request`.
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/resources"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {}
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("selectedResourceName", `Recurso ${suffix}`, { persist: true });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

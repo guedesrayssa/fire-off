@@ -1,0 +1,36 @@
+docs: |-
+  Purpose: Update an incident without assigning a productive unit.
+  Required vars: baseUrl, accessToken, incidentId.
+  Body fields: latitude, longitude, level, confirmed, estimatedAreaHectares, productiveUnitId.
+
+info:
+  name: Update Incident Without Productive Unit - Success
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/incidents/{{incidentId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "latitude": -23.5510,
+        "longitude": -46.6340,
+        "level": 4,
+        "confirmed": true,
+        "estimatedAreaHectares": 17.5,
+        "productiveUnitId": null
+      }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

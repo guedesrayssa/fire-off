@@ -1,0 +1,33 @@
+info:
+  name: Update Resource Status - Resource Not Found
+  type: http
+  seq: 5
+
+docs: |-
+  Verifies the not-found response for a missing resource status update.
+  Mandatory variables: `baseUrl`, `accessToken`, `missingResourceId`.
+  This request does not update runtime state.
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/resources/{{missingResourceId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "DISPATCHED",
+        "force": false
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

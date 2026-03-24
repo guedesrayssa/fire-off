@@ -1,0 +1,43 @@
+info:
+  name: Create Resource - Invalid Type
+  type: http
+  seq: 6
+
+docs: |-
+  Validates resource type constraints during creation.
+  Mandatory variables: `baseUrl`, `accessToken`, `baseStationId`.
+  `selectedResourceName` is generated in `before-request`.
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/resources"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{selectedResourceName}}",
+        "type": "INVALID",
+        "latitude": -23.5505,
+        "longitude": -46.6333,
+        "baseStationId": "{{baseStationId}}"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("selectedResourceName", `Recurso ${suffix}`, { persist: true });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

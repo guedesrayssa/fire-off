@@ -1,0 +1,43 @@
+info:
+  name: List Nearby Incidents - Default Radius - Success
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/incidents/nearby"
+  params:
+    - name: latitude
+      value: "{{nearbyLatitude}}"
+      type: query
+    - name: longitude
+      value: "{{nearbyLongitude}}"
+      type: query
+    - name: filterByStatus
+      value: "{{nearbyFilterByStatus}}"
+      type: query
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  variables:
+    - name: nearbyLatitude
+      value: -23.5505
+    - name: nearbyLongitude
+      value: -46.6333
+    - name: nearbyFilterByStatus
+      value: false
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Lists nearby incidents using the API default radius.
+  Required variables: nearbyLatitude, nearbyLongitude, nearbyFilterByStatus, accessToken.
+  RadiusMeters is intentionally omitted to exercise the default.
