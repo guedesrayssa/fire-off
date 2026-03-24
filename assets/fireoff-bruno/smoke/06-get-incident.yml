@@ -1,0 +1,38 @@
+docs: |-
+  Reads back the incident created in the previous smoke step.
+  Requires `accessToken` and `incidentId`.
+
+info:
+  name: Smoke - Get Incident
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/incidents/{{incidentId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should fetch the created incident", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return the same incident id and open status", function () {
+          const body = res.getBody();
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.status).to.equal("OPEN");
+          expect(body.statusHistory).to.have.length.greaterThan(0);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

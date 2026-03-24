@@ -1,0 +1,67 @@
+docs: |-
+  Creates a base station with explicit response checks for CI smoke runs.
+  Requires an authenticated operator session from the previous request.
+
+info:
+  name: Smoke - Create Base
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/bases"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{baseName}}",
+        "latitude": {{baseLatitude}},
+        "longitude": {{baseLongitude}}
+      }
+
+runtime:
+  variables:
+    - name: baseLatitude
+      value: -23.5505
+    - name: baseLongitude
+      value: -46.6333
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("baseName", `Base Smoke ${suffix}`, { persist: true });
+        bru.setEnvVar("baseStationName", `Base Smoke ${suffix}`, { persist: true });
+    - type: after-response
+      code: |-
+        if (res.status === 201 && res.body?.id) {
+          bru.setEnvVar("baseId", res.body.id, { persist: true });
+          bru.setEnvVar("baseStationId", res.body.id, { persist: true });
+          bru.setEnvVar("baseName", res.body.name, { persist: true });
+          bru.setEnvVar("baseStationName", res.body.name, { persist: true });
+        }
+    - type: tests
+      code: |-
+        test("should create a base station", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("should return base coordinates and id", function () {
+          const body = res.getBody();
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.name).to.contain("Base Smoke");
+          expect(body.latitude).to.equal(-23.5505);
+          expect(body.longitude).to.equal(-46.6333);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

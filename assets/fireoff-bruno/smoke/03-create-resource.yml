@@ -1,0 +1,64 @@
+docs: |-
+  Creates an available resource under the base station created earlier in the smoke flow.
+  Requires `accessToken` and `baseStationId`.
+
+info:
+  name: Smoke - Create Resource
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/resources"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{selectedResourceName}}",
+        "type": "BRIGADE",
+        "latitude": -23.5505,
+        "longitude": -46.6333,
+        "baseStationId": "{{baseStationId}}"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("selectedResourceName", `Recurso Smoke ${suffix}`, { persist: true });
+    - type: after-response
+      code: |-
+        if (res.status === 201 && res.body?.id) {
+          bru.setEnvVar("selectedResourceId", res.body.id, { persist: true });
+          bru.setEnvVar("selectedResourceName", res.body.name, { persist: true });
+          if (res.body.status === "AVAILABLE") {
+            bru.setEnvVar("availableResourceId", res.body.id, { persist: true });
+          }
+        }
+    - type: tests
+      code: |-
+        test("should create a brigade resource", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("should return resource identifiers and status", function () {
+          const body = res.getBody();
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.type).to.equal("BRIGADE");
+          expect(body.status).to.equal("AVAILABLE");
+          expect(body.baseStationId).to.be.a("string").and.not.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,63 @@
+docs: |-
+  Creates a productive unit with explicit assertions for the smoke flow.
+  Requires `accessToken`.
+
+info:
+  name: Smoke - Create Productive Unit
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/productive-units"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{productiveUnitName}}",
+        "code": "{{productiveUnitCode}}",
+        "latitude": -23.5505,
+        "longitude": -46.6333,
+        "areaHectares": 1500.0
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("productiveUnitName", `Unidade Produtiva Smoke ${suffix}`, { persist: true });
+        bru.setEnvVar("productiveUnitCode", `UP-SMOKE-${suffix}`, { persist: true });
+    - type: after-response
+      code: |-
+        if (res.status === 201 && res.body?.id) {
+          bru.setEnvVar("productiveUnitId", res.body.id, { persist: true });
+          bru.setEnvVar("productiveUnitName", res.body.name, { persist: true });
+          bru.setEnvVar("productiveUnitCode", res.body.code, { persist: true });
+        }
+    - type: tests
+      code: |-
+        test("should create a productive unit", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("should return the persisted productive unit data", function () {
+          const body = res.getBody();
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.name).to.contain("Unidade Produtiva Smoke");
+          expect(body.code).to.contain("UP-SMOKE-");
+          expect(body.areaHectares).to.equal(1500);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

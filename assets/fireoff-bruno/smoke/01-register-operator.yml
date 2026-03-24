@@ -1,0 +1,68 @@
+docs: |-
+  Creates an operator user and seeds the smoke suite session.
+  Run this request first inside the smoke folder.
+
+info:
+  name: Smoke - Register Operator
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/register"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{testUserName}}",
+        "email": "{{testUserEmail}}",
+        "password": "{{testUserPassword}}",
+        "role": "OPERADOR"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("testUserName", `Bruno FireOff Smoke ${suffix}`, { persist: true });
+        bru.setEnvVar("testUserEmail", `bruno.fireoff.smoke.${suffix}@example.com`, { persist: true });
+    - type: after-response
+      code: |-
+        if (res.status >= 200 && res.status < 300 && res.body?.accessToken) {
+          bru.setEnvVar("accessToken", res.body.accessToken, { persist: true });
+          bru.setEnvVar("refreshToken", res.body.refreshToken, { persist: true });
+          if (res.body.user?.id) {
+            bru.setEnvVar("userId", res.body.user.id, { persist: true });
+          }
+        }
+    - type: tests
+      code: |-
+        test("should create an operator user", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("should return session tokens", function () {
+          const body = res.getBody();
+          expect(body.accessToken).to.be.a("string").and.not.empty;
+          expect(body.refreshToken).to.be.a("string").and.not.empty;
+          expect(body.tokenType).to.equal("Bearer");
+        });
+
+        test("should return the created operator", function () {
+          const body = res.getBody();
+          expect(body.user.id).to.be.a("string").and.not.empty;
+          expect(body.user.role).to.equal("OPERADOR");
+          expect(body.user.email).to.contain("bruno.fireoff.smoke.");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
