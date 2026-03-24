@@ -24,6 +24,18 @@ runtime:
         if (!bru.hasVar("missingProductiveUnitId")) {
           bru.setVar("missingProductiveUnitId", "99999999-9999-9999-9999-999999999999");
         }
+    - type: tests
+      code: |-
+        test("should return 404 for a missing productive unit", function () {
+          expect(res.getStatus()).to.equal(404);
+        });
+
+        test("should return the standardized not-found payload", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Not Found");
+          expect(body.status).to.equal(404);
+          expect(body.message).to.contain("Productive unit not found with id:");
+        });
 
 settings:
   encodeUrl: true

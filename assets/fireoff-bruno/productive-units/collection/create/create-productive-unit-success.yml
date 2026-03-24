@@ -43,6 +43,22 @@ runtime:
           bru.setEnvVar("productiveUnitName", res.body.name, { persist: true });
           bru.setEnvVar("productiveUnitCode", res.body.code, { persist: true });
         }
+    - type: tests
+      code: |-
+        test("should create a productive unit", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("should return the created productive unit payload", function () {
+          const body = res.getBody();
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.name).to.be.a("string").and.not.empty;
+          expect(body.code).to.be.a("string").and.not.empty;
+          expect(body.latitude).to.equal(-23.5505);
+          expect(body.longitude).to.equal(-46.6333);
+          expect(body.areaHectares).to.equal(1500);
+          expect(body.createdAt).to.exist;
+        });
 
 settings:
   encodeUrl: true

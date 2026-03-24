@@ -17,6 +17,27 @@ http:
     - name: Authorization
       value: Bearer {{accessToken}}
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should list productive units", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return an array of productive units", function () {
+          const body = res.getBody();
+          expect(body).to.be.an("array");
+
+          if (body.length > 0) {
+            const first = body[0];
+            expect(first.id).to.be.a("string").and.not.empty;
+            expect(first.name).to.be.a("string").and.not.empty;
+            expect(first.code).to.be.a("string").and.not.empty;
+            expect(first.createdAt).to.exist;
+          }
+        });
+
 settings:
   encodeUrl: true
   timeout: 0

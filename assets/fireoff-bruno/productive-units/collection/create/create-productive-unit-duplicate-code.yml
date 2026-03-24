@@ -29,6 +29,20 @@ http:
         "areaHectares": 1500.0
       }
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject the duplicate productive unit code", function () {
+          expect(res.getStatus()).to.equal(409);
+        });
+
+        test("should explain the duplicate code conflict", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Conflict");
+          expect(body.message).to.contain("Productive unit code already exists");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0
