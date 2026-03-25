@@ -1,13 +1,4 @@
 export {
-  mockIncidents,
-  mockKanbanOccurrences,
-  mockUnattendedOccurrences,
-  mockOngoingOccurrences,
-  type MockOccurrence,
-  type OccurrenceTableRow,
-} from './occurrences';
-
-export {
   mockResources,
   mockResourcesLegacy,
   type ResourceLegacy,

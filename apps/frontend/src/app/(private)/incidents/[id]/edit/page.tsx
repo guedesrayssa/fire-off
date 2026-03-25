@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { GoogleMapsAPIProvider } from '@/contexts/map-context';
-import EditOccurrenceClient from './client';
+import EditincidentClient from './client';
 
 export const metadata: Metadata = {
   title: 'Editando Ocorrência',
 };
 
-export default function EditOccurrencePage({
+export default function EditincidentPage({
   params,
 }: {
   params: { id: string };
@@ -19,7 +19,7 @@ export default function EditOccurrencePage({
             Editando Ocorrência #{params.id}
           </h1>
         </div>
-        <EditOccurrenceClient occurrenceId={`#${params.id}`} />
+        <EditincidentClient incidentId={`#${params.id}`} />
       </main>
     </GoogleMapsAPIProvider>
   );

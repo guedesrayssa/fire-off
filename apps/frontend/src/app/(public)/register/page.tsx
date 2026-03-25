@@ -36,7 +36,7 @@ export default function RegisterPage() {
 
     try {
       const res = await register(form);
-      saveToken(res.token);
+      saveToken(res.accessToken);
 
       window.location.href = "/home";
     } catch (err: unknown) {

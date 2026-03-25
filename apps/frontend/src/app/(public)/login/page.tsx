@@ -31,9 +31,18 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
 
-    // TODO: remover bypass temporário quando backend estiver pronto
-    // Bypass temporário - redireciona direto para home
-    window.location.href = '/home';
+    try {
+      const { login, saveToken } = await import('@/services/auth');
+      const res = await login(form);
+      saveToken(res.accessToken, form.remember);
+      window.location.href = '/home';
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : 'Erro ao realizar login',
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

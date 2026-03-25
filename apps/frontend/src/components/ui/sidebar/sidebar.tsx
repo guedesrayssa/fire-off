@@ -9,7 +9,7 @@ import Image from 'next/image';
 const navItems: { label: string; href: string; icon: IconName }[] = [
   { label: 'Início', href: '/home', icon: 'Home2Solid' },
   { label: 'Recursos', href: '/resources', icon: 'BoxArchive1Solid' },
-  { label: 'Ocorrências', href: '/occurrences', icon: 'User4Solid' },
+  { label: 'Ocorrências', href: '/incidents', icon: 'User4Solid' },
   { label: 'Mapa', href: '/map', icon: 'MapMarker1Solid' },
 ];
 
@@ -24,7 +24,6 @@ export function Sidebar() {
 
   return (
     <aside className="flex h-full flex-col gap-6 bg-[#1a2332] p-6 text-gray-300 w-72 shadow-[0_8px_28px_0_rgba(1,5,17,0.30)]">
-      
       <Image
         className="m-auto"
         src="/logo.svg"
@@ -34,7 +33,6 @@ export function Sidebar() {
         loading="eager"
       />
 
-      
       <div className="relative">
         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300">
           <Icon name="Search1Outlined" size={20} />
@@ -46,13 +44,11 @@ export function Sidebar() {
         />
       </div>
 
-      
       <nav className="flex flex-col gap-1 flex-1">
         {navItems.map((item) => (
           <SidebarItem key={item.href} {...item} />
         ))}
 
-        
         <div className="mt-2">
           <button
             onClick={() => setIsSettingsOpen(!isSettingsOpen)}
@@ -81,7 +77,6 @@ export function Sidebar() {
         </div>
       </nav>
 
-      
       <div className="border-t border-gray-700/50 pt-4">
         <button className="flex items-center justify-between w-full text-gray-300 hover:text-white py-2 px-3 rounded-lg hover:bg-[#0f1419] transition-colors">
           <div className="flex items-center gap-3">

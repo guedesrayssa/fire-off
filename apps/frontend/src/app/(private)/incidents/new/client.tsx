@@ -6,9 +6,10 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { defaultMapCenter, defaultRestrictions } from '@/components/ui/map';
 import type { GeoPoint } from '@/types/geo';
-import { createOccurrence } from '@/services/mock-api';
+import { incidentService } from '@/services/incident.service';
+import { ReportSource } from '@/types/incident';
 import { IncidentStatus } from '@/types';
-export default function NewOccurrenceClient() {
+export default function NewincidentClient() {
   const router = useRouter();
 
   const [currentStep, setCurrentStep] = useState(1);
@@ -53,27 +54,24 @@ export default function NewOccurrenceClient() {
     if (currentStep < 4) setCurrentStep(4);
   };
 
-  const submitOccurrence = async () => {
-    await createOccurrence({
-      id: `#${Math.floor(10000 + Math.random() * 90000)}`,
-      farm: 'Fazenda Estrelinhas',
-      centerLocation: location
-        ? { lat: location.latitude, lng: location.longitude }
-        : { lat: -23.5, lng: -46.6 },
-      currentStatus: confirmed
-        ? IncidentStatus.IN_PROGRESS
-        : IncidentStatus.OPEN,
-      level: confirmed ? 5 : 2,
-      riskFactor: confirmed ? 4.5 : 1.2,
-      estimatedAreaHectares: 10,
-      resourceDemands: confirmed ? { Caminhões: 2 } : {},
-      statusHistory: [
-        confirmed ? IncidentStatus.IN_PROGRESS : IncidentStatus.OPEN,
-      ],
-      commentsCount: 0,
-      attachmentsCount: 0,
-    });
-    router.push('/occurrences');
+  const submitincident = async () => {
+    const sources: ReportSource[] = [];
+    if (channels.whatsapp) sources.push(ReportSource.CITIZEN);
+    if (channels.satellite) sources.push(ReportSource.SATELLITE);
+    if (channels.radio) sources.push(ReportSource.PATROL);
+    
+    if (sources.length === 0) sources.push(ReportSource.SATELLITE);
+
+    await incidentService.create(
+      {
+        latitude: location?.latitude ?? -23.5505,
+        longitude: location?.longitude ?? -46.6333,
+        sources,
+        confirmed: confirmed === true,
+      }
+    );
+
+    router.push('/incidents');
   };
 
   const Step = ({
@@ -131,7 +129,7 @@ export default function NewOccurrenceClient() {
         {currentStep === 1 ? (
           <div className="h-[360px] w-full mt-2 overflow-hidden rounded-[18px] border border-gray-700/50 relative">
             <Map
-              mapId="occurrence-creation-map"
+              mapId="incident-creation-map"
               defaultZoom={11}
               defaultCenter={defaultMapCenter}
               mapTypeId="satellite"
@@ -251,7 +249,7 @@ export default function NewOccurrenceClient() {
           </p>
 
           <button
-            onClick={submitOccurrence}
+            onClick={submitincident}
             className={`px-6 py-2.5 rounded-md font-semibold text-white transition-colors cursor-pointer ${
               confirmed
                 ? 'bg-[#D32F2F] hover:bg-[#B71C1C]'
