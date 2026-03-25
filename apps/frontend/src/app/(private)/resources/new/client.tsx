@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { AccumulativeWizardStep } from "@/components/ui/accumulative-wizard";
 import { Icon } from "@/components/ui/icon";
 import { defaultBases, defaultMapCenter, defaultRestrictions } from "@/components/ui/map";
-import type { GeoPoint } from "@/types/geo";
+import type { GeoPoint } from '@/types';
 import { loadResources, upsertResource } from "../store";
 import { statusBadges, typeBadges } from "../typesBadge";
 import {

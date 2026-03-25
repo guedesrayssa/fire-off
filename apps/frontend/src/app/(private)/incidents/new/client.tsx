@@ -5,9 +5,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { defaultMapCenter, defaultRestrictions } from '@/components/ui/map';
-import type { GeoPoint } from '@/types/geo';
+import type { GeoPoint } from '@/types';
 import { incidentService } from '@/services/incident.service';
-import { ReportSource } from '@/types/incident';
+import { ReportSource } from '@/types';
+import { IncidentStatus } from '@/types';
 export default function NewincidentClient() {
   const router = useRouter();
 

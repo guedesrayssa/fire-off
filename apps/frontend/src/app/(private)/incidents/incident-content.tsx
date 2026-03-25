@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useState, useEffect, Suspense } from 'react';
 import { IncidentStatus } from '@/types';
-import { IncidentResponseDTO } from '@/types/incident';
+import { IncidentResponseDTO } from '@/types';
 import { incidentService } from '@/services/incident.service';
 import { KanbanColumn } from '@/components/specific/incident/kanban-column';
 import { incidentDetailsModal as IncidentDetailsModal } from '@/components/specific/incident/incident-details-modal';

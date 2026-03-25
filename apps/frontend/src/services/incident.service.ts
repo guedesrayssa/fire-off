@@ -1,8 +1,8 @@
 import {
-  IncidentRequestDTO,
+  CreateIncidentRequestDTO,
   UpdateIncidentRequestDTO,
   IncidentResponseDTO,
-} from '@/types/incident';
+} from '@/types';
 
 import { getToken, checkUnauthorized } from './auth';
 
@@ -114,7 +114,7 @@ export const incidentService = {
   },
 
   async create(
-    request: IncidentRequestDTO,
+    request: CreateIncidentRequestDTO,
     userId?: string,
   ): Promise<IncidentResponseDTO> {
     const headers = getHeaders();
@@ -172,11 +172,10 @@ export const incidentService = {
   },
 
   async confirm(id: string, userId?: string): Promise<IncidentResponseDTO> {
-    const extra: Record<string, string> = {};
-    if (userId) extra['X-User-Id'] = userId;
+    const headers = getHeaders(userId ? { 'X-User-Id': userId } : {});
     const response = await fetch(`${API_URL}/incidents/${id}/confirm`, {
       method: 'POST',
-      headers: getHeaders(extra),
+      headers,
       cache: 'no-store',
     });
 
@@ -187,11 +186,10 @@ export const incidentService = {
   },
 
   async solve(id: string, userId?: string): Promise<IncidentResponseDTO> {
-    const extra: Record<string, string> = {};
-    if (userId) extra['X-User-Id'] = userId;
+    const headers = getHeaders(userId ? { 'X-User-Id': userId } : {});
     const response = await fetch(`${API_URL}/incidents/${id}/solve`, {
       method: 'POST',
-      headers: getHeaders(extra),
+      headers,
       cache: 'no-store',
     });
 
@@ -208,8 +206,7 @@ export const incidentService = {
       cache: 'no-store',
     });
 
-    if (!response.ok)
-      throw new Error('Falha ao recalcular risco do incidente no Java');
+    if (!response.ok) throw new Error('Falha ao recalcular risco no Java');
 
     return response.json();
   },
