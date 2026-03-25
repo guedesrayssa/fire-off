@@ -12,6 +12,7 @@ import com.suzano.backend.incident.repository.IncidentRepository;
 import com.suzano.backend.incident.repository.ReportRepository;
 import com.suzano.backend.shared.exception.NotFoundException;
 import com.suzano.backend.shared.geo.GeoPointConverter;
+import com.suzano.core.geo.GeoUtils;
 import com.suzano.core.enums.IncidentStatus;
 import jakarta.persistence.EntityManager;
 import org.locationtech.jts.geom.Point;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -138,11 +140,24 @@ public class IncidentService {
             boolean filterByStatus,
             List<IncidentStatus> status
     ) {
+        if (filterByStatus && (status == null || status.isEmpty())) {
+            throw new IllegalArgumentException("Ao filtrar por status, informe ao menos um status");
+        }
 
-        List<IncidentStatus> normalizedStatus =
-                (status == null || status.isEmpty()) ? null : status;
+        List<IncidentStatus> normalizedStatus = status == null ? List.of() : status.stream()
+                .distinct()
+                .toList();
 
-        return repository.findWithinRadius(latitude, longitude, radiusMeters, filterByStatus, normalizedStatus).stream()
+        return repository.findAll().stream()
+                .filter(incident -> incident.getLocation() != null)
+                .filter(incident -> GeoUtils.haversine(
+                        latitude,
+                        longitude,
+                        incident.getLocation().getY(),
+                        incident.getLocation().getX()
+                ) * 1000 <= radiusMeters)
+                .filter(incident -> !filterByStatus || normalizedStatus.contains(incident.getStatus()))
+                .sorted(Comparator.comparing(IncidentEntity::getRiskFactor, Comparator.nullsLast(Double::compareTo)).reversed())
                 .map(IncidentResponseDTO::from)
                 .toList();
     }
