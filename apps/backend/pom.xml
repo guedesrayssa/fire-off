@@ -24,6 +24,10 @@
             <groupId>com.suzano</groupId>
             <artifactId>graph</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.suzano</groupId>
+            <artifactId>risk</artifactId>
+        </dependency>
 
         <!-- Spring Boot -->
         <dependency>

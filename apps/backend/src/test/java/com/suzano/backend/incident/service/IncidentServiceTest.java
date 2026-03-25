@@ -8,12 +8,14 @@ import com.suzano.backend.incident.entity.IncidentEntity;
 import com.suzano.backend.incident.entity.SimulacaoProductiveUnitEntity;
 import com.suzano.backend.incident.repository.IncidentRepository;
 import com.suzano.backend.incident.repository.ReportRepository;
+import com.suzano.backend.risk.RiskService;
 import com.suzano.backend.shared.exception.NotFoundException;
 import com.suzano.backend.shared.geo.GeoPointConverter;
 import com.suzano.core.enums.IncidentStatus;
 import com.suzano.core.enums.ReportSource;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.context.ApplicationEventPublisher;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -32,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -48,15 +51,26 @@ class IncidentServiceTest {
     @Mock
     private EntityManager entityManager;
 
+    @Mock
+    private RiskService riskService;
+
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     private IncidentService service;
 
     @BeforeEach
     void setUp() {
+        lenient().when(riskService.calculateRisk(any(Double.class), any(Double.class)))
+                .thenReturn(new RiskService.RiskResult(0.0, 1, 0.0));
+
         service = new IncidentService(
                 incidentRepository,
                 reportRepository,
                 entityManager,
-                new ObjectMapper().findAndRegisterModules()
+                new ObjectMapper().findAndRegisterModules(),
+                riskService,
+                eventPublisher
         );
     }
 

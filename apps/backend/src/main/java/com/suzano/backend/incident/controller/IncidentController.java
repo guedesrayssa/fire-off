@@ -22,11 +22,12 @@ import java.util.UUID;
  *   <li>GET /api/incidents/{id} - Buscar por ID</li>
  *   <li>GET /api/incidents/status/{status} - Filtrar por status</li>
  *   <li>GET /api/incidents/active - Listar ativos ordenados por risco</li>
- *   <li>POST /api/incidents - Criar novo</li>
+ *   <li>POST /api/incidents - Criar novo (calcula risco automaticamente)</li>
  *   <li>PUT /api/incidents/{id} - Editar incidente</li>
  *   <li>PATCH /api/incidents/{id}/status - Atualizar status</li>
  *   <li>POST /api/incidents/{id}/confirm - Confirmar incidente</li>
  *   <li>POST /api/incidents/{id}/solve - Resolver incidente</li>
+ *   <li>POST /api/incidents/{id}/recalculate-risk - Recalcular risco</li>
  *   <li>DELETE /api/incidents/{id} - Remover</li>
  * </ul>
  *
@@ -181,6 +182,19 @@ public class IncidentController {
             @PathVariable("id") UUID id,
             @RequestHeader(value = "X-User-Id", required = false) UUID userId) {
         return service.solve(id, userId);
+    }
+
+    /**
+     * Recalcula o risco de um incidente com dados meteorologicos atuais.
+     * <p>
+     * Util para atualizar o risco quando as condicoes climaticas mudam.
+     *
+     * @param id UUID do incidente
+     * @return incidente atualizado com novo risco
+     */
+    @PostMapping("/{id}/recalculate-risk")
+    public IncidentResponseDTO recalculateRisk(@PathVariable("id") UUID id) {
+        return service.recalculateRisk(id);
     }
 
     /**

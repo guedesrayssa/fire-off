@@ -8,14 +8,17 @@ import com.suzano.backend.incident.dto.UpdateIncidentRequestDTO;
 import com.suzano.backend.incident.entity.IncidentEntity;
 import com.suzano.backend.incident.entity.ReportEntity;
 import com.suzano.backend.incident.entity.SimulacaoProductiveUnitEntity;
+import com.suzano.backend.incident.event.IncidentCreatedEvent;
 import com.suzano.backend.incident.repository.IncidentRepository;
 import com.suzano.backend.incident.repository.ReportRepository;
+import com.suzano.backend.risk.RiskService;
 import com.suzano.backend.shared.exception.NotFoundException;
 import com.suzano.backend.shared.geo.GeoPointConverter;
 import com.suzano.core.geo.GeoUtils;
 import com.suzano.core.enums.IncidentStatus;
 import jakarta.persistence.EntityManager;
 import org.locationtech.jts.geom.Point;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,23 +54,31 @@ public class IncidentService {
     private final ReportRepository reportRepository;
     private final EntityManager entityManager;
     private final ObjectMapper objectMapper;
+    private final RiskService riskService;
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * Construtor com injecao de dependencias.
      *
      * @param repository       repositorio JPA de incidentes
      * @param reportRepository repositorio JPA de reportes
+     * @param riskService      servico de calculo de risco
+     * @param eventPublisher   publicador de eventos Spring
      */
     public IncidentService(
             IncidentRepository repository,
             ReportRepository reportRepository,
             EntityManager entityManager,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            RiskService riskService,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.repository = repository;
         this.reportRepository = reportRepository;
         this.entityManager = entityManager;
         this.objectMapper = objectMapper;
+        this.riskService = riskService;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -166,8 +177,8 @@ public class IncidentService {
      * Cria um novo incidente com seus reportes.
      * <p>
      * Converte latitude/longitude do DTO para Point do PostGIS.
-     * O incidente e criado com status OPEN e riskFactor/level default.
-     * O modulo risk deve calcular e atualizar esses valores posteriormente.
+     * O incidente e criado com valores default de risco e um evento e publicado
+     * para calculo assincrono do risco baseado em dados meteorologicos.
      *
      * @param request   DTO com dados do incidente
      * @param createdBy UUID do usuario que esta criando
@@ -177,7 +188,7 @@ public class IncidentService {
     public IncidentResponseDTO create(CreateIncidentRequestDTO request, UUID createdBy) {
         Point location = GeoPointConverter.createPoint(request.latitude(), request.longitude());
 
-        // Criar incidente com valores default para riskFactor e level
+        // Criar incidente com valores default (risco sera calculado async)
         IncidentEntity incident = new IncidentEntity(
                 location,
                 request.confirmed(),
@@ -193,6 +204,13 @@ public class IncidentService {
         ReportEntity report = new ReportEntity(incident, request.sources(), location);
         reportRepository.save(report);
 
+        // Publicar evento para calculo assincrono do risco
+        eventPublisher.publishEvent(new IncidentCreatedEvent(
+                incident.getId(),
+                request.latitude(),
+                request.longitude()
+        ));
+
         return IncidentResponseDTO.from(incident);
     }
 
@@ -205,6 +223,31 @@ public class IncidentService {
         entity.setConfirmed(request.confirmed());
         entity.setEstimatedAreaHectares(request.estimatedAreaHectares());
         entity.setProductiveUnit(resolveProductiveUnit(request.productiveUnitId()));
+
+        entity = repository.save(entity);
+        return IncidentResponseDTO.from(entity);
+    }
+
+    /**
+     * Recalcula o risco de um incidente baseado em dados meteorologicos atuais.
+     * <p>
+     * Util para atualizar o risco quando as condicoes meteorologicas mudam.
+     *
+     * @param id UUID do incidente
+     * @return DTO de resposta atualizado com novo risco
+     * @throws NotFoundException se o incidente nao existir
+     */
+    @Transactional
+    public IncidentResponseDTO recalculateRisk(UUID id) {
+        IncidentEntity entity = findIncident(id);
+
+        double latitude = entity.getLocation().getY();
+        double longitude = entity.getLocation().getX();
+
+        RiskService.RiskResult risk = riskService.calculateRisk(latitude, longitude);
+
+        entity.setRiskFactor(risk.riskFactor());
+        entity.setLevel(risk.level());
 
         entity = repository.save(entity);
         return IncidentResponseDTO.from(entity);
