@@ -86,6 +86,26 @@ export interface RefreshTokenRequestDTO {
   refreshToken: string;
 }
 
+export interface UpdateEmailRequestDTO {
+  email: string;
+}
+
+export interface UpdatePasswordRequestDTO {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface UpdateProfileRequestDTO {
+  name: string;
+}
+
+export interface UserResponseDTO {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+}
+
 // ============================================================================
 // BASE STATION (com.suzano.backend.base.dto.*)
 // ============================================================================

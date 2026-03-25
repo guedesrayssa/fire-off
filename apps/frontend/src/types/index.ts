@@ -26,6 +26,10 @@ export type {
   LoginRequestDTO,
   RegisterRequestDTO,
   RefreshTokenRequestDTO,
+  UpdateEmailRequestDTO,
+  UpdatePasswordRequestDTO,
+  UpdateProfileRequestDTO,
+  UserResponseDTO,
 
   BaseStationResponseDTO,
   CreateBaseStationRequestDTO,
