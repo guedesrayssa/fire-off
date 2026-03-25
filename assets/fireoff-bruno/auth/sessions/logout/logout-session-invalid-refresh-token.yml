@@ -23,6 +23,16 @@ http:
         "refreshToken": "refresh-token-inexistente"
       }
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should still accept logout with an unknown token", function () {
+          expect(res.getStatus()).to.equal(204);
+          const body = res.getBody();
+          expect(body === null || body === undefined || body === "").to.equal(true);
+        });
+
 settings:
   encodeUrl: true
   timeout: 0

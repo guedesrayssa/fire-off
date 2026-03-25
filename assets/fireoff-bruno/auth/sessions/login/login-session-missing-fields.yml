@@ -21,6 +21,19 @@ http:
     data: |-
       {}
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject empty login payloads", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(400);
+          expect(body.error).to.equal("Bad Request");
+          expect(body.message).to.equal("Erro de validacao");
+          expect(body.fields).to.have.property("email", "Email é obrigatório");
+          expect(body.fields).to.have.property("password", "Senha é obrigatória");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0

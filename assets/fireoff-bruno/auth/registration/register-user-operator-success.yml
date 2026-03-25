@@ -42,6 +42,32 @@ runtime:
             bru.setEnvVar("userId", res.body.user.id, { persist: true });
           }
         }
+    - type: tests
+      code: |-
+        test("should create an operator session", function () {
+          expect(res.getStatus()).to.equal(201);
+          const body = res.getBody();
+          expect(body.accessToken).to.be.a("string").and.not.empty;
+          expect(body.refreshToken).to.be.a("string").and.not.empty;
+          expect(body.expiresIn).to.be.a("number").and.greaterThan(0);
+          expect(body.tokenType).to.equal("Bearer");
+        });
+
+        test("should return the created operator user", function () {
+          const body = res.getBody();
+          expect(body.user).to.include.keys("id", "name", "email", "role");
+          expect(body.user.id).to.be.a("string").and.not.empty;
+          expect(body.user.name).to.equal(bru.getEnvVar("testUserName"));
+          expect(body.user.email).to.equal(bru.getEnvVar("testUserEmail"));
+          expect(body.user.role).to.equal("OPERADOR");
+        });
+
+        test("should persist auth data to the environment", function () {
+          const body = res.getBody();
+          expect(bru.getEnvVar("accessToken")).to.equal(body.accessToken);
+          expect(bru.getEnvVar("refreshToken")).to.equal(body.refreshToken);
+          expect(bru.getEnvVar("userId")).to.equal(body.user.id);
+        });
 
 settings:
   encodeUrl: true

@@ -34,6 +34,29 @@ runtime:
             bru.setEnvVar("userId", res.body.user.id, { persist: true });
           }
         }
+    - type: tests
+      code: |-
+        test("should refresh the session tokens", function () {
+          expect(res.getStatus()).to.equal(200);
+          const body = res.getBody();
+          expect(body.accessToken).to.be.a("string").and.not.empty;
+          expect(body.refreshToken).to.be.a("string").and.not.empty;
+          expect(body.expiresIn).to.be.a("number").and.greaterThan(0);
+          expect(body.tokenType).to.equal("Bearer");
+        });
+
+        test("should return the authenticated user after refresh", function () {
+          const body = res.getBody();
+          expect(body.user).to.include.keys("id", "name", "email", "role");
+          expect(body.user.id).to.be.a("string").and.not.empty;
+        });
+
+        test("should persist the rotated tokens to the environment", function () {
+          const body = res.getBody();
+          expect(bru.getEnvVar("accessToken")).to.equal(body.accessToken);
+          expect(bru.getEnvVar("refreshToken")).to.equal(body.refreshToken);
+          expect(bru.getEnvVar("userId")).to.equal(body.user.id);
+        });
 
 settings:
   encodeUrl: true

@@ -31,6 +31,16 @@ runtime:
           bru.setEnvVar("accessToken", "", { persist: true });
           bru.setEnvVar("refreshToken", "", { persist: true });
         }
+    - type: tests
+      code: |-
+        test("should invalidate the current session", function () {
+          expect(res.getStatus()).to.equal(204);
+        });
+
+        test("should clear the persisted auth tokens", function () {
+          expect(bru.getEnvVar("accessToken")).to.equal("");
+          expect(bru.getEnvVar("refreshToken")).to.equal("");
+        });
 
 settings:
   encodeUrl: true
