@@ -16,12 +16,15 @@ import { ReportsOverview } from "@/components/specific/home/reports-overview";
 import { ResponseTimeChart } from "@/components/specific/home/response-time-chart";
 import { IncidentFilterBar } from "@/components/specific/incident/incidentfilterbar";
 import { useEffect, useState, Suspense } from "react";
-import {
-  fetchStatistics,
-  type StatisticsResponse,
-} from "@/services/mock-api";
+import { statisticsService } from "@/services/statistics.service";
 import { incidentService } from "@/services/incident.service";
-import { IncidentResponseDTO } from "@/types/incident";
+import { getMe } from "@/services/auth";
+import { 
+  IncidentResponseDTO, 
+  IncidentStatus, 
+  DashboardStatisticsDTO, 
+  UserResponseDTO 
+} from "@/types";
 import Link from "next/link";
 import { RiskHeatmap } from "@/components/specific/home/risk-heatmap";
 
@@ -86,11 +89,7 @@ const CheckIcon = () => (
 
 const baseColumns: TableColumn<IncidentResponseDTO>[] = [
   { key: "id", header: "ID", width: "12%", render: (row) => row.id.substring(0, 8) },
-<<<<<<< HEAD
-  { key: "status", header: "Status", width: "12%", align: "center", render: (row) => row.statusDisplayName },
-=======
   { key: "statusDisplayName", header: "Estado", width: "12%", align: "center", render: (row) => row.statusDisplayName },
->>>>>>> f3d803d (fix: rotas e integração com novo backend)
   {
     key: "level",
     header: "Grau de severidade",
@@ -120,18 +119,10 @@ const ongoingColumns: TableColumn<IncidentResponseDTO>[] = [
 
 export default function Home() {
   const [role, setRole] = useState<"operador" | "executivo">("operador");
-<<<<<<< HEAD
-  const [statistics, setStatistics] = useState<StatisticsResponse | null>(null);
-  const [incidents, setIncidents] = useState<IncidentResponseDTO[]>([]);
-  const [acceptedOccurrence, setAcceptedOccurrence] = useState<string | null>(
-    null,
-  );
-=======
   const [statistics, setStatistics] = useState<DashboardStatisticsDTO | null>(null);
   const [user, setUser] = useState<UserResponseDTO | null>(null);
   const [incidents, setIncidents] = useState<IncidentResponseDTO[]>([]);
   const [acceptedIncident, setAcceptedIncident] = useState<string | null>(null);
->>>>>>> f3d803d (fix: rotas e integração com novo backend)
 
   useEffect(() => {
     async function loadHomeData() {
@@ -144,11 +135,9 @@ export default function Home() {
 
         setStatistics(statisticsResponse);
         setIncidents(incidentsResponse);
-<<<<<<< HEAD
-=======
         setUser(userData as any);
->>>>>>> f3d803d (fix: rotas e integração com novo backend)
-      } catch {
+      } catch (err) {
+        console.error("Erro ao carregar dados do dashboard:", err);
         setStatistics(null);
         setIncidents([]);
       }
@@ -166,11 +155,7 @@ export default function Home() {
     ...baseColumns,
     {
       key: "productiveUnit",
-<<<<<<< HEAD
       header: "Unidade Produtiva",
-=======
-      header: "Recursos recomendados / capacidade local",
->>>>>>> f3d803d (fix: rotas e integração com novo backend)
       width: "30%",
       align: "center",
       render: (row) => (
@@ -181,7 +166,6 @@ export default function Home() {
       ),
     },
     {
-<<<<<<< HEAD
       key: "createdAt",
       header: "Data de criação",
       width: "15%",
@@ -189,8 +173,6 @@ export default function Home() {
       render: (row) => new Date(row.createdAt).toLocaleDateString("pt-BR"),
     },
     {
-=======
->>>>>>> f3d803d (fix: rotas e integração com novo backend)
       key: "actions",
       header: "",
       width: "11%",
@@ -204,13 +186,8 @@ export default function Home() {
               await incidentService.confirm(row.id);
               const incidentsResponse = await incidentService.findAllActive();
               setIncidents(incidentsResponse);
-<<<<<<< HEAD
-              setAcceptedOccurrence(row.id.substring(0, 8));
-              setTimeout(() => setAcceptedOccurrence(null), 5000);
-=======
               setAcceptedIncident(row.id.substring(0, 8));
               setTimeout(() => setAcceptedIncident(null), 5000);
->>>>>>> f3d803d (fix: rotas e integração com novo backend)
             }}
             className="flex h-7.5 w-7.5 items-center justify-center rounded-lg bg-[#18c58f] text-white transition-all duration-200 hover:bg-[#12d99b]"
             title="Aceitar alocação recomendada"
@@ -218,11 +195,7 @@ export default function Home() {
             <CheckIcon />
           </button>
           <Link
-<<<<<<< HEAD
-            href={`/occurrences/${row.id}/edit`}
-=======
             href={`/incidents?view=quadro`}
->>>>>>> f3d803d (fix: rotas e integração com novo backend)
             onClick={(e) => e.stopPropagation()}
             className="flex h-7.5 w-7.5 items-center justify-center rounded-lg border border-[#53b7ff]/18 bg-[#243247] text-[#7fd1ff] transition-all duration-200 hover:border-[#53b7ff]/30 hover:bg-[#2b3a52] hover:text-[#a2e0ff]"
             title="Editar alocação"
@@ -234,17 +207,15 @@ export default function Home() {
     },
   ];
 
-<<<<<<< HEAD
-  const userName = statistics?.userName ?? "Usuario";
-  const dashboardStatistics = statistics?.statistics;
-  const unattendedIncidents = incidents.filter(i => i.status === "OPEN");
-  const ongoingIncidents = incidents.filter(i => i.status === "IN_PROGRESS");
-=======
   const userName = user?.name ?? "Usuário";
   const dashboardStatistics = statistics;
-  const unattendedIncidents = incidents.filter(i => i.status === IncidentStatus.OPEN || i.status === IncidentStatus.WAITING_OPERATOR);
-  const ongoingIncidents = incidents.filter(i => i.status === IncidentStatus.IN_PROGRESS);
->>>>>>> f3d803d (fix: rotas e integração com novo backend)
+  const unattendedIncidents = incidents.filter(i => 
+    i.status === IncidentStatus.OPEN || 
+    i.status === IncidentStatus.WAITING_OPERATOR
+  );
+  const ongoingIncidents = incidents.filter(i => 
+    i.status === IncidentStatus.IN_PROGRESS
+  );
   const isOperator = role === "operador";
 
   return (
@@ -299,11 +270,7 @@ export default function Home() {
 
                 <InfoCard
                   title="Ocorrências em andamento"
-<<<<<<< HEAD
                   value={String(ongoingIncidents.length).padStart(2, "0")}
-=======
-                  value={String(dashboardStatistics?.occurrences.ongoing ?? 0).padStart(2, "0")}
->>>>>>> f3d803d (fix: rotas e integração com novo backend)
                   icon={<Icon name="User4Solid" size={14} />}
                   variant="default"
                   hasDropdown
