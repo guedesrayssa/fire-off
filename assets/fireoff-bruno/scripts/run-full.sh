@@ -71,6 +71,7 @@ REQUESTS=(
   incidents/collection/create/create-incident-invalid-longitude-error.yml
   incidents/collection/create/create-incident-invalid-source-error.yml
   incidents/collection/list-incidents-success.yml
+  incidents/active/list-active-incidents-success.yml
   incidents/item/get-incident-by-id-success.yml
   incidents/item/get-incident-by-id-not-found.yml
   incidents/confirmation/confirm-incident-with-user-id-success.yml
