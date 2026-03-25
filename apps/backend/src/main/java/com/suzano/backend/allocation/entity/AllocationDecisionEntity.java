@@ -4,6 +4,7 @@ import com.suzano.backend.incident.entity.IncidentEntity;
 import com.suzano.backend.resource.entity.ResourceEntity;
 import com.suzano.core.enums.AllocationOrigin;
 import jakarta.persistence.*;
+import com.suzano.backend.auth.entity.UserEntity;
 import org.hibernate.annotations.JdbcType;
 import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 
@@ -35,6 +36,10 @@ public class AllocationDecisionEntity {
     @Column(nullable = false, columnDefinition = "allocation_origin")
     private AllocationOrigin origin;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "decided_by", nullable = false)
+    private UserEntity decidedBy;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -56,6 +61,10 @@ public class AllocationDecisionEntity {
 
     public AllocationOrigin getOrigin() {
         return origin;
+    }
+
+    public UserEntity getDecidedBy() {
+        return decidedBy;
     }
 
     public Instant getCreatedAt() {
@@ -80,6 +89,10 @@ public class AllocationDecisionEntity {
 
     public void setOrigin(AllocationOrigin origin) {
         this.origin = origin;
+    }
+
+    public void setDecidedBy(UserEntity decidedBy) {
+        this.decidedBy = decidedBy;
     }
 
     public void setCreatedAt(Instant createdAt) {

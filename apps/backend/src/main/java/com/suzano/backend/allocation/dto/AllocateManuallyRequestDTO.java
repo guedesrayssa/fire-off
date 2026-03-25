@@ -1,32 +1,55 @@
 package com.suzano.backend.allocation.dto;
 
+import com.suzano.core.enums.ResourceType;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * DTO para requisicao de alocacao manual de recursos.
  * <p>
- * Recebe uma lista de UUIDs de recursos que serao alocados manualmente
+ * Recebe as quantidades por tipo de recurso que o operador deseja alocar
  * ao incidente, sem usar sugestoes de algoritmo.
  * <p>
  * Exemplo de payload:
  * <pre>
  * {
- *   "resourceIds": [
- *     "880e8400-e29b-41d4-a716-446655440003",
- *     "990e8400-e29b-41d4-a716-446655440004"
+ *   "resources": [
+ *     {
+ *       "resourceType": "TRUCK",
+ *       "quantity": 2
+ *     },
+ *     {
+ *       "resourceType": "BRIGADE",
+ *       "quantity": 4
+ *     }
  *   ]
  * }
  * </pre>
  *
- * @param resourceIds lista de UUIDs dos recursos a serem alocados manualmente
+ * @param resources lista de quantidades por tipo de recurso
  */
 public record AllocateManuallyRequestDTO(
-        @NotNull(message = "Lista de IDs de recursos e obrigatoria")
+        @NotNull(message = "Lista de recursos e obrigatoria")
         @NotEmpty(message = "Ao menos um recurso deve ser especificado")
-        List<UUID> resourceIds
+        List<ResourceQuantityDTO> resources
 ) {
+
+    /**
+     * Item de alocacao manual com tipo e quantidade.
+     *
+     * @param resourceType tipo de recurso a ser alocado
+     * @param quantity quantidade solicitada para o tipo
+     */
+    public record ResourceQuantityDTO(
+            @NotNull(message = "Tipo de recurso e obrigatorio")
+            ResourceType resourceType,
+
+            @NotNull(message = "Quantidade e obrigatoria")
+            @Positive(message = "Quantidade deve ser maior que zero")
+            Integer quantity
+    ) {
+    }
 }
