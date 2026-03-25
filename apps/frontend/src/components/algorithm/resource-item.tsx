@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { Icon, type IconName } from '@/components/ui/icon';
+import { Icon, type IconName } from "@/components/ui/icon";
 
 interface ResourceItemProps {
   name: string;
@@ -23,16 +23,9 @@ export function ResourceItem({
     <div className="flex items-center justify-between gap-4 rounded-xl bg-dark-secondary/60 p-4 transition-all duration-200 hover:bg-dark-secondary">
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-teal/20">
-          <Icon
-            name={icon}
-            size={22}
-            className="text-teal"
-            aria-hidden
-          />
+          <Icon name={icon} size={22} className="text-teal" aria-hidden />
         </div>
-        <span className="truncate text-sm font-medium text-light">
-          {name}
-        </span>
+        <span className="truncate text-sm font-medium text-light">{name}</span>
       </div>
 
       <div className="flex shrink-0 items-center gap-1">

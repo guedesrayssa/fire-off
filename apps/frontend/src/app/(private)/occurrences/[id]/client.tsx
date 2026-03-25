@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
-import type { MockOccurrence } from '@/data';
-import { Button } from '@/components/ui/button';
-import { Icon, type IconName } from '@/components/ui/icon';
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import type { MockOccurrence } from "@/data";
+import { Button } from "@/components/ui/button";
+import { Icon, type IconName } from "@/components/ui/icon";
 import {
   acceptOccurrence,
   editOccurrenceApi,
@@ -12,29 +12,29 @@ import {
   fetchOccurrences,
   fetchResources,
   updateOccurrenceStatusApi,
-} from '@/services/mock-api';
-import type { BaseStation, Incident, Resource } from '@/types';
+} from "@/services/mock-api";
+import type { BaseStation, Incident, Resource } from "@/types";
 import {
   IncidentStatus,
   ResourceType,
   incidentStatusDisplayNames,
   resourceTypeDisplayNames,
-} from '@/types';
+} from "@/types";
 import {
   buildAllocationSuggestion,
   buildBaseHighlights,
   buildResourceAssignments,
   findOccurrenceRecord,
   type ResourceAssignment,
-} from './detail-utils';
-import { OccurrenceDetailMap } from './occurrence-detail-map';
+} from "./detail-utils";
+import { OccurrenceDetailMap } from "./occurrence-detail-map";
 
 const riskStyles: Record<number, string> = {
-  1: 'border-[#20c997]/35 bg-[#20c997]/10 text-[#61f0c0]',
-  2: 'border-[#52d96b]/35 bg-[#52d96b]/10 text-[#8fff9c]',
-  3: 'border-[#ffd43b]/35 bg-[#ffd43b]/10 text-[#ffe680]',
-  4: 'border-[#ff922b]/35 bg-[#ff922b]/10 text-[#ffbf73]',
-  5: 'border-[#ff4d5e]/35 bg-[#ff4d5e]/10 text-[#ff8894]',
+  1: "border-[#20c997]/35 bg-[#20c997]/10 text-[#61f0c0]",
+  2: "border-[#52d96b]/35 bg-[#52d96b]/10 text-[#8fff9c]",
+  3: "border-[#ffd43b]/35 bg-[#ffd43b]/10 text-[#ffe680]",
+  4: "border-[#ff922b]/35 bg-[#ff922b]/10 text-[#ffbf73]",
+  5: "border-[#ff4d5e]/35 bg-[#ff4d5e]/10 text-[#ff8894]",
 };
 
 const demandOrder: ResourceType[] = [
@@ -53,28 +53,28 @@ const demandVisuals: Record<
   }
 > = {
   [ResourceType.AIRCRAFT]: {
-    icon: 'Aeroplane1Solid',
-    ringClass: 'border-[#53B7FF]/20 bg-[#11273D]',
-    iconClass: 'text-[#7dcbff]',
+    icon: "Aeroplane1Solid",
+    ringClass: "border-[#53B7FF]/20 bg-[#11273D]",
+    iconClass: "text-[#7dcbff]",
   },
   [ResourceType.TRUCK]: {
-    icon: 'TruckDelivery1Solid',
-    ringClass: 'border-[#FFC857]/20 bg-[#312510]',
-    iconClass: 'text-[#ffd778]',
+    icon: "TruckDelivery1Solid",
+    ringClass: "border-[#FFC857]/20 bg-[#312510]",
+    iconClass: "text-[#ffd778]",
   },
   [ResourceType.BRIGADE]: {
-    icon: 'User4Solid',
-    ringClass: 'border-[#FF7A9E]/20 bg-[#3A1E2A]',
-    iconClass: 'text-[#ff9fba]',
+    icon: "User4Solid",
+    ringClass: "border-[#FF7A9E]/20 bg-[#3A1E2A]",
+    iconClass: "text-[#ff9fba]",
   },
   [ResourceType.VEHICLE_4X4]: {
-    icon: 'Car4Solid',
-    ringClass: 'border-[#3AFF8F]/20 bg-[#143326]',
-    iconClass: 'text-[#8fffb6]',
+    icon: "Car4Solid",
+    ringClass: "border-[#3AFF8F]/20 bg-[#143326]",
+    iconClass: "text-[#8fffb6]",
   },
 };
 
-const decimalFormatter = new Intl.NumberFormat('pt-BR', {
+const decimalFormatter = new Intl.NumberFormat("pt-BR", {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
@@ -91,7 +91,7 @@ function SectionCard({
   title,
   description,
   children,
-  className = '',
+  className = "",
 }: {
   title: string;
   description?: string;
@@ -132,28 +132,26 @@ function SummaryItem({
   );
 }
 
-function ResourceRow({
-  resource,
-}: {
-  resource: ResourceAssignment;
-}) {
+function ResourceRow({ resource }: { resource: ResourceAssignment }) {
   return (
     <div className="rounded-2xl border border-white/6 bg-white/3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-sm font-semibold text-white">{resource.name}</div>
+          <div className="text-sm font-semibold text-white">
+            {resource.name}
+          </div>
           <div className="mt-1 text-sm text-white/58">
             {resource.id} • {resource.typeLabel}
           </div>
         </div>
         <span
           className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-            resource.source === 'allocated'
-              ? 'border-[#3AFF8F]/20 bg-[#3AFF8F]/10 text-[#8fffb6]'
-              : 'border-[#FFC857]/20 bg-[#FFC857]/10 text-[#ffd778]'
+            resource.source === "allocated"
+              ? "border-[#3AFF8F]/20 bg-[#3AFF8F]/10 text-[#8fffb6]"
+              : "border-[#FFC857]/20 bg-[#FFC857]/10 text-[#ffd778]"
           }`}
         >
-          {resource.source === 'allocated' ? 'Alocado' : 'Sugerido'}
+          {resource.source === "allocated" ? "Alocado" : "Sugerido"}
         </span>
       </div>
 
@@ -190,12 +188,13 @@ export default function OccurrenceDetailClient({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [manualSuggestionIds, setManualSuggestionIds] = useState<string[] | null>(
-    null,
-  );
-  const [customDemand, setCustomDemand] = useState<Record<ResourceType, number> | null>(
-    null,
-  );
+  const [manualSuggestionIds, setManualSuggestionIds] = useState<
+    string[] | null
+  >(null);
+  const [customDemand, setCustomDemand] = useState<Record<
+    ResourceType,
+    number
+  > | null>(null);
   const [editingDemand, setEditingDemand] = useState(false);
   const [acceptingSuggestion, setAcceptingSuggestion] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -207,11 +206,7 @@ export default function OccurrenceDetailClient({
 
     try {
       const [occurrencesResponse, resourcesResponse, basesResponse] =
-        await Promise.all([
-          fetchOccurrences(),
-          fetchResources(),
-          fetchBases(),
-        ]);
+        await Promise.all([fetchOccurrences(), fetchResources(), fetchBases()]);
 
       setSnapshot({
         kanban: occurrencesResponse.kanban,
@@ -223,7 +218,7 @@ export default function OccurrenceDetailClient({
       setError(null);
     } catch {
       setError(
-        'Não foi possível carregar os detalhes desta ocorrência no momento.',
+        "Não foi possível carregar os detalhes desta ocorrência no momento.",
       );
     } finally {
       setLoading(false);
@@ -282,12 +277,7 @@ export default function OccurrenceDetailClient({
             : undefined),
       },
     );
-  }, [
-    snapshot,
-    occurrence,
-    effectiveDemand,
-    manualSuggestionIds,
-  ]);
+  }, [snapshot, occurrence, effectiveDemand, manualSuggestionIds]);
 
   const allocationIds = useMemo(() => {
     if (!occurrence) {
@@ -319,7 +309,7 @@ export default function OccurrenceDetailClient({
       occurrence,
       snapshot.bases,
       snapshot.baseRegions,
-      'allocated',
+      "allocated",
     );
   }, [snapshot, occurrence, allocationIds]);
 
@@ -370,18 +360,22 @@ export default function OccurrenceDetailClient({
 
     const stepMinutes = 20;
     const totalSteps = Math.max(occurrence.statusHistory.length - 1, 0);
-    const fallbackStart = new Date(Date.now() - totalSteps * stepMinutes * 60 * 1000);
+    const fallbackStart = new Date(
+      Date.now() - totalSteps * stepMinutes * 60 * 1000,
+    );
     const startDate = occurrence.createdAt
       ? new Date(occurrence.createdAt)
       : fallbackStart;
 
     return occurrence.statusHistory.map((status, index) => {
-      const current = new Date(startDate.getTime() + index * stepMinutes * 60 * 1000);
+      const current = new Date(
+        startDate.getTime() + index * stepMinutes * 60 * 1000,
+      );
       return {
         status,
-        label: current.toLocaleTimeString('pt-BR', {
-          hour: '2-digit',
-          minute: '2-digit',
+        label: current.toLocaleTimeString("pt-BR", {
+          hour: "2-digit",
+          minute: "2-digit",
         }),
       };
     });
@@ -421,7 +415,7 @@ export default function OccurrenceDetailClient({
 
     setCustomDemand({ ...occurrence.resourceDemands });
     setManualSuggestionIds(null);
-    setFeedback('A demanda voltou para os valores originais da ocorrência.');
+    setFeedback("A demanda voltou para os valores originais da ocorrência.");
   }
 
   async function handleSaveSuggestion() {
@@ -431,7 +425,7 @@ export default function OccurrenceDetailClient({
 
     if (!occurrence.persistable) {
       setFeedback(
-        'Esta visualização está em modo de consulta. O salvamento só está disponível no quadro operacional.',
+        "Esta visualização está em modo de consulta. O salvamento só está disponível no quadro operacional.",
       );
       return;
     }
@@ -462,9 +456,11 @@ export default function OccurrenceDetailClient({
       );
 
       setManualSuggestionIds(suggestion.resourceIds);
-      setFeedback('Sugestão de alocação atualizada com os ajustes de quantidade.');
+      setFeedback(
+        "Sugestão de alocação atualizada com os ajustes de quantidade.",
+      );
     } catch {
-      setFeedback('Não foi possível salvar a sugestão atual agora.');
+      setFeedback("Não foi possível salvar a sugestão atual agora.");
     }
   }
 
@@ -475,7 +471,7 @@ export default function OccurrenceDetailClient({
 
     if (!occurrence.persistable) {
       setFeedback(
-        'Esta visualização está em modo de consulta. A aceitação só está disponível no quadro operacional.',
+        "Esta visualização está em modo de consulta. A aceitação só está disponível no quadro operacional.",
       );
       return;
     }
@@ -496,10 +492,10 @@ export default function OccurrenceDetailClient({
       await loadDetails(false);
       setManualSuggestionIds(null);
       setFeedback(
-        'Sugestão aceita. A ocorrência agora pode ser acompanhada com os recursos relacionados.',
+        "Sugestão aceita. A ocorrência agora pode ser acompanhada com os recursos relacionados.",
       );
     } catch {
-      setFeedback('Não foi possível aceitar a sugestão neste momento.');
+      setFeedback("Não foi possível aceitar a sugestão neste momento.");
     } finally {
       setAcceptingSuggestion(false);
     }
@@ -515,9 +511,9 @@ export default function OccurrenceDetailClient({
     try {
       await updateOccurrenceStatusApi(occurrence.rawId, nextStatus);
       await loadDetails(false);
-      setFeedback('Status da ocorrência atualizado.');
+      setFeedback("Status da ocorrência atualizado.");
     } catch {
-      setFeedback('Não foi possível atualizar o status agora.');
+      setFeedback("Não foi possível atualizar o status agora.");
     } finally {
       setUpdatingStatus(false);
     }
@@ -571,10 +567,10 @@ export default function OccurrenceDetailClient({
   const riskBadgeClass = riskStyles[occurrence.level] ?? riskStyles[3];
   const hasConfirmedAllocation = occurrence.allocatedResourceIds.length > 0;
   const allocationLabel = hasConfirmedAllocation
-    ? 'Recursos alocados'
+    ? "Recursos alocados"
     : occurrence.currentStatus !== IncidentStatus.OPEN
-      ? 'Recursos alocados estimados'
-      : 'Recursos alocados';
+      ? "Recursos alocados estimados"
+      : "Recursos alocados";
 
   return (
     <main className="flex-1 bg-background px-6 py-8 sm:px-8 lg:px-16 lg:py-12">
@@ -586,7 +582,11 @@ export default function OccurrenceDetailClient({
               aria-label="Voltar para ocorrências"
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-white/4 text-white/80 transition-colors hover:bg-white/8 hover:text-white"
             >
-              <Icon name="ChevronDownOutlined" size={17} className="rotate-90" />
+              <Icon
+                name="ChevronDownOutlined"
+                size={17}
+                className="rotate-90"
+              />
             </Link>
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -610,13 +610,15 @@ export default function OccurrenceDetailClient({
               onClick={handleToggleDemandEditor}
               className="rounded-lg border border-[#53B7FF]/22 bg-[#1B2C3E] px-3.5 py-2 text-sm text-[#A8DEFF] hover:bg-[#233A52]"
             >
-              {editingDemand ? 'Fechar ajustes' : 'Sugerir nova alocação'}
+              {editingDemand ? "Fechar ajustes" : "Sugerir nova alocação"}
             </Button>
             {editingDemand ? (
               <Button
                 type="button"
                 onClick={handleSaveSuggestion}
-                disabled={!occurrence.persistable || suggestion.resourceIds.length === 0}
+                disabled={
+                  !occurrence.persistable || suggestion.resourceIds.length === 0
+                }
                 className="rounded-lg border border-[#FFC857]/24 bg-[#3A2C12] px-3.5 py-2 text-sm text-[#FFE0A1] hover:bg-[#4A3617]"
               >
                 Salvar sugestão ajustada
@@ -634,7 +636,7 @@ export default function OccurrenceDetailClient({
               }
               className="rounded-lg px-3.5 py-2 text-sm shadow-[0_12px_28px_rgba(58,255,143,0.12)]"
             >
-              {acceptingSuggestion ? 'Aceitando...' : 'Aceitar sugestão'}
+              {acceptingSuggestion ? "Aceitando..." : "Aceitar sugestão"}
             </Button>
             {!occurrence.persistable ? (
               <span className="rounded-lg border border-white/10 bg-white/3 px-4 py-2 text-sm font-semibold text-white/46">
@@ -728,9 +730,7 @@ export default function OccurrenceDetailClient({
         ) : null}
 
         <div className="grid gap-8 xl:grid-cols-[1.45fr_1fr]">
-          <SectionCard
-            title="Mapa filtrado da ocorrência"
-          >
+          <SectionCard title="Mapa filtrado da ocorrência">
             <OccurrenceDetailMap
               occurrence={occurrence}
               bases={mapBases}
@@ -766,22 +766,21 @@ export default function OccurrenceDetailClient({
                       {base.region}
                     </div>
                     <div className="mt-3 text-sm text-white/72">
-                      {base.resourceCount} recurso(s) relacionado(s) •{' '}
+                      {base.resourceCount} recurso(s) relacionado(s) •{" "}
                       {decimalFormatter.format(base.distanceKm)} km
                     </div>
                   </div>
                 ))
               ) : (
                 <div className="rounded-2xl border border-dashed border-white/10 px-4 py-6 text-sm text-white/48 lg:col-span-3">
-                  Nenhuma base relacionada foi encontrada para esta visualização.
+                  Nenhuma base relacionada foi encontrada para esta
+                  visualização.
                 </div>
               )}
             </div>
           </SectionCard>
 
-          <SectionCard
-            title="Resumo da ocorrência"
-          >
+          <SectionCard title="Resumo da ocorrência">
             <div className="grid gap-3 sm:grid-cols-2">
               <SummaryItem label="Fazenda" value={occurrence.farmName} />
               <SummaryItem
@@ -793,7 +792,7 @@ export default function OccurrenceDetailClient({
                 value={
                   occurrence.estimatedAreaHectares !== null
                     ? `${decimalFormatter.format(occurrence.estimatedAreaHectares)} ha`
-                    : 'Não informado'
+                    : "Não informado"
                 }
               />
               <SummaryItem
@@ -819,7 +818,9 @@ export default function OccurrenceDetailClient({
                     className="mt-3 w-full rounded-xl border border-white/10 bg-[#1C2A3B] px-3 py-2 text-sm font-medium text-white outline-none transition-colors focus:border-[#3AFF8F]"
                   >
                     <option value={IncidentStatus.OPEN}>Pendente</option>
-                    <option value={IncidentStatus.IN_PROGRESS}>Em andamento</option>
+                    <option value={IncidentStatus.IN_PROGRESS}>
+                      Em andamento
+                    </option>
                     <option value={IncidentStatus.SOLVED}>Finalizada</option>
                   </select>
                 ) : (
@@ -837,8 +838,8 @@ export default function OccurrenceDetailClient({
                   {Math.round(suggestion.coverageRatio * 100)}%
                 </div>
                 <div className="mt-1 text-sm text-white/58">
-                  {suggestion.fulfilledDemand} de {suggestion.totalDemand} recurso(s)
-                  previstos.
+                  {suggestion.fulfilledDemand} de {suggestion.totalDemand}{" "}
+                  recurso(s) previstos.
                 </div>
               </div>
             </div>
@@ -854,7 +855,12 @@ export default function OccurrenceDetailClient({
                       key={entry.type}
                       className="rounded-full border border-white/10 bg-white/4 px-3 py-1.5 text-sm font-semibold text-white/78"
                     >
-                      {entry.amount}x {resourceTypeDisplayNames[entry.type as keyof typeof resourceTypeDisplayNames]}
+                      {entry.amount}x{" "}
+                      {
+                        resourceTypeDisplayNames[
+                          entry.type as keyof typeof resourceTypeDisplayNames
+                        ]
+                      }
                     </span>
                   ))
                 ) : (
@@ -868,9 +874,7 @@ export default function OccurrenceDetailClient({
         </div>
 
         <div className="grid gap-6 xl:grid-cols-[1.1fr_1fr]">
-          <SectionCard
-            title={allocationLabel}
-          >
+          <SectionCard title={allocationLabel}>
             <div className="space-y-3">
               {allocatedResources.length > 0 ? (
                 allocatedResources.map((resource) => (
@@ -900,18 +904,20 @@ export default function OccurrenceDetailClient({
 
               {occurrence.suggestionUpdatedAt ? (
                 <div className="rounded-2xl border border-white/8 bg-white/3 px-4 py-3 text-sm text-white/58">
-                  Última sugestão salva em{' '}
-                  {new Date(occurrence.suggestionUpdatedAt).toLocaleString('pt-BR')}
+                  Última sugestão salva em{" "}
+                  {new Date(occurrence.suggestionUpdatedAt).toLocaleString(
+                    "pt-BR",
+                  )}
                 </div>
               ) : null}
             </div>
 
             {suggestion.missingByType.length > 0 ? (
               <div className="mb-4 rounded-2xl border border-[#FFC857]/15 bg-[#3A2C12] px-4 py-3 text-sm text-[#FFE0A1]">
-                Faltam recursos para cobrir totalmente a demanda:{' '}
+                Faltam recursos para cobrir totalmente a demanda:{" "}
                 {suggestion.missingByType
                   .map((item) => `${item.missing}x ${item.label}`)
-                  .join(', ')}
+                  .join(", ")}
                 .
               </div>
             ) : null}
@@ -931,9 +937,7 @@ export default function OccurrenceDetailClient({
         </div>
 
         <div className="grid gap-8 xl:grid-cols-1">
-          <SectionCard
-            title="Histórico de status"
-          >
+          <SectionCard title="Histórico de status">
             <div className="space-y-4">
               {statusTimeline.map((entry, index) => {
                 const isCurrent = index === statusTimeline.length - 1;
@@ -946,8 +950,8 @@ export default function OccurrenceDetailClient({
                     <div
                       className={`mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-semibold ${
                         isCurrent
-                          ? 'border-[#3AFF8F]/25 bg-[#153527] text-[#9dffbf]'
-                          : 'border-white/10 bg-white/4 text-white/70'
+                          ? "border-[#3AFF8F]/25 bg-[#153527] text-[#9dffbf]"
+                          : "border-white/10 bg-white/4 text-white/70"
                       }`}
                     >
                       {index + 1}

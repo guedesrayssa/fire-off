@@ -1,18 +1,21 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
-import type { MockOccurrence } from '@/data';
-import { IncidentStatus } from '@/types';
-import { fetchOccurrences, updateOccurrenceStatusApi } from '@/services/mock-api';
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import type { MockOccurrence } from "@/data";
+import { IncidentStatus } from "@/types";
+import {
+  fetchOccurrences,
+  updateOccurrenceStatusApi,
+} from "@/services/mock-api";
 
 interface OccurrenceCardProps {
   data: MockOccurrence;
 }
 
 function occurrenceHref(id: string): string {
-  return `/occurrences/${id.replace(/^#/, '')}`;
+  return `/occurrences/${id.replace(/^#/, "")}`;
 }
 
 function OccurrenceCard({ data }: OccurrenceCardProps) {
@@ -20,7 +23,7 @@ function OccurrenceCard({ data }: OccurrenceCardProps) {
     <div
       draggable
       onDragStart={(event) => {
-        event.dataTransfer.setData('occurrenceId', data.id);
+        event.dataTransfer.setData("occurrenceId", data.id);
       }}
       className="flex cursor-grab flex-col gap-5 rounded-xl border border-gray-700/50 bg-[#202C3F] p-5 transition-colors hover:border-gray-500 active:cursor-grabbing"
     >
@@ -28,10 +31,10 @@ function OccurrenceCard({ data }: OccurrenceCardProps) {
         <div
           className={`rounded-md px-3 py-1.5 text-base font-semibold ${
             data.level === 5
-              ? 'bg-red-500/20 text-red-500'
+              ? "bg-red-500/20 text-red-500"
               : data.level === 3
-                ? 'bg-yellow-500/20 text-yellow-500'
-                : 'bg-emerald-500/20 text-emerald-500'
+                ? "bg-yellow-500/20 text-yellow-500"
+                : "bg-emerald-500/20 text-emerald-500"
           }`}
         >
           Nivel {data.level}
@@ -90,7 +93,7 @@ function OccurrenceCard({ data }: OccurrenceCardProps) {
         <br />
         {Object.entries(data.resourceDemands)
           .map(([key, value]) => `${value}x ${key}`)
-          .join(', ')}
+          .join(", ")}
       </div>
 
       <div className="mt-2 flex items-center justify-between">
@@ -123,26 +126,23 @@ function OccurrenceCard({ data }: OccurrenceCardProps) {
 
 function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
   const searchParams = useSearchParams();
-  const view = searchParams?.get('view') || 'quadro';
+  const view = searchParams?.get("view") || "quadro";
   const [occurrences, setOccurrences] = useState<MockOccurrence[]>(initialData);
 
   useEffect(() => {
     setOccurrences(initialData);
   }, [initialData]);
 
-  const searchQuery = searchParams?.get('search')?.toLowerCase() || '';
-  const filterLocation = searchParams?.get('location') || '';
+  const searchQuery = searchParams?.get("search")?.toLowerCase() || "";
+  const filterLocation = searchParams?.get("location") || "";
 
   const handleDragOver = (event: React.DragEvent) => {
     event.preventDefault();
   };
 
-  const handleDrop = async (
-    event: React.DragEvent,
-    status: IncidentStatus,
-  ) => {
+  const handleDrop = async (event: React.DragEvent, status: IncidentStatus) => {
     event.preventDefault();
-    const id = event.dataTransfer.getData('occurrenceId');
+    const id = event.dataTransfer.getData("occurrenceId");
 
     if (!id) {
       return;
@@ -171,11 +171,11 @@ function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
 
   const filteredData = occurrences.filter((occurrence) => {
     const matchesSearch =
-      searchQuery === '' ||
+      searchQuery === "" ||
       occurrence.id.toLowerCase().includes(searchQuery) ||
       occurrence.farm.toLowerCase().includes(searchQuery);
     const matchesLocation =
-      filterLocation === '' || occurrence.farm === filterLocation;
+      filterLocation === "" || occurrence.farm === filterLocation;
 
     return matchesSearch && matchesLocation;
   });
@@ -192,24 +192,24 @@ function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
 
   return (
     <>
-      {view === 'lista' ? (
+      {view === "lista" ? (
         <div className="flex-1 w-full rounded-xl border border-gray-700/50 bg-[#1a2332] p-8">
           <div className="flex flex-col gap-8">
             {[
               {
-                title: 'Pendentes',
+                title: "Pendentes",
                 count: pending.length,
                 items: pending,
                 status: IncidentStatus.OPEN,
               },
               {
-                title: 'Em andamento',
+                title: "Em andamento",
                 count: inProgress.length,
                 items: inProgress,
                 status: IncidentStatus.IN_PROGRESS,
               },
               {
-                title: 'Finalizadas',
+                title: "Finalizadas",
                 count: done.length,
                 items: done,
                 status: IncidentStatus.SOLVED,
@@ -234,7 +234,7 @@ function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
                       key={item.id}
                       draggable
                       onDragStart={(event) => {
-                        event.dataTransfer.setData('occurrenceId', item.id);
+                        event.dataTransfer.setData("occurrenceId", item.id);
                       }}
                       className="flex cursor-grab items-center justify-between rounded-lg border border-transparent bg-[#202C3F] p-5 transition-colors hover:border-gray-600 active:cursor-grabbing"
                     >
@@ -242,10 +242,10 @@ function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
                         <div
                           className={`shrink-0 rounded-md px-3 py-1.5 text-base font-semibold ${
                             item.level === 5
-                              ? 'bg-red-500/20 text-red-500'
+                              ? "bg-red-500/20 text-red-500"
                               : item.level === 3
-                                ? 'bg-yellow-500/20 text-yellow-500'
-                                : 'bg-emerald-500/20 text-emerald-500'
+                                ? "bg-yellow-500/20 text-yellow-500"
+                                : "bg-emerald-500/20 text-emerald-500"
                           }`}
                         >
                           Nivel {item.level}

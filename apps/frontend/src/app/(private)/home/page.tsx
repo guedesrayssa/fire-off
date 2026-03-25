@@ -1,43 +1,43 @@
-'use client';
+"use client";
 
 import {
   MapComponent,
   MapSearchFilters,
   MapFiltersProvider,
-} from '@/components/ui/map';
-import { GoogleMapsAPIProvider } from '@/contexts/map-context';
-import { MapSearchProvider } from '@/contexts/map-search-context';
-import { Table, TableColumn } from '@/components/ui/table';
-import { InfoCard } from '@/components/specific/home/info-card';
-import { Icon } from '@/components/ui/icon';
-import { Button } from '@/components/ui/button';
-import { Footer } from '@/components/ui/footer';
-import { ReportsOverview } from '@/components/specific/home/reports-overview';
-import { ResponseTimeChart } from '@/components/specific/home/response-time-chart';
-import { OccurrencesFilterBar } from '@/components/specific/occurrences/ocurrencesfilterbar';
-import { useEffect, useState, Suspense } from 'react';
+} from "@/components/ui/map";
+import { GoogleMapsAPIProvider } from "@/contexts/map-context";
+import { MapSearchProvider } from "@/contexts/map-search-context";
+import { Table, TableColumn } from "@/components/ui/table";
+import { InfoCard } from "@/components/specific/home/info-card";
+import { Icon } from "@/components/ui/icon";
+import { Button } from "@/components/ui/button";
+import { Footer } from "@/components/ui/footer";
+import { ReportsOverview } from "@/components/specific/home/reports-overview";
+import { ResponseTimeChart } from "@/components/specific/home/response-time-chart";
+import { OccurrencesFilterBar } from "@/components/specific/occurrences/ocurrencesfilterbar";
+import { useEffect, useState, Suspense } from "react";
 import {
   fetchOccurrences,
   fetchStatistics,
   acceptOccurrence,
   type OccurrencesResponse,
   type StatisticsResponse,
-} from '@/services/mock-api';
-import type { OccurrenceTableRow } from '@/data';
-import Link from 'next/link';
-import { RiskHeatmap } from '@/components/specific/home/risk-heatmap';
+} from "@/services/mock-api";
+import type { OccurrenceTableRow } from "@/data";
+import Link from "next/link";
+import { RiskHeatmap } from "@/components/specific/home/risk-heatmap";
 
 const getSeverityStyles = (level: number) => {
   if (level >= 5) {
-    return 'border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]';
+    return "border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]";
   }
   if (level >= 4) {
-    return 'border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]';
+    return "border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]";
   }
   if (level >= 3) {
-    return 'border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]';
+    return "border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]";
   }
-  return 'border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]';
+  return "border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]";
 };
 
 const SeverityCircle = ({ level }: { level?: number }) => {
@@ -56,10 +56,10 @@ const CapacityIndicator = ({ capacity = 1 }: { capacity?: number }) => {
   const percentage = Math.max(0, Math.min(1, capacity));
   const deg = percentage * 360;
 
-  let color = '#334763';
-  if (percentage >= 1) color = '#20c997';
-  else if (percentage >= 0.5) color = '#ff922b';
-  else if (percentage > 0) color = '#ffd43b';
+  let color = "#334763";
+  if (percentage >= 1) color = "#20c997";
+  else if (percentage >= 0.5) color = "#ff922b";
+  else if (percentage > 0) color = "#ffd43b";
 
   return (
     <div
@@ -87,13 +87,13 @@ const CheckIcon = () => (
 );
 
 const baseColumns: TableColumn<OccurrenceTableRow>[] = [
-  { key: 'id', header: 'ID', width: '12%' },
-  { key: 'estado', header: 'Estado', width: '12%', align: 'center' },
+  { key: "id", header: "ID", width: "12%" },
+  { key: "estado", header: "Estado", width: "12%", align: "center" },
   {
-    key: 'grauSeveridade',
-    header: 'Grau de severidade',
-    width: '20%',
-    align: 'center',
+    key: "grauSeveridade",
+    header: "Grau de severidade",
+    width: "20%",
+    align: "center",
     render: (row) => <SeverityCircle level={row.severidade} />,
   },
 ];
@@ -101,21 +101,21 @@ const baseColumns: TableColumn<OccurrenceTableRow>[] = [
 const ongoingColumns: TableColumn<OccurrenceTableRow>[] = [
   ...baseColumns,
   {
-    key: 'recursosAlocados',
-    header: 'Recursos alocados',
-    width: '35%',
-    align: 'center',
+    key: "recursosAlocados",
+    header: "Recursos alocados",
+    width: "35%",
+    align: "center",
   },
   {
-    key: 'tempoAtividade',
-    header: 'Tempo de atividade',
-    width: '21%',
-    align: 'right',
+    key: "tempoAtividade",
+    header: "Tempo de atividade",
+    width: "21%",
+    align: "right",
   },
 ];
 
 export default function Home() {
-  const [role, setRole] = useState<'operador' | 'executivo'>('operador');
+  const [role, setRole] = useState<"operador" | "executivo">("operador");
   const [statistics, setStatistics] = useState<StatisticsResponse | null>(null);
   const [occurrences, setOccurrences] = useState<OccurrencesResponse | null>(
     null,
@@ -140,9 +140,9 @@ export default function Home() {
       }
     }
 
-    const storedRole = localStorage.getItem('user_role') as
-      | 'operador'
-      | 'executivo';
+    const storedRole = localStorage.getItem("user_role") as
+      | "operador"
+      | "executivo";
     if (storedRole) setRole(storedRole);
 
     loadHomeData();
@@ -151,10 +151,10 @@ export default function Home() {
   const unattendedColumns: TableColumn<OccurrenceTableRow>[] = [
     ...baseColumns,
     {
-      key: 'recursosAlocados',
-      header: 'Recursos sugeridos/capacidade de alocação',
-      width: '30%',
-      align: 'center',
+      key: "recursosAlocados",
+      header: "Recursos sugeridos/capacidade de alocação",
+      width: "30%",
+      align: "center",
       render: (row) => (
         <div className="flex items-center justify-center">
           <span>{row.grauSeveridade}</span>
@@ -163,16 +163,16 @@ export default function Home() {
       ),
     },
     {
-      key: 'tempoAtividade',
-      header: 'Tempo de atividade',
-      width: '15%',
-      align: 'center',
+      key: "tempoAtividade",
+      header: "Tempo de atividade",
+      width: "15%",
+      align: "center",
     },
     {
-      key: 'actions',
-      header: '',
-      width: '11%',
-      align: 'right',
+      key: "actions",
+      header: "",
+      width: "11%",
+      align: "right",
       render: (row) => (
         <div className="flex items-center justify-end gap-1.5 pr-1.5">
           <button
@@ -191,7 +191,7 @@ export default function Home() {
             <CheckIcon />
           </button>
           <Link
-            href={`/occurrences/${row.id.replace('#', '')}/edit`}
+            href={`/occurrences/${row.id.replace("#", "")}/edit`}
             onClick={(e) => e.stopPropagation()}
             className="flex h-7.5 w-7.5 items-center justify-center rounded-lg border border-[#53b7ff]/18 bg-[#243247] text-[#7fd1ff] transition-all duration-200 hover:border-[#53b7ff]/30 hover:bg-[#2b3a52] hover:text-[#a2e0ff]"
             title="Editar alocação"
@@ -203,11 +203,11 @@ export default function Home() {
     },
   ];
 
-  const userName = statistics?.userName ?? 'Usuario';
+  const userName = statistics?.userName ?? "Usuario";
   const dashboardStatistics = statistics?.statistics;
   const unattendedOccurrences = occurrences?.unattended ?? [];
   const ongoingOccurrences = occurrences?.ongoing ?? [];
-  const isOperator = role === 'operador';
+  const isOperator = role === "operador";
 
   return (
     <GoogleMapsAPIProvider>
@@ -218,7 +218,7 @@ export default function Home() {
               <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
                 <div className="max-w-3xl">
                   <h1 className="text-[1.55rem] font-semibold tracking-[-0.07em] text-white sm:text-[1.82rem] lg:text-[1.98rem]">
-                    Bem-vindo(a),{' '}
+                    Bem-vindo(a),{" "}
                     <span className="text-green-accent">{userName}</span>
                   </h1>
                   <p className="mt-2 max-w-2xl text-[0.74rem] leading-5 text-white/62">
@@ -266,7 +266,7 @@ export default function Home() {
                   title="Ocorrências em andamento"
                   value={String(
                     dashboardStatistics?.ongoingOccurrences.count ?? 0,
-                  ).padStart(2, '0')}
+                  ).padStart(2, "0")}
                   icon={<Icon name="User4Solid" size={14} />}
                   variant="default"
                   hasDropdown
@@ -313,8 +313,8 @@ export default function Home() {
                       Filtrar ocorrências
                     </h2>
                     <p className="dashboard-section-description">
-                      Refine a leitura do painel por localidade, unidade ou
-                      data para tomar decisões com mais contexto.
+                      Refine a leitura do painel por localidade, unidade ou data
+                      para tomar decisões com mais contexto.
                     </p>
                   </div>
 
@@ -412,10 +412,10 @@ export default function Home() {
                     Sugestão de alocação aceita
                   </h4>
                   <p className="max-w-62.5 text-[0.72rem] font-medium leading-relaxed text-gray-400">
-                    Você pode acompanhar a ocorrência{' '}
+                    Você pode acompanhar a ocorrência{" "}
                     <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[0.68rem] font-bold text-emerald-400">
                       {acceptedOccurrence}
-                    </span>{' '}
+                    </span>{" "}
                     na página de ocorrências.
                   </p>
                 </div>
