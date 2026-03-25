@@ -21,6 +21,15 @@ runtime:
   variables:
     - name: invalidBaseId
       value: abc
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an invalid base identifier format", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(400);
+          expect(body.error).to.equal("Bad Request");
+          expect(body.message).to.be.a("string").and.not.empty;
+        });
 
 settings:
   encodeUrl: true

@@ -21,6 +21,15 @@ runtime:
   variables:
     - name: missingBaseId
       value: 99999999-9999-9999-9999-999999999999
+  scripts:
+    - type: tests
+      code: |-
+        test("should return a not found error for a missing base", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(404);
+          expect(body.error).to.equal("Not Found");
+          expect(body.message).to.contain("Base de operacao nao encontrado");
+        });
 
 settings:
   encodeUrl: true

@@ -39,6 +39,15 @@ runtime:
         const suffix = Date.now();
         bru.setEnvVar("baseName", `Base Longitude Invalid ${suffix}`, { persist: true });
         bru.setEnvVar("baseStationName", `Base Longitude Invalid ${suffix}`, { persist: true });
+    - type: tests
+      code: |-
+        test("should reject invalid longitude values", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(400);
+          expect(body.error).to.equal("Bad Request");
+          expect(body.message).to.equal("Erro de validacao");
+          expect(body.fields).to.have.property("longitude", "Longitude deve ser >= -180");
+        });
 
 settings:
   encodeUrl: true
