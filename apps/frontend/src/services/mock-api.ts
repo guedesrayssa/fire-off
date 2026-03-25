@@ -1,5 +1,7 @@
-import type { DashboardStatistics } from '@/data';
-import type { BaseStation, Incident, Resource } from '@/types';
+import type {
+  DashboardStatistics,
+} from '@/data';
+import type { BaseStation, Resource } from '@/types';
 import type { ManagedResource } from '@/types/resource-management';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';

@@ -196,21 +196,11 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
         <IncidentDetailsModal
           item={selectedItem}
           onClose={() => setSelectedItem(null)}
-          onStatusChange={(newStatus) => {
+          onUpdate={(updated) => {
             setIncidents((prev) =>
-              prev.map((o) =>
-                o.id === selectedItem.id
-                  ? { 
-                      ...o, 
-                      status: newStatus, 
-                      statusHistory: [...(o.statusHistory || []), { from: o.status, to: newStatus, changedAt: new Date().toISOString() }] 
-                    }
-                  : o,
-              ),
+              prev.map((o) => (o.id === updated.id ? updated : o)),
             );
-            setSelectedItem((prev) =>
-              prev ? { ...prev, status: newStatus } : null,
-            );
+            setSelectedItem(updated);
           }}
         />
       )}

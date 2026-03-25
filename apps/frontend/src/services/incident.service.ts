@@ -171,10 +171,12 @@ export const incidentService = {
     return response.json();
   },
 
-  async confirm(id: string, userId: string): Promise<IncidentResponseDTO> {
+  async confirm(id: string, userId?: string): Promise<IncidentResponseDTO> {
+    const extra: Record<string, string> = {};
+    if (userId) extra['X-User-Id'] = userId;
     const response = await fetch(`${API_URL}/incidents/${id}/confirm`, {
       method: 'POST',
-      headers: getHeaders({ 'X-User-Id': userId }),
+      headers: getHeaders(extra),
       cache: 'no-store',
     });
 
@@ -184,15 +186,30 @@ export const incidentService = {
     return response.json();
   },
 
-  async solve(id: string, userId: string): Promise<IncidentResponseDTO> {
+  async solve(id: string, userId?: string): Promise<IncidentResponseDTO> {
+    const extra: Record<string, string> = {};
+    if (userId) extra['X-User-Id'] = userId;
     const response = await fetch(`${API_URL}/incidents/${id}/solve`, {
       method: 'POST',
-      headers: getHeaders({ 'X-User-Id': userId }),
+      headers: getHeaders(extra),
       cache: 'no-store',
     });
 
     if (checkUnauthorized(response)) throw new Error('Não autorizado');
     if (!response.ok) throw new Error('Falha ao resolver ocorrência no Java');
+
+    return response.json();
+  },
+
+  async recalculateRisk(id: string): Promise<IncidentResponseDTO> {
+    const response = await fetch(`${API_URL}/incidents/${id}/recalculate-risk`, {
+      method: 'POST',
+      headers: getHeaders(),
+      cache: 'no-store',
+    });
+
+    if (!response.ok)
+      throw new Error('Falha ao recalcular risco do incidente no Java');
 
     return response.json();
   },

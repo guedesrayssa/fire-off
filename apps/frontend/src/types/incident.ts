@@ -1,10 +1,6 @@
-export enum ReportSource {
-  SATELLITE = 'SATELLITE',
-  TOWER = 'TOWER',
-  PATROL = 'PATROL',
-  CITIZEN = 'CITIZEN',
-  AIRCRAFT = 'AIRCRAFT',
-}
+import { IncidentStatus, ReportSource } from './enums';
+
+export { ReportSource };
 
 export interface IncidentRequestDTO {
   latitude: number;
@@ -30,8 +26,8 @@ export interface ProductiveUnitView {
 }
 
 export interface StatusHistoryEntry {
-  from: string;
-  to: string;
+  from: IncidentStatus | null;
+  to: IncidentStatus;
   changedAt: string;
 }
 
