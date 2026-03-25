@@ -46,14 +46,22 @@ runtime:
       code: |-
         test("should create a productive unit", function () {
           expect(res.getStatus()).to.equal(201);
+          const body = res.getBody();
+          expect(body).to.include.keys("id", "name", "code", "latitude", "longitude", "areaHectares", "createdAt");
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.name).to.equal(bru.getEnvVar("productiveUnitName"));
+          expect(body.code).to.equal(bru.getEnvVar("productiveUnitCode"));
+          expect(body.latitude).to.equal(-23.5505);
+          expect(body.longitude).to.equal(-46.6333);
+          expect(body.areaHectares).to.equal(1500);
+          expect(body.createdAt).to.be.a("string").and.not.empty;
         });
 
-        test("should return the persisted productive unit data", function () {
+        test("should persist the productive unit fixture values", function () {
           const body = res.getBody();
-          expect(body.id).to.be.a("string").and.not.empty;
-          expect(body.name).to.contain("Unidade Produtiva Smoke");
-          expect(body.code).to.contain("UP-SMOKE-");
-          expect(body.areaHectares).to.equal(1500);
+          expect(bru.getEnvVar("productiveUnitId")).to.equal(body.id);
+          expect(bru.getEnvVar("productiveUnitName")).to.equal(body.name);
+          expect(bru.getEnvVar("productiveUnitCode")).to.equal(body.code);
         });
 
 settings:
