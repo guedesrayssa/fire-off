@@ -18,7 +18,7 @@ import {
   type IncidentDisplay,
   type BaseStationDisplay,
 } from './default-config';
-import { incidentInfoWindow } from './incident-info-window';
+import { IncidentInfoWindow } from './incident-info-window';
 import { BaseInfoWindow } from './base-info-window';
 import { SearchLocationInfoWindow } from './search-location-info-window';
 import { useMapFilters } from './map-filters-context';
@@ -289,7 +289,7 @@ export const MapComponent = () => {
       )}
 
       {selectedIncident && (
-        <incidentInfoWindow
+        <IncidentInfoWindow
           incidentDisplay={selectedIncident}
           headerColor={
             severityConfig[

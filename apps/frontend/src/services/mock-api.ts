@@ -1,8 +1,4 @@
-import type {
-  DashboardStatistics,
-  Mockincident,
-  incidentTableRow,
-} from '@/data';
+import type { DashboardStatistics } from '@/data';
 import type { BaseStation, Incident, Resource } from '@/types';
 import type { ManagedResource } from '@/types/resource-management';
 

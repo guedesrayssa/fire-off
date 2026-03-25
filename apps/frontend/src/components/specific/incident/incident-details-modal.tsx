@@ -66,7 +66,7 @@ export function incidentDetailsModal({
             <div className="flex flex-col gap-1">
               <span className="text-gray-500">Fazenda</span>
               <span className="font-semibold text-gray-100">
-                {item.productiveUnitId}
+                {item.productiveUnit?.name || 'Não informada'}
               </span>
             </div>
             <div className="flex flex-col gap-1 col-span-2">

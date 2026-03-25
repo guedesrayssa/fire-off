@@ -1,19 +1,19 @@
 import { type IncidentDisplay } from './default-config';
 import { incidentStatusDisplayNames } from '@/types';
 
-interface incidentInfoWindowProps {
+interface IncidentInfoWindowProps {
   incidentDisplay: IncidentDisplay;
   headerColor?: string;
   onClose: () => void;
   onViewDetails?: () => void;
 }
 
-export const incidentInfoWindow = ({
+export const IncidentInfoWindow = ({
   incidentDisplay,
   headerColor = '#0AB9FF',
   onClose,
   onViewDetails,
-}: incidentInfoWindowProps) => {
+}: IncidentInfoWindowProps) => {
   const { incident, activeTimeFormatted, resourceCounts, suggestedBases } =
     incidentDisplay;
 

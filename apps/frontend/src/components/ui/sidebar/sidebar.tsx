@@ -15,7 +15,6 @@ const navItems: { label: string; href: string; icon: IconName }[] = [
 
 const settingsItems = [
   { label: 'Conta', href: '/settings/account' },
-  { label: 'Segurança', href: '/settings/security' },
   { label: 'Algoritmo', href: '/settings/algorithm' },
 ];
 
@@ -32,17 +31,6 @@ export function Sidebar() {
         height={46}
         loading="eager"
       />
-
-      <div className="relative">
-        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300">
-          <Icon name="Search1Outlined" size={20} />
-        </div>
-        <input
-          type="text"
-          placeholder="Buscar"
-          className="w-full bg-[#202C3F] border border-gray-700/50 rounded-3xl py-2.5 pl-10 pr-4 text-sm text-gray-300 placeholder-gray-300 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50"
-        />
-      </div>
 
       <nav className="flex flex-col gap-1 flex-1">
         {navItems.map((item) => (
