@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useState, useEffect, Suspense } from 'react';
 import { IncidentStatus } from '@/types';
-import { IncidentResponseDTO } from '@/types/incident';
+import { IncidentResponseDTO } from '@/types';
 import { incidentService } from '@/services/incident.service';
 import { KanbanColumn } from '@/components/specific/incident/kanban-column';
 import { incidentDetailsModal as IncidentDetailsModal } from '@/components/specific/incident/incident-details-modal';
@@ -196,21 +196,11 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
         <IncidentDetailsModal
           item={selectedItem}
           onClose={() => setSelectedItem(null)}
-          onStatusChange={(newStatus) => {
+          onUpdate={(updated) => {
             setIncidents((prev) =>
-              prev.map((o) =>
-                o.id === selectedItem.id
-                  ? { 
-                      ...o, 
-                      status: newStatus, 
-                      statusHistory: [...(o.statusHistory || []), { from: o.status, to: newStatus, changedAt: new Date().toISOString() }] 
-                    }
-                  : o,
-              ),
+              prev.map((o) => (o.id === updated.id ? updated : o)),
             );
-            setSelectedItem((prev) =>
-              prev ? { ...prev, status: newStatus } : null,
-            );
+            setSelectedItem(updated);
           }}
         />
       )}

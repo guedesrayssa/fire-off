@@ -1,4 +1,4 @@
-import { IncidentResponseDTO } from '@/types/incident';
+import { IncidentResponseDTO } from '@/types';
 
 interface IncidentCardProps {
   data: IncidentResponseDTO;

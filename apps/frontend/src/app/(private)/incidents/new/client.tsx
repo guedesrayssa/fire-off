@@ -5,15 +5,16 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { defaultMapCenter, defaultRestrictions } from '@/components/ui/map';
-import type { GeoPoint } from '@/types/geo';
+import type { GeoPoint } from '@/types';
 import { incidentService } from '@/services/incident.service';
-import { ReportSource } from '@/types/incident';
+import { ReportSource } from '@/types';
 import { IncidentStatus } from '@/types';
 export default function NewincidentClient() {
   const router = useRouter();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [location, setLocation] = useState<GeoPoint | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const [channels, setChannels] = useState<{
     whatsapp: boolean;
@@ -38,6 +39,7 @@ export default function NewincidentClient() {
   };
 
   const handleChannelToggle = (ch: keyof typeof channels) => {
+    setFormError(null);
     setChannels((prev) => {
       const next = { ...prev, [ch]: !prev[ch] };
       if (next.whatsapp || next.satellite || next.radio) {
@@ -59,17 +61,20 @@ export default function NewincidentClient() {
     if (channels.whatsapp) sources.push(ReportSource.CITIZEN);
     if (channels.satellite) sources.push(ReportSource.SATELLITE);
     if (channels.radio) sources.push(ReportSource.PATROL);
-    
-    if (sources.length === 0) sources.push(ReportSource.SATELLITE);
 
-    await incidentService.create(
-      {
-        latitude: location?.latitude ?? -23.5505,
-        longitude: location?.longitude ?? -46.6333,
-        sources,
-        confirmed: confirmed === true,
-      }
-    );
+    if (sources.length === 0) {
+      setFormError('Selecione ao menos um canal de recebimento antes de criar a ocorrência.');
+      return;
+    }
+
+    setFormError(null);
+
+    await incidentService.create({
+      latitude: location?.latitude ?? -23.5505,
+      longitude: location?.longitude ?? -46.6333,
+      sources,
+      confirmed: confirmed === true,
+    });
 
     router.push('/incidents');
   };
@@ -258,6 +263,10 @@ export default function NewincidentClient() {
           >
             Criar Ocorrência
           </button>
+
+          {formError && (
+            <p className="mt-3 text-sm text-red-400 font-medium">{formError}</p>
+          )}
 
           <p className="mt-4 text-xs font-medium text-gray-600">
             Lembre-se de manter o status da ocorrência atualizado.

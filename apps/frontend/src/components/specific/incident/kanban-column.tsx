@@ -1,5 +1,5 @@
 import { IncidentStatus } from '@/types';
-import { IncidentResponseDTO } from '@/types/incident';
+import { IncidentResponseDTO } from '@/types';
 import { IncidentCard } from './incident-card';
 
 interface KanbanColumnProps {

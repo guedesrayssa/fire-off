@@ -4,7 +4,7 @@ import { ViewToggle } from '@/components/specific/incident/view-toggle';
 import { Suspense, useEffect, useState } from 'react';
 import { IncidentFilterBar } from '@/components/specific/incident/incidentfilterbar';
 import { IncidentContent } from './incident-content';
-import { IncidentResponseDTO } from '@/types/incident';
+import { IncidentResponseDTO } from '@/types';
 import { incidentService } from '@/services/incident.service';
 
 export function IncidentPageClient() {

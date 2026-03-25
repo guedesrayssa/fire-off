@@ -6,9 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AccumulativeWizardStep } from "@/components/ui/accumulative-wizard";
 import { Icon } from "@/components/ui/icon";
-import { defaultBases, defaultMapCenter, defaultRestrictions } from "@/components/ui/map";
-import type { GeoPoint } from "@/types/geo";
-import { loadResources, upsertResource } from "../store";
+import { defaultMapCenter, defaultRestrictions } from "@/components/ui/map/default-config";
+import { GeoPoint, BaseStationResponseDTO } from '@/types';
+import { resourceService } from "@/services/resource.service";
+import { baseService } from "@/services/base.service";
 import { statusBadges, typeBadges } from "../typesBadge";
 import {
   kindToResourceType,
@@ -60,23 +61,15 @@ function formatPoint(point?: GeoPoint) {
   return `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}`;
 }
 
-function buildBaseMapOptions(baseOptions: string[]): BaseMapOption[] {
-  const fallbackNames = defaultBases.map((base) => base.name || `Base ${base.id}`);
-  const names = baseOptions.length > 0 ? baseOptions : fallbackNames;
-
-  return names.map((name, index) => {
-    const template = defaultBases[index % defaultBases.length];
-    const repetition = Math.floor(index / defaultBases.length);
-
-    return {
-      id: `base-${index + 1}`,
-      name,
-      location: {
-        latitude: template.location.latitude + repetition * 0.015,
-        longitude: template.location.longitude + repetition * 0.01,
-      },
-    };
-  });
+function buildBaseMapOptions(baseOptions: BaseStationResponseDTO[]): BaseMapOption[] {
+  return baseOptions.map((base) => ({
+    id: base.id,
+    name: base.name,
+    location: {
+      latitude: base.latitude || 0,
+      longitude: base.longitude || 0,
+    },
+  }));
 }
 
 function ResourceLocationMap({
@@ -153,7 +146,6 @@ function ResourceLocationMap({
 }
 
 export default function NewResourceClient({
-  baseOptions,
   initialEditId = "",
 }: NewResourceClientProps) {
   const router = useRouter();
@@ -162,32 +154,58 @@ export default function NewResourceClient({
   const [errorMessage, setErrorMessage] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
-
-  const mapBases = useMemo(() => buildBaseMapOptions(baseOptions), [baseOptions]);
+  const [bases, setBases] = useState<BaseStationResponseDTO[]>([]);
 
   useEffect(() => {
-    const existingResource = editId
-      ? loadResources().find((item) => item.id === editId)
-      : undefined;
+    async function loadBases() {
+        try {
+            const data = await baseService.findAll();
+            setBases(data);
+        } catch (err) {
+            console.error(err);
+        }
+    }
+    loadBases();
+  }, []);
 
-    if (existingResource) {
-      const matchedBase = mapBases.find((base) => base.name === existingResource.baseName);
+  const mapBases = useMemo(() => buildBaseMapOptions(bases), [bases]);
 
-      setResource({
-        ...existingResource,
-        linkedBaseId: matchedBase?.id,
-        location: undefined,
-      });
-      setIsEditing(true);
-      setErrorMessage("");
-      setCurrentStep(0);
-      return;
+  useEffect(() => {
+    if (!editId) {
+        setResource(createInitialResource());
+        setIsEditing(false);
+        setCurrentStep(0);
+        setErrorMessage("");
+        return;
     }
 
-    setResource(createInitialResource());
-    setIsEditing(false);
-    setCurrentStep(0);
-    setErrorMessage(editId ? "O recurso solicitado nao foi encontrado." : "");
+    async function loadEditData() {
+        try {
+            const existingResource = await resourceService.findById(editId);
+            const matchedBase = mapBases.find((base) => base.id === existingResource.baseStationId);
+
+            setResource({
+                id: existingResource.id,
+                name: existingResource.name,
+                kind: (existingResource.type === 'AIRCRAFT' ? 'PLANE' : 'TRUCK') as any,
+                type: existingResource.type as any,
+                status: existingResource.status as any,
+                uf: "SP",
+                baseName: matchedBase?.name || "",
+                location: existingResource.latitude ? { latitude: existingResource.latitude, longitude: existingResource.longitude! } : undefined,
+                linkedBaseId: existingResource.baseStationId || undefined
+            });
+            setIsEditing(true);
+            setCurrentStep(0);
+            setErrorMessage("");
+        } catch (err) {
+            setErrorMessage("O recurso solicitado nao foi encontrado.");
+            setIsEditing(false);
+            setResource(createInitialResource());
+            setCurrentStep(0);
+        }
+    }
+    loadEditData();
   }, [editId, mapBases]);
 
   function updateResource<K extends keyof Resource>(field: K, value: Resource[K]) {
@@ -255,29 +273,24 @@ export default function NewResourceClient({
     setErrorMessage("");
   }
 
-  function handleSave() {
+  async function handleSave() {
     if (!canFinish) {
       setErrorMessage("Conclua as etapas obrigatorias antes de criar o recurso.");
       return;
     }
 
-    const duplicateResource = loadResources().find(
-      (item) => item.id === normalizedId && item.id !== editId,
-    );
-
-    if (duplicateResource) {
-      setErrorMessage("Ja existe um recurso com esse identificador.");
-      return;
+    try {
+        await resourceService.create({
+            name: normalizedId,
+            type: resource.type as any,
+            baseStationId: resource.linkedBaseId || "",
+            latitude: resource.location?.latitude || 0,
+            longitude: resource.location?.longitude || 0
+        });
+        router.push("/resources");
+    } catch (err: any) {
+        setErrorMessage(err.message || "Erro ao salvar recurso no backend.");
     }
-
-    upsertResource({
-      ...resource,
-      id: normalizedId,
-      name: normalizedId,
-      baseName: resource.baseName.trim(),
-    });
-
-    router.push("/resources");
   }
 
   return (

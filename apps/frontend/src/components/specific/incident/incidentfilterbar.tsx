@@ -6,7 +6,9 @@ import Link from 'next/link';
 import { Filter } from '@/components/ui/filterButton/filter-arrow';
 import { Calendar } from '@/components/ui/filterButton/filter-calendar';
 import { Icon } from '@/components/ui/icon';
-import { mockAvailableLocations, mockAvailableUnits } from '@/data';
+import { baseService } from '@/services/base.service';
+import { productiveUnitService } from '@/services/productive-unit.service';
+import { BaseStationResponseDTO, ProductiveUnitResponseDTO } from '@/types';
 
 export function IncidentFilterBar() {
   const router = useRouter();
@@ -27,6 +29,24 @@ export function IncidentFilterBar() {
   );
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [locations, setLocations] = useState<BaseStationResponseDTO[]>([]);
+  const [productiveUnits, setProductiveUnits] = useState<ProductiveUnitResponseDTO[]>([]);
+
+  useEffect(() => {
+    async function loadFilterData() {
+      try {
+        const [bases, units] = await Promise.all([
+          baseService.findAll(),
+          productiveUnitService.findAll(),
+        ]);
+        setLocations(bases);
+        setProductiveUnits(units);
+      } catch (err) {
+        console.error('Erro ao carregar dados dos filtros:', err);
+      }
+    }
+    loadFilterData();
+  }, []);
 
   useEffect(() => {
     const currentQuery = searchParams?.toString() || '';
@@ -81,9 +101,10 @@ export function IncidentFilterBar() {
               value={selectedLocation}
               onChange={(e) => setSelectedLocation(e.target.value)}
             >
-              {mockAvailableLocations.map((loc) => (
-                <option key={loc.id} value={loc.value}>
-                  {loc.label}
+              <option value="">Brasil (Todas as Bases)</option>
+              {locations.map((loc) => (
+                <option key={loc.id} value={loc.id}>
+                  {loc.name}
                 </option>
               ))}
             </Filter>
@@ -92,9 +113,10 @@ export function IncidentFilterBar() {
               value={selectedUnit}
               onChange={(e) => setSelectedUnit(e.target.value)}
             >
-              {mockAvailableUnits.map((unit) => (
-                <option key={unit.id} value={unit.value}>
-                  {unit.label}
+              <option value="">Todas as Unidades</option>
+              {productiveUnits.map((unit) => (
+                <option key={unit.id} value={unit.id}>
+                  {unit.name}
                 </option>
               ))}
             </Filter>
@@ -146,9 +168,11 @@ export function IncidentFilterBar() {
                 </label>
                 <select className="bg-[#202C3F] border border-gray-700 text-gray-200 rounded-lg p-3 focus:outline-none focus:border-emerald-500">
                   <option value="">Selecione uma fazenda</option>
-                  <option value="Fazenda Boa Vista">Fazenda Boa Vista</option>
-                  <option value="Fazenda Rio Preto">Fazenda Rio Preto</option>
-                  <option value="Fazenda Vale Verde">Fazenda Vale Verde</option>
+                  {productiveUnits.map((unit) => (
+                    <option key={unit.id} value={unit.id}>
+                      {unit.name}
+                    </option>
+                  ))}
                 </select>
               </div>
 

@@ -86,7 +86,11 @@ const CheckIcon = () => (
 
 const baseColumns: TableColumn<IncidentResponseDTO>[] = [
   { key: "id", header: "ID", width: "12%", render: (row) => row.id.substring(0, 8) },
+<<<<<<< HEAD
   { key: "status", header: "Status", width: "12%", align: "center", render: (row) => row.statusDisplayName },
+=======
+  { key: "statusDisplayName", header: "Estado", width: "12%", align: "center", render: (row) => row.statusDisplayName },
+>>>>>>> f3d803d (fix: rotas e integração com novo backend)
   {
     key: "level",
     header: "Grau de severidade",
@@ -116,22 +120,34 @@ const ongoingColumns: TableColumn<IncidentResponseDTO>[] = [
 
 export default function Home() {
   const [role, setRole] = useState<"operador" | "executivo">("operador");
+<<<<<<< HEAD
   const [statistics, setStatistics] = useState<StatisticsResponse | null>(null);
   const [incidents, setIncidents] = useState<IncidentResponseDTO[]>([]);
   const [acceptedOccurrence, setAcceptedOccurrence] = useState<string | null>(
     null,
   );
+=======
+  const [statistics, setStatistics] = useState<DashboardStatisticsDTO | null>(null);
+  const [user, setUser] = useState<UserResponseDTO | null>(null);
+  const [incidents, setIncidents] = useState<IncidentResponseDTO[]>([]);
+  const [acceptedIncident, setAcceptedIncident] = useState<string | null>(null);
+>>>>>>> f3d803d (fix: rotas e integração com novo backend)
 
   useEffect(() => {
     async function loadHomeData() {
       try {
-        const [statisticsResponse, incidentsResponse] = await Promise.all([
-          fetchStatistics(),
+        const [statisticsResponse, incidentsResponse, userData] = await Promise.all([
+          statisticsService.getDashboardStatistics(),
           incidentService.findAllActive(),
+          getMe().catch(() => null)
         ]);
 
         setStatistics(statisticsResponse);
         setIncidents(incidentsResponse);
+<<<<<<< HEAD
+=======
+        setUser(userData as any);
+>>>>>>> f3d803d (fix: rotas e integração com novo backend)
       } catch {
         setStatistics(null);
         setIncidents([]);
@@ -150,7 +166,11 @@ export default function Home() {
     ...baseColumns,
     {
       key: "productiveUnit",
+<<<<<<< HEAD
       header: "Unidade Produtiva",
+=======
+      header: "Recursos recomendados / capacidade local",
+>>>>>>> f3d803d (fix: rotas e integração com novo backend)
       width: "30%",
       align: "center",
       render: (row) => (
@@ -161,6 +181,7 @@ export default function Home() {
       ),
     },
     {
+<<<<<<< HEAD
       key: "createdAt",
       header: "Data de criação",
       width: "15%",
@@ -168,6 +189,8 @@ export default function Home() {
       render: (row) => new Date(row.createdAt).toLocaleDateString("pt-BR"),
     },
     {
+=======
+>>>>>>> f3d803d (fix: rotas e integração com novo backend)
       key: "actions",
       header: "",
       width: "11%",
@@ -178,11 +201,16 @@ export default function Home() {
             type="button"
             onClick={async (e) => {
               e.stopPropagation();
-              await incidentService.confirm(row.id, '123e4567-e89b-12d3-a456-426614174000');
+              await incidentService.confirm(row.id);
               const incidentsResponse = await incidentService.findAllActive();
               setIncidents(incidentsResponse);
+<<<<<<< HEAD
               setAcceptedOccurrence(row.id.substring(0, 8));
               setTimeout(() => setAcceptedOccurrence(null), 5000);
+=======
+              setAcceptedIncident(row.id.substring(0, 8));
+              setTimeout(() => setAcceptedIncident(null), 5000);
+>>>>>>> f3d803d (fix: rotas e integração com novo backend)
             }}
             className="flex h-7.5 w-7.5 items-center justify-center rounded-lg bg-[#18c58f] text-white transition-all duration-200 hover:bg-[#12d99b]"
             title="Aceitar alocação recomendada"
@@ -190,7 +218,11 @@ export default function Home() {
             <CheckIcon />
           </button>
           <Link
+<<<<<<< HEAD
             href={`/occurrences/${row.id}/edit`}
+=======
+            href={`/incidents?view=quadro`}
+>>>>>>> f3d803d (fix: rotas e integração com novo backend)
             onClick={(e) => e.stopPropagation()}
             className="flex h-7.5 w-7.5 items-center justify-center rounded-lg border border-[#53b7ff]/18 bg-[#243247] text-[#7fd1ff] transition-all duration-200 hover:border-[#53b7ff]/30 hover:bg-[#2b3a52] hover:text-[#a2e0ff]"
             title="Editar alocação"
@@ -202,10 +234,17 @@ export default function Home() {
     },
   ];
 
+<<<<<<< HEAD
   const userName = statistics?.userName ?? "Usuario";
   const dashboardStatistics = statistics?.statistics;
   const unattendedIncidents = incidents.filter(i => i.status === "OPEN");
   const ongoingIncidents = incidents.filter(i => i.status === "IN_PROGRESS");
+=======
+  const userName = user?.name ?? "Usuário";
+  const dashboardStatistics = statistics;
+  const unattendedIncidents = incidents.filter(i => i.status === IncidentStatus.OPEN || i.status === IncidentStatus.WAITING_OPERATOR);
+  const ongoingIncidents = incidents.filter(i => i.status === IncidentStatus.IN_PROGRESS);
+>>>>>>> f3d803d (fix: rotas e integração com novo backend)
   const isOperator = role === "operador";
 
   return (
@@ -229,7 +268,7 @@ export default function Home() {
 
                 <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5 self-end">
                   {isOperator ? (
-                    <Link href="/occurrences/new">
+                    <Link href="/incidents/new">
                       <Button
                         variant="primary"
                         className="rounded-full px-3.5 py-2 text-[0.82rem] font-semibold shadow-[0_10px_22px_rgba(58,255,143,0.12)]"
@@ -239,7 +278,7 @@ export default function Home() {
                     </Link>
                   ) : (
                     <Link
-                      href="/occurrences"
+                      href="/incidents"
                       className="inline-flex items-center rounded-full border border-white/10 bg-white/4 px-3.5 py-2 text-[0.82rem] font-semibold text-white transition-all duration-200 hover:border-[#3AFF8F]/18 hover:bg-white/8"
                     >
                       Ver ocorrências
@@ -260,7 +299,11 @@ export default function Home() {
 
                 <InfoCard
                   title="Ocorrências em andamento"
+<<<<<<< HEAD
                   value={String(ongoingIncidents.length).padStart(2, "0")}
+=======
+                  value={String(dashboardStatistics?.occurrences.ongoing ?? 0).padStart(2, "0")}
+>>>>>>> f3d803d (fix: rotas e integração com novo backend)
                   icon={<Icon name="User4Solid" size={14} />}
                   variant="default"
                   hasDropdown
@@ -268,9 +311,9 @@ export default function Home() {
                 />
 
                 <InfoCard
-                  title="Recursos em uso"
-                  value={String(dashboardStatistics?.resourcesInUse.count ?? 0)}
-                  percentage={dashboardStatistics?.resourcesInUse.percentage}
+                  title="Recursos ativos"
+                  value={String(dashboardStatistics?.resources.active ?? 0)}
+                  percentage={String(dashboardStatistics?.resources.percentage ?? 0)}
                   icon={<Icon name="BoxArchive1Solid" size={14} />}
                   variant="default"
                   hasDropdown
@@ -279,9 +322,7 @@ export default function Home() {
 
                 <InfoCard
                   title="Recursos disponíveis"
-                  value={String(
-                    dashboardStatistics?.availableResources.count ?? 0,
-                  )}
+                  value={String((dashboardStatistics?.resources.total ?? 0) - (dashboardStatistics?.resources.active ?? 0))}
                   icon={<Icon name="BoxArchive1Solid" size={14} />}
                   variant="default"
                   hasDropdown
@@ -294,10 +335,10 @@ export default function Home() {
               <>
                 <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                   <ReportsOverview
-                    data={dashboardStatistics?.reportsOverview || []}
+                    data={[]}
                   />
                   <ResponseTimeChart
-                    data={dashboardStatistics?.responseTime || []}
+                    data={[]}
                   />
                 </section>
 
@@ -395,7 +436,7 @@ export default function Home() {
 
           <Footer />
 
-          {acceptedOccurrence && (
+          {acceptedIncident && (
             <div className="animate-dashboard-in fixed bottom-8 right-8 z-50 rounded-2xl border border-emerald-500/30 bg-[#1a2332] p-4 shadow-2xl">
               <div className="flex items-start gap-3">
                 <div className="shrink-0 rounded-full bg-emerald-500/20 p-2 text-emerald-500">
@@ -403,19 +444,19 @@ export default function Home() {
                 </div>
                 <div className="flex flex-col">
                   <h4 className="mb-1 text-sm font-bold tracking-tight text-white">
-                    Sugestão de alocação aceita
+                    Incidente aceito
                   </h4>
                   <p className="max-w-62.5 text-[0.72rem] font-medium leading-relaxed text-gray-400">
                     Você pode acompanhar a ocorrência{" "}
                     <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[0.68rem] font-bold text-emerald-400">
-                      {acceptedOccurrence}
+                      {acceptedIncident}
                     </span>{" "}
                     na página de ocorrências.
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setAcceptedOccurrence(null)}
+                  onClick={() => setAcceptedIncident(null)}
                   className="-mr-1 -mt-1 p-1 text-gray-500 transition-colors hover:text-white"
                   title="Fechar"
                 >
