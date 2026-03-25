@@ -1,29 +1,32 @@
 'use client';
 
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState, useEffect, Suspense } from 'react';
-import { MockOccurrence } from '@/data';
+import { Suspense, useEffect, useState } from 'react';
+import type { MockOccurrence } from '@/data';
 import { IncidentStatus } from '@/types';
-import { loadOccurrences, updateOccurrenceStatus } from './store'; // Deprecated import, will be removed
 import { fetchOccurrences, updateOccurrenceStatusApi } from '@/services/mock-api';
 
 interface OccurrenceCardProps {
   data: MockOccurrence;
-  onView: () => void;
 }
 
-function OccurrenceCard({ data, onView }: OccurrenceCardProps) {
+function occurrenceHref(id: string): string {
+  return `/occurrences/${id.replace(/^#/, '')}`;
+}
+
+function OccurrenceCard({ data }: OccurrenceCardProps) {
   return (
     <div
       draggable
-      onDragStart={(e) => {
-        e.dataTransfer.setData('occurrenceId', data.id);
+      onDragStart={(event) => {
+        event.dataTransfer.setData('occurrenceId', data.id);
       }}
-      className="bg-[#202C3F] border border-gray-700/50 rounded-xl p-5 flex flex-col gap-5 cursor-grab active:cursor-grabbing hover:border-gray-500 transition-colors"
+      className="flex cursor-grab flex-col gap-5 rounded-xl border border-gray-700/50 bg-[#202C3F] p-5 transition-colors hover:border-gray-500 active:cursor-grabbing"
     >
-      <div className="flex justify-between items-start">
+      <div className="flex items-start justify-between">
         <div
-          className={`px-3 py-1.5 rounded-md text-base font-semibold ${
+          className={`rounded-md px-3 py-1.5 text-base font-semibold ${
             data.level === 5
               ? 'bg-red-500/20 text-red-500'
               : data.level === 3
@@ -31,9 +34,10 @@ function OccurrenceCard({ data, onView }: OccurrenceCardProps) {
                 : 'bg-emerald-500/20 text-emerald-500'
           }`}
         >
-          Nível {data.level}
+          Nivel {data.level}
         </div>
-        <div className="flex gap-3 text-gray-400 text-base">
+
+        <div className="flex gap-3 text-base text-gray-400">
           <div className="flex items-center gap-1">
             <svg
               width="14"
@@ -46,7 +50,7 @@ function OccurrenceCard({ data, onView }: OccurrenceCardProps) {
               strokeLinejoin="round"
               className="opacity-70"
             >
-              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
             </svg>
             <span>{data.commentsCount}</span>
           </div>
@@ -62,7 +66,7 @@ function OccurrenceCard({ data, onView }: OccurrenceCardProps) {
               strokeLinejoin="round"
               className="opacity-70"
             >
-              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
             </svg>
             <span>{data.attachmentsCount}</span>
           </div>
@@ -70,33 +74,33 @@ function OccurrenceCard({ data, onView }: OccurrenceCardProps) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <div className="flex justify-between items-center text-base">
+        <div className="flex items-center justify-between text-base">
           <span className="font-bold text-gray-200">ID {data.id}</span>
-          <span className="text-gray-400 text-base text-right">
-            Área Estimada
+          <span className="text-right text-base text-gray-400">
+            Area estimada
             <br />
             {data.estimatedAreaHectares} ha
           </span>
         </div>
-        <span className="text-gray-300 text-base">{data.farm}</span>
+        <span className="text-base text-gray-300">{data.farm}</span>
       </div>
 
       <div className="text-base text-gray-300">
         <span className="text-gray-400">Recursos demandados:</span>
         <br />
         {Object.entries(data.resourceDemands)
-          .map(([key, val]) => `${val}x ${key}`)
+          .map(([key, value]) => `${value}x ${key}`)
           .join(', ')}
       </div>
 
-      <div className="flex justify-between items-center mt-2">
-        <button
-          onClick={onView}
-          className="bg-[#32445E] hover:bg-[#3a506b] text-gray-200 text-base px-3 py-1.5 rounded transition-colors cursor-pointer"
+      <div className="mt-2 flex items-center justify-between">
+        <Link
+          href={occurrenceHref(data.id)}
+          className="rounded bg-[#32445E] px-3 py-1.5 text-base text-gray-200 transition-colors hover:bg-[#3a506b]"
         >
           Visualizar
-        </button>
-        <button className="text-gray-400 hover:text-white transition-colors cursor-pointer">
+        </Link>
+        <button className="cursor-pointer text-gray-400 transition-colors hover:text-white">
           <svg
             width="20"
             height="20"
@@ -107,9 +111,9 @@ function OccurrenceCard({ data, onView }: OccurrenceCardProps) {
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <circle cx="12" cy="12" r="1"></circle>
-            <circle cx="19" cy="12" r="1"></circle>
-            <circle cx="5" cy="12" r="1"></circle>
+            <circle cx="12" cy="12" r="1" />
+            <circle cx="19" cy="12" r="1" />
+            <circle cx="5" cy="12" r="1" />
           </svg>
         </button>
       </div>
@@ -120,7 +124,6 @@ function OccurrenceCard({ data, onView }: OccurrenceCardProps) {
 function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
   const searchParams = useSearchParams();
   const view = searchParams?.get('view') || 'quadro';
-  const [selectedItem, setSelectedItem] = useState<MockOccurrence | null>(null);
   const [occurrences, setOccurrences] = useState<MockOccurrence[]>(initialData);
 
   useEffect(() => {
@@ -130,55 +133,67 @@ function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
   const searchQuery = searchParams?.get('search')?.toLowerCase() || '';
   const filterLocation = searchParams?.get('location') || '';
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
+  const handleDragOver = (event: React.DragEvent) => {
+    event.preventDefault();
   };
 
-  const handleDrop = async (e: React.DragEvent, status: IncidentStatus) => {
-    e.preventDefault();
-    const id = e.dataTransfer.getData('occurrenceId');
-    if (id) {
-      setOccurrences(prev => prev.map(o => o.id === id ? { 
-        ...o, 
-        currentStatus: status, 
-        statusHistory: [...o.statusHistory, status] 
-      } : o));
-      
-      try {
-        await updateOccurrenceStatusApi(id, status);
-        const latest = await fetchOccurrences();
-        setOccurrences(latest.kanban);
-      } catch (err) {
-        console.error(err);
-      }
+  const handleDrop = async (
+    event: React.DragEvent,
+    status: IncidentStatus,
+  ) => {
+    event.preventDefault();
+    const id = event.dataTransfer.getData('occurrenceId');
+
+    if (!id) {
+      return;
+    }
+
+    setOccurrences((current) =>
+      current.map((occurrence) =>
+        occurrence.id === id
+          ? {
+              ...occurrence,
+              currentStatus: status,
+              statusHistory: [...occurrence.statusHistory, status],
+            }
+          : occurrence,
+      ),
+    );
+
+    try {
+      await updateOccurrenceStatusApi(id, status);
+      const latest = await fetchOccurrences();
+      setOccurrences(latest.kanban);
+    } catch (error) {
+      console.error(error);
     }
   };
 
-  const filteredData = occurrences.filter((d) => {
+  const filteredData = occurrences.filter((occurrence) => {
     const matchesSearch =
       searchQuery === '' ||
-      d.id.toLowerCase().includes(searchQuery) ||
-      d.farm.toLowerCase().includes(searchQuery);
-
-    const matchesLocation = filterLocation === '' || d.farm === filterLocation;
+      occurrence.id.toLowerCase().includes(searchQuery) ||
+      occurrence.farm.toLowerCase().includes(searchQuery);
+    const matchesLocation =
+      filterLocation === '' || occurrence.farm === filterLocation;
 
     return matchesSearch && matchesLocation;
   });
 
   const pending = filteredData.filter(
-    (d) => d.currentStatus === IncidentStatus.OPEN,
+    (occurrence) => occurrence.currentStatus === IncidentStatus.OPEN,
   );
   const inProgress = filteredData.filter(
-    (d) => d.currentStatus === IncidentStatus.IN_PROGRESS,
+    (occurrence) => occurrence.currentStatus === IncidentStatus.IN_PROGRESS,
   );
   const done = filteredData.filter(
-    (d) => d.currentStatus === IncidentStatus.SOLVED,
+    (occurrence) => occurrence.currentStatus === IncidentStatus.SOLVED,
   );
 
   return (
     <>
       {view === 'lista' ? (
-        <div className="flex-1 w-full bg-[#1a2332] border border-gray-700/50 rounded-xl p-8">
+        <div className="flex-1 w-full rounded-xl border border-gray-700/50 bg-[#1a2332] p-8">
           <div className="flex flex-col gap-8">
             {[
               {
@@ -202,29 +217,30 @@ function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
             ].map((section) => (
               <div
                 key={section.title}
-                className="flex flex-col gap-5 rounded-lg border border-transparent transition-colors hover:border-gray-700 p-2 -m-2"
+                className="-m-2 flex flex-col gap-5 rounded-lg border border-transparent p-2 transition-colors hover:border-gray-700"
                 onDragOver={handleDragOver}
-                onDrop={(e) => handleDrop(e, section.status)}
+                onDrop={(event) => handleDrop(event, section.status)}
               >
                 <div className="flex items-center gap-2">
-                  <h2 className="text-white font-bold">{section.title}</h2>
-                  <span className="bg-emerald-500/20 text-emerald-500 px-2 py-0.5 rounded text-base font-bold">
+                  <h2 className="font-bold text-white">{section.title}</h2>
+                  <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-base font-bold text-emerald-500">
                     {section.count}
                   </span>
                 </div>
+
                 <div className="flex flex-col gap-2">
                   {section.items.map((item) => (
                     <div
                       key={item.id}
                       draggable
-                      onDragStart={(e) => {
-                        e.dataTransfer.setData('occurrenceId', item.id);
+                      onDragStart={(event) => {
+                        event.dataTransfer.setData('occurrenceId', item.id);
                       }}
-                      className="bg-[#202C3F] p-5 rounded-lg flex items-center justify-between cursor-grab active:cursor-grabbing hover:border-gray-600 border border-transparent transition-colors"
+                      className="flex cursor-grab items-center justify-between rounded-lg border border-transparent bg-[#202C3F] p-5 transition-colors hover:border-gray-600 active:cursor-grabbing"
                     >
                       <div className="flex items-center gap-8">
                         <div
-                          className={`px-3 py-1.5 rounded-md text-base font-semibold shrink-0 ${
+                          className={`shrink-0 rounded-md px-3 py-1.5 text-base font-semibold ${
                             item.level === 5
                               ? 'bg-red-500/20 text-red-500'
                               : item.level === 3
@@ -232,44 +248,46 @@ function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
                                 : 'bg-emerald-500/20 text-emerald-500'
                           }`}
                         >
-                          Nível {item.level}
+                          Nivel {item.level}
                         </div>
-                        <span className="font-bold text-gray-200 w-20">
+                        <span className="w-20 font-bold text-gray-200">
                           ID {item.id}
                         </span>
-                        <span className="text-gray-300 w-48 truncate">
+                        <span className="w-48 truncate text-gray-300">
                           {item.farm}
                         </span>
                       </div>
-                      <button
-                        onClick={() => setSelectedItem(item)}
-                        className="bg-[#32445E] hover:bg-[#3a506b] text-gray-200 text-base px-3 py-1.5 rounded transition-colors cursor-pointer"
+
+                      <Link
+                        href={occurrenceHref(item.id)}
+                        className="rounded bg-[#32445E] px-3 py-1.5 text-base text-gray-200 transition-colors hover:bg-[#3a506b]"
                       >
                         Visualizar
-                      </button>
+                      </Link>
                     </div>
                   ))}
-                  {section.items.length === 0 && (
-                    <span className="text-gray-500 text-base italic">
+
+                  {section.items.length === 0 ? (
+                    <span className="text-base italic text-gray-500">
                       Nenhum item
                     </span>
-                  )}
+                  ) : null}
                 </div>
               </div>
             ))}
           </div>
         </div>
       ) : (
-        <div className="flex-1 w-full flex gap-8 overflow-x-auto min-h-125">
+        <div className="flex min-h-125 w-full flex-1 gap-8 overflow-x-auto">
           <div
-            className="flex-1 min-w-95 flex flex-col gap-5 bg-transparent rounded-xl border-2 border-transparent transition-colors"
+            className="flex min-w-95 flex-1 flex-col gap-5 rounded-xl border-2 border-transparent bg-transparent transition-colors"
             onDragOver={handleDragOver}
-            onDrop={(e) => handleDrop(e, IncidentStatus.OPEN)}
+            onDrop={(event) => handleDrop(event, IncidentStatus.OPEN)}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h2 className="text-white font-bold text-xl">Pendentes</h2>
-                <span className="bg-emerald-500/20 text-emerald-500 px-2 py-0.5 rounded text-base font-bold">
+                <h2 className="text-xl font-bold text-white">Pendentes</h2>
+                <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-base font-bold text-emerald-500">
                   {pending.length}
                 </span>
               </div>
@@ -284,32 +302,30 @@ function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
                 strokeLinejoin="round"
                 className="text-gray-400"
               >
-                <circle cx="12" cy="12" r="1"></circle>
-                <circle cx="19" cy="12" r="1"></circle>
-                <circle cx="5" cy="12" r="1"></circle>
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+                <circle cx="5" cy="12" r="1" />
               </svg>
             </div>
+
             {pending.map((item) => (
-              <OccurrenceCard
-                key={item.id}
-                data={item}
-                onView={() => setSelectedItem(item)}
-              />
+              <OccurrenceCard key={item.id} data={item} />
             ))}
-            <div className="flex-1 min-h-[100px] rounded-lg border border-dashed border-gray-700/50 flex flex-col justify-center items-center text-gray-500 text-sm">
+
+            <div className="flex min-h-25 flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-gray-700/50 text-sm text-gray-500">
               Arraste aqui
             </div>
           </div>
 
           <div
-            className="flex-1 min-w-95 flex flex-col gap-5 bg-transparent rounded-xl border-2 border-transparent transition-colors"
+            className="flex min-w-95 flex-1 flex-col gap-5 rounded-xl border-2 border-transparent bg-transparent transition-colors"
             onDragOver={handleDragOver}
-            onDrop={(e) => handleDrop(e, IncidentStatus.IN_PROGRESS)}
+            onDrop={(event) => handleDrop(event, IncidentStatus.IN_PROGRESS)}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h2 className="text-white font-bold text-xl">Em andamento</h2>
-                <span className="bg-emerald-500/20 text-emerald-500 px-2 py-0.5 rounded text-base font-bold">
+                <h2 className="text-xl font-bold text-white">Em andamento</h2>
+                <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-base font-bold text-emerald-500">
                   {inProgress.length}
                 </span>
               </div>
@@ -324,32 +340,30 @@ function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
                 strokeLinejoin="round"
                 className="text-gray-400"
               >
-                <circle cx="12" cy="12" r="1"></circle>
-                <circle cx="19" cy="12" r="1"></circle>
-                <circle cx="5" cy="12" r="1"></circle>
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+                <circle cx="5" cy="12" r="1" />
               </svg>
             </div>
+
             {inProgress.map((item) => (
-              <OccurrenceCard
-                key={item.id}
-                data={item}
-                onView={() => setSelectedItem(item)}
-              />
+              <OccurrenceCard key={item.id} data={item} />
             ))}
-            <div className="flex-1 min-h-[100px] rounded-lg border border-dashed border-gray-700/50 flex flex-col justify-center items-center text-gray-500 text-sm">
+
+            <div className="flex min-h-25 flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-gray-700/50 text-sm text-gray-500">
               Arraste aqui
             </div>
           </div>
 
           <div
-            className="flex-1 min-w-95 flex flex-col gap-5 bg-transparent rounded-xl border-2 border-transparent transition-colors"
+            className="flex min-w-95 flex-1 flex-col gap-5 rounded-xl border-2 border-transparent bg-transparent transition-colors"
             onDragOver={handleDragOver}
-            onDrop={(e) => handleDrop(e, IncidentStatus.SOLVED)}
+            onDrop={(event) => handleDrop(event, IncidentStatus.SOLVED)}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h2 className="text-white font-bold text-xl">Finalizadas</h2>
-                <span className="bg-emerald-500/20 text-emerald-500 px-2 py-0.5 rounded text-base font-bold">
+                <h2 className="text-xl font-bold text-white">Finalizadas</h2>
+                <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-base font-bold text-emerald-500">
                   {done.length}
                 </span>
               </div>
@@ -364,127 +378,18 @@ function InnerContent({ data: initialData }: { data: MockOccurrence[] }) {
                 strokeLinejoin="round"
                 className="text-gray-400"
               >
-                <circle cx="12" cy="12" r="1"></circle>
-                <circle cx="19" cy="12" r="1"></circle>
-                <circle cx="5" cy="12" r="1"></circle>
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+                <circle cx="5" cy="12" r="1" />
               </svg>
             </div>
-            {done.map((item) => (
-              <OccurrenceCard
-                key={item.id}
-                data={item}
-                onView={() => setSelectedItem(item)}
-              />
-            ))}
-            <div className="flex-1 min-h-[100px] rounded-lg border border-dashed border-gray-700/50 flex flex-col justify-center items-center text-gray-500 text-sm">
-              Arraste aqui
-            </div>
-          </div>
-        </div>
-      )}
 
-      {selectedItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-5">
-          <div className="bg-[#1a2332] border border-gray-700/50 w-full max-w-2xl rounded-xl shadow-2xl relative flex flex-col">
-            <div className="flex justify-between items-center p-8 border-b border-gray-700/50">
-              <h2 className="text-xl font-bold text-white tracking-tight">
-                Detalhes da Ocorrência
-              </h2>
-              <button
-                onClick={() => setSelectedItem(null)}
-                className="text-gray-400 hover:text-white transition-colors cursor-pointer"
-              >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18"></line>
-                  <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-              </button>
-            </div>
-            <div className="p-8 flex flex-col gap-5 text-base text-gray-300">
-              <div className="grid grid-cols-2 gap-5">
-                <div className="flex flex-col gap-1">
-                  <span className="text-gray-500">ID</span>
-                  <span className="font-semibold text-gray-100">
-                    {selectedItem.id}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <span className="text-gray-500">Status</span>
-                  <select
-                    value={selectedItem.currentStatus}
-                    onChange={(e) => {
-                      const newVal = e.target.value as IncidentStatus;
-                      updateOccurrenceStatus(selectedItem.id, newVal);
-                      setOccurrences(loadOccurrences());
-                      setSelectedItem((prev) =>
-                        prev ? { ...prev, currentStatus: newVal } : null,
-                      );
-                    }}
-                    className="bg-[#2A3850] text-[#f7f7f7] font-semibold border border-gray-600 rounded-md px-2 py-1 focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer w-fit"
-                  >
-                    <option value={IncidentStatus.OPEN}>Pendente</option>
-                    <option value={IncidentStatus.IN_PROGRESS}>Em andamento</option>
-                    <option value={IncidentStatus.SOLVED}>Finalizada</option>
-                  </select>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <span className="text-gray-500">Localização Central</span>
-                  <span className="font-semibold text-gray-100">
-                    {selectedItem.centerLocation.lat.toFixed(4)},{' '}
-                    {selectedItem.centerLocation.lng.toFixed(4)}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <span className="text-gray-500">Fazenda</span>
-                  <span className="font-semibold text-gray-100">
-                    {selectedItem.farm}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-1 col-span-2">
-                  <span className="text-gray-500">Área Estimada</span>
-                  <span className="font-semibold text-gray-100">
-                    {selectedItem.estimatedAreaHectares} ha
-                  </span>
-                </div>
-                <div className="flex flex-col gap-1 col-span-2">
-                  <span className="text-gray-500">Fator de Risco Base</span>
-                  <span className="font-semibold text-gray-100">
-                    {selectedItem.riskFactor}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-2 col-span-2 pt-2 border-t border-gray-700/50 mt-2">
-                  <span className="text-gray-500">
-                    Recursos Demandados pelo Algoritmo
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {Object.entries(selectedItem.resourceDemands).map(
-                      ([res, amount], i) => (
-                        <span
-                          key={i}
-                          className="bg-[#32445E]/50 text-[#F7F7F7] px-2.5 py-1 rounded-md text-base border border-gray-600/30"
-                        >
-                          {amount}x {res}
-                        </span>
-                      ),
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="p-8 pt-0 flex justify-end">
-              <button
-                onClick={() => setSelectedItem(null)}
-                className="bg-emerald-500 hover:bg-emerald-600 text-background px-4 py-2 rounded-lg font-bold transition-colors cursor-pointer"
-              >
-                Concluir
-              </button>
+            {done.map((item) => (
+              <OccurrenceCard key={item.id} data={item} />
+            ))}
+
+            <div className="flex min-h-25 flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-gray-700/50 text-sm text-gray-500">
+              Arraste aqui
             </div>
           </div>
         </div>
@@ -497,7 +402,7 @@ export function OccurrencesContent(props: { data: MockOccurrence[] }) {
   return (
     <Suspense
       fallback={
-        <div className="flex-1 flex items-center justify-center text-gray-400">
+        <div className="flex flex-1 items-center justify-center text-gray-400">
           Carregando quadro...
         </div>
       }

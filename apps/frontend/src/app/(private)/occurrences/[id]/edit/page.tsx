@@ -6,20 +6,22 @@ export const metadata: Metadata = {
   title: 'Editando Ocorrência',
 };
 
-export default function EditOccurrencePage({
+export default async function EditOccurrencePage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
+  const { id } = await params;
+
   return (
     <GoogleMapsAPIProvider>
       <main className="flex-1 p-12 lg:p-16 h-full flex flex-col gap-6 bg-background overflow-y-auto w-full">
         <div>
           <h1 className="text-white text-3xl font-bold tracking-tight">
-            Editando Ocorrência #{params.id}
+            Editando Ocorrência #{id}
           </h1>
         </div>
-        <EditOccurrenceClient occurrenceId={`#${params.id}`} />
+        <EditOccurrenceClient occurrenceId={`#${id}`} />
       </main>
     </GoogleMapsAPIProvider>
   );

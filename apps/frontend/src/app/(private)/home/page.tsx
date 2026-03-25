@@ -375,7 +375,7 @@ export default function Home() {
                   </p>
                 </div>
 
-                <div className="w-full xl:max-w-[13rem]">
+                <div className="w-full xl:max-w-52">
                   <MapSearchFilters />
                 </div>
               </div>
@@ -411,7 +411,7 @@ export default function Home() {
                   <h4 className="mb-1 text-sm font-bold tracking-tight text-white">
                     Sugestão de alocação aceita
                   </h4>
-                  <p className="max-w-[250px] text-[0.72rem] font-medium leading-relaxed text-gray-400">
+                  <p className="max-w-62.5 text-[0.72rem] font-medium leading-relaxed text-gray-400">
                     Você pode acompanhar a ocorrência{' '}
                     <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[0.68rem] font-bold text-emerald-400">
                       {acceptedOccurrence}

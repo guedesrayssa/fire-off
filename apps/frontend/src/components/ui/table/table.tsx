@@ -58,13 +58,13 @@ export function Table<T>({
     <div
       className={`dashboard-panel overflow-x-auto rounded-[1.35rem] border border-white/8 p-1.5 shadow-[0_12px_28px_rgba(5,10,19,0.14)] ${bordered ? 'border-gray-700/70' : ''} ${className}`}
     >
-      <table className="w-full min-w-[720px] border-separate border-spacing-y-1.5 text-[0.8rem]">
+      <table className="w-full min-w-180 border-separate border-spacing-y-1.5 text-[0.8rem]">
         <thead className="bg-transparent">
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
-                className={`${compact ? 'px-3 py-2' : 'px-4 py-3'} bg-white/[0.04] text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-white/42 ${getAlignmentClass(column.align)} first:rounded-l-xl last:rounded-r-xl`}
+                className={`${compact ? 'px-3 py-2' : 'px-4 py-3'} bg-white/4 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-white/42 ${getAlignmentClass(column.align)} first:rounded-l-xl last:rounded-r-xl`}
                 style={{ width: column.width }}
               >
                 {column.header}
@@ -79,7 +79,7 @@ export function Table<T>({
                 colSpan={columns.length}
                 className={`${compact ? 'py-5' : 'py-8'} text-center text-gray-400`}
               >
-                <div className="flex items-center justify-center gap-3 rounded-xl bg-white/[0.03] px-4 py-5">
+                <div className="flex items-center justify-center gap-3 rounded-xl bg-white/3 px-4 py-5">
                   <div className="h-4 w-4 rounded-full border-2 border-[#3aff8f] border-t-transparent animate-spin"></div>
                   <span>Carregando...</span>
                 </div>
@@ -91,7 +91,7 @@ export function Table<T>({
                 colSpan={columns.length}
                 className={`${compact ? 'py-5' : 'py-8'} text-center text-gray-400`}
               >
-                <div className="rounded-xl bg-white/[0.03] px-4 py-5">
+                <div className="rounded-xl bg-white/3 px-4 py-5">
                   {emptyMessage}
                 </div>
               </td>

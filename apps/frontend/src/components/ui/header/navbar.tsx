@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { Icon } from '../icon';
 
 const navItems = [
@@ -13,11 +14,18 @@ const navItems = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   return (
     <nav className="mx-auto flex items-center gap-1 rounded-full border border-white/10 bg-[#202C3F]/90 p-1 text-white shadow-[0_10px_22px_rgba(5,10,19,0.18)] backdrop-blur-sm">
       {navItems.map((item) => {
-        const isActive = pathname === item.href;
+        const isActive =
+          isMounted &&
+          (pathname === item.href || pathname.startsWith(item.href + '/'));
 
         return (
           <Link

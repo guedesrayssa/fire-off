@@ -22,6 +22,9 @@ export interface MockOccurrence {
   statusHistory: IncidentStatus[];
   commentsCount: number;
   attachmentsCount: number;
+  allocatedResourceIds?: string[];
+  suggestionResourceIds?: string[];
+  suggestionUpdatedAt?: string;
 }
 
 export const mockIncidents: Incident[] = [
