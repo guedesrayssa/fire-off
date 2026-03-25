@@ -132,7 +132,7 @@ export default function RegisterPage() {
                 name="email"
                 type="email"
                 required
-                placeholder="Email@email.com"
+                placeholder="example@email.com"
                 value={form.email}
                 onChange={handleChange}
                 autoComplete="email"
