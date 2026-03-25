@@ -69,6 +69,14 @@ public interface IncidentRepository extends JpaRepository<IncidentEntity, UUID> 
     long countByStatus(IncidentStatus status);
 
     /**
+     * Conta incidentes dentro de uma lista de status.
+     * @param status status do incidente
+     *
+     * @return quantidade de incidents
+     */
+    long countByStatusIn(List<IncidentStatus> status);
+
+    /**
      * Busca incidentes dentro de um raio sem filtro de status.
      *
      * @param longitude    longitude do ponto central
