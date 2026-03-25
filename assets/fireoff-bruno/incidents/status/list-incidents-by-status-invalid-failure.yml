@@ -16,6 +16,12 @@ runtime:
   variables:
     - name: incidentStatus
       value: INVALID
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an invalid incident status filter", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
 
 settings:
   encodeUrl: true

@@ -20,6 +20,12 @@ runtime:
       value: abc
     - name: nearbyFilterByStatus
       value: false
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an invalid nearby longitude", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
 
 settings:
   encodeUrl: true

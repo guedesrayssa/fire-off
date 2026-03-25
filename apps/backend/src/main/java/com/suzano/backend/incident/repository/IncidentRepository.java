@@ -69,18 +69,7 @@ public interface IncidentRepository extends JpaRepository<IncidentEntity, UUID> 
     long countByStatus(IncidentStatus status);
 
     /**
-     * Conta incidentes por uma lista de status.
-     *
-     * @param statuses lista de status considerados
-     * @return quantidade de incidentes com qualquer um dos status informados
-     */
-    long countByStatusIn(List<IncidentStatus> statuses);
-
-    /**
-     * TODO: Suportar filtrar por status de ocorrencia (OPEN, WAITING_OPERATOR, IN_PROGRESS) e ordenar por risco decrescente.
-     *
-     * Busca incidentes dentro de um raio a partir de um ponto.
-     * Utiliza funcao ST_DWithin do PostGIS para calculo de distancia.
+     * Busca incidentes dentro de um raio sem filtro de status.
      *
      * @param longitude    longitude do ponto central
      * @param latitude     latitude do ponto central
@@ -90,19 +79,42 @@ public interface IncidentRepository extends JpaRepository<IncidentEntity, UUID> 
     @Query(value = """
         SELECT * FROM incidents
         WHERE ST_DWithin(
-            location,
+            location::geography,
             ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326)::geography,
             :radiusMeters
         )
-        AND (:filterByStatus = FALSE OR status IN (:status))
         ORDER BY risk_factor DESC
         """, nativeQuery = true)
     List<IncidentEntity> findWithinRadius(
             @Param("latitude") double latitude,
             @Param("longitude") double longitude,
+            @Param("radiusMeters") double radiusMeters
+    );
+
+    /**
+     * Busca incidentes dentro de um raio filtrando por status.
+     *
+     * @param longitude    longitude do ponto central
+     * @param latitude     latitude do ponto central
+     * @param radiusMeters raio de busca em metros
+     * @param status       lista de status aceitos
+     * @return lista de incidentes dentro do raio com status compatível
+     */
+    @Query(value = """
+        SELECT * FROM incidents
+        WHERE ST_DWithin(
+            location::geography,
+            ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326)::geography,
+            :radiusMeters
+        )
+        AND status IN (:status)
+        ORDER BY risk_factor DESC
+        """, nativeQuery = true)
+    List<IncidentEntity> findWithinRadiusByStatus(
+            @Param("latitude") double latitude,
+            @Param("longitude") double longitude,
             @Param("radiusMeters") double radiusMeters,
-            @Param("filterByStatus") boolean filterByStatus,
-            @Param("status") List<IncidentStatus> status
+            @Param("status") List<String> status
     );
 
 }

@@ -26,6 +26,18 @@ http:
         "role": "OPERADOR"
       }
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject invalid registration email", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(400);
+          expect(body.error).to.equal("Bad Request");
+          expect(body.message).to.equal("Erro de validacao");
+          expect(body.fields).to.have.property("email", "Email invalido");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0

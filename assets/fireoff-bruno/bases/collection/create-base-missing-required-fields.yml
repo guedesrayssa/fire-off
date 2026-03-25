@@ -23,6 +23,20 @@ http:
     data: |-
       {}
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an empty base payload", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(400);
+          expect(body.error).to.equal("Bad Request");
+          expect(body.message).to.equal("Erro de validacao");
+          expect(body.fields).to.have.property("name", "Nome e obrigatorio");
+          expect(body.fields).to.have.property("latitude", "Latitude e obrigatoria");
+          expect(body.fields).to.have.property("longitude", "Longitude e obrigatoria");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0

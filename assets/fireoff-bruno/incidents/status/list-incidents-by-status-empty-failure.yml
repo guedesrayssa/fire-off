@@ -12,6 +12,14 @@ http:
     - name: Authorization
       value: Bearer {{accessToken}}
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject the incomplete status route", function () {
+          expect(res.getStatus()).to.equal(404);
+        });
+
 settings:
   encodeUrl: true
   timeout: 0

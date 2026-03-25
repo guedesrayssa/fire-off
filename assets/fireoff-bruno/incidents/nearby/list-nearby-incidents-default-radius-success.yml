@@ -20,6 +20,14 @@ runtime:
       value: -46.6333
     - name: nearbyFilterByStatus
       value: false
+  scripts:
+    - type: tests
+      code: |-
+        test("should return nearby incidents using the default radius", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.be.an("array");
+        });
 
 settings:
   encodeUrl: true

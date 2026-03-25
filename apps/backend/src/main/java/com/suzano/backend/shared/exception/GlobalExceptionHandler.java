@@ -4,10 +4,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.HashMap;
@@ -133,6 +138,62 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<Map<String, Object>> handleBadCredentials(BadCredentialsException ex) {
         return buildResponse(HttpStatus.UNAUTHORIZED, "Credenciais inválidas");
+    }
+
+    /**
+     * Trata payloads JSON inválidos ou enums desconhecidos no body.
+     *
+     * @param ex exceção de desserialização
+     * @return resposta HTTP 400 padronizada
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, Object>> handleUnreadableMessage(HttpMessageNotReadableException ex) {
+        return buildResponse(HttpStatus.BAD_REQUEST, "Payload da requisição inválido");
+    }
+
+    /**
+     * Trata parâmetros com tipo inválido na URL ou query string.
+     *
+     * @param ex exceção de conversão de tipo
+     * @return resposta HTTP 400 padronizada
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, Object>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        String name = ex.getName() != null ? ex.getName() : "parâmetro";
+        return buildResponse(HttpStatus.BAD_REQUEST, "Valor inválido para o parâmetro: " + name);
+    }
+
+    /**
+     * Trata parâmetros obrigatórios ausentes.
+     *
+     * @param ex exceção de parâmetro ausente
+     * @return resposta HTTP 400 padronizada
+     */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<Map<String, Object>> handleMissingParameter(MissingServletRequestParameterException ex) {
+        return buildResponse(HttpStatus.BAD_REQUEST, "Parâmetro obrigatório ausente: " + ex.getParameterName());
+    }
+
+    /**
+     * Trata rotas inexistentes.
+     *
+     * @param ex exceção de recurso/rota não encontrada
+     * @return resposta HTTP 404 padronizada
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleNoResourceFound(NoResourceFoundException ex) {
+        return buildResponse(HttpStatus.NOT_FOUND, "Rota nao encontrada");
+    }
+
+    /**
+     * Trata métodos HTTP não suportados.
+     *
+     * @param ex exceção de método não suportado
+     * @return resposta HTTP 405 padronizada
+     */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<Map<String, Object>> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
+        return buildResponse(HttpStatus.METHOD_NOT_ALLOWED, "Metodo HTTP nao suportado");
     }
 
     /**

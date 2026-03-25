@@ -49,6 +49,26 @@ runtime:
             bru.setEnvVar("baseStationName", res.body.name, { persist: true });
           }
         }
+    - type: tests
+      code: |-
+        test("should create a base station", function () {
+          expect(res.getStatus()).to.equal(201);
+          const body = res.getBody();
+          expect(body).to.include.keys("id", "name", "latitude", "longitude", "createdAt");
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.name).to.equal(bru.getEnvVar("baseName"));
+          expect(body.latitude).to.equal(-23.5505);
+          expect(body.longitude).to.equal(-46.6333);
+          expect(body.createdAt).to.be.a("string").and.not.empty;
+        });
+
+        test("should persist the created base data to the environment", function () {
+          const body = res.getBody();
+          expect(bru.getEnvVar("baseId")).to.equal(body.id);
+          expect(bru.getEnvVar("baseStationId")).to.equal(body.id);
+          expect(bru.getEnvVar("baseName")).to.equal(body.name);
+          expect(bru.getEnvVar("baseStationName")).to.equal(body.name);
+        });
 
 settings:
   encodeUrl: true

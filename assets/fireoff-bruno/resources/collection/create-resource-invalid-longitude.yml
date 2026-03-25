@@ -35,6 +35,17 @@ runtime:
       code: |-
         const suffix = Date.now();
         bru.setEnvVar("selectedResourceName", `Recurso ${suffix}`, { persist: true });
+    - type: tests
+      code: |-
+        test("should reject an invalid longitude", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+        test("should pinpoint longitude validation", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Bad Request");
+          expect(body.fields).to.have.property("longitude");
+        });
 
 settings:
   encodeUrl: true

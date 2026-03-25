@@ -36,6 +36,17 @@ runtime:
             bru.setEnvVar("selectedResourceName", res.body.name, { persist: true });
           }
         }
+    - type: tests
+      code: |-
+        test("should force the status transition", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return the forced status", function () {
+          const body = res.getBody();
+          expect(body.status).to.equal("ON_SITE");
+          expect(body.statusDisplayName).to.equal("No Local");
+        });
 
 settings:
   encodeUrl: true

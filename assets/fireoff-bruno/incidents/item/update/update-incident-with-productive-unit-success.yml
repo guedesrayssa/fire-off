@@ -29,6 +29,21 @@ http:
         "estimatedAreaHectares": 12.0,
         "productiveUnitId": "{{productiveUnitId}}"
       }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should update the incident with a productive unit", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.be.an("object");
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.level).to.equal(3);
+          expect(body.confirmed).to.equal(true);
+          expect(body.productiveUnit).to.be.an("object");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0

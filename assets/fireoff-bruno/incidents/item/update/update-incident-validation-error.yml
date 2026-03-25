@@ -28,6 +28,20 @@ http:
         "confirmed": true,
         "estimatedAreaHectares": -1
       }
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an invalid incident update payload", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+        test("should report the invalid update fields", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Bad Request");
+          expect(body.fields).to.have.property("level");
+          expect(body.fields).to.have.property("estimatedAreaHectares");
+        });
 settings:
   encodeUrl: true
   timeout: 0

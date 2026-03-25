@@ -35,6 +35,11 @@ runtime:
       code: |-
         const suffix = Date.now();
         bru.setEnvVar("selectedResourceName", `Recurso ${suffix}`, { persist: true });
+    - type: tests
+      code: |-
+        test("should reject an invalid resource type", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
 
 settings:
   encodeUrl: true

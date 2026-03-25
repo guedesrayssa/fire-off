@@ -12,6 +12,24 @@ http:
     - name: Authorization
       value: Bearer {{accessToken}}
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return a list of incidents", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.be.an("array");
+        });
+
+        test("should return incident summaries when data exists", function () {
+          const body = res.getBody();
+          if (body.length === 0) return;
+          expect(body[0]).to.have.property("id");
+          expect(body[0]).to.have.property("status");
+          expect(body[0]).to.have.property("riskFactor");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0

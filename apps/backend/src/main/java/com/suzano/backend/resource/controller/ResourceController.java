@@ -46,7 +46,7 @@ public class ResourceController {
      * @return dados do recurso encontrado
      */
     @GetMapping("/{id}")
-    public ResourceResponseDTO findById(@PathVariable UUID id) {
+    public ResourceResponseDTO findById(@PathVariable("id") UUID id) {
         return service.findById(id);
     }
 
@@ -57,7 +57,7 @@ public class ResourceController {
      * @return recursos alocados na base
      */
     @GetMapping("/base/{baseId}")
-    public List<ResourceResponseDTO> findByBaseStation(@PathVariable UUID baseId) {
+    public List<ResourceResponseDTO> findByBaseStation(@PathVariable("baseId") UUID baseId) {
         return service.findByBaseStation(baseId);
     }
 
@@ -92,7 +92,7 @@ public class ResourceController {
      */
     @PatchMapping("/{id}/status")
     public ResourceResponseDTO updateStatus(
-            @PathVariable UUID id,
+            @PathVariable("id") UUID id,
             @Valid @RequestBody UpdateResourceStatusDTO request) {
         return service.updateStatus(id, request);
     }

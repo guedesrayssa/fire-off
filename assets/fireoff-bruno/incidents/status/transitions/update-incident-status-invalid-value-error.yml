@@ -24,6 +24,13 @@ http:
       {
         "status": "INVALID"
       }
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an invalid incident status value", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
 settings:
   encodeUrl: true
   timeout: 0

@@ -26,6 +26,20 @@ http:
         "force": false
       }
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an invalid status transition", function () {
+          expect(res.getStatus()).to.equal(409);
+        });
+
+        test("should return a conflict payload", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Conflict");
+          expect(body.message).to.contain("Invalid status transition");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0

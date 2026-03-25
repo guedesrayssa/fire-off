@@ -24,6 +24,12 @@ runtime:
       value: INVALID
     - name: nearbyRadiusMeters
       value: 10000
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an invalid nearby status filter", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
 
 settings:
   encodeUrl: true

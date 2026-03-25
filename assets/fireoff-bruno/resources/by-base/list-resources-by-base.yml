@@ -28,6 +28,21 @@ runtime:
             bru.setEnvVar("availableResourceId", res.body[0].id, { persist: true });
           }
         }
+    - type: tests
+      code: |-
+        test("should list resources for the selected base", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return a base-scoped array payload", function () {
+          const body = res.getBody();
+          expect(body).to.be.an("array");
+          if (body.length > 0) {
+            const baseStationId = body[0].baseStationId;
+            expect(baseStationId).to.be.a("string").and.not.empty;
+            expect(body.every((resource) => resource.baseStationId === baseStationId)).to.equal(true);
+          }
+        });
 
 settings:
   encodeUrl: true

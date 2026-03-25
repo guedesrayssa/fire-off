@@ -29,6 +29,24 @@ runtime:
             bru.setEnvVar("baseStationName", res.body.name, { persist: true });
           }
         }
+    - type: tests
+      code: |-
+        test("should fetch the requested base", function () {
+          expect(res.getStatus()).to.equal(200);
+          const body = res.getBody();
+          expect(body).to.include.keys("id", "name", "latitude", "longitude", "createdAt");
+          expect(body.id).to.equal(bru.getEnvVar("baseId"));
+          expect(body.name).to.equal(bru.getEnvVar("baseName"));
+          expect(body.latitude).to.be.a("number");
+          expect(body.longitude).to.be.a("number");
+          expect(body.createdAt).to.be.a("string").and.not.empty;
+        });
+
+        test("should keep the base fixture variables aligned with the response", function () {
+          const body = res.getBody();
+          expect(bru.getEnvVar("baseStationId")).to.equal(body.id);
+          expect(bru.getEnvVar("baseStationName")).to.equal(body.name);
+        });
 
 settings:
   encodeUrl: true

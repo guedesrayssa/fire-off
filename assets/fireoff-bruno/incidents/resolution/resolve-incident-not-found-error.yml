@@ -20,6 +20,20 @@ http:
     - name: X-User-Id
       value: "{{userId}}"
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return not found when resolving a missing incident", function () {
+          expect(res.getStatus()).to.equal(404);
+        });
+
+        test("should return the standard not-found envelope for resolve", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Not Found");
+          expect(body.message).to.contain("Incidente nao encontrado");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0

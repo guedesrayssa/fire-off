@@ -24,6 +24,18 @@ http:
         "password": "FireOff123"
       }
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject malformed emails on login", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(400);
+          expect(body.error).to.equal("Bad Request");
+          expect(body.message).to.equal("Erro de validacao");
+          expect(body.fields).to.have.property("email", "Email inválido");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0
