@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Map, AdvancedMarker, useMap, Pin } from '@vis.gl/react-google-maps';
 import { MarkerClusterer, type Marker } from '@googlemaps/markerclusterer';
 import { CustomMarkerClustererRenderer } from './marker-clusterer';
@@ -27,6 +28,7 @@ import { ResourceType, OperationalStatus } from '@/types';
 import Image from 'next/image';
 
 export const MapComponent = () => {
+  const router = useRouter();
   const map = useMap();
   const clusterer = useRef<MarkerClusterer | null>(null);
   const connectionLines = useRef<google.maps.Polyline[]>([]);
@@ -298,10 +300,7 @@ export const MapComponent = () => {
           }
           onClose={() => setSelectedIncident(null)}
           onViewDetails={() => {
-            console.log(
-              'Ver detalhes da ocorrência',
-              selectedIncident.incident.id,
-            );
+            router.push(`/occurrences/${selectedIncident.incident.id}`);
           }}
         />
       )}
