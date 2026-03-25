@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { resourceService } from "@/services/resource.service";
 import { baseService } from "@/services/base.service";
-import { loadResources, saveResources } from "./store";
 import { resourceStatusLabels, resourceTypeLabels } from "./types";
 import { statusBadges, typeBadges } from "./typesBadge";
 import type { ResourceOld as Resource } from "./types";
@@ -64,11 +63,10 @@ export default function ResourcesClient() {
           };
         });
 
-        saveResources(legacyFormatted);
         setResources(legacyFormatted);
       } catch (err) {
         console.error("Erro ao carregar recursos:", err);
-        setResources(loadResources());
+        setResources([]);
       }
     }
 

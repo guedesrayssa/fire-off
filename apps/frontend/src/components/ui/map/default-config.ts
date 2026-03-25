@@ -1,10 +1,9 @@
-import { Incident, BaseStation, ResourceType, Resource, OperationalStatus } from '@/types';
-import { mockResources, mockBases, baseRegions } from '@/data';
+import { IncidentResponseDTO, BaseStationResponseDTO, ResourceResponseDTO, ResourceType, OperationalStatus } from '@/types';
 
 export type BaseStationDisplay = {
-  base: BaseStation;
+  base: BaseStationResponseDTO;
   region: string;
-  resources: Resource[];
+  resources: ResourceResponseDTO[];
   resourceSummary: {
     total: number;
     available: number;
@@ -64,7 +63,7 @@ export const severityConfig = {
 } as const;
 
 export type IncidentDisplay = {
-  incident: Incident;
+  incident: IncidentResponseDTO;
   activeTimeFormatted: string;
   resourceCounts: {
     trucks: number;
@@ -81,35 +80,15 @@ export type IncidentDisplay = {
 export type BaseIncidentConnection = {
   id: string;
   baseId: string;
-  incidentId: number;
+  incidentId: string;
 };
 
-export const defaultIncidents: Incident[] = [];
-export const defaultBases = mockBases;
-export const defaultResources = mockResources;
-export { baseRegions };
-
-export const defaultBaseIncidentConnections: BaseIncidentConnection[] = [
-  { id: 'conn-1', baseId: '1', incidentId: 64328 },
-  { id: 'conn-2', baseId: '2', incidentId: 64329 },
-  { id: 'conn-3', baseId: '4', incidentId: 64331 },
-  { id: 'conn-4', baseId: '7', incidentId: 64334 },
-  { id: 'conn-5', baseId: '8', incidentId: 64335 },
-];
-
-function getResourcesByBase(baseId: string): Resource[] {
-  return defaultResources.filter(resource => {
-    const baseLocation = defaultBases.find(b => b.id === baseId)?.location;
-    if (!baseLocation || !resource.location) return false;
-    
-    return Math.abs(resource.location.latitude - baseLocation.latitude) < 0.0001 &&
-           Math.abs(resource.location.longitude - baseLocation.longitude) < 0.0001;
-  });
-}
-
-export function toBaseStationDisplay(base: BaseStation): BaseStationDisplay {
-  const resources = getResourcesByBase(base.id);
-  const region = baseRegions[base.id] || 'São Paulo - SP';
+export function toBaseStationDisplay(
+  base: BaseStationResponseDTO, 
+  allResources: ResourceResponseDTO[]
+): BaseStationDisplay {
+  const resources = allResources.filter(r => r.baseStationId === base.id);
+  const region = 'Região Operacional';
   
   const resourceSummary = {
     total: resources.length,
@@ -152,7 +131,7 @@ export function toBaseStationDisplay(base: BaseStation): BaseStationDisplay {
   };
 }
 
-export function toIncidentDisplay(incident: Incident): IncidentDisplay {
+export function toIncidentDisplay(incident: IncidentResponseDTO): IncidentDisplay {
   const now = Date.now();
   const createdAt = new Date(incident.createdAt).getTime();
   const elapsedMinutes = Math.floor((now - createdAt) / (1000 * 60));
@@ -161,16 +140,14 @@ export function toIncidentDisplay(incident: Incident): IncidentDisplay {
     ? `${elapsedMinutes} min`
     : `${Math.floor(elapsedMinutes / 60)}h ${elapsedMinutes % 60}min`;
 
-  const resourceCounts = {
-    trucks: incident.resourceDemands?.[ResourceType.TRUCK] || 0,
-    aircraft: incident.resourceDemands?.[ResourceType.AIRCRAFT] || 0,
-    brigades: incident.resourceDemands?.[ResourceType.BRIGADE] || 0,
-    vehicles: incident.resourceDemands?.[ResourceType.VEHICLE_4X4] || 0,
-  };
-
   return {
     incident,
     activeTimeFormatted,
-    resourceCounts,
+    resourceCounts: {
+        trucks: 0,
+        aircraft: 0,
+        brigades: 0,
+        vehicles: 0
+    },
   };
 }

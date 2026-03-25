@@ -9,16 +9,16 @@ import {
   defaultMapCenter,
   defaultMapContainerStyle,
   defaultRestrictions,
-  defaultIncidents,
-  defaultBases,
-  defaultResources,
-  defaultBaseIncidentConnections,
   severityConfig,
   toIncidentDisplay,
   toBaseStationDisplay,
   type IncidentDisplay,
   type BaseStationDisplay,
 } from './default-config';
+import { incidentService } from '@/services/incident.service';
+import { baseService } from '@/services/base.service';
+import { resourceService } from '@/services/resource.service';
+import { IncidentResponseDTO, BaseStationResponseDTO, ResourceResponseDTO } from '@/types';
 import { IncidentInfoWindow } from './incident-info-window';
 import { BaseInfoWindow } from './base-info-window';
 import { SearchLocationInfoWindow } from './search-location-info-window';
@@ -41,6 +41,28 @@ export const MapComponent = () => {
   const { filters } = useMapFilters();
   const { searchLocation, setSearchLocation } = useMapSearch();
   const [showSearchLocation, setShowSearchLocation] = useState(false);
+
+  const [incidents, setIncidents] = useState<IncidentResponseDTO[]>([]);
+  const [bases, setBases] = useState<BaseStationResponseDTO[]>([]);
+  const [resources, setResources] = useState<ResourceResponseDTO[]>([]);
+
+  useEffect(() => {
+    async function fetchMapData() {
+      try {
+        const [activeIncidents, allBases, allResources] = await Promise.all([
+          incidentService.findAllActive(),
+          baseService.findAll(),
+          resourceService.findAll(),
+        ]);
+        setIncidents(activeIncidents);
+        setBases(allBases);
+        setResources(allResources);
+      } catch (err) {
+        console.error('Falha ao carregar dados do mapa:', err);
+      }
+    }
+    fetchMapData();
+  }, []);
 
   const setMarkerRef = (marker: Marker | null, key: string) => {
     if (marker && markers[key]) return;
@@ -68,12 +90,9 @@ export const MapComponent = () => {
 
     if (!anySubfilterActive) return true;
 
-    const baseResources = defaultResources.filter(
+    const baseResources = resources.filter(
       (resource) =>
-        resource.location?.latitude ===
-          defaultBases.find((b) => b.id === baseId)?.location.latitude &&
-        resource.location?.longitude ===
-          defaultBases.find((b) => b.id === baseId)?.location.longitude &&
+        resource.baseStationId === baseId &&
         resource.status === OperationalStatus.AVAILABLE,
     );
 
@@ -112,41 +131,9 @@ export const MapComponent = () => {
   useEffect(() => {
     if (!map) return;
 
-    connectionLines.current.forEach((line) => line.setMap(null));
-    connectionLines.current = [];
-
-    const nextLines = defaultBaseIncidentConnections
-      .map((connection) => {
-        const base = defaultBases.find((item) => item.id === connection.baseId);
-        const incident = defaultIncidents.find(
-          (item) => item.id === connection.incidentId,
-        );
-
-        if (!base || !incident) return null;
-        if (!filters.focos) return null;
-        if (!shouldShowBase(base.id)) return null;
-
-        const incidentColor =
-          severityConfig[incident.level as keyof typeof severityConfig].color;
-
-        return new google.maps.Polyline({
-          map,
-          geodesic: true,
-          path: [
-            { lat: base.location.latitude, lng: base.location.longitude },
-            {
-              lat: incident.centerLocation.latitude,
-              lng: incident.centerLocation.longitude,
-            },
-          ],
-          strokeColor: incidentColor,
-          strokeOpacity: 0.9,
-          strokeWeight: 7,
-          clickable: false,
-          zIndex: 1,
-        });
-      })
-      .filter((line): line is google.maps.Polyline => line !== null);
+    const nextLines: google.maps.Polyline[] = [];
+    incidents.forEach(incident => {
+    });
 
     connectionLines.current = nextLines;
 
@@ -162,20 +149,20 @@ export const MapComponent = () => {
     const searchLat = searchLocation.location.lat;
     const searchLng = searchLocation.location.lng;
 
-    const matchingBase = defaultBases.find((base) => {
-      const latDiff = Math.abs(base.location.latitude - searchLat);
-      const lngDiff = Math.abs(base.location.longitude - searchLng);
+    const matchingBase = bases.find((base) => {
+      const latDiff = Math.abs((base.latitude || 0) - searchLat);
+      const lngDiff = Math.abs((base.longitude || 0) - searchLng);
       return latDiff < 0.001 && lngDiff < 0.001;
     });
 
     if (matchingBase) {
-      setSelectedBase(toBaseStationDisplay(matchingBase));
+      setSelectedBase(toBaseStationDisplay(matchingBase, resources));
       setSelectedIncident(null);
       setShowSearchLocation(false);
     } else {
-      const matchingIncident = defaultIncidents.find((incident) => {
-        const latDiff = Math.abs(incident.centerLocation.latitude - searchLat);
-        const lngDiff = Math.abs(incident.centerLocation.longitude - searchLng);
+      const matchingIncident = incidents.find((incident) => {
+        const latDiff = Math.abs(incident.latitude - searchLat);
+        const lngDiff = Math.abs(incident.longitude - searchLng);
         return latDiff < 0.001 && lngDiff < 0.001;
       });
 
@@ -213,17 +200,17 @@ export const MapComponent = () => {
         defaultTilt={0}
         restriction={defaultRestrictions}
       >
-        {defaultBases
+        {bases
           .filter((base) => shouldShowBase(base.id))
           .map((base) => (
             <AdvancedMarker
               key={`base-${base.id}`}
               position={{
-                lat: base.location.latitude,
-                lng: base.location.longitude,
+                lat: base.latitude || 0,
+                lng: base.longitude || 0,
               }}
               onClick={() => {
-                setSelectedBase(toBaseStationDisplay(base));
+                setSelectedBase(toBaseStationDisplay(base, resources));
                 setSelectedIncident(null);
                 setShowSearchLocation(false);
               }}
@@ -239,12 +226,12 @@ export const MapComponent = () => {
           ))}
 
         {filters.focos &&
-          defaultIncidents.map((incident) => (
+          incidents.map((incident) => (
             <AdvancedMarker
               key={`incident-${incident.id}`}
               position={{
-                lat: incident.centerLocation.latitude,
-                lng: incident.centerLocation.longitude,
+                lat: incident.latitude,
+                lng: incident.longitude,
               }}
               onClick={() => {
                 setSelectedIncident(toIncidentDisplay(incident));
@@ -256,7 +243,7 @@ export const MapComponent = () => {
               <Image
                 src={
                   severityConfig[incident.level as keyof typeof severityConfig]
-                    .icon
+                    .icon || severityConfig[1].icon
                 }
                 alt={`Ocorrência ${incident.id} - Nível ${incident.level}`}
                 width={48}
