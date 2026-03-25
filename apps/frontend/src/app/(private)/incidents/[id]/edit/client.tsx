@@ -5,12 +5,15 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { defaultMapCenter, defaultRestrictions } from '@/components/ui/map';
 import type { GeoPoint } from '@/types/geo';
-import type { MockOccurrence } from '@/data';
-import { fetchOccurrences, editOccurrenceApi } from '@/services/mock-api';
+import { incidentService } from '@/services/incident.service';
 import { IncidentStatus } from '@/types';
 import { useEffect } from 'react';
 
-export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: string }) {
+export default function EditincidentClient({
+  incidentId,
+}: {
+  incidentId: string;
+}) {
   const router = useRouter();
 
   const [currentStep, setCurrentStep] = useState(1);
@@ -31,18 +34,15 @@ export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: s
   useEffect(() => {
     async function load() {
       try {
-        const resp = await fetchOccurrences();
-        const allOccurrences = resp.kanban;
-        const occurrence = allOccurrences.find((o: MockOccurrence) => o.id === occurrenceId);
-        if (occurrence) {
-          if (occurrence.centerLocation) {
-            setLocation({
-              latitude: occurrence.centerLocation.lat,
-              longitude: occurrence.centerLocation.lng
-            });
-          }
-          setConfirmed(occurrence.currentStatus === IncidentStatus.IN_PROGRESS || occurrence.currentStatus === IncidentStatus.SOLVED);
-          setChannels({ whatsapp: true, satellite: false, radio: true });
+        const incident = await incidentService.findById(incidentId);
+
+        if (incident) {
+          setLocation({
+            latitude: incident.latitude,
+            longitude: incident.longitude,
+          });
+          setConfirmed(incident.confirmed);
+          setChannels({ whatsapp: true, satellite: true, radio: false });
           setCurrentStep(4);
         }
       } catch (err) {
@@ -50,7 +50,7 @@ export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: s
       }
     }
     load();
-  }, [occurrenceId]);
+  }, [incidentId]);
 
   const handleMapClick = (e: MapMouseEvent) => {
     if (e.detail.latLng) {
@@ -79,20 +79,16 @@ export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: s
     if (currentStep < 4) setCurrentStep(4);
   };
 
-  const submitOccurrence = async () => {
-    const newStatus = confirmed ? IncidentStatus.IN_PROGRESS : IncidentStatus.OPEN;
-    
-    await editOccurrenceApi(occurrenceId, {
-      centerLocation: location
-        ? { lat: location.latitude, lng: location.longitude }
-        : undefined,
-      currentStatus: newStatus,
+  const submitincident = async () => {
+    await incidentService.update(incidentId, {
+      latitude: location?.latitude ?? -23.55,
+      longitude: location?.longitude ?? -46.63,
       level: confirmed ? 5 : 2,
-      riskFactor: confirmed ? 4.5 : 1.2,
-      resourceDemands: confirmed ? { Caminhões: 2 } : {},
+      confirmed: confirmed === true,
+      estimatedAreaHectares: 10, // Exemplo
     });
-    
-    router.push('/occurrences');
+
+    router.push('/incident');
   };
 
   const Step = ({
@@ -150,7 +146,7 @@ export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: s
         {currentStep === 1 ? (
           <div className="h-[360px] w-full mt-2 overflow-hidden rounded-[18px] border border-gray-700/50 relative">
             <Map
-              mapId="occurrence-creation-map"
+              mapId="incident-creation-map"
               defaultZoom={11}
               defaultCenter={defaultMapCenter}
               mapTypeId="satellite"
@@ -270,7 +266,7 @@ export default function EditOccurrenceClient({ occurrenceId }: { occurrenceId: s
           </p>
 
           <button
-            onClick={submitOccurrence}
+            onClick={submitincident}
             className={`px-6 py-2.5 rounded-md font-semibold text-white transition-colors cursor-pointer ${
               confirmed
                 ? 'bg-[#D32F2F] hover:bg-[#B71C1C]'
