@@ -15,22 +15,35 @@ export function Navbar() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex items-center bg-white text-black rounded-3xl overflow-hidden">
+    <nav className="mx-auto flex items-center gap-1 rounded-full border border-white/10 bg-[#202C3F]/90 p-1 text-white shadow-[0_10px_22px_rgba(5,10,19,0.18)] backdrop-blur-sm">
       {navItems.map((item) => {
         const isActive = pathname === item.href;
-        
+
         return (
           <Link
             key={item.href}
             href={item.href}
-            className={`flex items-center justify-center gap-2 px-4 py-2 rounded-3xl transition-colors ${
+            aria-current={isActive ? 'page' : undefined}
+            className={`flex min-w-0 items-center justify-center gap-2 rounded-full px-3 py-1.5 text-[0.76rem] font-medium transition-all duration-200 sm:px-3.5 ${
               isActive
-                ? 'bg-[#3AFF8F] hover:bg-[#3AFF8F]'
-                : 'hover:bg-[#3AFF8F77]'
+                ? 'bg-[#3AFF8F] text-[#111a24] shadow-[0_8px_16px_rgba(58,255,143,0.16)]'
+                : 'text-white/72 hover:bg-white/6 hover:text-white'
             }`}
           >
-            <Icon name={item.icon} size={20} className="lg:hidden" />
-            <span className={`hidden lg:inline ${isActive ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
+            <span
+              className={`flex h-6.5 w-6.5 items-center justify-center rounded-full ${
+                isActive ? 'bg-[#111a24]/12 text-[#111a24]' : 'bg-white/6 text-white'
+              }`}
+            >
+              <Icon
+                name={item.icon}
+                size={15}
+                color={isActive ? '#111a24' : undefined}
+              />
+            </span>
+            <span className={isActive ? 'text-[#111a24]' : ''}>
+              {item.label}
+            </span>
           </Link>
         );
       })}

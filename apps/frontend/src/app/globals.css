@@ -27,6 +27,25 @@ body {
   background: var(--color-dark-primary);
   color: var(--color-light);
   font-family: var(--font-poppins), sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(58, 255, 143, 0.24);
+  color: var(--color-light);
 }
 
 .leaflet-container {
@@ -101,6 +120,112 @@ body {
   to {
     opacity: 0;
   }
+}
+
+@keyframes dashboardFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dashboard-shell {
+  width: min(100%, 980px);
+  margin-inline: auto;
+  padding: 0.8rem 0.7rem 1.8rem;
+  font-size: 0.8rem;
+}
+
+.dashboard-panel {
+  background: rgba(32, 44, 63, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.1rem;
+  box-shadow: 0 12px 26px rgba(5, 10, 19, 0.12);
+}
+
+.dashboard-panel-soft {
+  background: rgba(27, 36, 49, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0.95rem;
+}
+
+.dashboard-panel-hover {
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.dashboard-panel-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(58, 255, 143, 0.18);
+  box-shadow: 0 16px 30px rgba(5, 10, 19, 0.16);
+}
+
+.dashboard-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.28rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(58, 255, 143, 0.1);
+  border: 1px solid rgba(58, 255, 143, 0.14);
+  color: var(--color-green-accent);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.dashboard-eyebrow::before {
+  content: '';
+  width: 0.32rem;
+  height: 0.32rem;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 0 4px rgba(58, 255, 143, 0.12);
+}
+
+.dashboard-section-title {
+  font-size: clamp(1.32rem, 0.8vw + 1rem, 1.72rem);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  color: #ffffff;
+}
+
+.dashboard-section-description {
+  color: rgba(247, 247, 247, 0.52);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  max-width: 62ch;
+}
+
+.animate-dashboard-in {
+  opacity: 0;
+  animation: dashboardFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dashboard-delay-1 {
+  animation-delay: 90ms;
+}
+
+.dashboard-delay-2 {
+  animation-delay: 180ms;
+}
+
+.dashboard-delay-3 {
+  animation-delay: 270ms;
+}
+
+.dashboard-delay-4 {
+  animation-delay: 360ms;
 }
 
 .algorithm-priority-slider-wrapper {
@@ -194,4 +319,28 @@ body {
 
 .overlay-exit {
   animation: fadeOut 0.3s ease-in forwards;
+}
+
+@media (min-width: 768px) {
+  .dashboard-shell {
+    padding-inline: 0.85rem;
+    padding-top: 0.95rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .dashboard-shell {
+    padding-inline: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
