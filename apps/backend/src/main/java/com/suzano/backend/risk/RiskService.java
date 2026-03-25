@@ -48,28 +48,26 @@ public class RiskService {
      *
      * @param latitude  latitude em graus decimais
      * @param longitude longitude em graus decimais
-     * @return resultado contendo riskFactor (0-5) e level (1-5)
+     * @return resultado contendo fwi (valor bruto) e level (1-6)
      */
     public RiskResult calculateRisk(double latitude, double longitude) {
         if (apiKey == null || apiKey.isBlank()) {
             log.warn("OpenWeather API key nao configurada, retornando risco default");
-            return new RiskResult(0.0, 1, 0.0);
+            return new RiskResult(0.0, 1);
         }
 
         try {
             WeatherData weather = fetchWeatherData(latitude, longitude);
             double fwi = FWICalculator.computeFWI(weather, DEFAULT_PREV_FFMC, DEFAULT_PREV_DMC, DEFAULT_PREV_DC);
-
-            double riskFactor = normalizeToRiskFactor(fwi);
             int level = calculateLevel(fwi);
 
-            log.info("FWI calculado: {} -> riskFactor: {}, level: {} para coordenadas ({}, {})",
-                    fwi, riskFactor, level, latitude, longitude);
+            log.info("FWI calculado: {} -> level: {} para coordenadas ({}, {})",
+                    fwi, level, latitude, longitude);
 
-            return new RiskResult(riskFactor, level, fwi);
+            return new RiskResult(fwi, level);
         } catch (Exception e) {
             log.error("Erro ao calcular risco para coordenadas ({}, {}): {}", latitude, longitude, e.getMessage());
-            return new RiskResult(0.0, 1, 0.0);
+            return new RiskResult(0.0, 1);
         }
     }
 
@@ -111,50 +109,37 @@ public class RiskService {
     }
 
     /**
-     * Normaliza o FWI para um riskFactor entre 0 e 5.
+     * Calcula o nivel de severidade (1-6) baseado no FWI.
      * <p>
-     * Escala baseada na classificacao canadense do FWI:
-     * <ul>
-     *   <li>0-5: Muito Baixo (0-1)</li>
-     *   <li>5-10: Baixo (1-2)</li>
-     *   <li>10-20: Moderado (2-3)</li>
-     *   <li>20-30: Alto (3-4)</li>
-     *   <li>30+: Extremo (4-5)</li>
-     * </ul>
-     */
-    private double normalizeToRiskFactor(double fwi) {
-        if (fwi <= 0) return 0.0;
-        if (fwi >= 30) return 5.0;
-
-        // Mapeamento linear por faixas
-        if (fwi <= 5) {
-            return fwi / 5.0;
-        } else if (fwi <= 10) {
-            return 1.0 + (fwi - 5) / 5.0;
-        } else if (fwi <= 20) {
-            return 2.0 + (fwi - 10) / 10.0;
-        } else {
-            return 3.0 + (fwi - 20) / 5.0;
-        }
-    }
-
-    /**
-     * Calcula o nivel de severidade (1-5) baseado no FWI.
+     * Niveis de risco conforme classificacao do Fire Weather Index (FWI)
+     * do Canadian Forest Fire Danger Rating System, validados no artigo:
+     * <pre>
+     * Danger Class    FWI Range    Level
+     * Very Low        0-1          1
+     * Low             2-4          2
+     * Moderate        5-8          3
+     * High            9-16         4
+     * Very High       17-29        5
+     * Extreme         30+          6
+     * </pre>
+     *
+     * @param fwi valor do Fire Weather Index calculado
+     * @return nivel de 1 a 6
      */
     private int calculateLevel(double fwi) {
-        if (fwi < 5) return 1;      // Muito Baixo
-        if (fwi < 10) return 2;     // Baixo
-        if (fwi < 20) return 3;     // Moderado
-        if (fwi < 30) return 4;     // Alto
-        return 5;                    // Extremo
+        if (fwi <= 1) return 1;     // Very Low
+        if (fwi <= 4) return 2;     // Low
+        if (fwi <= 8) return 3;     // Moderate
+        if (fwi <= 16) return 4;    // High
+        if (fwi <= 29) return 5;    // Very High
+        return 6;                    // Extreme
     }
 
     /**
      * Resultado do calculo de risco.
      *
-     * @param riskFactor fator de risco normalizado (0-5)
-     * @param level      nivel de severidade (1-5)
-     * @param rawFwi     valor bruto do FWI calculado
+     * @param fwi   valor bruto do Fire Weather Index calculado
+     * @param level nivel de severidade (1-6) conforme classificacao do artigo
      */
-    public record RiskResult(double riskFactor, int level, double rawFwi) {}
+    public record RiskResult(double fwi, int level) {}
 }

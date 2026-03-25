@@ -246,7 +246,7 @@ public class IncidentService {
 
         RiskService.RiskResult risk = riskService.calculateRisk(latitude, longitude);
 
-        entity.setRiskFactor(risk.riskFactor());
+        entity.setRiskFactor(risk.fwi());
         entity.setLevel(risk.level());
 
         entity = repository.save(entity);

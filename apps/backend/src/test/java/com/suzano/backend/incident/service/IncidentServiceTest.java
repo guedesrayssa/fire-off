@@ -62,7 +62,7 @@ class IncidentServiceTest {
     @BeforeEach
     void setUp() {
         lenient().when(riskService.calculateRisk(any(Double.class), any(Double.class)))
-                .thenReturn(new RiskService.RiskResult(0.0, 1, 0.0));
+                .thenReturn(new RiskService.RiskResult(0.0, 1));
 
         service = new IncidentService(
                 incidentRepository,

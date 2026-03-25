@@ -50,11 +50,11 @@ public class IncidentRiskCalculationListener {
 
             incidentRepository.findById(event.incidentId()).ifPresentOrElse(
                     incident -> {
-                        incident.setRiskFactor(risk.riskFactor());
+                        incident.setRiskFactor(risk.fwi());
                         incident.setLevel(risk.level());
                         incidentRepository.save(incident);
-                        log.info("Risco calculado para incidente {}: FWI={}, riskFactor={}, level={}",
-                                event.incidentId(), risk.rawFwi(), risk.riskFactor(), risk.level());
+                        log.info("Risco calculado para incidente {}: FWI={}, level={}",
+                                event.incidentId(), risk.fwi(), risk.level());
                     },
                     () -> log.warn("Incidente {} nao encontrado para atualizar risco", event.incidentId())
             );
