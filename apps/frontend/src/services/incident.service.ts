@@ -4,7 +4,7 @@ import {
   IncidentResponseDTO,
 } from '@/types/incident';
 
-import { getToken } from './auth';
+import { getToken, checkUnauthorized } from './auth';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -31,6 +31,7 @@ export const incidentService = {
       cache: 'no-store',
     });
 
+    if (checkUnauthorized(response)) return [];
     if (!response.ok) throw new Error('Falha ao buscar ocorrências no Java');
 
     return response.json();
@@ -43,6 +44,7 @@ export const incidentService = {
       cache: 'no-store',
     });
 
+    if (checkUnauthorized(response)) throw new Error('Não autorizado');
     if (!response.ok)
       throw new Error('Falha ao buscar incidentes por id no Java');
 
@@ -56,6 +58,7 @@ export const incidentService = {
       cache: 'no-store',
     });
 
+    if (checkUnauthorized(response)) return [];
     if (!response.ok)
       throw new Error('Falha ao buscar ocorrências por status no Java');
 
@@ -69,6 +72,7 @@ export const incidentService = {
       cache: 'no-store',
     });
 
+    if (checkUnauthorized(response)) return [];
     if (!response.ok)
       throw new Error('Falha ao buscar ocorrências ativas no Java');
 
@@ -102,6 +106,7 @@ export const incidentService = {
       },
     );
 
+    if (checkUnauthorized(response)) return [];
     if (!response.ok)
       throw new Error('Falha ao buscar ocorrências dentro de um raio no Java');
 
@@ -124,6 +129,7 @@ export const incidentService = {
       cache: 'no-store',
     });
 
+    if (checkUnauthorized(response)) throw new Error('Não autorizado');
     if (!response.ok) {
       const respError = await response.text();
       console.error('Falha ao criar ocorrência no Java HTTP:', response.status, respError);
@@ -144,6 +150,7 @@ export const incidentService = {
       cache: 'no-store',
     });
 
+    if (checkUnauthorized(response)) throw new Error('Não autorizado');
     if (!response.ok) throw new Error('Falha ao atualizar ocorrência no Java');
 
     return response.json();
@@ -157,6 +164,7 @@ export const incidentService = {
       cache: 'no-store',
     });
 
+    if (checkUnauthorized(response)) throw new Error('Não autorizado');
     if (!response.ok)
       throw new Error('Falha ao atualizar status da ocorrência no Java');
 
@@ -170,6 +178,7 @@ export const incidentService = {
       cache: 'no-store',
     });
 
+    if (checkUnauthorized(response)) throw new Error('Não autorizado');
     if (!response.ok) throw new Error('Falha ao confirmar ocorrência no Java');
 
     return response.json();
@@ -182,6 +191,7 @@ export const incidentService = {
       cache: 'no-store',
     });
 
+    if (checkUnauthorized(response)) throw new Error('Não autorizado');
     if (!response.ok) throw new Error('Falha ao resolver ocorrência no Java');
 
     return response.json();
@@ -194,6 +204,7 @@ export const incidentService = {
       cache: 'no-store',
     });
 
+    if (checkUnauthorized(response)) return;
     if (!response.ok) throw new Error('Falha ao excluir ocorrência no Java');
   },
 };

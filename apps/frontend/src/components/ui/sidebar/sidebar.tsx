@@ -5,12 +5,15 @@ import { type IconName } from '../icon';
 import { SidebarItem } from './sidebar-item';
 import { Icon } from '../icon';
 import Image from 'next/image';
+import { useSidebar } from '@/contexts/sidebar-context';
 
 const navItems: { label: string; href: string; icon: IconName }[] = [
   { label: 'Início', href: '/home', icon: 'Home2Solid' },
   { label: 'Recursos', href: '/resources', icon: 'BoxArchive1Solid' },
   { label: 'Ocorrências', href: '/incidents', icon: 'User4Solid' },
   { label: 'Mapa', href: '/map', icon: 'MapMarker1Solid' },
+  { label: 'Bases', href: '/bases', icon: 'Car6Solid' },
+  { label: 'Unidades', href: '/productive-units', icon: 'FileMultipleSolid' },
 ];
 
 const settingsItems = [
@@ -20,17 +23,27 @@ const settingsItems = [
 
 export function Sidebar() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const { close } = useSidebar();
 
   return (
     <aside className="flex h-full flex-col gap-6 bg-[#1a2332] p-6 text-gray-300 w-72 shadow-[0_8px_28px_0_rgba(1,5,17,0.30)]">
-      <Image
-        className="m-auto"
-        src="/logo.svg"
-        alt="logo"
-        width={100}
-        height={46}
-        loading="eager"
-      />
+      <div className="flex items-center justify-between">
+        <Image
+          src="/logo.svg"
+          alt="logo"
+          width={100}
+          height={46}
+          loading="eager"
+        />
+        <button
+          onClick={close}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-gray-400 transition-all duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white"
+          aria-label="Fechar menu"
+          type="button"
+        >
+          <Icon name="OutdentOutlined" size={18} />
+        </button>
+      </div>
 
       <nav className="flex flex-col gap-1 flex-1">
         {navItems.map((item) => (

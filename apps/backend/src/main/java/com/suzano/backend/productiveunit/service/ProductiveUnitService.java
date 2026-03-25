@@ -74,4 +74,17 @@ public class ProductiveUnitService {
 
         return ProductiveUnitResponseDTO.from(productiveUnitRepository.save(entity));
     }
+
+    /**
+     * Remove uma unidade produtiva.
+     *
+     * @param id UUID da unidade a ser removida
+     * @throws NotFoundException se nao encontrada
+     */
+    @Transactional
+    public void delete(UUID id) {
+        ProductiveUnitEntity entity = productiveUnitRepository.findById(id)
+                .orElseThrow(() -> NotFoundException.forEntity("Unidade produtiva", id));
+        productiveUnitRepository.delete(entity);
+    }
 }

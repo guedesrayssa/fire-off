@@ -14,16 +14,14 @@ import { Button } from "@/components/ui/button";
 import { Footer } from "@/components/ui/footer";
 import { ReportsOverview } from "@/components/specific/home/reports-overview";
 import { ResponseTimeChart } from "@/components/specific/home/response-time-chart";
-import { OccurrencesFilterBar } from "@/components/specific/occurrences/ocurrencesfilterbar";
+import { IncidentFilterBar } from "@/components/specific/incident/incidentfilterbar";
 import { useEffect, useState, Suspense } from "react";
 import {
-  fetchOccurrences,
   fetchStatistics,
-  acceptOccurrence,
-  type OccurrencesResponse,
   type StatisticsResponse,
 } from "@/services/mock-api";
-import type { OccurrenceTableRow } from "@/data";
+import { incidentService } from "@/services/incident.service";
+import { IncidentResponseDTO } from "@/types/incident";
 import Link from "next/link";
 import { RiskHeatmap } from "@/components/specific/home/risk-heatmap";
 
@@ -86,40 +84,40 @@ const CheckIcon = () => (
   </svg>
 );
 
-const baseColumns: TableColumn<OccurrenceTableRow>[] = [
-  { key: "id", header: "ID", width: "12%" },
-  { key: "estado", header: "Estado", width: "12%", align: "center" },
+const baseColumns: TableColumn<IncidentResponseDTO>[] = [
+  { key: "id", header: "ID", width: "12%", render: (row) => row.id.substring(0, 8) },
+  { key: "status", header: "Status", width: "12%", align: "center", render: (row) => row.statusDisplayName },
   {
-    key: "grauSeveridade",
+    key: "level",
     header: "Grau de severidade",
     width: "20%",
     align: "center",
-    render: (row) => <SeverityCircle level={row.severidade} />,
+    render: (row) => <SeverityCircle level={row.level} />,
   },
 ];
 
 const ongoingColumns: TableColumn<IncidentResponseDTO>[] = [
   ...baseColumns,
   {
-    key: "recursosAlocados",
-    header: "Recursos alocados",
+    key: "productiveUnit",
+    header: "Unidade Produtiva",
     width: "35%",
     align: "center",
+    render: (row) => row.productiveUnit?.name || "N/A",
   },
   {
-    key: "tempoAtividade",
-    header: "Tempo de atividade",
+    key: "createdAt",
+    header: "Data de criação",
     width: "21%",
     align: "right",
+    render: (row) => new Date(row.createdAt).toLocaleDateString("pt-BR"),
   },
 ];
 
 export default function Home() {
   const [role, setRole] = useState<"operador" | "executivo">("operador");
   const [statistics, setStatistics] = useState<StatisticsResponse | null>(null);
-  const [occurrences, setOccurrences] = useState<OccurrencesResponse | null>(
-    null,
-  );
+  const [incidents, setIncidents] = useState<IncidentResponseDTO[]>([]);
   const [acceptedOccurrence, setAcceptedOccurrence] = useState<string | null>(
     null,
   );
@@ -133,10 +131,10 @@ export default function Home() {
         ]);
 
         setStatistics(statisticsResponse);
-        setincidents(incidentsResponse);
+        setIncidents(incidentsResponse);
       } catch {
         setStatistics(null);
-        setincidents([]);
+        setIncidents([]);
       }
     }
 
@@ -148,11 +146,11 @@ export default function Home() {
     loadHomeData();
   }, []);
 
-  const unattendedColumns: TableColumn<OccurrenceTableRow>[] = [
+  const unattendedColumns: TableColumn<IncidentResponseDTO>[] = [
     ...baseColumns,
     {
-      key: "recursosAlocados",
-      header: "Recursos sugeridos/capacidade de alocação",
+      key: "productiveUnit",
+      header: "Unidade Produtiva",
       width: "30%",
       align: "center",
       render: (row) => (
@@ -163,10 +161,11 @@ export default function Home() {
       ),
     },
     {
-      key: "tempoAtividade",
-      header: "Tempo de atividade",
+      key: "createdAt",
+      header: "Data de criação",
       width: "15%",
       align: "center",
+      render: (row) => new Date(row.createdAt).toLocaleDateString("pt-BR"),
     },
     {
       key: "actions",
@@ -181,9 +180,9 @@ export default function Home() {
               e.stopPropagation();
               await incidentService.confirm(row.id, '123e4567-e89b-12d3-a456-426614174000');
               const incidentsResponse = await incidentService.findAllActive();
-              setincidents(incidentsResponse);
-              setAcceptedincident(row.id.substring(0, 8));
-              setTimeout(() => setAcceptedincident(null), 5000);
+              setIncidents(incidentsResponse);
+              setAcceptedOccurrence(row.id.substring(0, 8));
+              setTimeout(() => setAcceptedOccurrence(null), 5000);
             }}
             className="flex h-7.5 w-7.5 items-center justify-center rounded-lg bg-[#18c58f] text-white transition-all duration-200 hover:bg-[#12d99b]"
             title="Aceitar alocação recomendada"
@@ -191,7 +190,7 @@ export default function Home() {
             <CheckIcon />
           </button>
           <Link
-            href={`/occurrences/${row.id.replace("#", "")}/edit`}
+            href={`/occurrences/${row.id}/edit`}
             onClick={(e) => e.stopPropagation()}
             className="flex h-7.5 w-7.5 items-center justify-center rounded-lg border border-[#53b7ff]/18 bg-[#243247] text-[#7fd1ff] transition-all duration-200 hover:border-[#53b7ff]/30 hover:bg-[#2b3a52] hover:text-[#a2e0ff]"
             title="Editar alocação"
@@ -205,8 +204,8 @@ export default function Home() {
 
   const userName = statistics?.userName ?? "Usuario";
   const dashboardStatistics = statistics?.statistics;
-  const unattendedOccurrences = occurrences?.unattended ?? [];
-  const ongoingOccurrences = occurrences?.ongoing ?? [];
+  const unattendedIncidents = incidents.filter(i => i.status === "OPEN");
+  const ongoingIncidents = incidents.filter(i => i.status === "IN_PROGRESS");
   const isOperator = role === "operador";
 
   return (
@@ -252,11 +251,8 @@ export default function Home() {
               <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-4">
                 <InfoCard
                   title="Ocorrências não atendidas"
-                  value={String(
-                    dashboardStatistics?.unattendedincidents.count ?? 0,
-                  )}
+                  value={String(unattendedIncidents.length)}
                   icon={<Icon name="Bell1Solid" size={14} />}
-                  trend={dashboardStatistics?.unattendedOccurrences.trend}
                   variant="primary"
                   hasDropdown
                   dropdownType="menu"
@@ -264,9 +260,7 @@ export default function Home() {
 
                 <InfoCard
                   title="Ocorrências em andamento"
-                  value={String(
-                    dashboardStatistics?.ongoingOccurrences.count ?? 0,
-                  ).padStart(2, "0")}
+                  value={String(ongoingIncidents.length).padStart(2, "0")}
                   icon={<Icon name="User4Solid" size={14} />}
                   variant="default"
                   hasDropdown
@@ -323,7 +317,7 @@ export default function Home() {
                       <div className="h-10 w-full rounded-lg bg-[#1A2332] animate-pulse" />
                     }
                   >
-                    <OccurrencesFilterBar />
+                    <IncidentFilterBar />
                   </Suspense>
                 </section>
               </>
@@ -342,7 +336,7 @@ export default function Home() {
                 </div>
                 <Table
                   columns={unattendedColumns}
-                  data={unattendedincidents}
+                  data={unattendedIncidents}
                   keyExtractor={(row) => row.id}
                 />
               </section>
@@ -360,7 +354,7 @@ export default function Home() {
               </div>
               <Table
                 columns={ongoingColumns}
-                data={ongoingincidents}
+                data={ongoingIncidents}
                 keyExtractor={(row) => row.id}
               />
             </section>

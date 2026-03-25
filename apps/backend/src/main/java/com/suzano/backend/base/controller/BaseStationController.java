@@ -60,4 +60,15 @@ public class BaseStationController {
     public BaseStationResponseDTO create(@Valid @RequestBody CreateBaseStationRequestDTO request) {
         return service.create(request);
     }
+
+    /**
+     * Remove uma base de operacao.
+     *
+     * @param id identificador unico da base
+     */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable("id") UUID id) {
+        service.delete(id);
+    }
 }

@@ -5,6 +5,7 @@ import com.suzano.backend.productiveunit.dto.ProductiveUnitResponseDTO;
 import com.suzano.backend.productiveunit.service.ProductiveUnitService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -65,5 +66,16 @@ public class ProductiveUnitController {
     @ResponseStatus(HttpStatus.CREATED)
     public ProductiveUnitResponseDTO create(@Valid @RequestBody CreateProductiveUnitRequestDTO request) {
         return productiveUnitService.create(request);
+    }
+
+    /**
+     * Remove uma unidade produtiva.
+     *
+     * @param id identificador unico da unidade
+     */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable("id") UUID id) {
+        productiveUnitService.delete(id);
     }
 }

@@ -10,6 +10,8 @@ const navItems = [
   { href: '/resources', label: 'Recursos', icon: 'BoxArchive1Solid' as const },
   { href: '/incidents', label: 'Ocorrências', icon: 'User4Solid' as const },
   { href: '/map', label: 'Mapa', icon: 'MapMarker1Solid' as const },
+  { href: '/bases', label: 'Bases', icon: 'Car6Solid' as const },
+  { href: '/productive-units', label: 'Unidades', icon: 'FileMultipleSolid' as const },
 ];
 
 export function Navbar() {

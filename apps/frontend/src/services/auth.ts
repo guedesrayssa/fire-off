@@ -72,6 +72,21 @@ export function removeToken(): void {
   sessionStorage.removeItem("auth_token");
 }
 
+export function handleUnauthorized(): void {
+  removeToken();
+  if (typeof window !== 'undefined') {
+    window.location.href = '/login';
+  }
+}
+
+export function checkUnauthorized(response: Response): boolean {
+  if (response.status === 401) {
+    handleUnauthorized();
+    return true;
+  }
+  return false;
+}
+
 export interface User {
   id: string;
   name: string;

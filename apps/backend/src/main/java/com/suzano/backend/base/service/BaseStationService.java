@@ -69,4 +69,17 @@ public class BaseStationService {
         BaseStationEntity saved = repository.save(entity);
         return BaseStationResponseDTO.from(saved);
     }
+
+    /**
+     * Remove uma base de operacao.
+     *
+     * @param id UUID da base a ser removida
+     * @throws NotFoundException se nao encontrada
+     */
+    @Transactional
+    public void delete(UUID id) {
+        BaseStationEntity entity = repository.findById(id)
+                .orElseThrow(() -> NotFoundException.forEntity("Base de operacao", id));
+        repository.delete(entity);
+    }
 }
