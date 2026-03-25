@@ -24,6 +24,19 @@ http:
       {
         "status": "OPEN"
       }
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject a no-op incident status transition", function () {
+          expect(res.getStatus()).to.equal(409);
+        });
+
+        test("should return the conflict envelope for a repeated status", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Conflict");
+          expect(body.message).to.contain("Incidente ja esta com status OPEN");
+        });
 settings:
   encodeUrl: true
   timeout: 0

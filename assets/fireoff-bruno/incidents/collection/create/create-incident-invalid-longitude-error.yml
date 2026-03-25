@@ -29,6 +29,19 @@ http:
         ],
         "confirmed": false
       }
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject incident creation with invalid longitude", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+        test("should report the longitude validation error", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Bad Request");
+          expect(body.fields).to.have.property("longitude");
+        });
 settings:
   encodeUrl: true
   timeout: 0

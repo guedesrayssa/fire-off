@@ -18,6 +18,12 @@ runtime:
       value: -23.5505
     - name: nearbyLongitude
       value: -46.6333
+  scripts:
+    - type: tests
+      code: |-
+        test("should require filterByStatus for nearby queries", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
 
 settings:
   encodeUrl: true

@@ -22,6 +22,15 @@ runtime:
       value: false
     - name: nearbyRadiusMeters
       value: 10000
+  scripts:
+    - type: tests
+      code: |-
+        test("should return nearby incidents", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.be.an("array");
+          expect(body.length).to.be.greaterThan(0);
+        });
 
 settings:
   encodeUrl: true

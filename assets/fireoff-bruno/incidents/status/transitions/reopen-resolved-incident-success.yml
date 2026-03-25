@@ -32,6 +32,13 @@ runtime:
           bru.setEnvVar("incidentId", res.body.id, { persist: true });
           bru.setEnvVar("inProgressIncidentId", res.body.id, { persist: true });
         }
+    - type: tests
+      code: |-
+        test("should reopen the resolved incident", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body.status).to.equal("IN_PROGRESS");
+        });
 
 settings:
   encodeUrl: true

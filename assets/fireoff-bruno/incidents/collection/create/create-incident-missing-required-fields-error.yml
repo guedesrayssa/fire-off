@@ -24,6 +24,21 @@ http:
       {
         "latitude": -23.5505
       }
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject incident creation with missing required fields", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+        test("should report the missing incident fields", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Bad Request");
+          expect(body.fields).to.have.property("longitude");
+          expect(body.fields).to.have.property("sources");
+          expect(body.fields).to.have.property("confirmed");
+        });
 settings:
   encodeUrl: true
   timeout: 0

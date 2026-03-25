@@ -16,6 +16,17 @@ runtime:
   variables:
     - name: incidentStatus
       value: IN_PROGRESS
+  scripts:
+    - type: tests
+      code: |-
+        test("should return only IN_PROGRESS incidents", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.be.an("array");
+          body.forEach(function (incident) {
+            expect(incident.status).to.equal("IN_PROGRESS");
+          });
+        });
 
 settings:
   encodeUrl: true

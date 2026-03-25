@@ -26,6 +26,18 @@ runtime:
       value: IN_PROGRESS
     - name: nearbyRadiusMeters
       value: 10000
+  scripts:
+    - type: tests
+      code: |-
+        test("should return nearby incidents filtered by status", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.be.an("array");
+          expect(body.length).to.be.greaterThan(0);
+          body.forEach(function (incident) {
+            expect(["OPEN", "IN_PROGRESS"]).to.include(incident.status);
+          });
+        });
 
 settings:
   encodeUrl: true

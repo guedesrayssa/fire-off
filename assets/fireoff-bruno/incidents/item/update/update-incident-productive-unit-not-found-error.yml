@@ -30,6 +30,20 @@ http:
         "productiveUnitId": "{{missingProductiveUnitId}}"
       }
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return not found when incident update references a missing productive unit", function () {
+          expect(res.getStatus()).to.equal(404);
+        });
+
+        test("should return the standard not-found envelope for productive unit lookup", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Not Found");
+          expect(body.message).to.contain("Unidade produtiva nao encontrado");
+        });
+
 settings:
   encodeUrl: true
   timeout: 0

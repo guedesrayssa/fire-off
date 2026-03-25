@@ -31,6 +31,16 @@ runtime:
             bru.setEnvVar("solvedIncidentId", res.body.id, { persist: true });
           }
         }
+    - type: tests
+      code: |-
+        test("should return the requested incident", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.be.an("object");
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.status).to.be.a("string").and.not.empty;
+          expect(body.statusHistory).to.be.an("array");
+        });
 
 settings:
   encodeUrl: true

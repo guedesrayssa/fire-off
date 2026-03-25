@@ -20,6 +20,12 @@ runtime:
       value: -46.6333
     - name: nearbyFilterByStatus
       value: false
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an invalid nearby latitude", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
 
 settings:
   encodeUrl: true

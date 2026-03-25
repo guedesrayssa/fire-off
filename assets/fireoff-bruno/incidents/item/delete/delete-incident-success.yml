@@ -16,6 +16,17 @@ http:
     - name: Authorization
       value: Bearer {{accessToken}}
 
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should delete the incident", function () {
+          expect(res.getStatus()).to.equal(204);
+          expect(res.getBody()).to.satisfy(function (body) {
+            return body === undefined || body === null || body === "";
+          });
+        });
+
 settings:
   encodeUrl: true
   timeout: 0
