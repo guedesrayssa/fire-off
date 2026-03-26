@@ -16,7 +16,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showDevWarning, setShowDevWarning] = useState(false);
-  const [role, setRole] = useState<'operador' | 'executivo'>('operador');
 
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const { name, value, type, checked } = e.target;
@@ -31,9 +30,18 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
 
-    // TODO: remover bypass temporário quando backend estiver pronto
-    // Bypass temporário - redireciona direto para home
-    window.location.href = '/home';
+    try {
+      const { login, saveToken } = await import('@/services/auth');
+      const res = await login(form);
+      saveToken(res.accessToken, form.remember);
+      window.location.href = '/home';
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : 'Erro ao realizar login',
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -73,27 +81,6 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <div className="mb-6 flex bg-[#1A2332] rounded-lg p-1 w-full max-w-110">
-            <button
-              type="button"
-              onClick={() => setRole('operador')}
-              className={`flex-1 py-2 text-sm font-semibold rounded-md transition-colors cursor-pointer ${
-                role === 'operador' ? 'bg-[#25B583] text-[#0f172a]' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              Visão Operador
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole('executivo')}
-              className={`flex-1 py-2 text-sm font-semibold rounded-md transition-colors cursor-pointer ${
-                role === 'executivo' ? 'bg-[#25B583] text-[#0f172a]' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              Visão Executivo
-            </button>
-          </div>
-
           <form
             onSubmit={handleSubmit}
             className="flex w-full max-w-110 flex-col gap-5"
@@ -115,7 +102,7 @@ export default function LoginPage() {
                   name="email"
                   type="email"
                   required
-                  placeholder="Email@email.com"
+                  placeholder="example@email.com"
                   value={form.email}
                   onChange={handleChange}
                   autoComplete="email"

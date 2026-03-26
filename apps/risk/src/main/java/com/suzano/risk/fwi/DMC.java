@@ -18,11 +18,33 @@ package com.suzano.risk.fwi;
  * Report 35.
  * 
  * @author Grupo 04
- * @version 0.3
- * @since Sprint 3
+ * @version 0.4
+ * @since Sprint 4
  */
 
-public class DMC { // o DMC (Duff Moisture Code) mede a umidade do material orgânico mais grosso, como folhas e galhos, e varia de 0 a 200 aprox.
+public class DMC {
+
+    /**
+     * Calcula o Duff Moisture Code (DMC).
+     * <p>
+     * O DMC mede a umidade da camada organica intermediaria do solo florestal
+     * (folhas em decomposicao, galhos). Varia de 0 a ~200, onde valores maiores
+     * indicam material mais seco.
+     * </p>
+     * <p>
+     * O calculo considera:
+     * <ul>
+     *   <li>Taxa de secagem baseada em temperatura e umidade</li>
+     *   <li>Efeito da chuva (efetiva acima de 1.5mm)</li>
+     * </ul>
+     * </p>
+     *
+     * @param temperature temperatura do ar em graus Celsius
+     * @param humidity    umidade relativa em porcentagem (0-100)
+     * @param rain        precipitacao nas ultimas 24h em mm
+     * @param prevDMC     DMC do dia anterior (valor inicial tipico: 6.0)
+     * @return DMC calculado (0-200), onde maior = material mais seco
+     */
     public static double compute(double temperature, double humidity, double rain, double prevDMC) {
         double rk = 1.894 * (temperature + 1.1) * (100 - humidity) * 0.0001; // taxa de secagem do material orgânico, depende da temperatura e umidade
 

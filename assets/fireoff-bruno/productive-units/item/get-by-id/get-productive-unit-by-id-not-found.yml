@@ -1,0 +1,44 @@
+info:
+  name: Get Productive Unit By ID - Not Found
+  type: http
+  seq: 2
+
+docs: |-
+  Verifies the not-found path for a productive unit id.
+  Requires `baseUrl`, `accessToken`, and `missingProductiveUnitId`.
+  A pre-request script maps the semantic variable to the current fixture id.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/productive-units/{{missingProductiveUnitId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.hasVar("missingProductiveUnitId")) {
+          bru.setVar("missingProductiveUnitId", "99999999-9999-9999-9999-999999999999");
+        }
+    - type: tests
+      code: |-
+        test("should return 404 for a missing productive unit", function () {
+          expect(res.getStatus()).to.equal(404);
+        });
+
+        test("should return the standardized not-found payload", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Not Found");
+          expect(body.status).to.equal(404);
+          expect(body.message).to.contain("Productive unit not found with id:");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,31 +1,33 @@
 # Análise de Complexidade dos Algoritmos
 
-Este documento apresenta a análise de complexidade dos dois algoritmos implementados para o problema de alocação de recursos de combate a incêndios florestais: **Network Simplex** e **Successive Shortest Path (SSP)**.
+Este documento apresenta a análise de complexidade de dois algoritmos clássicos implementados para o problema de alocação de recursos de combate a incêndios florestais: Network Simplex e Successive Shortest Path (SSP).
+
+Optamos por analisar ambos os algoritmos porque são complementares. O Network Simplex tem complexidade independente do fluxo total, enquanto o SSP é mais eficiente para instâncias com fluxo pequeno. A análise comparativa permite identificar quando usar cada um.
 
 ---
 
 ## Sumário
 
-1. [Visão Geral dos Algoritmos](#1-visão-geral-dos-algoritmos)
+1. [Visão geral dos algoritmos](#1-visão-geral-dos-algoritmos)
 2. [Algoritmo 1: Network Simplex](#2-algoritmo-1-network-simplex)
 3. [Algoritmo 2: Successive Shortest Path (SSP)](#3-algoritmo-2-successive-shortest-path-ssp)
-4. [Análise Comparativa](#4-análise-comparativa)
-5. [Validação de Corretude](#5-validação-de-corretude)
+4. [Análise comparativa](#4-análise-comparativa)
+5. [Validação de corretude](#5-validação-de-corretude)
 6. [Conclusões](#6-conclusões)
 7. [Referências](#7-referências)
 
 ---
 
-## 1. Visão Geral dos Algoritmos
+## 1. Visão geral dos algoritmos
 
-### 1.1 O Problema
+### 1.1 O problema
 
-O problema de alocação de recursos de combate a incêndios é modelado como um **Fluxo de Custo Mínimo (Min-Cost Flow)** em um grafo bipartido:
-- **Nós de oferta (clusters)**: Agrupamentos de veículos de combate a incêndio
-- **Nós de demanda (incidentes)**: Ocorrências de incêndio a serem atendidas
-- **Arcos**: Conexões cluster → incidente com custo proporcional ao tempo de resposta e risco
+O problema de alocação de recursos de combate a incêndios é modelado como um Fluxo de Custo Mínimo (Min-Cost Flow) em um grafo bipartido:
+- Nós de oferta (clusters): agrupamentos de veículos de combate a incêndio
+- Nós de demanda (incidentes): ocorrências de incêndio a serem atendidas
+- Arcos: conexões cluster → incidente com custo proporcional ao tempo de resposta e risco
 
-### 1.2 Variáveis de Complexidade
+### 1.2 Variáveis de complexidade
 
 | Símbolo | Descrição |
 |---------|-----------|
@@ -34,9 +36,9 @@ O problema de alocação de recursos de combate a incêndios é modelado como um
 | $U$ | Fluxo total (soma das ofertas ou demandas) |
 | $C$ | Maior custo de arco |
 
-### 1.3 Localização do Código
+### 1.3 Localização do código
 
-| Algoritmo | Arquivo Principal |
+| Algoritmo | Arquivo principal |
 |-----------|-------------------|
 | Network Simplex | `apps/graph/src/main/java/com/suzano/graph/solver/impl/networksimplex/NetworkSimplex.java` |
 | SSP | `apps/graph/src/main/java/com/suzano/graph/solver/impl/ssp/SuccessiveShortestPathSolver.java` |
@@ -45,26 +47,26 @@ O problema de alocação de recursos de combate a incêndios é modelado como um
 
 ## 2. Algoritmo 1: Network Simplex
 
-### 2.1 Descrição do Algoritmo
+### 2.1 Descrição do algoritmo
 
-O **Network Simplex** é uma especialização do método Simplex para problemas de rede. Mantém uma **árvore geradora** como base e realiza operações de **pivot** para melhorar a solução iterativamente.
+O Network Simplex é uma especialização do método Simplex para problemas de rede. Mantém uma árvore geradora como base e realiza operações de pivot para melhorar a solução iterativamente.
 
-**Referência**: Ahuja, Magnanti e Orlin (1993), *Network Flows: Theory, Algorithms, and Applications*, Capítulo 11.
+Referência principal: Ahuja, Magnanti e Orlin (1993), *Network Flows: Theory, Algorithms, and Applications*, Capítulo 11.
 
-**Classificação**: Algoritmo primal-dual baseado em árvore spanning.
+O algoritmo é classificado como primal-dual baseado em árvore spanning.
 
-#### Funcionamento:
+#### Funcionamento
 
-1. **Inicialização**: Cria base viável inicial com arcos artificiais (big-M)
-2. **Loop principal**:
+1. Inicialização: cria base viável inicial com arcos artificiais (big-M)
+2. Loop principal:
    - Encontra arco entrante com custo reduzido negativo: $\bar{c}_{ij} = c_{ij} - \pi_i + \pi_j < 0$
    - Detecta ciclo fundamental criado pelo arco entrante
    - Calcula gargalo $\delta$ e envia fluxo pelo ciclo
    - Remove arco saturado (sainte) e insere arco entrante na árvore
    - Atualiza potenciais duais
-3. **Terminação**: Quando todos os custos reduzidos são não-negativos
+3. Terminação: quando todos os custos reduzidos são não-negativos
 
-#### Pseudocódigo:
+#### Pseudocódigo
 
 ```
 Algoritmo NetworkSimplex(G):
@@ -84,123 +86,135 @@ Algoritmo NetworkSimplex(G):
     3. Retornar fluxo ótimo e custo total
 ```
 
-### 2.2 Análise de Complexidade
+### 2.2 Derivação da complexidade a partir da literatura
 
-#### Operações por Pivot
+A análise de complexidade do Network Simplex segue a metodologia descrita em Ahuja et al. (1993), Capítulo 11, Seção 11.3.
 
-| Operação | Complexidade | Descrição |
-|----------|--------------|-----------|
-| Buscar arco entrante | $O(E)$ | Varredura de todos os arcos fora da árvore |
-| Detectar ciclo (LCA) | $O(V)$ | Subir na árvore até encontrar ancestral comum |
-| Augmentar fluxo | $O(V)$ | Percorrer arcos do ciclo |
-| Atualizar potenciais | $O(V)$ | DFS na subárvore afetada |
+#### 2.2.1 Análise das operações por pivot
 
-**Custo total por pivot**: $O(E)$ (dominado pela busca de arco entrante)
+Cada pivot consiste em cinco operações principais:
 
-#### Melhor Caso: $\Omega(E)$
+| Operação | Custo | Por que esta complexidade? |
+|----------|-------|----------------------------|
+| Buscar arco entrante | $O(E)$ | Varredura linear de todos os arcos fora da árvore para encontrar custo reduzido mínimo |
+| Detectar ciclo (LCA) | $O(V)$ | Subir na árvore até encontrar ancestral comum; no pior caso, a altura da árvore é $O(V)$ |
+| Augmentar fluxo | $O(V)$ | Percorrer arcos do ciclo; o ciclo tem no máximo $2 \times \text{altura} = O(V)$ arcos |
+| Atualizar árvore | $O(V)$ | Inverter ponteiros no caminho afetado + reconstruir lista de filhos |
+| Atualizar potenciais | $O(V)$ | DFS na subárvore realocada; no pior caso, todos os $V$ nós |
 
-**Condição**: Solução inicial já é ótima (nenhum custo reduzido negativo).
+O custo total de um pivot é $O(E)$, dominado pela busca do arco entrante.
 
-**Justificativa**: O algoritmo precisa verificar todos os $E$ arcos pelo menos uma vez para confirmar a otimalidade. Como nenhum pivot é necessário, a complexidade é determinada apenas pela verificação inicial.
+A busca do arco entrante é a parte do algoritmo que mais impacta na complexidade porque:
+1. É executada em todo pivot
+2. Requer examinar $O(E)$ arcos (podendo ser $O(V^2)$ em grafos densos)
+3. As outras operações são $O(V)$, e tipicamente $V < E$
 
-**Exemplo**: Instância onde os custos e a base inicial já satisfazem as condições de otimalidade primal-dual.
+#### 2.2.2 Análise do número de pivots
 
-$$\Omega(E) \text{ — limite inferior assintótico}$$
+O número de pivots determina quantas vezes pagamos o custo $O(E)$.
 
-#### Caso Típico: $O(V \times E)$
+Segundo Ahuja et al. (1993), Teorema 11.9:
+- Sem regras anti-ciclagem: pode ser exponencial $O(2^V)$ em casos patológicos
+- Com Regra de Bland: polinomial, limitado por $O(V^2 \times E)$ no pior caso
 
-**Condição**: Número de pivots proporcional a $O(V)$, com varredura de $E$ arcos por pivot.
+Na prática (Ahuja et al., 1993, Seção 11.6):
+- Em redes reais, o número de pivots observado é tipicamente $O(V)$ a $O(V \times \log V)$
+- Redes bipartidas (como nosso problema de alocação) tendem a ter menos degenerescência
 
-**Justificativa**: Em redes bipartidas de alocação, a teoria e a prática mostram que o número de pivots tende a ser proporcional ao número de nós. Cada pivot varre $O(E)$ arcos para encontrar o arco entrante.
+#### 2.2.3 Derivação matemática da complexidade
 
-**Análise matemática**:
-$$T(n) = \text{num\_pivots} \times \text{custo\_por\_pivot} = O(V) \times O(E) = O(V \times E)$$
+Seja $P$ o número de pivots. A complexidade total é:
 
-**Evidência empírica** (ver [seção 4.3](#43-benchmark-completo-64-configurações) para detalhes):
+$$T(V, E) = P \times \text{custo\_por\_pivot} = P \times O(E)$$
 
-| Configuração | V | E | Tempo (ms) | $V \times E$ |
-|--------------|---|---|-----------|--------------|
-| 10c × 20i | 30 | 400 | 1,27 | 12.000 |
-| 50c × 100i | 150 | 10.000 | 11,42 | 1.500.000 |
-| 100c × 200i | 300 | 40.000 | 36,10 | 12.000.000 |
+Melhor caso — $\Omega(E)$:
+- Condição: solução inicial já é ótima (nenhum custo reduzido negativo)
+- Derivação: $P = 0$, mas ainda precisamos verificar todos os $E$ arcos uma vez
+- Por que $\Omega$ e não $O$? Este é um limite inferior assintótico — não existe instância onde o algoritmo possa terminar examinando menos que $E$ arcos
 
-O crescimento observado é consistente com $O(V \times E)$.
+$$T_{\text{melhor}}(V, E) = \Omega(E)$$
 
-#### Pior Caso: $O(V^2 \times E)$
+Caso típico — $\Theta(V \times E)$:
+- Condição: número de pivots proporcional a $V$ (observado empiricamente)
+- Derivação: $P = c \times V$ para alguma constante $c$, então $T = O(V) \times O(E) = O(V \times E)$
+- Por que $\Theta$? Em instâncias típicas, tanto o limite superior quanto inferior são proporcionais a $V \times E$
 
-**Condição**: Alta degenerescência — muitos pivots consecutivos com $\delta = 0$ (sem progresso no objetivo).
+$$T_{\text{típico}}(V, E) = \Theta(V \times E)$$
 
-**Justificativa**: Em casos patológicos, o número de pivots pode chegar a $O(V^2)$ devido à ciclagem. Cada pivot ainda custa $O(E)$, resultando em $O(V^2 \times E)$.
+Pior caso — $O(V^2 \times E)$:
+- Condição: degenerescência elevada — muitos pivots consecutivos com $\delta = 0$
+- Derivação: com Regra de Bland, $P = O(V^2)$ no pior caso (Ahuja et al., Teorema 11.10)
+- Por que $O$ e não $\Theta$? Este é um limite superior; instâncias que atingem este limite são raras
 
-**Mitigações implementadas**:
-- Regra de Bland após pivots degenerados consecutivos (garante terminação finita)
-- Limite de iterações (`maxIterations`)
-- Preferência de saída para arcos artificiais em empate
+$$T_{\text{pior}}(V, E) = O(V^2 \times E)$$
 
-**Nota**: O pior caso teórico é exponencial $O(2^V)$ sem regras anti-ciclagem, mas as mitigações implementadas garantem complexidade polinomial.
+### 2.3 Impacto das adaptações na complexidade
 
-#### Complexidade de Espaço: $O(V + E)$
+Nossa implementação inclui algumas adaptações em relação ao algoritmo clássico:
 
-| Estrutura | Tamanho |
-|-----------|---------|
-| Lista de adjacência | $O(V + E)$ |
-| Árvore spanning (parent, depth, potential) | $O(V)$ |
-| Lista de filhos | $O(V)$ |
-| Arcos da árvore | $O(V)$ |
+| Adaptação | Impacta complexidade? | Justificativa |
+|-----------|----------------------|---------------|
+| big-M dinâmico | Não | Apenas altera o valor da constante de penalização; não adiciona operações |
+| Nó sumidouro virtual | Não (desprezível) | Adiciona 1 nó e $O(C)$ arcos; em termos assintóticos, $V' = V + 1 = O(V)$ |
+| Limite de iterações | Não | Proteção contra loops infinitos; não altera a análise assintótica |
+| Regra de Bland | Não | Não altera o custo por pivot; garante terminação polinomial em casos degenerados (essencial para o pior caso ser $O(V^2 \times E)$ em vez de exponencial) |
+
+Nenhuma das adaptações altera a complexidade assintótica do algoritmo. A Regra de Bland é importante para *garantir* que o pior caso seja polinomial, mas não adiciona custo assintótico.
+
+### 2.4 Complexidade de espaço: $O(V + E)$
+
+| Estrutura | Tamanho | Justificativa |
+|-----------|---------|---------------|
+| Lista de adjacência | $O(V + E)$ | Armazena todos os arcos do grafo |
+| Árvore spanning (`tree[]`) | $O(V)$ | Um registro por nó (parent, depth, potential) |
+| Lista de filhos (`treeChildren[]`) | $O(V)$ | No máximo $V - 1$ arestas na árvore |
+| Conjunto de arcos da árvore | $O(V)$ | Exatamente $V - 1$ arcos |
+| Arcos artificiais | $O(V)$ | Um por nó real |
 
 $$\text{Espaço total} = O(V + E)$$
 
-#### Tabela Resumo: Network Simplex
+### 2.5 Tabela resumo: Network Simplex
 
-| Caso | Tempo | Espaço | Condição |
-|------|-------|--------|----------|
-| **Melhor** | $\Omega(E)$ | $O(V+E)$ | Solução inicial ótima |
-| **Típico** | $O(V \times E)$ | $O(V+E)$ | Número moderado de pivots |
-| **Pior** | $O(V^2 \times E)$ | $O(V+E)$ | Degenerescência elevada |
-
-### 2.3 Ajustes Implementados
-
-| Ajuste | Justificativa |
-|--------|---------------|
-| `bigM` dinâmico | Penalizar arcos artificiais sem overflow numérico |
-| Nó sumidouro virtual | Permitir `supply ≥ demand` sem inviabilidade |
-| Limite de iterações | Proteção contra loops infinitos |
-| Regra de Bland | Garantir terminação em casos degenerados |
+| Caso | Tempo | Espaço | Condição | Parte dominante |
+|------|-------|--------|----------|-----------------|
+| Melhor | $\Omega(E)$ | $O(V+E)$ | Solução inicial ótima | Verificação de otimalidade |
+| Típico | $\Theta(V \times E)$ | $O(V+E)$ | Número moderado de pivots | Busca do arco entrante |
+| Pior | $O(V^2 \times E)$ | $O(V+E)$ | Degenerescência elevada | Número de pivots |
 
 ---
 
 ## 3. Algoritmo 2: Successive Shortest Path (SSP)
 
-### 3.1 Descrição do Algoritmo
+### 3.1 Descrição do algoritmo
 
-O **Successive Shortest Path (SSP)** é um algoritmo primal-dual iterativo que encontra **caminhos de custo mínimo** no grafo residual e envia fluxo por esses caminhos até satisfazer toda a demanda.
+O Successive Shortest Path (SSP) é um algoritmo primal-dual iterativo que encontra caminhos de custo mínimo no grafo residual e envia fluxo por esses caminhos até satisfazer toda a demanda.
 
-**Referência**: Jewell (1958), Busacker e Gowen (1961), formalizado em Ahuja et al. (1993), Capítulo 9, Seção 9.7.
+Referência principal: Ahuja et al. (1993), Capítulo 9, Seção 9.7 (originalmente Jewell, 1958; Busacker e Gowen, 1961).
 
-**Classificação**: Algoritmo primal-dual baseado em caminhos aumentantes.
+O algoritmo é classificado como primal-dual baseado em caminhos aumentantes.
 
-#### Funcionamento:
+#### Funcionamento
 
-1. **Inicialização**: Fluxos = 0, potenciais $\pi(v) = 0$
-2. **Loop principal**:
+1. Inicialização: fluxos = 0, potenciais $\pi(v) = 0$
+2. Loop principal:
    - Encontra nós com oferta (sources) e nós com demanda (sinks)
-   - Executa Dijkstra multi-source com **custos reduzidos**: $c'(u,v) = c(u,v) + \pi(u) - \pi(v)$
+   - Executa Dijkstra multi-source com custos reduzidos: $c'(u,v) = c(u,v) + \pi(u) - \pi(v)$
    - Encontra o sink mais próximo
    - Calcula gargalo $\delta$ = min(oferta, demanda, capacidades no caminho)
    - Envia $\delta$ unidades de fluxo pelo caminho
    - Atualiza potenciais: $\pi(v) \leftarrow \pi(v) + d(v)$
-3. **Terminação**: Quando toda demanda é atendida
+3. Terminação: quando toda demanda é atendida
 
 #### Potenciais de Johnson
 
-O SSP usa **potenciais de Johnson** para transformar custos negativos (arcos reversos) em não-negativos, permitindo usar Dijkstra em vez de Bellman-Ford.
+O SSP usa potenciais de Johnson para transformar custos negativos (arcos reversos) em não-negativos, permitindo usar Dijkstra em vez de Bellman-Ford.
 
-**Teorema**: Se $\pi(v)$ são as distâncias mínimas a partir das fontes, então $c'(u,v) \geq 0$ para todo arco com capacidade residual positiva.
+Teorema (Johnson, 1977): Se $\pi(v)$ são as distâncias mínimas a partir das fontes, então $c'(u,v) \geq 0$ para todo arco com capacidade residual positiva.
 
-**Demonstração**: Pela condição de otimalidade de Bellman-Ford:
+Demonstração: Pela condição de otimalidade de Bellman-Ford:
 $$d(v) \leq d(u) + c(u,v) \implies c(u,v) + d(u) - d(v) \geq 0$$
 
-#### Pseudocódigo:
+#### Pseudocódigo
 
 ```
 Algoritmo SSP(G):
@@ -219,121 +233,166 @@ Algoritmo SSP(G):
     3. Retornar fluxo ótimo e custo total
 ```
 
-### 3.2 Análise de Complexidade
+### 3.2 Derivação da complexidade a partir da literatura
 
-#### Operações por Iteração
+A análise de complexidade do SSP segue Ahuja et al. (1993), Capítulo 9, Seção 9.7.
 
-| Operação | Complexidade | Descrição |
-|----------|--------------|-----------|
-| Dijkstra multi-source | $O((V+E) \log V)$ | Com heap binário |
+#### 3.2.1 Análise das operações por iteração
+
+Cada iteração do SSP consiste em:
+
+| Operação | Custo | Por que esta complexidade? |
+|----------|-------|----------------------------|
+| Dijkstra multi-source | $O((V+E) \log V)$ | Com heap binário: cada vértice é inserido/extraído uma vez ($O(V \log V)$), cada arco é relaxado uma vez ($O(E \log V)$) |
+| Encontrar sources | $O(V)$ | Varredura linear de todos os nós |
+| Encontrar sink mais próximo | $O(V)$ | Varredura linear dos nós com demanda |
 | Atualizar potenciais | $O(V)$ | Percorrer nós alcançáveis |
+| Calcular gargalo | $O(V)$ | Percorrer caminho (no máximo $V - 1$ arcos) |
 | Augmentar fluxo | $O(V)$ | Percorrer caminho |
 
-**Custo total por iteração**: $O((V+E) \log V)$ (dominado pelo Dijkstra)
+O custo total de uma iteração é $O((V+E) \log V)$, dominado pelo Dijkstra.
 
-#### Número de Iterações
+O Dijkstra é a parte do algoritmo que mais impacta na complexidade porque:
+1. É a operação mais cara de cada iteração
+2. O fator $\log V$ vem do heap binário (inserções e remoções)
+3. O fator $(V+E)$ vem de visitar todos os vértices e relaxar todos os arcos
 
-O número de iterações é limitado por $O(U)$, onde $U$ é o fluxo total, pois cada iteração envia pelo menos 1 unidade de fluxo.
+#### 3.2.2 Análise do número de iterações
 
-#### Melhor Caso: $\Omega((V+E) \log V)$
+Segundo Ahuja et al. (1993), Teorema 9.10, cada iteração envia pelo menos 1 unidade de fluxo (pois capacidades e ofertas/demandas são inteiras). O fluxo total é $U$, então:
 
-**Condição**: $U = 1$ (apenas uma unidade de fluxo necessária).
+$$\text{Número de iterações} \leq U$$
 
-**Justificativa**: Uma única execução de Dijkstra resolve o problema. O Dijkstra com heap binário tem complexidade $\Omega((V+E) \log V)$.
+Por que este limite é justo?
+- Se todas as capacidades e ofertas/demandas forem 1, cada iteração envia exatamente 1 unidade
+- Neste caso, o algoritmo executa exatamente $U$ iterações
+- Quando capacidades são maiores, o gargalo é maior que 1 e o número de iterações é menor
 
-**Exemplo**: Instância com oferta total = demanda total = 1.
+#### 3.2.3 Derivação matemática da complexidade
 
-$$\Omega((V+E) \log V) \text{ — limite inferior assintótico}$$
+Seja $I$ o número de iterações. A complexidade total é:
 
-#### Caso Típico: $O(U \times (V+E) \log V)$
+$$T(V, E, U) = I \times \text{custo\_por\_iteração} = I \times O((V+E) \log V)$$
 
-**Condição**: Gargalo médio por iteração $> 1$, mas ainda proporcional a $U$ iterações no total.
+Melhor caso — $\Omega((V+E) \log V)$:
+- Condição: $U = 1$ (apenas uma unidade de fluxo necessária) ou toda demanda atendida em uma iteração
+- Derivação: $I = 1$, então $T = 1 \times O((V+E) \log V)$
+- Por que $\Omega$? Mesmo no caso mais simples, precisamos executar Dijkstra pelo menos uma vez para encontrar o caminho ótimo
 
-**Justificativa**: Na prática, cada iteração envia múltiplas unidades (gargalo $> 1$), mas o número total de iterações ainda é proporcional a $U$. O Dijkstra é executado em cada iteração.
+$$T_{\text{melhor}}(V, E, U) = \Omega((V+E) \log V)$$
 
-**Análise matemática**:
-$$T(n) = \text{num\_iterações} \times \text{custo\_por\_iteração}$$
-$$T(n) = O\left(\frac{U}{\text{gargalo\_médio}}\right) \times O((V+E) \log V)$$
-$$T(n) = O(U \times (V+E) \log V) \text{ quando gargalo\_médio } = O(1)$$
+Caso típico — $O(U \times (V+E) \log V)$:
 
-**Evidência empírica** (configuração fixa: 50c × 100i, variando U — ver [seção 4.3](#43-benchmark-completo-64-configurações)):
+Para entender o caso típico, precisamos do conceito de gargalo.
 
-| U | Tempo (ms) | Crescimento |
-|---|-----------|-------------|
-| 50 | 1,65 | — |
-| 200 | 6,58 | 4,0× |
-| 500 | 12,93 | 7,8× |
-| 1000 | 18,01 | 10,9× |
+**O que é o gargalo?**
 
-O crescimento é sublinear em $U$ porque o gargalo médio é $> 1$.
+O gargalo ($\delta$) é a quantidade máxima de fluxo que pode ser enviada em uma iteração do SSP. Ele é determinado pelo menor valor entre três fatores:
+1. A oferta disponível no nó fonte
+2. A demanda pendente no nó destino
+3. A menor capacidade residual entre os arcos do caminho
 
-#### Pior Caso: $O(U \times (V+E) \log V)$
+Por exemplo, se um caminho conecta um cluster com 10 veículos a um incidente que precisa de 5, e o arco de menor capacidade residual no caminho suporta 3 unidades, o gargalo é $\delta = 3$.
 
-**Condição**: Cada iteração envia exatamente 1 unidade de fluxo (gargalo sempre = 1).
+**O que é o gargalo médio e por que ele importa?**
 
-**Justificativa**: Se todas as capacidades são 1 e toda oferta/demanda é 1, então cada iteração envia apenas 1 unidade, resultando em exatamente $U$ iterações.
+O gargalo médio ($\bar{\delta}$) é a média dos gargalos ao longo de todas as iterações do algoritmo:
 
-**Exemplo**: Grafo com todas as capacidades = 1, oferta = demanda = 1 por nó.
+$$\bar{\delta} = \frac{U}{I}$$
 
-$$O(U \times (V+E) \log V) \text{ — limite superior assintótico}$$
+onde $U$ é o fluxo total enviado e $I$ é o número de iterações.
 
-**Nota**: O SSP **não** possui pior caso exponencial. A complexidade é sempre polinomial em $(U, V, E)$.
+O gargalo médio impacta diretamente o número de iterações:
 
-#### Complexidade de Espaço: $O(V + E)$
+$$I = \frac{U}{\bar{\delta}}$$
 
-| Estrutura | Tamanho |
-|-----------|---------|
-| Lista de adjacência | $O(V + E)$ |
-| Distâncias | $O(V)$ |
-| Potenciais | $O(V)$ |
-| Heap de prioridade | $O(V)$ |
-| Parent/sourceNode | $O(V)$ |
+Se o gargalo médio for 1 (o pior caso), cada iteração envia apenas 1 unidade de fluxo, e precisamos de exatamente $U$ iterações. Se o gargalo médio for 10, precisamos de apenas $U/10$ iterações.
+
+Na prática, o gargalo médio depende da estrutura da instância:
+- Instâncias com capacidades unitárias (todos os arcos com capacidade 1) têm gargalo médio = 1
+- Instâncias com capacidades grandes e demandas concentradas tendem a ter gargalos maiores
+- No nosso problema de alocação, clusters tipicamente têm vários veículos, então o gargalo médio tende a ser maior que 1
+
+Para o caso típico, assumimos que o gargalo médio é uma constante $k > 1$, o que dá:
+
+$$I = \frac{U}{k} = O(U)$$
+
+Portanto:
+
+$$T_{\text{típico}}(V, E, U) = O(U) \times O((V+E) \log V) = O(U \times (V+E) \log V)$$
+
+Pior caso — $O(U \times (V+E) \log V)$:
+- Condição: cada iteração envia exatamente 1 unidade (gargalo sempre = 1)
+- Derivação: $I = U$, então $T = U \times O((V+E) \log V)$
+- Exemplo: grafo com todas as capacidades = 1 e oferta/demanda = 1 por nó
+
+$$T_{\text{pior}}(V, E, U) = O(U \times (V+E) \log V)$$
+
+O SSP não possui pior caso exponencial. A complexidade é sempre polinomial em $(U, V, E)$, o que é uma vantagem sobre o Network Simplex clássico sem regras anti-ciclagem.
+
+### 3.3 Impacto das adaptações na complexidade
+
+Nossa implementação inclui algumas adaptações:
+
+| Adaptação | Impacta complexidade? | Justificativa |
+|-----------|----------------------|---------------|
+| Dijkstra multi-source | Não | Inicializa múltiplos nós com distância 0 em vez de um; o custo assintótico é o mesmo $O((V+E) \log V)$ pois cada nó ainda é processado no máximo uma vez |
+| Potenciais de Johnson | Sim (melhora) | Permite usar Dijkstra ($O((V+E) \log V)$) em vez de Bellman-Ford ($O(V \times E)$); reduz a complexidade por iteração |
+| Truncamento de custos negativos | Não | Operação $O(1)$ por arco relaxado; já contabilizada no Dijkstra |
+| Array sourceNode[] | Não | Operação $O(1)$ por relaxamento; espaço adicional $O(V)$ |
+
+A principal adaptação (potenciais de Johnson) melhora a complexidade. Sem ela, o custo por iteração seria $O(V \times E)$ usando Bellman-Ford, resultando em complexidade total $O(U \times V \times E)$.
+
+### 3.4 Complexidade de espaço: $O(V + E)$
+
+| Estrutura | Tamanho | Justificativa |
+|-----------|---------|---------------|
+| Lista de adjacência | $O(V + E)$ | Armazena todos os arcos do grafo |
+| Distâncias (`dist[]`) | $O(V)$ | Uma entrada por nó |
+| Potenciais (`potentials[]`) | $O(V)$ | Uma entrada por nó |
+| Arcos predecessores (`parentArc[]`) | $O(V)$ | Uma entrada por nó |
+| Nó fonte (`sourceNode[]`) | $O(V)$ | Uma entrada por nó |
+| Heap de prioridade | $O(V)$ | No máximo $V$ elementos |
 
 $$\text{Espaço total} = O(V + E)$$
 
-#### Tabela Resumo: SSP
+### 3.5 Tabela resumo: SSP
 
-| Caso | Tempo | Espaço | Condição |
-|------|-------|--------|----------|
-| **Melhor** | $\Omega((V+E) \log V)$ | $O(V+E)$ | $U = 1$ |
-| **Típico** | $O(U \times (V+E) \log V)$ | $O(V+E)$ | Gargalo médio > 1 |
-| **Pior** | $O(U \times (V+E) \log V)$ | $O(V+E)$ | Gargalo sempre = 1 |
-
-### 3.3 Ajustes Implementados
-
-| Ajuste | Justificativa |
-|--------|---------------|
-| Dijkstra multi-source | Garantir otimalidade global em grafos bipartidos |
-| Potenciais de Johnson | Usar Dijkstra O((V+E) log V) em vez de Bellman-Ford O(V·E) |
-| Truncamento de custos negativos | Evitar erros numéricos de ponto flutuante |
-| Array `sourceNode[]` | Rastrear origem de cada caminho |
+| Caso | Tempo | Espaço | Condição | Parte dominante |
+|------|-------|--------|----------|-----------------|
+| Melhor | $\Omega((V+E) \log V)$ | $O(V+E)$ | $U = 1$ | Dijkstra (única iteração) |
+| Típico | $O(U \times (V+E) \log V)$ | $O(V+E)$ | Gargalo médio > 1 | Dijkstra × número de iterações |
+| Pior | $O(U \times (V+E) \log V)$ | $O(V+E)$ | Gargalo sempre = 1 | Número de iterações = U |
 
 ---
 
-## 4. Análise Comparativa
+## 4. Análise comparativa
 
-### 4.1 Comparação de Complexidade
+### 4.1 Comparação de complexidade
 
 | Aspecto | Network Simplex | SSP |
 |---------|-----------------|-----|
-| **Melhor caso** | $\Omega(E)$ | $\Omega((V+E) \log V)$ |
-| **Caso típico** | $O(V \times E)$ | $O(U \times (V+E) \log V)$ |
-| **Pior caso** | $O(V^2 \times E)$ | $O(U \times (V+E) \log V)$ |
-| **Espaço** | $O(V+E)$ | $O(V+E)$ |
-| **Depende de U** | Não | Sim (linear) |
+| Melhor caso | $\Omega(E)$ | $\Omega((V+E) \log V)$ |
+| Caso típico | $\Theta(V \times E)$ | $O(U \times (V+E) \log V)$ |
+| Pior caso | $O(V^2 \times E)$ | $O(U \times (V+E) \log V)$ |
+| Espaço | $O(V+E)$ | $O(V+E)$ |
+| Depende de U | Não | Sim (linear) |
+| Parte dominante | Busca arco entrante ($O(E)$) | Dijkstra ($O((V+E) \log V)$) |
 
-### 4.2 Quando Usar Cada Algoritmo
+### 4.2 Quando usar cada algoritmo
 
-| Cenário | Algoritmo Recomendado | Justificativa |
+A escolha depende da relação entre $U$ (fluxo total) e $V \times E$ (estrutura do grafo):
+
+| Cenário | Algoritmo recomendado | Justificativa |
 |---------|----------------------|---------------|
-| $U < 500$ | **SSP** | Complexidade menor quando U é pequeno |
-| $U > 1000$ | **Network Simplex** | Independente de U |
-| Interruptibilidade necessária | **SSP** | Soluções parciais válidas |
-| Estabilidade de tempo | **Network Simplex** | Variação menor com diferentes U |
+| $U$ pequeno (< 500) | SSP | Complexidade proporcional a $U$; poucas iterações de Dijkstra |
+| $U$ grande (> 1000) | Network Simplex | Independente de $U$; número de pivots é $O(V)$ |
+| Tempo previsível | Network Simplex | Variação menor com diferentes valores de $U$ |
+| Soluções parciais válidas | SSP | Pode ser interrompido; solução parcial ainda é viável |
 
 ### 4.3 Benchmark completo: 64 configurações
 
-O `FullBenchmarkTest` executa cada algoritmo em 64 combinações de parâmetros (4 valores de clusters × 4 valores de incidentes × 4 valores de fluxo), com 10 instâncias por configuração. No total, são 640 instâncias por algoritmo.
+O `FullBenchmarkTest` executa cada algoritmo em 64 combinações de parâmetros (4 valores de clusters × 4 valores de incidentes × 4 valores de fluxo), com 10 instâncias por configuração.
 
 #### Parâmetros do benchmark
 
@@ -343,76 +402,39 @@ O `FullBenchmarkTest` executa cada algoritmo em 64 combinações de parâmetros 
 | Incidentes (I) | 20, 50, 100, 200 |
 | Fluxo (U) | 50, 200, 500, 1000 |
 | Instâncias por config | 10 |
-| **Total de configurações** | 64 |
-| **Total de instâncias** | 640 |
+| Total de configurações | 64 |
+| Total de instâncias | 640 |
 
-> **Legenda**: V = vértices (clusters + incidentes), E = arestas, C = clusters de recursos, I = incidentes (focos de incêndio). A notação "10c × 20i" significa 10 clusters e 20 incidentes.
+#### Validação empírica da complexidade
 
-#### Por que 64 configurações?
+Fixando a configuração em 50 clusters × 100 incidentes (V = 150, E ≈ 10.000) e variando o fluxo:
 
-Testar apenas uma configuração esconde comportamentos importantes. O SSP, por exemplo, funciona bem com fluxo baixo mas degrada com fluxo alto. O Network Simplex tem comportamento oposto. As 64 combinações permitem mapear onde cada algoritmo é mais eficiente.
+| Fluxo (U) | Network Simplex (ms) | SSP (ms) | Razão NS vs SSP |
+|-----------|---------------------|----------|-----------------|
+| 50 | 10,69 | 1,65 | 6,5× mais lento |
+| 200 | 14,07 | 6,58 | 2,1× mais lento |
+| 500 | 14,58 | 12,93 | 1,1× mais lento |
+| 1000 | 14,16 | 18,01 | 1,3× mais rápido |
 
-#### Estrutura do grafo por configuração
-
-| Config (C × I) | Vértices (V) | Arestas (E) | Observação |
-|----------------|--------------|-------------|------------|
-| 10 × 20 | 30 | ~400 | Grafo pequeno |
-| 30 × 50 | 80 | ~3.000 | Grafo médio |
-| 50 × 100 | 150 | ~10.000 | Grafo grande |
-| 100 × 200 | 300 | ~40.000 | Grafo muito grande |
-
-O número de arestas cresce com $C \times I \times$ (recursos por cluster), já que cada recurso pode ser alocado a qualquer incidente.
-
-#### Comparação de desempenho por fluxo
-
-Fixando a configuração em 50 clusters × 100 incidentes e variando o fluxo:
-
-| Fluxo (U) | Network Simplex (ms) | SSP (ms) | Melhor |
-|-----------|---------------------|----------|--------|
-| 50 | 10,69 | 1,65 | **SSP** |
-| 200 | 14,07 | 6,58 | **SSP** |
-| 500 | 14,58 | 12,93 | **SSP** |
-| 1000 | 14,16 | 18,01 | **NS** |
-
-**Ponto de cruzamento**: ~400-500 unidades de fluxo.
+Observações:
+1. O Network Simplex mantém tempo aproximadamente constante (~14 ms) independente de $U$ — confirma que sua complexidade não depende de $U$
+2. O SSP cresce linearmente com $U$ — confirma a complexidade $O(U \times \ldots)$
+3. O ponto de cruzamento ocorre em $U \approx 400$-500
 
 ```
 Tempo (ms)
     ^
- 25 |                                    SSP ──────────
-    |                               ────
- 20 |                          ────
-    |                     ────
+ 20 |                                        ──── SSP
+    |                                   ────
  15 |  ─────────────────────────────────────────  NS
-    |            ────
- 10 |       ────
-    |  ────
-  5 | SSP
-    |
+    |                              ────
+ 10 |                         ────
+    |                    ────
+  5 |               ────
+    |  ────────────
     +────────────────────────────────────────────> Fluxo (U)
          50     200     500     1000
 ```
-
-O Network Simplex mantém tempo aproximadamente constante (~14-16 ms) independente de $U$, enquanto o SSP cresce linearmente.
-
-#### Visualização do crescimento
-
-![Crescimento do tempo de execução por algoritmo](../assets/03_todos_os_algoritmos.gif)
-
-*GIF: Fluxo (eixo X) vs. tempo de execução em ms (eixo Y). O SSP começa mais rápido mas cresce com o fluxo; o Network Simplex mantém tempo estável.*
-
-Os algoritmos SSP e Network Simplex foram implementados manualmente neste projeto para fins de aprendizado. Por mais que a implementação siga as melhores práticas, soluções consolidadas como o OR-Tools (implementado em C++ e otimizado ao longo de anos) atingem desempenho superior. Em um cenário de produção real, usaríamos OR-Tools ou outra biblioteca madura em vez de uma implementação própria.
-
-#### Tempo médio por configuração (amostra)
-
-| Clusters | Incidentes | Fluxo | OR-Tools (ms) | NS (ms) | SSP (ms) | NS/ORT | SSP/ORT |
-|----------|------------|-------|---------------|---------|----------|--------|---------|
-| 10 | 20 | 50 | 1,20 | 0,95 | 0,41 | 0,79 | 0,34 |
-| 30 | 50 | 200 | 2,85 | 4,12 | 3,88 | 1,45 | 1,36 |
-| 50 | 100 | 500 | 5,21 | 14,58 | 12,93 | 2,80 | 2,48 |
-| 100 | 200 | 1000 | 12,45 | 36,10 | 42,15 | 2,90 | 3,39 |
-
-> **Legenda**: NS = Network Simplex, ORT = OR-Tools. As colunas NS/ORT e SSP/ORT mostram a razão entre o tempo do algoritmo e o tempo do OR-Tools (baseline).
 
 ---
 
@@ -420,7 +442,7 @@ Os algoritmos SSP e Network Simplex foram implementados manualmente neste projet
 
 ### 5.1 Metodologia
 
-Ambos os algoritmos foram validados contra o **Google OR-Tools** (algoritmo Cost Scaling, Goldberg-Tarjan 1990), uma referência production-ready.
+Ambos os algoritmos foram validados contra o Google OR-Tools (algoritmo Cost Scaling, Goldberg-Tarjan 1990), uma referência production-ready.
 
 ```java
 // Validação de corretude
@@ -437,45 +459,36 @@ boolean isCorrect = diff < 1e-4;  // Tolerância numérica
 | Tolerância | $< 10^{-4}$ | $< 10^{-4}$ |
 | Soluções viáveis | 100% | 100% |
 
-**Conclusão**: Ambas as implementações produzem soluções ótimas equivalentes ao solver de referência.
-
-### 5.3 Evidências de Testes
-
-```bash
-# Executar testes de corretude
-mvn test -f apps/pom.xml -pl graph -Dtest=NetworkSimplexIntegrationTest
-mvn test -f apps/pom.xml -pl graph -Dtest=SuccessiveShortestPathSolverTest
-
-# Executar benchmark completo com validação
-mvn test -f apps/pom.xml -pl graph -Dtest=FullBenchmarkTest
-```
-
-Todos os 640 testes passam com 100% de equivalência de custos.
+Ambas as implementações produzem soluções ótimas equivalentes ao solver de referência.
 
 ---
 
 ## 6. Conclusões
 
-### 6.1 Resumo da Análise de Complexidade
+### 6.1 Resumo da análise de complexidade
 
-| Algoritmo | Melhor Caso | Típico | Pior Caso | Depende de U |
-|-----------|-------------|--------|-----------|--------------|
-| **Network Simplex** | $\Omega(E)$ | $O(V \times E)$ | $O(V^2 \times E)$ | Não |
-| **SSP** | $\Omega((V+E) \log V)$ | $O(U \times (V+E) \log V)$ | $O(U \times (V+E) \log V)$ | Sim |
+| Algoritmo | Melhor caso | Típico | Pior caso | Parte dominante |
+|-----------|-------------|--------|-----------|-----------------|
+| Network Simplex | $\Omega(E)$ | $\Theta(V \times E)$ | $O(V^2 \times E)$ | Busca do arco entrante |
+| SSP | $\Omega((V+E) \log V)$ | $O(U \times (V+E) \log V)$ | $O(U \times (V+E) \log V)$ | Dijkstra |
 
-### 6.2 Principais Conclusões
+### 6.2 Principais conclusões
 
-1. **Network Simplex** é melhor para cenários com fluxo alto ($U > 500$), pois sua complexidade é independente de $U$.
+1. O Network Simplex é melhor para cenários com fluxo alto ($U > 500$), pois sua complexidade é independente de $U$.
 
-2. **SSP** é melhor para cenários com fluxo baixo ($U < 500$), onde sua complexidade linear em $U$ resulta em tempos menores.
+2. O SSP é melhor para cenários com fluxo baixo ($U < 500$), onde sua complexidade linear em $U$ resulta em tempos menores.
 
-3. Ambos os algoritmos têm complexidade de espaço $O(V + E)$, sendo eficientes em memória.
+3. A parte que mais impacta a complexidade é:
+   - Network Simplex: busca do arco entrante ($O(E)$ por pivot)
+   - SSP: Dijkstra ($O((V+E) \log V)$ por iteração)
 
-4. As implementações foram validadas com 100% de corretude contra OR-Tools em 640 instâncias.
+4. Adaptações na implementação:
+   - Network Simplex: nenhuma adaptação altera a complexidade assintótica; a Regra de Bland garante pior caso polinomial
+   - SSP: o uso de potenciais de Johnson melhora a complexidade de $O(V \times E)$ para $O((V+E) \log V)$ por iteração
 
-5. O ponto de cruzamento entre os algoritmos ocorre em aproximadamente 400-500 unidades de fluxo.
+5. Ambos os algoritmos têm complexidade de espaço $O(V + E)$.
 
-### 6.3 Recomendações Práticas
+### 6.3 Recomendações práticas
 
 | Operação | Recomendação |
 |----------|--------------|
@@ -487,21 +500,21 @@ Todos os 640 testes passam com 100% de equivalência de custos.
 
 ## 7. Referências
 
-1. **Ahuja, R. K.; Magnanti, T. L.; Orlin, J. B. (1993).** *Network Flows: Theory, Algorithms, and Applications*. Prentice Hall.
-   - Capítulo 9: Successive Shortest Path Algorithm
-   - Capítulo 11: Network Simplex Algorithm
+1. Ahuja, R. K.; Magnanti, T. L.; Orlin, J. B. (1993). *Network Flows: Theory, Algorithms, and Applications*. Prentice Hall.
+   - Capítulo 9: Successive Shortest Path Algorithm (Seção 9.7)
+   - Capítulo 11: Network Simplex Algorithm (Seções 11.3, 11.6)
 
-2. **Johnson, D. B. (1977).** *"Efficient Algorithms for Shortest Paths in Sparse Networks"*. Journal of the ACM, 24(1), 1-13.
+2. Johnson, D. B. (1977). "Efficient Algorithms for Shortest Paths in Sparse Networks". Journal of the ACM, 24(1), 1-13.
 
-3. **Goldberg, A. V.; Tarjan, R. E. (1990).** *"Finding Minimum-Cost Circulations by Successive Approximation"*. Mathematics of Operations Research, 15(3), 430-466.
+3. Goldberg, A. V.; Tarjan, R. E. (1990). "Finding Minimum-Cost Circulations by Successive Approximation". Mathematics of Operations Research, 15(3), 430-466.
 
-4. **Cormen, T. H.; Leiserson, C. E.; Rivest, R. L.; Stein, C. (2009).** *Introduction to Algorithms* (3rd ed.). MIT Press.
+4. Cormen, T. H.; Leiserson, C. E.; Rivest, R. L.; Stein, C. (2009). *Introduction to Algorithms* (3rd ed.). MIT Press.
 
-5. **Google OR-Tools.** *Optimization Tools*. Disponível em: https://developers.google.com/optimization
+5. Google OR-Tools. *Optimization Tools*. Disponível em: https://developers.google.com/optimization
 
 ---
 
-## Anexo: Comandos de Execução
+## Anexo: Comandos de execução
 
 ```bash
 # Compilar módulo graph

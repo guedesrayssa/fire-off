@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { Icon, type IconName } from '../icon';
 
 interface SidebarItemProps {
@@ -13,7 +14,14 @@ interface SidebarItemProps {
 
 export function SidebarItem({ label, href, icon, isSubItem }: SidebarItemProps) {
   const pathname = usePathname();
-  const isActive = pathname === href || pathname.startsWith(href + '/');
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  const isActive =
+    isMounted && (pathname === href || pathname.startsWith(href + '/'));
 
   return (
     <Link

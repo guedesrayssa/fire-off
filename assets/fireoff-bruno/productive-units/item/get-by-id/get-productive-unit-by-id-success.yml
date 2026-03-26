@@ -1,0 +1,50 @@
+info:
+  name: Get Productive Unit By ID - Success
+  type: http
+  seq: 1
+
+docs: |-
+  Retrieves one productive unit by id.
+  Requires `baseUrl`, `accessToken`, and `productiveUnitId`.
+  The id is expected to come from the create flow or a seeded environment.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/productive-units/{{productiveUnitId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("productiveUnitId", res.body.id, { persist: true });
+          bru.setEnvVar("productiveUnitName", res.body.name, { persist: true });
+          bru.setEnvVar("productiveUnitCode", res.body.code, { persist: true });
+        }
+    - type: tests
+      code: |-
+        test("should return the productive unit by id", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return the requested productive unit payload", function () {
+          const body = res.getBody();
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.name).to.be.a("string").and.not.empty;
+          expect(body.code).to.be.a("string").and.not.empty;
+          expect(body.latitude).to.be.a("number");
+          expect(body.longitude).to.be.a("number");
+          expect(body.areaHectares).to.be.a("number");
+          expect(body.createdAt).to.exist;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

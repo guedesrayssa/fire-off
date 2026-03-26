@@ -1,0 +1,45 @@
+info:
+  name: List Available Resources - Success
+  type: http
+  seq: 7
+
+docs: |-
+  Lists resources that are currently available for dispatch.
+  Mandatory variables: `baseUrl`, `accessToken`.
+  On success, the first resource becomes the selected and available resource.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/resources/available"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && Array.isArray(res.body) && res.body.length > 0 && res.body[0]?.id) {
+          bru.setEnvVar("availableResourceId", res.body[0].id, { persist: true });
+          bru.setEnvVar("selectedResourceId", res.body[0].id, { persist: true });
+          bru.setEnvVar("selectedResourceName", res.body[0].name, { persist: true });
+        }
+    - type: tests
+      code: |-
+        test("should list available resources", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return only available resources", function () {
+          const body = res.getBody();
+          expect(body).to.be.an("array");
+          expect(body.every((resource) => resource.status === "AVAILABLE")).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

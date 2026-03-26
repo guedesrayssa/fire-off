@@ -1,0 +1,37 @@
+info:
+  name: List Resources - Success
+  type: http
+  seq: 1
+
+docs: |-
+  Lists all resources available in the system.
+  Mandatory variables: `baseUrl`, `accessToken`.
+  No request body is required.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/resources"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should list resources", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return an array payload", function () {
+          const body = res.getBody();
+          expect(body).to.be.an("array");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

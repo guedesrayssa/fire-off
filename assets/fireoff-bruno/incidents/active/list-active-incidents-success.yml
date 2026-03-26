@@ -1,0 +1,46 @@
+docs: |-
+  Lists all active incidents ordered by risk descending.
+  Required variables: baseUrl, accessToken.
+
+info:
+  name: List Active Incidents - Success
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/incidents/active"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return active incidents", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.be.an("array");
+        });
+
+        test("should only include active incident statuses", function () {
+          const body = res.getBody();
+          const allowedStatuses = ["OPEN", "WAITING_OPERATOR", "IN_PROGRESS"];
+
+          body.forEach(function (incident) {
+            expect(allowedStatuses).to.include(incident.status);
+          });
+
+          for (let index = 1; index < body.length; index += 1) {
+            expect(body[index - 1].riskFactor).to.be.at.least(body[index].riskFactor);
+          }
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

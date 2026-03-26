@@ -1,0 +1,86 @@
+name: local-template
+variables:
+  - name: baseUrl
+    value: http://localhost:8080
+  - name: accessToken
+    value: ""
+  - name: refreshToken
+    value: ""
+  - name: testUserName
+    value: Bruno FireOff
+  - name: testUserEmail
+    value: bruno.fireoff@example.com
+  - name: testUserPassword
+    value: FireOff123
+  - name: testExecutiveName
+    value: Bruno Executivo
+  - name: testExecutiveEmail
+    value: bruno.executivo@example.com
+  - name: testExecutivePassword
+    value: FireOff123
+  - name: userId
+    value: ""
+  - name: incidentId
+    value: ""
+  - name: openIncidentId
+    value: ""
+  - name: waitingOperatorIncidentId
+    value: ""
+  - name: inProgressIncidentId
+    value: ""
+  - name: solvedIncidentId
+    value: ""
+  - name: baseId
+    value: ""
+  - name: baseName
+    value: ""
+  - name: baseLatitude
+    value: -23.5505
+  - name: baseLongitude
+    value: -46.6333
+  - name: baseStationId
+    value: ""
+  - name: baseStationName
+    value: ""
+  - name: selectedResourceId
+    value: ""
+  - name: selectedResourceName
+    value: ""
+  - name: availableResourceId
+    value: ""
+  - name: productiveUnitId
+    value: ""
+  - name: productiveUnitName
+    value: ""
+  - name: productiveUnitCode
+    value: ""
+  - name: incidentStatus
+    value: OPEN
+  - name: nearbyLatitude
+    value: -23.5505
+  - name: nearbyLongitude
+    value: -46.6333
+  - name: nearbyRadiusMeters
+    value: 10000
+  - name: nearbyFilterByStatus
+    value: false
+  - name: nearbyStatus
+    value: OPEN
+  - name: nearbyStatus1
+    value: OPEN
+  - name: nearbyStatus2
+    value: IN_PROGRESS
+  - name: missingIncidentId
+    value: 00000000-0000-0000-0000-000000000000
+  - name: missingBaseId
+    value: 00000000-0000-0000-0000-000000000000
+  - name: missingProductiveUnitId
+    value: 00000000-0000-0000-0000-000000000000
+  - name: missingResourceId
+    value: 00000000-0000-0000-0000-000000000000
+  - name: invalidBaseId
+    value: abc
+  - name: invalidProductiveUnitId
+    value: abc
+  - name: invalidResourceId
+    value: abc

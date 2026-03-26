@@ -1,0 +1,43 @@
+docs: |-
+  Validates required-field enforcement during registration.
+  Required: {{baseUrl}}.
+  Sends an empty body to confirm the payload contract.
+
+info:
+  name: Register User - Missing Fields
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/register"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject empty registration payloads", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(400);
+          expect(body.error).to.equal("Bad Request");
+          expect(body.message).to.equal("Erro de validacao");
+          expect(body.fields).to.have.property("name", "Nome é obrigatório");
+          expect(body.fields).to.have.property("email", "Email é obrigatório");
+          expect(body.fields).to.have.property("password", "Senha é obrigatória");
+          expect(body.fields).to.have.property("role", "Role é obrigatório");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

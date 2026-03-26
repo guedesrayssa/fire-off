@@ -1,0 +1,51 @@
+info:
+  name: List Resources By Base - Success
+  type: http
+  seq: 5
+
+docs: |-
+  Lists resources for the current base station.
+  Mandatory variables: `baseUrl`, `accessToken`, `baseStationId`.
+  On success, the first resource can refresh the selected resource variables.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/resources/base/{{baseStationId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && Array.isArray(res.body) && res.body.length > 0 && res.body[0]?.id) {
+          bru.setEnvVar("selectedResourceId", res.body[0].id, { persist: true });
+          bru.setEnvVar("selectedResourceName", res.body[0].name, { persist: true });
+          if (res.body[0].status === "AVAILABLE") {
+            bru.setEnvVar("availableResourceId", res.body[0].id, { persist: true });
+          }
+        }
+    - type: tests
+      code: |-
+        test("should list resources for the selected base", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return a base-scoped array payload", function () {
+          const body = res.getBody();
+          expect(body).to.be.an("array");
+          if (body.length > 0) {
+            const baseStationId = body[0].baseStationId;
+            expect(baseStationId).to.be.a("string").and.not.empty;
+            expect(body.every((resource) => resource.baseStationId === baseStationId)).to.equal(true);
+          }
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

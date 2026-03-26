@@ -1,0 +1,40 @@
+docs: |-
+  Validates refresh payload validation.
+  Required: {{baseUrl}}.
+  Sends an empty body to confirm refreshToken is mandatory.
+
+info:
+  name: Refresh Token - Empty Body
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/refresh"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an empty refresh payload", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(400);
+          expect(body.error).to.equal("Bad Request");
+          expect(body.message).to.equal("Erro de validacao");
+          expect(body.fields).to.have.property("refreshToken", "Refresh token e obrigatorio");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
