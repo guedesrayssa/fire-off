@@ -20,8 +20,8 @@ import com.suzano.backend.resource.dto.CreateResourceRequestDTO;
 import com.suzano.backend.resource.repository.ResourceRepository;
 import com.suzano.backend.auth.repository.UserRepository;
 import com.suzano.backend.allocation.repository.AllocationDecisionRepository;
-import com.suzano.backend.allocation.repository.AllocationSuggestionRepository;
-import com.suzano.core.enums.ReportSource;
+
+import org.locationtech.jts.geom.GeometryFactory;
 
 import java.util.List;
 import java.util.UUID;
@@ -42,7 +42,7 @@ class AllocationControllerIT {
 
     @Autowired
     private BaseStationRepository baseStationRepository;
-    private static final org.locationtech.jts.geom.GeometryFactory GEOMETRY_FACTORY = new org.locationtech.jts.geom.GeometryFactory();
+    private static final GeometryFactory GEOMETRY_FACTORY = new GeometryFactory();
 
     @Autowired
     private UserRepository userRepository;
