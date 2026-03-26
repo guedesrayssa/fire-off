@@ -14,6 +14,8 @@ import com.suzano.backend.resource.repository.ResourceRepository;
 import com.suzano.backend.shared.exception.NotFoundException;
 import com.suzano.core.enums.AllocationOrigin;
 import com.suzano.core.enums.ResourceType;
+import com.suzano.backend.auth.repository.UserRepository;
+import com.suzano.backend.auth.entity.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -38,7 +40,7 @@ class AllocationServiceTest {
     @Mock
     private ResourceRepository resourceRepository;
     @Mock
-    private com.suzano.backend.auth.repository.UserRepository userRepository;
+    private UserRepository userRepository;
 
     @InjectMocks
     private AllocationService allocationService;
@@ -80,7 +82,7 @@ class AllocationServiceTest {
         when(suggestionRepository.save(any(AllocationSuggestionEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // mock user lookup
-        com.suzano.backend.auth.entity.UserEntity user = mock(com.suzano.backend.auth.entity.UserEntity.class);
+        UserEntity user = mock(UserEntity.class);
         UUID userId = UUID.randomUUID();
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -105,7 +107,7 @@ class AllocationServiceTest {
             List.of(new ResourceQuantityDTO(ResourceType.BRIGADE, 2))
         );
 
-        com.suzano.backend.auth.entity.UserEntity user = mock(com.suzano.backend.auth.entity.UserEntity.class);
+        UserEntity user = mock(UserEntity.class);
         UUID userId = UUID.randomUUID();
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -121,7 +123,7 @@ class AllocationServiceTest {
                 List.of(new ResourceQuantityDTO(ResourceType.TRUCK, 1))
         );
         UUID userId = UUID.randomUUID();
-        when(userRepository.findById(userId)).thenReturn(Optional.of(mock(com.suzano.backend.auth.entity.UserEntity.class)));
+        when(userRepository.findById(userId)).thenReturn(Optional.of(mock(UserEntity.class)));
         assertThrows(NotFoundException.class, () ->
             allocationService.allocateManually(INCIDENT_ID, request, userId)
         );

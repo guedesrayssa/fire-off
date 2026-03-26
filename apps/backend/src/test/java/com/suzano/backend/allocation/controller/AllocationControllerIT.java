@@ -11,9 +11,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+
 import com.suzano.backend.base.dto.BaseStationResponseDTO;
+import com.suzano.backend.base.repository.BaseStationRepository;
 import com.suzano.backend.incident.dto.CreateIncidentRequestDTO;
+import com.suzano.backend.incident.repository.IncidentRepository;
 import com.suzano.backend.resource.dto.CreateResourceRequestDTO;
+import com.suzano.backend.resource.repository.ResourceRepository;
+import com.suzano.backend.auth.repository.UserRepository;
+import com.suzano.backend.allocation.repository.AllocationDecisionRepository;
+import com.suzano.backend.allocation.repository.AllocationSuggestionRepository;
 import com.suzano.core.enums.ReportSource;
 
 import java.util.List;
@@ -34,20 +41,20 @@ class AllocationControllerIT {
 
 
     @Autowired
-    private com.suzano.backend.base.repository.BaseStationRepository baseStationRepository;
+    private BaseStationRepository baseStationRepository;
     private static final org.locationtech.jts.geom.GeometryFactory GEOMETRY_FACTORY = new org.locationtech.jts.geom.GeometryFactory();
 
     @Autowired
-    private com.suzano.backend.auth.repository.UserRepository userRepository;
+    private UserRepository userRepository;
 
     @Autowired
-    private com.suzano.backend.incident.repository.IncidentRepository incidentRepository;
+    private IncidentRepository incidentRepository;
     @Autowired
-    private com.suzano.backend.resource.repository.ResourceRepository resourceRepository;
+    private ResourceRepository resourceRepository;
     @Autowired
-    private com.suzano.backend.allocation.repository.AllocationDecisionRepository decisionRepository;
+    private AllocationDecisionRepository decisionRepository;
     @Autowired
-    private com.suzano.backend.allocation.repository.AllocationSuggestionRepository suggestionRepository;
+    private AllocationSuggestionRepository suggestionRepository;
 
     @Test
     void integration_createIncidentResourceAndAllocateManual() throws Exception {
