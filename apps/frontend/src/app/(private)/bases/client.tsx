@@ -1,12 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Icon } from '@/components/ui/icon';
 import { baseStationService } from '@/services/base-station.service';
-import {
-  BaseStationResponseDTO,
-  CreateBaseStationRequestDTO,
-} from '@/types/base-station';
+import { BaseStationResponseDTO } from '@/types/base-station';
 
 function formatDate(dateString: string) {
   return new Date(dateString).toLocaleDateString('pt-BR', {
@@ -23,13 +21,6 @@ function formatCoordinate(value: number) {
 export default function BasesClient() {
   const [bases, setBases] = useState<BaseStationResponseDTO[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [formData, setFormData] = useState<CreateBaseStationRequestDTO>({
-    name: '',
-    latitude: 0,
-    longitude: 0,
-  });
-  const [submitting, setSubmitting] = useState(false);
 
   async function loadBases() {
     try {
@@ -45,22 +36,6 @@ export default function BasesClient() {
   useEffect(() => {
     loadBases();
   }, []);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSubmitting(true);
-
-    try {
-      await baseStationService.create(formData);
-      setIsModalOpen(false);
-      setFormData({ name: '', latitude: 0, longitude: 0 });
-      await loadBases();
-    } catch (error) {
-      console.error('Erro ao criar base:', error);
-    } finally {
-      setSubmitting(false);
-    }
-  }
 
   async function handleDelete(id: string) {
     if (!confirm('Tem certeza que deseja excluir esta base?')) return;
@@ -88,12 +63,12 @@ export default function BasesClient() {
           Bases
         </h1>
 
-        <button
-          onClick={() => setIsModalOpen(true)}
+        <Link
+          href="/bases/new"
           className="rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
         >
           Nova Base
-        </button>
+        </Link>
       </div>
 
       <section className="mt-6 rounded-[15px] border border-white/50 bg-[#2A3B54] p-6 shadow-[0_4px_4px_0_rgba(0,0,0,0.25)]">
@@ -141,89 +116,6 @@ export default function BasesClient() {
           </div>
         </div>
       </section>
-
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-2xl bg-[#202C3F] p-6 shadow-xl">
-            <h2 className="mb-6 text-2xl font-semibold text-white">
-              Nova Base
-            </h2>
-
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div>
-                <label className="mb-2 block text-sm text-gray-300">Nome</label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  required
-                  className="w-full rounded-lg border border-gray-700/50 bg-[#1a2332] px-4 py-2.5 text-sm text-white placeholder-gray-400 focus:border-emerald-500/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
-                  placeholder="Nome da base"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm text-gray-300">
-                  Latitude
-                </label>
-                <input
-                  type="number"
-                  step="any"
-                  value={formData.latitude}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      latitude: parseFloat(e.target.value) || 0,
-                    })
-                  }
-                  required
-                  className="w-full rounded-lg border border-gray-700/50 bg-[#1a2332] px-4 py-2.5 text-sm text-white placeholder-gray-400 focus:border-emerald-500/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
-                  placeholder="-23.550520"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm text-gray-300">
-                  Longitude
-                </label>
-                <input
-                  type="number"
-                  step="any"
-                  value={formData.longitude}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      longitude: parseFloat(e.target.value) || 0,
-                    })
-                  }
-                  required
-                  className="w-full rounded-lg border border-gray-700/50 bg-[#1a2332] px-4 py-2.5 text-sm text-white placeholder-gray-400 focus:border-emerald-500/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
-                  placeholder="-46.633309"
-                />
-              </div>
-
-              <div className="mt-4 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="rounded-lg border border-gray-600 px-4 py-2 text-sm text-gray-300 transition-colors hover:bg-gray-700"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-400 disabled:opacity-50"
-                >
-                  {submitting ? 'Salvando...' : 'Salvar'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </main>
   );
 }

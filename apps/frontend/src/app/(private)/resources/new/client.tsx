@@ -29,7 +29,6 @@ type Resource = ResourceOld & {
 };
 
 type NewResourceClientProps = {
-  baseOptions: string[];
   initialEditId?: string;
 };
 
@@ -145,9 +144,7 @@ function ResourceLocationMap({
   );
 }
 
-export default function NewResourceClient({
-  initialEditId = "",
-}: NewResourceClientProps) {
+export default function NewResourceClient({ initialEditId = "" }: NewResourceClientProps) {
   const router = useRouter();
   const editId = initialEditId.trim();
   const [resource, setResource] = useState<Resource>(() => createInitialResource());
