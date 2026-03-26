@@ -29,6 +29,8 @@ import {
   PlusOutlined,
   MenuMeatballs1Outlined,
   Envelope1Solid,
+  Layers1Solid,
+  
 } from '@lineiconshq/free-icons';
 
 const icons = {
