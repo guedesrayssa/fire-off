@@ -45,13 +45,13 @@ export function RiskLevelCard({
   hideHeader = false,
 }: RiskLevelCardProps) {
   return (
-    <article className="rounded-xl bg-[var(--color-dark-secondary)] p-6 border border-[var(--color-dark-secondary)]">
+    <article className="rounded-xl border border-dark-secondary bg-dark-secondary p-6">
       {!hideHeader && (
         <header className="mb-5">
-          <h3 className="text-lg font-semibold text-[var(--color-light)] mb-1">
+          <h3 className="mb-1 text-lg font-semibold text-light">
             Nível {level}
           </h3>
-          <p className="text-sm text-[var(--color-gray)]">{description}</p>
+          <p className="text-sm text-gray">{description}</p>
         </header>
       )}
 

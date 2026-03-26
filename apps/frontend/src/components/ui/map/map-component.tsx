@@ -287,7 +287,7 @@ export const MapComponent = () => {
           }
           onClose={() => setSelectedIncident(null)}
           onViewDetails={() => {
-            router.push(`/occurrences/${selectedIncident.incident.id}`);
+            router.push(`/incidents/${selectedIncident.incident.id}`);
           }}
         />
       )}

@@ -1,14 +1,12 @@
 'use client';
 
 import { Map, type MapMouseEvent } from '@vis.gl/react-google-maps';
-import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { defaultMapCenter, defaultRestrictions } from '@/components/ui/map';
 import type { GeoPoint } from '@/types';
 import { incidentService } from '@/services/incident.service';
 import { ReportSource } from '@/types';
-import { IncidentStatus } from '@/types';
 export default function NewincidentClient() {
   const router = useRouter();
 
@@ -99,11 +97,11 @@ export default function NewincidentClient() {
         }`}
       >
         {num < 4 && (
-          <div className="absolute bottom-0 left-[17px] top-[44px] w-[2px] bg-slate-700/60 z-0" />
+          <div className="absolute bottom-0 left-4.25 top-11 w-0.5 bg-slate-700/60 z-0" />
         )}
 
         <div
-          className={`relative z-10 flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full text-base font-bold transition-all duration-300 ${
+          className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base font-bold transition-all duration-300 ${
             isActive
               ? 'border-2 border-[#25b583] bg-transparent text-[#25b583] shadow-[0_0_12px_rgba(37,181,131,0.25)]'
               : isCompleted
@@ -132,7 +130,7 @@ export default function NewincidentClient() {
     <div className="w-full max-w-4xl rounded-2xl bg-[#1A2332] p-8 lg:p-12 shadow-xl border border-gray-800">
       <Step num={1} title="Selecione a localização estimada da ocorrência">
         {currentStep === 1 ? (
-          <div className="h-[360px] w-full mt-2 overflow-hidden rounded-[18px] border border-gray-700/50 relative">
+          <div className="h-90 w-full mt-2 overflow-hidden rounded-[18px] border border-gray-700/50 relative">
             <Map
               mapId="incident-creation-map"
               defaultZoom={11}
@@ -218,7 +216,7 @@ export default function NewincidentClient() {
               className="flex items-center gap-3 cursor-pointer select-none w-fit"
             >
               <div
-                className={`flex h-[18px] w-[18px] items-center justify-center rounded-full border transition-colors ${
+                className={`flex h-4.5 w-4.5 items-center justify-center rounded-full border transition-colors ${
                   confirmed === val ? 'border-[#25b583]' : 'border-gray-600'
                 }`}
               >
