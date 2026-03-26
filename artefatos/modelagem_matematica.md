@@ -474,7 +474,7 @@ Onde $\hat{T}_{i,j,t}$ é o tempo normalizado e $\hat{R}_j$ é o risco normaliza
 
 * **Complexidade Teórica:** $O(K \cdot SP)$, onde $K$ é o número de caminhos aumentantes e $SP$ é o custo de uma execução do algoritmo de caminho mínimo. Com Dijkstra usando heap de Fibonacci, $SP = O(E + V \log V)$, resultando em complexidade total $O(K \cdot (E + V \log V))$.
 
-  A literatura às vezes cita $O(U \cdot (E + V \log V))$, mas isso só vale se cada iteração enviasse exatamente 1 unidade de fluxo. Na prática, cada iteração envia o gargalo $\Delta$ (máximo possível pelo caminho), então $K \leq U$ e tipicamente $K \ll U$. O número de iterações depende da estrutura do grafo e das capacidades, não diretamente do fluxo total.
+  A literatura às vezes cita $O(U \cdot (E + V \log V))$, onde $U$ é a quantidade total de fluxo, mas isso só vale se cada iteração enviasse exatamente 1 unidade de fluxo. Na prática, cada iteração envia o gargalo $\Delta$ (máximo possível pelo caminho), então $K \leq U$ e tipicamente $K \ll U$. O número de iterações depende da estrutura do grafo e das capacidades, não diretamente do fluxo total.
 
 * **Escalabilidade:** Eficiente quando o número de caminhos aumentantes é moderado. Em grafos com capacidades unitárias, $K = U$, mas em grafos com capacidades maiores, $K$ pode ser bem menor.
 * **Consumo de Memória:** Baixo, exigindo apenas o armazenamento da topologia do grafo e dos vetores de potencial.
