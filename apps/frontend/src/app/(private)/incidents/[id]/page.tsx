@@ -1,4 +1,4 @@
-import IncidentDetailsClient from "./client";
+import IncidentDetailsClient from './client';
 
 interface IncidentDetailsPageProps {
   params: Promise<{

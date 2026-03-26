@@ -14,24 +14,26 @@ export function ViewToggle() {
   };
 
   return (
-    <div className="bg-[#202C3F] py-1.5 px-2.5 rounded-[14px] flex items-center gap-2">
+    <div className="inline-flex h-10 items-center gap-1 rounded-xl border border-white/10 bg-[#182334] p-1">
       <button
         onClick={() => setView('quadro')}
-        className={`px-4 py-3 rounded-[12px] text-base cursor-pointer font-bold transition-colors ${
+        className={`inline-flex h-8 min-w-21 items-center justify-center rounded-lg px-3 text-[0.8rem] font-semibold transition-colors ${
           view === 'quadro'
-            ? 'bg-[#32445E] text-[#F7F7F7]'
-            : 'text-[#9BA1AA] hover:text-[#F7F7F7] bg-transparent border-0'
+            ? 'bg-[#32445E] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]'
+            : 'text-white/56 hover:text-white/88'
         }`}
+        aria-pressed={view === 'quadro'}
       >
         Quadro
       </button>
       <button
         onClick={() => setView('lista')}
-        className={`px-4 py-3 rounded-[12px] text-base cursor-pointer font-bold transition-colors ${
+        className={`inline-flex h-8 min-w-21 items-center justify-center rounded-lg px-3 text-[0.8rem] font-semibold transition-colors ${
           view === 'lista'
-            ? 'bg-[#32445E] text-[#F7F7F7]'
-            : 'text-[#9BA1AA] hover:text-[#F7F7F7] bg-transparent border-0'
+            ? 'bg-[#32445E] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]'
+            : 'text-white/56 hover:text-white/88'
         }`}
+        aria-pressed={view === 'lista'}
       >
         Lista
       </button>

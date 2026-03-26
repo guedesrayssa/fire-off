@@ -77,22 +77,29 @@ export function incidentDetailsModal({
     });
   };
 
+  const getSeverityStyles = (level: number) => {
+    if (level >= 5) return 'border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978]';
+    if (level >= 4) return 'border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a]';
+    if (level >= 3) return 'border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066]';
+    return 'border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1]';
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-5">
-      <div className="bg-[#1a2332] border border-gray-700/50 w-full max-w-2xl rounded-xl shadow-2xl relative flex flex-col max-h-[90vh]">
+      <div className="dashboard-panel relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex justify-between items-center p-8 pb-6 border-b border-gray-700/50 shrink-0">
+        <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4">
           <div>
-            <h2 className="text-xl font-bold text-white tracking-tight">
+            <h2 className="text-[1.04rem] font-semibold tracking-[-0.02em] text-white">
               Detalhes da Ocorrência
             </h2>
-            <p className="text-gray-500 text-xs font-mono mt-0.5 select-all">
+            <p className="mt-0.5 select-all font-mono text-[0.68rem] text-white/45">
               {item.id}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-white transition-colors cursor-pointer"
+            className="text-white/55 transition-colors hover:text-white"
           >
             <svg
               width="24"
@@ -109,10 +116,10 @@ export function incidentDetailsModal({
         </div>
 
         {/* Scrollable body */}
-        <div className="overflow-y-auto flex-1 p-8 flex flex-col gap-6 text-sm">
+        <div className="scrollbar-custom flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-4 text-sm">
           {/* Status */}
           <div className="flex flex-col gap-2">
-            <span className="text-gray-500 text-xs font-medium uppercase tracking-wider">
+              <span className="text-[0.64rem] font-semibold uppercase tracking-[0.14em] text-white/45">
               Status
             </span>
             <select
@@ -121,7 +128,7 @@ export function incidentDetailsModal({
                 handleStatusChange(e.target.value as IncidentStatus)
               }
               disabled={isLoading}
-              className="bg-[#2A3850] text-[#f7f7f7] font-semibold border border-gray-600 rounded-md px-3 py-2 focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer w-fit disabled:opacity-50"
+                className="h-9 w-fit rounded-lg border border-white/12 bg-[#182334] px-3 text-[0.78rem] font-semibold text-white/88 transition-colors focus:border-[#3AFF8F]/30 focus:outline-none disabled:opacity-50"
             >
               {statusOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -133,47 +140,41 @@ export function incidentDetailsModal({
 
           {/* View mode */}
           {!isEditing && (
-            <div className="grid grid-cols-2 gap-5 text-gray-300">
+            <div className="grid grid-cols-1 gap-3 text-white/78 sm:grid-cols-2">
               <div className="flex flex-col gap-1">
-                <span className="text-gray-500">Localização Central</span>
-                <span className="font-semibold text-gray-100">
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Localização Central</span>
+                <span className="text-[0.82rem] font-semibold text-white/92">
                   {item.latitude?.toFixed(4) ?? 0},{' '}
                   {item.longitude?.toFixed(4) ?? 0}
                 </span>
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-gray-500">Fazenda</span>
-                <span className="font-semibold text-gray-100">
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Fazenda</span>
+                <span className="text-[0.82rem] font-semibold text-white/92">
                   {item.productiveUnit?.name || 'Sem Unidade'}
                 </span>
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-gray-500">Fator de Risco Base</span>
-                <span className="font-semibold text-gray-100">
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Fator de Risco Base</span>
+                <span className="text-[0.82rem] font-semibold text-white/92">
                   {item.riskFactor ?? 'N/A'}
                 </span>
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-gray-500">Nível de Severidade</span>
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Nível de Severidade</span>
                 <span
-                  className={`font-bold inline-flex w-fit px-2.5 py-1 rounded-md ${
-                    item.level >= 5
-                      ? 'bg-red-500/20 text-red-400'
-                      : item.level >= 3
-                        ? 'bg-yellow-500/20 text-yellow-400'
-                        : 'bg-emerald-500/20 text-emerald-400'
-                  }`}
+                  className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full border px-2 text-[0.72rem] font-bold tracking-[-0.02em] ${getSeverityStyles(item.level)}`}
                 >
-                  Nível {item.level}
+                  {item.level}
                 </span>
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-gray-500">Área Estimada</span>
-                <span className="font-semibold text-gray-100">
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Área Estimada</span>
+                <span className="text-[0.82rem] font-semibold text-white/92">
                   {item.estimatedAreaHectares != null
                     ? `${item.estimatedAreaHectares} ha`
                     : '—'}
@@ -181,10 +182,10 @@ export function incidentDetailsModal({
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-gray-500">Confirmado em Campo</span>
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Confirmado em Campo</span>
                 <span
-                  className={`font-semibold ${
-                    item.confirmed ? 'text-emerald-400' : 'text-yellow-400'
+                  className={`text-[0.82rem] font-semibold ${
+                    item.confirmed ? 'text-[#73f5b4]' : 'text-[#ffe066]'
                   }`}
                 >
                   {item.confirmed ? 'Sim' : 'Não'}
@@ -192,15 +193,15 @@ export function incidentDetailsModal({
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-gray-500">Criado em</span>
-                <span className="font-semibold text-gray-100">
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Criado em</span>
+                <span className="text-[0.82rem] font-semibold text-white/92">
                   {formatDate(item.createdAt)}
                 </span>
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-gray-500">Resolvido em</span>
-                <span className="font-semibold text-gray-100">
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Resolvido em</span>
+                <span className="text-[0.82rem] font-semibold text-white/92">
                   {formatDate(item.solvedAt)}
                 </span>
               </div>
@@ -209,8 +210,8 @@ export function incidentDetailsModal({
 
           {/* Edit mode */}
           {isEditing && (
-            <div className="flex flex-col gap-4 bg-[#202c3f] rounded-lg p-5 border border-gray-700/50">
-              <h3 className="text-gray-200 font-semibold">Editar Ocorrência</h3>
+            <div className="dashboard-panel-soft flex flex-col gap-4 rounded-lg p-4">
+              <h3 className="text-[0.82rem] font-semibold text-white/86">Editar ocorrência</h3>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
@@ -226,7 +227,7 @@ export function incidentDetailsModal({
                         latitude: parseFloat(e.target.value) || 0,
                       }))
                     }
-                    className="bg-[#1a2332] border border-gray-600 rounded-md px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
+                    className="h-9 rounded-md border border-white/12 bg-[#182334] px-3 text-[0.78rem] text-white/90 transition-colors focus:border-[#3AFF8F]/30 focus:outline-none"
                     step="0.0001"
                   />
                 </div>
@@ -244,7 +245,7 @@ export function incidentDetailsModal({
                         longitude: parseFloat(e.target.value) || 0,
                       }))
                     }
-                    className="bg-[#1a2332] border border-gray-600 rounded-md px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
+                    className="h-9 rounded-md border border-white/12 bg-[#182334] px-3 text-[0.78rem] text-white/90 transition-colors focus:border-[#3AFF8F]/30 focus:outline-none"
                     step="0.0001"
                   />
                 </div>
@@ -263,8 +264,8 @@ export function incidentDetailsModal({
                         }
                         className={`w-10 h-10 rounded-md font-bold text-sm transition-colors cursor-pointer ${
                           editData.level === lvl
-                            ? 'bg-emerald-500 text-black'
-                            : 'bg-[#1a2332] text-gray-400 hover:bg-gray-700 border border-gray-600'
+                            ? 'bg-[#3AFF8F] text-[#0d1c16]'
+                            : 'border border-white/12 bg-[#182334] text-white/55 hover:bg-[#202f44]'
                         }`}
                       >
                         {lvl}
@@ -288,7 +289,7 @@ export function incidentDetailsModal({
                           : undefined,
                       }))
                     }
-                    className="bg-[#1a2332] border border-gray-600 rounded-md px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
+                    className="h-9 rounded-md border border-white/12 bg-[#182334] px-3 text-[0.78rem] text-white/90 transition-colors focus:border-[#3AFF8F]/30 focus:outline-none"
                     placeholder="Opcional"
                     min="0"
                     step="0.1"
@@ -309,8 +310,8 @@ export function incidentDetailsModal({
                         }
                         className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors cursor-pointer ${
                           editData.confirmed === val
-                            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
-                            : 'bg-[#1a2332] text-gray-400 border border-gray-600 hover:border-gray-500'
+                            ? 'border border-[#3AFF8F]/32 bg-[#3AFF8F]/10 text-[#73f5b4]'
+                            : 'border border-white/12 bg-[#182334] text-white/58 hover:text-white/80'
                         }`}
                       >
                         {val ? 'Sim' : 'Não'}
@@ -324,14 +325,14 @@ export function incidentDetailsModal({
                 <button
                   onClick={() => setIsEditing(false)}
                   disabled={isLoading}
-                  className="px-4 py-2 rounded-lg text-sm text-gray-400 hover:text-gray-200 border border-gray-600 transition-colors disabled:opacity-50 cursor-pointer"
+                  className="h-9 rounded-lg border border-white/12 px-4 text-[0.78rem] font-medium text-white/70 transition-colors hover:text-white disabled:opacity-50"
                 >
                   Cancelar
                 </button>
                 <button
                   onClick={handleSaveEdit}
                   disabled={isLoading}
-                  className="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-black transition-colors disabled:opacity-50 cursor-pointer"
+                  className="h-9 rounded-lg bg-[#3AFF8F] px-4 text-[0.78rem] font-semibold text-[#0d1c16] transition-colors hover:bg-[#5cffaa] disabled:opacity-50"
                 >
                   {isLoading ? 'Salvando...' : 'Salvar Alterações'}
                 </button>
@@ -356,45 +357,45 @@ export function incidentDetailsModal({
 
           {/* Action buttons */}
           {!isEditing && (
-            <div className="flex flex-wrap gap-2.5 pt-2 border-t border-gray-700/50">
+            <div className="flex flex-wrap gap-2.5 border-t border-white/10 pt-2">
               <button
                 onClick={() => setIsEditing(true)}
                 disabled={isLoading}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 bg-[#202c3f] hover:bg-[#283548] border border-gray-700/50 transition-colors disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-9 items-center rounded-lg border border-white/12 bg-[#182334] px-3.5 text-[0.78rem] font-medium text-white/80 transition-colors hover:bg-[#22324a] disabled:opacity-50"
               >
-                ✏️ Editar
+                Editar
               </button>
 
               {!item.confirmed && (
                 <button
                   onClick={handleConfirm}
                   disabled={isLoading}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-yellow-400 bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/20 transition-colors disabled:opacity-50 cursor-pointer"
+                  className="inline-flex h-9 items-center rounded-lg border border-[#ffd43b]/24 bg-[#ffd43b]/10 px-3.5 text-[0.78rem] font-medium text-[#ffe066] transition-colors hover:bg-[#ffd43b]/16 disabled:opacity-50"
                 >
-                  ✅ Confirmar Incidente
+                  Confirmar incidente
                 </button>
               )}
 
               <button
                 onClick={handleRecalculate}
                 disabled={isLoading}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 transition-colors disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-9 items-center rounded-lg border border-[#53b7ff]/24 bg-[#53b7ff]/10 px-3.5 text-[0.78rem] font-medium text-[#7fd1ff] transition-colors hover:bg-[#53b7ff]/16 disabled:opacity-50"
               >
-                🔄 Recalcular Risco
+                Recalcular risco
               </button>
 
               {item.status !== IncidentStatus.SOLVED && (
                 <button
                   onClick={handleSolve}
                   disabled={isLoading}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors disabled:opacity-50 cursor-pointer"
+                  className="inline-flex h-9 items-center rounded-lg border border-[#3AFF8F]/24 bg-[#3AFF8F]/10 px-3.5 text-[0.78rem] font-medium text-[#73f5b4] transition-colors hover:bg-[#3AFF8F]/16 disabled:opacity-50"
                 >
-                  ✔ Marcar como Resolvida
+                  Marcar como resolvida
                 </button>
               )}
 
               {isLoading && (
-                <span className="text-gray-500 text-sm self-center italic">
+                <span className="self-center text-[0.74rem] italic text-white/45">
                   Processando...
                 </span>
               )}
@@ -403,10 +404,10 @@ export function incidentDetailsModal({
         </div>
 
         {/* Footer */}
-        <div className="p-8 pt-4 border-t border-gray-700/50 flex justify-end shrink-0">
+        <div className="flex shrink-0 justify-end border-t border-white/10 px-5 py-4">
           <button
             onClick={onClose}
-            className="bg-emerald-500 hover:bg-emerald-600 text-background px-4 py-2 rounded-lg font-bold transition-colors cursor-pointer"
+            className="h-9 rounded-lg bg-[#3AFF8F] px-4 text-[0.78rem] font-semibold text-[#0d1c16] transition-colors hover:bg-[#5cffaa]"
           >
             Concluir
           </button>

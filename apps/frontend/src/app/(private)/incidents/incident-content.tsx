@@ -1,17 +1,17 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useState, useEffect, Suspense } from "react";
-import { useRouter } from "next/navigation";
-import { IncidentStatus } from "@/types";
-import { IncidentResponseDTO } from "@/types";
-import { incidentService } from "@/services/incident.service";
-import { KanbanColumn } from "@/components/specific/incident/kanban-column";
+import { useSearchParams } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter } from 'next/navigation';
+import { IncidentStatus } from '@/types';
+import { IncidentResponseDTO } from '@/types';
+import { incidentService } from '@/services/incident.service';
+import { KanbanColumn } from '@/components/specific/incident/kanban-column';
 
 function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const view = searchParams?.get("view") || "quadro";
+  const view = searchParams?.get('view') || 'quadro';
   const [incidents, setIncidents] =
     useState<IncidentResponseDTO[]>(initialData);
 
@@ -19,29 +19,22 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
     setIncidents(initialData);
   }, [initialData]);
 
-  const searchQuery = searchParams?.get("search")?.toLowerCase() || "";
-  const filterSeverity = searchParams?.get("severity") || "";
-  const filterRegion = searchParams?.get("region") || "";
-
-  const getRegion = (latitude: number) => {
-    if (latitude >= -5) return "norte";
-    if (latitude >= -13) return "nordeste";
-    if (latitude >= -20) return "centro-oeste";
-    if (latitude >= -24) return "sudeste";
-    return "sul";
-  };
+  const searchQuery = searchParams?.get('search')?.toLowerCase() || '';
+  const filterLocation = searchParams?.get('location') || '';
+  const filterUnit = searchParams?.get('unit') || '';
+  const filterDate = searchParams?.get('date') || '';
 
   const getSeverityStyles = (level: number) => {
     if (level >= 5) {
-      return "border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978]";
+      return 'border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978]';
     }
     if (level >= 4) {
-      return "border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a]";
+      return 'border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a]';
     }
     if (level >= 3) {
-      return "border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066]";
+      return 'border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066]';
     }
-    return "border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1]";
+    return 'border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1]';
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -80,17 +73,14 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
       d.id.toLowerCase().includes(searchQuery) ||
       (d.productiveUnit?.name || "").toLowerCase().includes(searchQuery);
 
-    const matchesSeverity =
-      filterSeverity === "" ||
-      (filterSeverity === "baixa" && d.level <= 2) ||
-      (filterSeverity === "media" && d.level === 3) ||
-      (filterSeverity === "alta" && d.level === 4) ||
-      (filterSeverity === "critica" && d.level >= 5);
+    const matchesLocation =
+      filterLocation === '' || (d.productiveUnit?.id || '') === filterLocation;
+    const matchesUnit = filterUnit === '' || (d.productiveUnit?.id || '') === filterUnit;
+    const matchesDate =
+      filterDate === '' ||
+      new Date(d.createdAt).toISOString().slice(0, 10) === filterDate;
 
-    const matchesRegion =
-      filterRegion === "" || getRegion(d.latitude) === filterRegion;
-
-    return matchesSearch && matchesSeverity && matchesRegion;
+    return matchesSearch && matchesLocation && matchesUnit && matchesDate;
   });
 
   const pending = filteredData.filter((d) => d.status === IncidentStatus.OPEN);
@@ -101,7 +91,7 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
 
   return (
     <>
-      {view === "lista" ? (
+      {view === 'lista' ? (
         <div className="dashboard-panel px-3 py-3 sm:px-4 sm:py-4">
           <div className="flex flex-col gap-4">
             {[
@@ -161,7 +151,7 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
                         </span>
 
                         <span className="w-44 truncate text-[0.78rem] text-white/72 sm:w-56">
-                          {item.productiveUnit?.name || "Sem Unidade"}
+                          {item.productiveUnit?.name || 'Sem Unidade'}
                         </span>
                       </div>
 
