@@ -4,12 +4,15 @@ import com.suzano.backend.base.dto.BaseStationResponseDTO;
 import com.suzano.backend.base.service.BaseStationService;
 import com.suzano.backend.shared.exception.GlobalExceptionHandler;
 import com.suzano.backend.shared.exception.NotFoundException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.suzano.backend.resource.repository.ResourceRepository;
 import com.suzano.backend.allocation.repository.AllocationDecisionRepository;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -23,6 +26,9 @@ import com.suzano.backend.test.util.AuthTestUtil;
 import com.suzano.backend.auth.repository.UserRepository;
 import com.suzano.backend.auth.dto.RegisterRequestDTO;
 import com.suzano.core.enums.UserRole;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.Point;
 
 import java.time.Instant;
 import java.util.List;
@@ -30,15 +36,10 @@ import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * Testes unitarios para BaseStationController.
- * <p>
- * Utiliza @WebMvcTest para testar a camada de controller isoladamente,
- * mockando o service. Valida o comportamento dos endpoints REST.
- */
 @WebMvcTest(
         controllers = BaseStationController.class,
         excludeAutoConfiguration = {
@@ -62,47 +63,19 @@ class BaseStationControllerIntegrationTest {
     private BaseStationService baseStationService;
 
     @Autowired
-    private ResourceRepository resourceRepository;
-
-    @Autowired
-    private AllocationDecisionRepository decisionRepository;
-
-    @Autowired
     private ObjectMapper objectMapper;
 
-    @Autowired
-    private UserRepository userRepository;
-
-    private String jwt;
-    private String userId;
-
     private static final GeometryFactory GEOMETRY_FACTORY = new GeometryFactory();
-    private BaseStationEntity testStation;
+    private static final Instant TEST_TIME = Instant.parse("2024-01-01T00:00:00Z");
+
+    private BaseStationResponseDTO testStationDTO;
+    private UUID testId;
 
     @BeforeEach
-    void setUp() throws Exception {
-        // Limpar dados anteriores (decisoes -> recursos -> bases para evitar violacoes de FK)
-        decisionRepository.deleteAll();
-        resourceRepository.deleteAll();
-        baseStationRepository.deleteAll();
-
-        // Registrar usuario de teste e obter JWT
-        String email = "basetest@integration.com";
-        String password = "testpass123";
-        userRepository.findByEmail(email).ifPresent(userRepository::delete);
-        RegisterRequestDTO registerRequest = new RegisterRequestDTO("Base Test", email, password, UserRole.OPERADOR);
-        String registerResponse = mockMvc.perform(post("/api/auth/register")
-            .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(registerRequest)))
-            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isCreated())
-            .andReturn().getResponse().getContentAsString();
-        userId = objectMapper.readTree(registerResponse).get("user").get("id").asText();
-        jwt = AuthTestUtil.obtainAccessToken(mockMvc, objectMapper, email, password);
-
-        // Criar estação base de teste com coordenadas São Paulo
-        Point location = GEOMETRY_FACTORY.createPoint(new Coordinate(-46.6333, -23.5505));
-        testStation = new BaseStationEntity(
-                UUID.randomUUID(),
+    void setUp() {
+        testId = UUID.randomUUID();
+        testStationDTO = new BaseStationResponseDTO(
+                testId,
                 "Base Norte - São Paulo",
                 -23.5505,
                 -46.6333,
@@ -113,7 +86,9 @@ class BaseStationControllerIntegrationTest {
     @Test
     @DisplayName("GET /api/bases - should return all base stations")
     void shouldReturnAllBaseStations() throws Exception {
-        mockMvc.perform(get("/api/bases").header("Authorization", "Bearer " + jwt))
+        when(baseStationService.findAll()).thenReturn(List.of(testStationDTO));
+
+        mockMvc.perform(get("/api/bases"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].id", notNullValue()))
@@ -124,11 +99,23 @@ class BaseStationControllerIntegrationTest {
     }
 
     @Test
+    @DisplayName("GET /api/bases - should return empty list when no stations")
+    void shouldReturnEmptyList() throws Exception {
+        when(baseStationService.findAll()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/bases"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
     @DisplayName("GET /api/bases/{id} - should return base station by id")
     void shouldReturnBaseStationById() throws Exception {
-        mockMvc.perform(get("/api/bases/{id}", testStation.getId()).header("Authorization", "Bearer " + jwt))
+        when(baseStationService.findById(testId)).thenReturn(testStationDTO);
+
+        mockMvc.perform(get("/api/bases/{id}", testId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(testStation.getId().toString()))
+                .andExpect(jsonPath("$.id").value(testId.toString()))
                 .andExpect(jsonPath("$.name").value("Base Norte - São Paulo"))
                 .andExpect(jsonPath("$.latitude").value(-23.5505))
                 .andExpect(jsonPath("$.longitude").value(-46.6333))
@@ -136,13 +123,28 @@ class BaseStationControllerIntegrationTest {
     }
 
     @Nested
+    @DisplayName("GET /api/bases/{id} - error cases")
+    class GetByIdErrorTests {
+
+        @Test
+        @DisplayName("should return 404 when base station not found")
+        void shouldReturn404WhenNotFound() throws Exception {
+            UUID nonExistentId = UUID.randomUUID();
+            when(baseStationService.findById(nonExistentId))
+                    .thenThrow(new NotFoundException("Base station not found"));
+
+            mockMvc.perform(get("/api/bases/{id}", nonExistentId))
+                    .andExpect(status().isNotFound());
+        }
+    }
+
+    @Nested
     @DisplayName("POST /api/bases")
     class CreateTests {
 
-        mockMvc.perform(get("/api/bases/{id}", nonExistentId).header("Authorization", "Bearer " + jwt))
-                .andExpect(status().isNotFound());
-    }
-
+        @Test
+        @DisplayName("should create a new base station")
+        void shouldCreateBaseStation() throws Exception {
             String requestBody = """
                     {
                         "name": "Base Centro - Brasília",
@@ -151,10 +153,11 @@ class BaseStationControllerIntegrationTest {
                     }
                     """;
 
-        mockMvc.perform(get("/api/bases").header("Authorization", "Bearer " + jwt))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(0)));
-    }
+            mockMvc.perform(post("/api/bases")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isCreated());
+        }
 
         @Test
         @DisplayName("should reject invalid latitude (> 90)")
@@ -167,10 +170,10 @@ class BaseStationControllerIntegrationTest {
                     }
                     """;
 
-        mockMvc.perform(get("/api/bases").header("Authorization", "Bearer " + jwt))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(2)))
-                .andExpect(jsonPath("$[0].name").value("Base Norte - São Paulo"))
-                .andExpect(jsonPath("$[1].name").value("Base Sul - Rio de Janeiro"));
+            mockMvc.perform(post("/api/bases")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(requestBody))
+                    .andExpect(status().isBadRequest());
+        }
     }
 }

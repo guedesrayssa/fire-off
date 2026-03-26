@@ -4,13 +4,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.suzano.backend.allocation.dto.AllocateManuallyRequestDTO;
 import com.suzano.backend.allocation.dto.AllocateManuallyRequestDTO.ResourceQuantityDTO;
 import com.suzano.core.enums.ResourceType;
+import com.suzano.core.enums.ReportSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-
 
 import com.suzano.backend.base.dto.BaseStationResponseDTO;
 import com.suzano.backend.base.repository.BaseStationRepository;
@@ -20,6 +20,7 @@ import com.suzano.backend.resource.dto.CreateResourceRequestDTO;
 import com.suzano.backend.resource.repository.ResourceRepository;
 import com.suzano.backend.auth.repository.UserRepository;
 import com.suzano.backend.allocation.repository.AllocationDecisionRepository;
+import com.suzano.backend.allocation.repository.AllocationSuggestionRepository;
 
 import org.locationtech.jts.geom.GeometryFactory;
 
@@ -38,7 +39,6 @@ class AllocationControllerIT {
 
     @Autowired
     private ObjectMapper objectMapper;
-
 
     @Autowired
     private BaseStationRepository baseStationRepository;
@@ -74,12 +74,10 @@ class AllocationControllerIT {
         String password = "testpass123";
         // Limpar incidentes e usuário de teste se já existirem
         userRepository.findByEmail(email).ifPresent(user -> {
-            // Deletar resources associados aos incidentes do usuário antes de deletar os incidentes
             var incidents = incidentRepository.findAll().stream()
                 .filter(incident -> incident.getCreatedBy() != null && incident.getCreatedBy().equals(user.getId()))
                 .toList();
                 for (var inc : incidents) {
-                    // delete allocation decisions referencing this incident first
                     var decisions = decisionRepository.findByIncidentId(inc.getId());
                     if (!decisions.isEmpty()) {
                         decisionRepository.deleteAll(decisions);
@@ -144,8 +142,8 @@ class AllocationControllerIT {
             .andExpect(jsonPath("$[0].resourceId").exists());
     }
 
-        @Test
-        void integration_acceptAllocationSuggestion() throws Exception {
+    @Test
+    void integration_acceptAllocationSuggestion() throws Exception {
         // criar base
         org.locationtech.jts.geom.Point location = GEOMETRY_FACTORY.createPoint(new org.locationtech.jts.geom.Coordinate(-46.64, -23.56));
         UUID baseId = UUID.randomUUID();
@@ -229,5 +227,5 @@ class AllocationControllerIT {
             .content(objectMapper.writeValueAsString(acceptReq)))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$[0].resourceId").exists());
-        }
+    }
 }
