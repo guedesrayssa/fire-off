@@ -59,3 +59,13 @@ export const reportSourceDisplayNames: Record<ReportSource, string> = {
   [ReportSource.CITIZEN]: 'Cidadão',
   [ReportSource.AIRCRAFT]: 'Vigilância Aérea',
 };
+
+export enum UserRole {
+  EXECUTIVO = 'EXECUTIVO',
+  OPERADOR = 'OPERADOR',
+}
+
+export const userRoleDisplayNames: Record<UserRole, string> = {
+  [UserRole.EXECUTIVO]: 'Executivo',
+  [UserRole.OPERADOR]: 'Operador',
+};

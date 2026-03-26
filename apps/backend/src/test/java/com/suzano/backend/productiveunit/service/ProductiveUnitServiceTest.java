@@ -74,6 +74,17 @@ class ProductiveUnitServiceTest {
                     .containsExactly("FSJ-001", "FSJ-002");
             verify(productiveUnitRepository).findAll();
         }
+
+        @Test
+        @DisplayName("should return empty list when no productive units exist")
+        void shouldReturnEmptyListWhenNoProductiveUnitsExist() {
+            when(productiveUnitRepository.findAll()).thenReturn(List.of());
+
+            List<ProductiveUnitResponseDTO> result = productiveUnitService.findAll();
+
+            assertThat(result).isEmpty();
+            verify(productiveUnitRepository).findAll();
+        }
     }
 
     @Nested

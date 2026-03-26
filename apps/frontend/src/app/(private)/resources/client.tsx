@@ -3,11 +3,12 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
-import { fetchResources } from "@/services/mock-api";
-import { loadResources, saveResources } from "./store";
+import { resourceService } from "@/services/resource.service";
+import { baseService } from "@/services/base.service";
 import { resourceStatusLabels, resourceTypeLabels } from "./types";
 import { statusBadges, typeBadges } from "./typesBadge";
 import type { ResourceOld as Resource } from "./types";
+import { BaseStationResponseDTO } from "@/types";
 
 function countResourceStatus(resources: Resource[]) {
   return resources.reduce(
@@ -38,11 +39,34 @@ export default function ResourcesClient() {
   useEffect(() => {
     async function refreshResources() {
       try {
-        const response = await fetchResources();
-        saveResources(response.legacy);
-        setResources(response.legacy);
-      } catch {
-        setResources(loadResources());
+        const [realResources, bases] = await Promise.all([
+          resourceService.findAll(),
+          baseService.findAll()
+        ]);
+
+        const baseMap = bases.reduce((acc, b) => ({ ...acc, [b.id]: b.name }), {} as Record<string, string>);
+
+        const legacyFormatted: Resource[] = realResources.map(r => {
+          const kind = (r.type === 'AIRCRAFT' && r.name.toLowerCase().includes('heli')) ? 'HELICOPTER' : 
+                       (r.type === 'AIRCRAFT' ? 'PLANE' : 'TRUCK') as any;
+
+          return {
+            id: r.id,
+            name: r.name,
+            kind: kind,
+            type: r.type as any,
+            status: r.status as any,
+            uf: "SP",
+            baseName: r.baseStationId ? (baseMap[r.baseStationId] || "Desconhecido") : "Sem Base",
+            linkedBaseId: r.baseStationId || undefined,
+            location: r.latitude ? { latitude: r.latitude, longitude: r.longitude! } : undefined
+          };
+        });
+
+        setResources(legacyFormatted);
+      } catch (err) {
+        console.error("Erro ao carregar recursos:", err);
+        setResources([]);
       }
     }
 

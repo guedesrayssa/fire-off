@@ -1,0 +1,47 @@
+docs: |-
+  Purpose: Move a waiting operator incident to IN_PROGRESS.
+  Required vars: baseUrl, accessToken, waitingOperatorIncidentId.
+  Body fields: status.
+
+info:
+  name: Update Incident Status To In Progress - Success
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/incidents/{{waitingOperatorIncidentId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "IN_PROGRESS"
+      }
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("incidentId", res.body.id, { persist: true });
+          bru.setEnvVar("inProgressIncidentId", res.body.id, { persist: true });
+        }
+    - type: tests
+      code: |-
+        test("should move the incident to IN_PROGRESS", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body.status).to.equal("IN_PROGRESS");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

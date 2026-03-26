@@ -138,16 +138,40 @@ public class IncidentEntity {
         this.location = location;
     }
 
+    /**
+     * Define o valor do Fire Weather Index (FWI) do incidente.
+     * <p>
+     * O FWI e o indice bruto calculado pelo Canadian Forest Fire Danger Rating System.
+     * Valores tipicos vao de 0 a 30+, podendo chegar a 100+ em condicoes extremas.
+     *
+     * @param riskFactor valor do FWI (deve ser >= 0)
+     */
     public void setRiskFactor(Double riskFactor) {
-        if (riskFactor < 0 || riskFactor > 5) {
-            throw new IllegalArgumentException("Fator de risco deve estar entre 0 e 5");
+        if (riskFactor < 0) {
+            throw new IllegalArgumentException("FWI deve ser maior ou igual a zero");
         }
         this.riskFactor = riskFactor;
     }
 
+    /**
+     * Define o nivel de risco do incidente.
+     * <p>
+     * Niveis baseados na classificacao do Fire Weather Index (FWI) do
+     * Canadian Forest Fire Danger Rating System:
+     * <ul>
+     *   <li>1 - Very Low (FWI 0-1)</li>
+     *   <li>2 - Low (FWI 2-4)</li>
+     *   <li>3 - Moderate (FWI 5-8)</li>
+     *   <li>4 - High (FWI 9-16)</li>
+     *   <li>5 - Very High (FWI 17-29)</li>
+     *   <li>6 - Extreme (FWI 30+)</li>
+     * </ul>
+     *
+     * @param level nivel de 1 a 6
+     */
     public void setLevel(Integer level) {
-        if (level < 1 || level > 5) {
-            throw new IllegalArgumentException("Nivel deve estar entre 1 e 5");
+        if (level < 1 || level > 6) {
+            throw new IllegalArgumentException("Nivel deve estar entre 1 e 6");
         }
         this.level = level;
     }

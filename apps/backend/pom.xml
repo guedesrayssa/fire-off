@@ -24,6 +24,10 @@
             <groupId>com.suzano</groupId>
             <artifactId>graph</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.suzano</groupId>
+            <artifactId>risk</artifactId>
+        </dependency>
 
         <!-- Spring Boot -->
         <dependency>
@@ -79,12 +83,6 @@
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
-        <dependency>
-            <groupId>org.neo4j.driver</groupId>
-            <artifactId>neo4j-java-driver</artifactId>
-            <version>${neo4j-driver.version}</version>
-        </dependency>
-
         <!-- Security -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -132,6 +130,10 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

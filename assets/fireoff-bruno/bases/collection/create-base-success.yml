@@ -1,0 +1,77 @@
+info:
+  name: Create Base - Success
+  type: http
+  seq: 2
+
+docs: |-
+  Creates a base and persists its id and name.
+  Requires `accessToken`, `baseName`, `baseLatitude`, and `baseLongitude`.
+  Generates `baseName` in `before-request`.
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/bases"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{baseName}}",
+        "latitude": {{baseLatitude}},
+        "longitude": {{baseLongitude}}
+      }
+
+runtime:
+  variables:
+    - name: baseLatitude
+      value: -23.5505
+    - name: baseLongitude
+      value: -46.6333
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("baseName", `Base ${suffix}`, { persist: true });
+        bru.setEnvVar("baseStationName", `Base ${suffix}`, { persist: true });
+    - type: after-response
+      code: |-
+        if (res.status >= 200 && res.status < 300 && res.body?.id) {
+          bru.setEnvVar("baseId", res.body.id, { persist: true });
+          bru.setEnvVar("baseStationId", res.body.id, { persist: true });
+          if (res.body?.name) {
+            bru.setEnvVar("baseName", res.body.name, { persist: true });
+            bru.setEnvVar("baseStationName", res.body.name, { persist: true });
+          }
+        }
+    - type: tests
+      code: |-
+        test("should create a base station", function () {
+          expect(res.getStatus()).to.equal(201);
+          const body = res.getBody();
+          expect(body).to.include.keys("id", "name", "latitude", "longitude", "createdAt");
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.name).to.equal(bru.getEnvVar("baseName"));
+          expect(body.latitude).to.equal(-23.5505);
+          expect(body.longitude).to.equal(-46.6333);
+          expect(body.createdAt).to.be.a("string").and.not.empty;
+        });
+
+        test("should persist the created base data to the environment", function () {
+          const body = res.getBody();
+          expect(bru.getEnvVar("baseId")).to.equal(body.id);
+          expect(bru.getEnvVar("baseStationId")).to.equal(body.id);
+          expect(bru.getEnvVar("baseName")).to.equal(body.name);
+          expect(bru.getEnvVar("baseStationName")).to.equal(body.name);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

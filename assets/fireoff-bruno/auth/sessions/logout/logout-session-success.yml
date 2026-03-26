@@ -1,0 +1,49 @@
+docs: |-
+  Invalidates the current session using the refresh token.
+  Required: {{baseUrl}}, {{refreshToken}}.
+  On success, clears accessToken and refreshToken from the environment.
+
+info:
+  name: Logout - Success
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/logout"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "refreshToken": "{{refreshToken}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status >= 200 && res.status < 300) {
+          bru.setEnvVar("accessToken", "", { persist: true });
+          bru.setEnvVar("refreshToken", "", { persist: true });
+        }
+    - type: tests
+      code: |-
+        test("should invalidate the current session", function () {
+          expect(res.getStatus()).to.equal(204);
+        });
+
+        test("should clear the persisted auth tokens", function () {
+          expect(bru.getEnvVar("accessToken")).to.equal("");
+          expect(bru.getEnvVar("refreshToken")).to.equal("");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

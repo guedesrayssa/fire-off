@@ -1,0 +1,47 @@
+docs: |-
+  Purpose: Reopen a solved incident back to IN_PROGRESS.
+  Required vars: baseUrl, accessToken, solvedIncidentId.
+  Body fields: status.
+
+info:
+  name: Reopen Resolved Incident - Success
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/incidents/{{solvedIncidentId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "IN_PROGRESS"
+      }
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("incidentId", res.body.id, { persist: true });
+          bru.setEnvVar("inProgressIncidentId", res.body.id, { persist: true });
+        }
+    - type: tests
+      code: |-
+        test("should reopen the resolved incident", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body.status).to.equal("IN_PROGRESS");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

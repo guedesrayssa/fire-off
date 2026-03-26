@@ -1,0 +1,38 @@
+info:
+  name: Get Resource By ID - Not Found
+  type: http
+  seq: 3
+
+docs: |-
+  Verifies the not-found response for a missing resource identifier.
+  Mandatory variables: `baseUrl`, `accessToken`, `missingResourceId`.
+  This request does not update runtime state on success or failure.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/resources/{{missingResourceId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return 404 for a missing resource", function () {
+          expect(res.getStatus()).to.equal(404);
+        });
+
+        test("should return a not-found payload", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Not Found");
+          expect(body.message).to.contain("Resource not found");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,6 @@
+# Local Bruno environments
+environments/local.yml
+
+# OS files
+.DS_Store
+Thumbs.db

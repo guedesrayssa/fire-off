@@ -1,0 +1,67 @@
+info:
+  name: Create Productive Unit - Success
+  type: http
+  seq: 1
+
+docs: |-
+  Creates a productive unit.
+  Requires `baseUrl`, `accessToken`, `productiveUnitName`, and `productiveUnitCode`.
+  On success it persists the created id, name, and code for later requests.
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/productive-units"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{productiveUnitName}}",
+        "code": "{{productiveUnitCode}}",
+        "latitude": -23.5505,
+        "longitude": -46.6333,
+        "areaHectares": 1500.0
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("productiveUnitName", `Unidade Produtiva ${suffix}`, { persist: true });
+        bru.setEnvVar("productiveUnitCode", `UP-${suffix}`, { persist: true });
+    - type: after-response
+      code: |-
+        if (res.status >= 200 && res.status < 300 && res.body?.id) {
+          bru.setEnvVar("productiveUnitId", res.body.id, { persist: true });
+          bru.setEnvVar("productiveUnitName", res.body.name, { persist: true });
+          bru.setEnvVar("productiveUnitCode", res.body.code, { persist: true });
+        }
+    - type: tests
+      code: |-
+        test("should create a productive unit", function () {
+          expect(res.getStatus()).to.equal(201);
+        });
+
+        test("should return the created productive unit payload", function () {
+          const body = res.getBody();
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.name).to.be.a("string").and.not.empty;
+          expect(body.code).to.be.a("string").and.not.empty;
+          expect(body.latitude).to.equal(-23.5505);
+          expect(body.longitude).to.equal(-46.6333);
+          expect(body.areaHectares).to.equal(1500);
+          expect(body.createdAt).to.exist;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

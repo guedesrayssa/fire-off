@@ -1,0 +1,41 @@
+info:
+  name: Update Resource Status - Invalid Value
+  type: http
+  seq: 7
+
+docs: |-
+  Verifies invalid status value handling.
+  Mandatory variables: `baseUrl`, `accessToken`, `selectedResourceId`.
+  This request intentionally sends an unsupported status value.
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/resources/{{selectedResourceId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "INVALID",
+        "force": false
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an invalid status value", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

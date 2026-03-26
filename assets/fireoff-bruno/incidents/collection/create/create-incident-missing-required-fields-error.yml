@@ -1,0 +1,46 @@
+docs: |-
+  Purpose: Validate incident creation when required fields are missing.
+  Required vars: baseUrl, accessToken.
+  Body fields: latitude only.
+
+info:
+  name: Create Incident Missing Required Fields - Error
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/incidents"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "latitude": -23.5505
+      }
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject incident creation with missing required fields", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+        test("should report the missing incident fields", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Bad Request");
+          expect(body.fields).to.have.property("longitude");
+          expect(body.fields).to.have.property("sources");
+          expect(body.fields).to.have.property("confirmed");
+        });
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

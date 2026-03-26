@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
 export interface TableColumn<T> {
   key: string;
   header: string;
   width?: string;
-  align?: 'left' | 'center' | 'right';
+  align?: "left" | "center" | "right";
   render?: (row: T, index: number) => React.ReactNode;
   sortable?: boolean;
 }
@@ -27,9 +27,9 @@ export function Table<T>({
   columns,
   data,
   keyExtractor,
-  className = '',
+  className = "",
   loading = false,
-  emptyMessage = 'Nenhum dado disponível',
+  emptyMessage = "Nenhum dado disponível",
   striped = true,
   hoverable = true,
   bordered = false,
@@ -40,29 +40,31 @@ export function Table<T>({
     if (column.render) {
       return column.render(row, index);
     }
-    return (row as any)[column.key] ?? '-';
+    return (row as any)[column.key] ?? "-";
   };
 
-  const getAlignmentClass = (align?: 'left' | 'center' | 'right') => {
+  const getAlignmentClass = (align?: "left" | "center" | "right") => {
     switch (align) {
-      case 'center':
-        return 'text-center';
-      case 'right':
-        return 'text-right';
+      case "center":
+        return "text-center";
+      case "right":
+        return "text-right";
       default:
-        return 'text-left';
+        return "text-left";
     }
   };
 
   return (
-    <div className={`w-full overflow-x-auto rounded-lg ${bordered ? 'border border-gray-700' : ''} ${className}`}>
-      <table className="w-full">
-        <thead className="bg-[#202C3F]">
+    <div
+      className={`dashboard-panel overflow-x-auto rounded-[1.35rem] border border-white/8 p-1.5 shadow-[0_12px_28px_rgba(5,10,19,0.14)] ${bordered ? "border-gray-700/70" : ""} ${className}`}
+    >
+      <table className="w-full min-w-180 border-separate border-spacing-y-1.5 text-[0.8rem]">
+        <thead className="bg-transparent">
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
-                className={`${compact ? 'py-2 px-3' : 'py-4 px-6'} font-semibold text-gray-300 ${getAlignmentClass(column.align)}`}
+                className={`${compact ? "px-3 py-2" : "px-4 py-3"} bg-white/4 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-white/42 ${getAlignmentClass(column.align)} first:rounded-l-xl last:rounded-r-xl`}
                 style={{ width: column.width }}
               >
                 {column.header}
@@ -75,10 +77,10 @@ export function Table<T>({
             <tr>
               <td
                 colSpan={columns.length}
-                className={`${compact ? 'py-4' : 'py-8'} text-center text-gray-400`}
+                className={`${compact ? "py-5" : "py-8"} text-center text-gray-400`}
               >
-                <div className="flex items-center justify-center gap-2">
-                  <div className="w-5 h-5 border-2 border-[#3aff8f] border-t-transparent rounded-full animate-spin"></div>
+                <div className="flex items-center justify-center gap-3 rounded-xl bg-white/3 px-4 py-5">
+                  <div className="h-4 w-4 rounded-full border-2 border-[#3aff8f] border-t-transparent animate-spin"></div>
                   <span>Carregando...</span>
                 </div>
               </td>
@@ -87,9 +89,11 @@ export function Table<T>({
             <tr>
               <td
                 colSpan={columns.length}
-                className={`${compact ? 'py-4' : 'py-8'} text-center text-gray-400`}
+                className={`${compact ? "py-5" : "py-8"} text-center text-gray-400`}
               >
-                {emptyMessage}
+                <div className="rounded-xl bg-white/3 px-4 py-5">
+                  {emptyMessage}
+                </div>
               </td>
             </tr>
           ) : (
@@ -97,16 +101,16 @@ export function Table<T>({
               <tr
                 key={keyExtractor(row, index)}
                 className={`
-                  ${striped && index % 2 === 1 ? 'bg-[#26344b99]' : 'bg-[#26344b]'}
-                  ${hoverable ? 'hover:bg-[#26344b77] transition-colors' : ''}
-                  ${onRowClick ? 'cursor-pointer' : ''}
+                  ${striped && index % 2 === 1 ? "bg-[#253249]" : "bg-[#212d42]"}
+                  ${hoverable ? "hover:-translate-y-0.5 hover:bg-[#2a364c] transition-all duration-200" : ""}
+                  ${onRowClick ? "cursor-pointer" : ""}
                 `}
                 onClick={() => onRowClick?.(row, index)}
               >
                 {columns.map((column) => (
                   <td
                     key={column.key}
-                    className={`${compact ? 'py-2 px-3' : 'py-3 px-6'} text-gray-200 ${getAlignmentClass(column.align)}`}
+                    className={`${compact ? "px-3 py-2.5" : "px-4 py-3"} border-y border-white/5 text-gray-200 first:rounded-l-xl first:border-l first:border-white/5 last:rounded-r-xl last:border-r last:border-white/5 ${getAlignmentClass(column.align)}`}
                   >
                     {getCellValue(row, column, index)}
                   </td>

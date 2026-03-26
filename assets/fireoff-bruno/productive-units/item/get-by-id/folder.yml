@@ -1,0 +1,6 @@
+info:
+  name: get-by-id
+  type: folder
+  seq: 1
+
+request: {}

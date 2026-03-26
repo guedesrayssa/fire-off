@@ -1,0 +1,35 @@
+info:
+  name: Get Resource By ID - Invalid Format
+  type: http
+  seq: 4
+
+docs: |-
+  Verifies the validation response for an invalid resource identifier format.
+  Mandatory variables: `baseUrl`, `accessToken`, `invalidResourceId`.
+  This request does not update runtime state.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/resources/{{invalidResourceId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  variables:
+    - name: invalidResourceId
+      value: abc
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an invalid resource id format", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

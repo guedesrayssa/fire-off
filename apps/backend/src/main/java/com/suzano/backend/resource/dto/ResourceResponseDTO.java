@@ -7,6 +7,22 @@ import com.suzano.core.enums.ResourceType;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * DTO de resposta com dados de um recurso de combate a incendio.
+ *
+ * @param id identificador unico
+ * @param name nome do recurso
+ * @param type tipo do recurso (BRIGADE, TRUCK, etc)
+ * @param typeDisplayName nome amigavel do tipo
+ * @param status status operacional atual
+ * @param statusDisplayName nome amigavel do status
+ * @param latitude coordenada latitude
+ * @param longitude coordenada longitude
+ * @param baseStationId ID da base onde o recurso esta alocado
+ * @param assignedIncidentId ID do incidente atribuido (se houver)
+ * @param lastStatusChange data da ultima mudanca de status
+ * @param createdAt data de criacao
+ */
 public record ResourceResponseDTO(
         UUID id,
         String name,
@@ -21,6 +37,12 @@ public record ResourceResponseDTO(
         Instant lastStatusChange,
         Instant createdAt
 ) {
+    /**
+     * Converte entidade para DTO.
+     *
+     * @param entity entidade JPA
+     * @return DTO preenchido
+     */
     public static ResourceResponseDTO from(ResourceEntity entity) {
         Double latitude = null;
         Double longitude = null;

@@ -6,6 +6,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
 
+/**
+ * Repositorio JPA para {@link BaseStationEntity}.
+ */
 @Repository
 public interface BaseStationRepository extends JpaRepository<BaseStationEntity, UUID> {
 }

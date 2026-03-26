@@ -36,7 +36,7 @@ export default function RegisterPage() {
 
     try {
       const res = await register(form);
-      saveToken(res.token);
+      saveToken(res.accessToken);
 
       window.location.href = "/home";
     } catch (err: unknown) {
@@ -132,7 +132,7 @@ export default function RegisterPage() {
                 name="email"
                 type="email"
                 required
-                placeholder="Email@email.com"
+                placeholder="example@email.com"
                 value={form.email}
                 onChange={handleChange}
                 autoComplete="email"

@@ -1,0 +1,44 @@
+docs: |-
+  Validates duplicate-email rejection during registration.
+  Required: {{baseUrl}}, {{testUserName}}, {{testUserEmail}}, {{testUserPassword}}.
+  Reuses an already registered operator identity and should fail.
+
+info:
+  name: Register User - Duplicate Email
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/register"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{testUserName}}",
+        "email": "{{testUserEmail}}",
+        "password": "{{testUserPassword}}",
+        "role": "OPERADOR"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject duplicate email registration", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(400);
+          expect(body.error).to.equal("Bad Request");
+          expect(body.message).to.contain("Email ja cadastrado");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,43 @@
+info:
+  name: List Nearby Incidents - Invalid Status - Failure
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/incidents/nearby?latitude={{nearbyLatitude}}&longitude={{nearbyLongitude}}&filterByStatus={{nearbyFilterByStatus}}&status={{nearbyStatus}}&radiusMeters={{nearbyRadiusMeters}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  variables:
+    - name: nearbyLatitude
+      value: -23.5505
+    - name: nearbyLongitude
+      value: -46.6333
+    - name: nearbyFilterByStatus
+      value: true
+    - name: nearbyStatus
+      value: INVALID
+    - name: nearbyRadiusMeters
+      value: 10000
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an invalid nearby status filter", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Exercises validation for an invalid status filter.
+  Required variables: nearbyLatitude, nearbyLongitude, nearbyFilterByStatus, nearbyStatus, nearbyRadiusMeters, accessToken.
+  The status value is intentionally invalid.

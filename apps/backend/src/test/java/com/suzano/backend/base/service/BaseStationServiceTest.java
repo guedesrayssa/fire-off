@@ -1,6 +1,7 @@
 package com.suzano.backend.base.service;
 
 import com.suzano.backend.base.dto.BaseStationResponseDTO;
+import com.suzano.backend.base.dto.CreateBaseStationRequestDTO;
 import com.suzano.backend.base.entity.BaseStationEntity;
 import com.suzano.backend.base.repository.BaseStationRepository;
 import com.suzano.backend.shared.exception.NotFoundException;
@@ -11,17 +12,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.Point;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.lang.reflect.Field;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -113,6 +115,62 @@ class BaseStationServiceTest {
                     .hasMessageContaining("Base de operacao")
                     .hasMessageContaining(id.toString());
             verify(baseStationRepository).findById(id);
+        }
+    }
+
+    @Nested
+    @DisplayName("create(CreateBaseStationRequestDTO)")
+    class CreateTests {
+
+        @Test
+        @DisplayName("should create base station with valid data")
+        void shouldCreateBaseStationWithValidData() {
+            CreateBaseStationRequestDTO request = new CreateBaseStationRequestDTO(
+                    "Base Alpha",
+                    -23.5505,
+                    -46.6333
+            );
+
+            when(baseStationRepository.save(any(BaseStationEntity.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+
+            BaseStationResponseDTO result = baseStationService.create(request);
+
+            assertThat(result.id()).isNotNull();
+            assertThat(result.name()).isEqualTo("Base Alpha");
+            assertThat(result.latitude()).isEqualTo(-23.5505);
+            assertThat(result.longitude()).isEqualTo(-46.6333);
+            assertThat(result.createdAt()).isNotNull();
+
+            ArgumentCaptor<BaseStationEntity> captor = ArgumentCaptor.forClass(BaseStationEntity.class);
+            verify(baseStationRepository).save(captor.capture());
+
+            BaseStationEntity saved = captor.getValue();
+            assertThat(saved.getName()).isEqualTo("Base Alpha");
+            assertThat(saved.getLocation()).isNotNull();
+            assertThat(saved.getLocation().getY()).isEqualTo(-23.5505);
+            assertThat(saved.getLocation().getX()).isEqualTo(-46.6333);
+        }
+
+        @Test
+        @DisplayName("should generate UUID and timestamp on create")
+        void shouldGenerateUuidAndTimestampOnCreate() {
+            CreateBaseStationRequestDTO request = new CreateBaseStationRequestDTO(
+                    "Base Beta",
+                    -22.9068,
+                    -43.1729
+            );
+
+            when(baseStationRepository.save(any(BaseStationEntity.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+
+            Instant before = Instant.now();
+            BaseStationResponseDTO result = baseStationService.create(request);
+            Instant after = Instant.now();
+
+            assertThat(result.id()).isNotNull();
+            assertThat(result.createdAt()).isAfterOrEqualTo(before);
+            assertThat(result.createdAt()).isBeforeOrEqualTo(after);
         }
     }
 }

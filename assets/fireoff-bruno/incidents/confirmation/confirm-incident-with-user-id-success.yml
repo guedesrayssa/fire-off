@@ -1,0 +1,45 @@
+info:
+  name: Confirm Incident With X-User-Id - Success
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/incidents/{{incidentId}}/confirm"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+    - name: X-User-Id
+      value: "{{userId}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("incidentId", res.body.id, { persist: true });
+        }
+    - type: tests
+      code: |-
+        test("should confirm the incident", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.be.an("object");
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.confirmed).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Confirms an incident while sending X-User-Id.
+  Required variables: incidentId, userId, accessToken.
+  The incident must exist before execution.

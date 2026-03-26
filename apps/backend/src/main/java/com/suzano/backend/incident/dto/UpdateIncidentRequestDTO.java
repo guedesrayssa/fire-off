@@ -8,6 +8,16 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.UUID;
 
+/**
+ * DTO de requisicao para atualizacao de incidente.
+ *
+ * @param latitude coordenada latitude (-90 a 90)
+ * @param longitude coordenada longitude (-180 a 180)
+ * @param level nivel de severidade (1 a 5)
+ * @param confirmed se foi verificado em campo
+ * @param estimatedAreaHectares area estimada do incendio
+ * @param productiveUnitId ID da unidade produtiva (opcional)
+ */
 public record UpdateIncidentRequestDTO(
 
         @NotNull(message = "Latitude e obrigatoria")

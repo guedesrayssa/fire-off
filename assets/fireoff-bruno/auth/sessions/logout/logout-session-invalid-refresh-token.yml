@@ -1,0 +1,40 @@
+docs: |-
+  Validates logout behavior for an unknown refresh token.
+  Required: {{baseUrl}}.
+  Uses a synthetic token value to exercise the failure path.
+
+info:
+  name: Logout - Invalid Refresh Token
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/logout"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "refreshToken": "refresh-token-inexistente"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should still accept logout with an unknown token", function () {
+          expect(res.getStatus()).to.equal(204);
+          const body = res.getBody();
+          expect(body === null || body === undefined || body === "").to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

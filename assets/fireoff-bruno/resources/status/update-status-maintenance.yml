@@ -1,0 +1,55 @@
+info:
+  name: Update Resource Status to MAINTENANCE - Success
+  type: http
+  seq: 2
+
+docs: |-
+  Updates the currently selected resource to `MAINTENANCE`.
+  Mandatory variables: `baseUrl`, `accessToken`, `selectedResourceId`.
+  This request keeps the selected resource id in sync after success.
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/resources/{{selectedResourceId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "MAINTENANCE",
+        "force": false
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("selectedResourceId", res.body.id, { persist: true });
+          if (res.body.name) {
+            bru.setEnvVar("selectedResourceName", res.body.name, { persist: true });
+          }
+        }
+    - type: tests
+      code: |-
+        test("should move the selected resource to maintenance", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return the maintenance status", function () {
+          const body = res.getBody();
+          expect(body.status).to.equal("MAINTENANCE");
+          expect(body.statusDisplayName).to.equal("Em Manutenção");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

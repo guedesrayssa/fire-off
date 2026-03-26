@@ -13,6 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Servico de dominio para operacoes com unidades produtivas.
+ *
+ * <p>Contem regras de negocio e orquestra persistencia de unidades.</p>
+ */
 @Service
 public class ProductiveUnitService {
 
@@ -22,18 +27,37 @@ public class ProductiveUnitService {
         this.productiveUnitRepository = productiveUnitRepository;
     }
 
+    /**
+     * Retorna todas as unidades produtivas cadastradas.
+     *
+     * @return lista de DTOs (nunca null, pode ser vazia)
+     */
     public List<ProductiveUnitResponseDTO> findAll() {
         return productiveUnitRepository.findAll().stream()
                 .map(ProductiveUnitResponseDTO::from)
                 .toList();
     }
 
+    /**
+     * Busca unidade produtiva por identificador.
+     *
+     * @param id UUID da unidade
+     * @return DTO com dados da unidade
+     * @throws NotFoundException se nao encontrada
+     */
     public ProductiveUnitResponseDTO findById(UUID id) {
         ProductiveUnitEntity entity = productiveUnitRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Productive unit not found with id: " + id));
         return ProductiveUnitResponseDTO.from(entity);
     }
 
+    /**
+     * Cria nova unidade produtiva.
+     *
+     * @param request dados validados da requisicao
+     * @return DTO da unidade criada
+     * @throws IllegalStateException se codigo ja existir
+     */
     @Transactional
     public ProductiveUnitResponseDTO create(CreateProductiveUnitRequestDTO request) {
         if (productiveUnitRepository.existsByCode(request.code())) {
@@ -49,5 +73,18 @@ public class ProductiveUnitService {
         );
 
         return ProductiveUnitResponseDTO.from(productiveUnitRepository.save(entity));
+    }
+
+    /**
+     * Remove uma unidade produtiva.
+     *
+     * @param id UUID da unidade a ser removida
+     * @throws NotFoundException se nao encontrada
+     */
+    @Transactional
+    public void delete(UUID id) {
+        ProductiveUnitEntity entity = productiveUnitRepository.findById(id)
+                .orElseThrow(() -> NotFoundException.forEntity("Unidade produtiva", id));
+        productiveUnitRepository.delete(entity);
     }
 }

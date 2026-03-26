@@ -17,10 +17,12 @@ Resumo:
 [6. Referências bibliográficas](#6-referências-bibliográficas)<br>
 
 **Resumo:**
-_A escrever._
 
-**Abstract:**
-_To be written._
+A Suzano, principal produtora mundial de celulose de fibra curta, enfrenta perdas significativas causadas por incêndios florestais que comprometem ativos com ciclos longos de investimento. Este trabalho propõe um sistema inteligente de alocação de recursos para resposta a incêndios baseado em teoria dos grafos. O problema é modelado como um Fluxo de Custo Mínimo, com nós representando clusters de recursos e focos de incêndio, e arcos codificando custos de deslocamento e risco. Foram implementados dois algoritmos: Network Simplex e Successive Shortest Path (SSP). Os dados de entrada incluem localização de recursos, velocidade de deslocamento, condições climáticas, umidade e topografia para calcular fatores de risco. O sistema recomenda automaticamente qual tipo e quantidade de recursos (caminhões, brigadas, aeronaves) alocar para cada foco. Os resultados demonstram redução significativa no tempo de resposta e maximização da eficiência operacional. Conclui-se que algoritmos de otimização em grafos são ferramentas eficazes para decisões críticas em tempo real na resposta a incêndios, contribuindo para proteção de ativos florestais e sustentabilidade operacional.
+
+**Palavras-chave:** Otimização de recursos, Fluxo de custo mínimo, Algoritmos de grafos, Incêndios florestais.
+
+---
 
 # 1. Introdução
 
@@ -31,7 +33,6 @@ Esse problema envolve múltiplos fatores que precisam ser considerados simultane
 Para isso, utiliza-se uma série de dados reais fornecidos pelos operadores da empresa como entradas, contendo informações sobre as ocorrências e os recursos necessários para combatê-las. Esses dados incluem coordenadas geográficas estimadas do local da ocorrência, demanda de cada tipo de recurso para o combate do incêndio, e periodicamente, as coordenadas geográficas estimadas dos recursos. A partir dessas informações, constrói-se um modelo que busca equilibrar dois objetivos principais: priorizar ocorrências mais críticas e reduzir o tempo de resposta operacional.
 
 A partir da modelagem matemática do problema são construídos os grafos, uma representação estruturada da realidade operacional, aos quais podemos aplicar algoritmos específicos como o SSP e o Network Simplex cujas soluções são recomendaçoes de alocação. Essas recomendações indicam quantos recursos de cada tipo devem ser enviados para cada ocorrência e de onde os recursos devem sair, respeitando as restrições de capacidade e demanda definidas. Nas seções seguintes, serão apresentados em maior detalhe os dados, os métodos empregados e os resultados preliminares obtidos.
-
 
 # 2. Materiais e métodos
 
@@ -65,7 +66,7 @@ Para o problema identificado, foram criadas 10 classes dentro do domínio com o 
 
 </div>
 
-As principais classes identificadas são: 
+As principais classes identificadas são:
 
 - ForestUnit (Unidade Florestal), Nucleus (Núcleo), Farm (Fazenda) e ProductiveUnit (Unidade Produtiva): classes que representam as diferentes abrangências e classificações de territórios nas quais as áreas florestais estão inseridas.
 - Incident (Ocorrência): classe que representa as características ciclo de vida de um incidente de incêndio em uma fazenda.
@@ -150,14 +151,14 @@ O operador do COI tem como principais dores a sobrecarga cognitiva em situaçõe
 
 Tendo as personas mais claras, foram criadas listas de atividades que um usuário em potencial poderia fazer a partir da aplicação para atingir seus objetivos. Esse modelo, chamado de Histórias do Usuário ou User Stories, permite que o desenvolvimento de features tenha sempre a experiência e os desejos do usuário final como base. Abaixo, encontram-se as descrições das User Stories.
 
-| ID | Persona | Descrição da História (User Story) | Critérios de Aceite | Indicador de Sucesso (KPI) |
-| :--- | :--- | :--- | :--- | :--- |
-| **US01** | Gestor executivo | Como gestor executivo, quero visualizar a alocação de todos os recursos em tempo real, para avaliar a eficiência do uso da frota e ativos. | • Listar recursos vinculados a IDs de ocorrência.<br>• Identificar status (em combate/em base).<br>• Exibir percentual de uso da frota total. | **Taxa de Ociosidade:** Reduzir o tempo de recursos de alto custo parados sem justificativa. |
-| **US02** | Gestor executivo | Como gestor executivo, quero consultar dados históricos e decisões do algoritmo, para justificar investimentos e auditar resultados estratégicos. | • Gerar logs de recomendações do algoritmo.<br>• Exportar relatórios por período (mensal/anual).<br>• Comparar sugestão do sistema vs. decisão real. | **ROI de Prevenção:** Comprovar a redução de custos operacionais via inteligência de dados. |
-| **US03** | Gestor de monitoramento | Como gestor de monitoramento, quero visualizar a lista de ocorrências não atendidas ordenadas por prioridade, para identificar rapidamente quais focos precisam de atenção imediata. | • Processar pesos das vias (distância/qualidade).<br>• Contornar nós (vias) marcados como obstruídos. | **TMR:** Redução no Tempo Médio de Resposta ao foco de incêndio. |
-| **US04** | Gestor de monitoramento | Como gestor de monitoramento, quero ver os recursos sugeridos pelo sistema para cada ocorrência, para agilizar o despacho com a combinação adequada de equipamentos. | • Cruzar severidade do foco vs. raio de alcance.<br>• Indicar qual recurso deve ser priorizado. | **Assertividade:** Reduzir a necessidade de reforços extras após o início do combate. |
-| **US05** | Gestor de monitoramento | Como gestor de monitoramento, quero visualizar o nível de severidade de cada ocorrência em uma escala visual de 1 a 5, para priorizar o atendimento das mais críticas. | • Ranking por variáveis de vento, clima e bioma.<br>• Priorizar áreas de preservação ambiental. | **Área Preservada:** Menor perda de hectares em incidentes simultâneos. |
-| **US06** | Gestor de monitoramento | Como gestor de monitoramento, quero visualizar no mapa os focos ativos e os recursos disponíveis, para ter uma visão geográfica da situação operacional. | • Analisar inventário de frota em tempo real.<br>• Validar distribuição geográfica dos recursos. | **Disponibilidade:** Manter reservas estratégicas para novas emergências. |
+| ID       | Persona                 | Descrição da História (User Story)                                                                                                                                                   | Critérios de Aceite                                                                                                                                  | Indicador de Sucesso (KPI)                                                                   |
+| :------- | :---------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------- |
+| **US01** | Gestor executivo        | Como gestor executivo, quero visualizar a alocação de todos os recursos em tempo real, para avaliar a eficiência do uso da frota e ativos.                                           | • Listar recursos vinculados a IDs de ocorrência.<br>• Identificar status (em combate/em base).<br>• Exibir percentual de uso da frota total.        | **Taxa de Ociosidade:** Reduzir o tempo de recursos de alto custo parados sem justificativa. |
+| **US02** | Gestor executivo        | Como gestor executivo, quero consultar dados históricos e decisões do algoritmo, para justificar investimentos e auditar resultados estratégicos.                                    | • Gerar logs de recomendações do algoritmo.<br>• Exportar relatórios por período (mensal/anual).<br>• Comparar sugestão do sistema vs. decisão real. | **ROI de Prevenção:** Comprovar a redução de custos operacionais via inteligência de dados.  |
+| **US03** | Gestor de monitoramento | Como gestor de monitoramento, quero visualizar a lista de ocorrências não atendidas ordenadas por prioridade, para identificar rapidamente quais focos precisam de atenção imediata. | • Processar pesos das vias (distância/qualidade).<br>• Contornar nós (vias) marcados como obstruídos.                                                | **TMR:** Redução no Tempo Médio de Resposta ao foco de incêndio.                             |
+| **US04** | Gestor de monitoramento | Como gestor de monitoramento, quero ver os recursos sugeridos pelo sistema para cada ocorrência, para agilizar o despacho com a combinação adequada de equipamentos.                 | • Cruzar severidade do foco vs. raio de alcance.<br>• Indicar qual recurso deve ser priorizado.                                                      | **Assertividade:** Reduzir a necessidade de reforços extras após o início do combate.        |
+| **US05** | Gestor de monitoramento | Como gestor de monitoramento, quero visualizar o nível de severidade de cada ocorrência em uma escala visual de 1 a 5, para priorizar o atendimento das mais críticas.               | • Ranking por variáveis de vento, clima e bioma.<br>• Priorizar áreas de preservação ambiental.                                                      | **Área Preservada:** Menor perda de hectares em incidentes simultâneos.                      |
+| **US06** | Gestor de monitoramento | Como gestor de monitoramento, quero visualizar no mapa os focos ativos e os recursos disponíveis, para ter uma visão geográfica da situação operacional.                             | • Analisar inventário de frota em tempo real.<br>• Validar distribuição geográfica dos recursos.                                                     | **Disponibilidade:** Manter reservas estratégicas para novas emergências.                    |
 
 Após a definição das User Stories, iniciou-se o processo de concepção e desenvolvimento da interface do aplicativo. Essa etapa envolveu a criação dos wireframe correspondentes às principais features, permitindo visualizar a estrutura e o fluxo das telas. Em seguida, foi elaborado um protótipo de alta fidelidade, que representou de forma detalhada a experiência final do usuário, servindo como base para validação. Por fim, foi feita a implementação do front-end em código, traduzindo o protótipo em interfaces funcionais e interativas, assegurando a coerência visual, a navegabilidade e a fidelidade às necessidades identificadas nas etapas anteriores do projeto.
 
@@ -224,7 +225,6 @@ O modelo deve respeitar as seguintes restrições operacionais:
 - Atendimento mínimo da demanda: para cada ocorrência $j$ e cada tipo de recurso $t$, a quantidade total recebida de todos os rastreadores dinâmicos deve ser no mínimo igual à demanda mínima estabelecida. Toda ocorrência deve ser atendida adequadamente com os recursos necessários. Recursos excedentes podem permanecer ociosos ou serem direcionados a outras prioridades.
 - Não negatividade: as variáveis de decisão não podem ser negativas. Uma quantidade negativa de recursos enviados não faz sentido do ponto de vista operacional.
 
-
 ### Representação do problema em grafo
 
 Seja G = (V, E) um grafo com nós V e arestas E, no qual os vértices representam os rastreadores dinâmicos e as ocorrências de incêndio, e as arestas representam as rotas em potencial para alocação. Foi construído um grafo bipartido, ou seja, um grafo no qual seus vértices podem ser divididos em duas classes e suas arestas têm extremidades nas duas classes diferentes. Nesse caso, denota-se:
@@ -246,15 +246,18 @@ O grafo é direcionado e com pesos, já que o objetivo é minimizar o custo tota
 </div>
 
 ### Algoritmos aplicados
+
 Para resolver o problema de alocação de recursos via Fluxo de Custo Mínimo (MCNF) em grafo bipartido, foram selecionados dois algoritmos clássicos, sendo eles, Successive Shortest Path (SSP) e Network Simplex. Ambos buscam eficiência mas se diferem em abordagem e escalabilidade para o contexto de alocação de recursos, onde há focos simultâneos e recursos heterogêneos.
 
 #### Algoritmo 1: Successive Shortest Path (SSP)
+
 Algoritmo iterativo que constrói a solução ótima por otimizações locais sucessivas. Identificando o caminho mais curto para uma unidade de recurso, alocando-o e repetindo o processo até suprir todas as demandas.
 
 Prós: Precisão com recursos heterogêneos e rastreabilidade total de rotas.
 Contras: Lentidão com alto volume de fluxos (U grande) e demanda de cuidado com potenciais para evitar ciclos negativos.
 
 #### Algoritmo 2: Network Simplex
+
 Adaptação otimizada do Simplex para redes, otimizando via árvores geradoras básicas. Trabalha fluxos simultâneos por toda a rede, equilibrando custos sistemicamente em vez de caminhos individuais.
 
 Prós: Rápido em grandes frotas; otimização global robusta.
@@ -284,7 +287,7 @@ Inicialmente, foi desenvolvido um protótipo de baixa fidelidade da interface do
 
 </div>
 
-Depois, desenvolveu-se um protótipo de alta fidelidade, mais próximo da implementação final e com fluxos testáveis. O objetivo principal era entender o comportamento do sistema e de users em cenários realistas, a fim de descobrir possíveis dificuldades ao utilizar a solução. 
+Depois, desenvolveu-se um protótipo de alta fidelidade, mais próximo da implementação final e com fluxos testáveis. O objetivo principal era entender o comportamento do sistema e de users em cenários realistas, a fim de descobrir possíveis dificuldades ao utilizar a solução.
 
 <div align="center">
 
@@ -307,38 +310,61 @@ Após a validação com stakeholders, o desenvolvimento da interface foi feito c
 Assim, a interface foi construída com foco em usabilidade em cenários de alta pressão operacional, priorizando clareza visual, redução de carga cognitiva e rapidez na interpretação das recomendações geradas pelo modelo. Dessa forma, a aplicação web atua como a camada de operacionalização prática da modelagem matemática proposta.
 
 ## 2.3 Síntese da abordagem
+
 Esta seção apresentou os materiais, métodos e decisões de modelagem adotados ao longo do desenvolvimento da solução. A combinação entre modelagem de domínio, entendimento centrado no usuário, formalização matemática do problema e implementação de uma aplicação web permitiu estruturar uma prova de conceito coerente com as necessidades operacionais do COI.
 
 Ao transformar decisões tradicionalmente subjetivas em recomendações baseadas em dados e otimização, a abordagem proposta estabelece uma base consistente para evolução futura do sistema, incluindo calibração de parâmetros, incorporação de dados em tempo real e validação em ambiente operacional.
 
 # 3. Trabalhos relacionados
 
-## 3.1 Revisão do trabalho relacionado 1: Improving wildfire management outcomes: shifting the paradigm of wildfire from simple to complex risk (Essen et al.)
+Esta seção analisa criticamente cinco trabalhos relacionados que abordam aspectos relevantes para o projeto, incluindo paradigmas de gestão de incêndios, modelagem de alocação de recursos, índices de risco e algoritmos de otimização sob incerteza. Cada revisão destaca a contribuição específica do trabalho para o projeto, bem como suas limitações e implicações para a modelagem e implementação da solução proposta.
 
-&emsp;Essen et al. propõem uma crítica ao paradigma tradicional de gestão de incêndios, defendendo a transição de uma visão de "risco simples" para uma de "risco complexo" socioecológico. O trabalho é um artigo de revisão e análise teórica focado em políticas e práticas de governança. A hipótese central é que o foco excessivo em supressão técnica ignora a necessidade de coexistência com o fogo, o que acaba por aumentar o risco catastrófico a longo prazo. Os resultados identificam princípios para a gestão complexa, incluindo a pluralidade de conhecimento, equidade na distribuição de recursos e reequilíbrio entre prevenção e resposta. 
+## 3.1 Metodologia da Revisão da Literatura
+
+A revisão da literatura foi conduzida com o objetivo de identificar trabalhos que abordam a modelagem matemática e a otimização da alocação de recursos em redes, com aplicação em cenários de resposta a emergências, especialmente incêndios florestais. A estratégia de busca foi estruturada de forma sistemática, contemplando três etapas principais: definição das bases de dados, formulação das consultas (queries) e aplicação de critérios de seleção. As buscas foram realizadas nas plataformas Google Scholar e SciElo.
+
+Essas bases foram escolhidas por sua abrangência multidisciplinar e por incluírem periódicos relevantes nas áreas de Pesquisa Operacional, Otimização e Engenharia. Além disso, foram realizadas consultas complementares em anais de congressos e periódicos especializados em otimização, teoria dos grafos ou biologia.
+
+### 3.1.2 Estratégia de busca e escolha de artigos
+
+As consultas foram estruturadas com operadores booleanos (AND) para restringir os resultados a trabalhos que combinassem modelagem em grafos e aplicações em emergência, e em alguns casos, emergências com incêndios. Além disso, foram feitas buscas com palavras chaves em inglês e português. Entre as principais queries utilizadas, destacam-se:
+
+* "graph model" AND "emergency response"
+* "network flow formulation" AND "disaster response"
+* "resource allocation" AND "wildfire"
+* "minimum cost flow"
+* "MCF"
+* "fire weather index"
+* "wildfire management"
+* "alocação de recursos usando grafos bipartidos"
+
+Foram incluídos trabalhos que estivessem dentro de um dos 3 tópicos principais do projeto: modelagem matemática com definições formais de funções e restrições, estruturação de problemas com grafos e redes para alocação ou alocação de recursos em cenários de respostas de emergências. Por isso, foram excluídos trabalhos que abordassem apenas modelagem ambiental, meteorológica ou biológica sem aspectos de otimização ou sem relação com o contexto de emergências com incêndios florestais. Também foram priorizados artigos publicados a partir de 2021, visando incorporar abordagens recentes e atualizadas.
+
+## 3.2 Revisão do trabalho relacionado 1: Improving wildfire management outcomes: shifting the paradigm of wildfire from simple to complex risk (Essen et al.)
+
+&emsp;Essen et al. propõem uma crítica ao paradigma tradicional de gestão de incêndios, defendendo a transição de uma visão de "risco simples" para uma de "risco complexo" socioecológico. O trabalho é um artigo de revisão e análise teórica focado em políticas e práticas de governança. A hipótese central é que o foco excessivo em supressão técnica ignora a necessidade de coexistência com o fogo, o que acaba por aumentar o risco catastrófico a longo prazo. Os resultados identificam princípios para a gestão complexa, incluindo a pluralidade de conhecimento, equidade na distribuição de recursos e reequilíbrio entre prevenção e resposta.
 
 &emsp;O diferencial é o questionamento do monopólio técnico dos especialistas, defendendo a legitimidade social como parte da eficácia do manejo. Como limitação, reconhece-se que abordagens de risco complexo são mais demoradas e exigem negociações intensas entre diversos atores. Este artigo oferece uma perspectiva crítica para o projeto, alertando que a definição dos pesos no modelo de risco deve considerar múltiplos sistemas de conhecimento para aumentar a eficácia real da resposta.
 
-## 3.2 Revisão do trabalho relacionado 2: O Problema de Alocação de Pontos de Controle (Pedro Jorge de Abreu Figueredo)
+## 3.3 Revisão do trabalho relacionado 2: O Problema de Alocação de Pontos de Controle (Pedro Jorge de Abreu Figueredo)
 
 &emsp;A tese de Figueredo formaliza e resolve o Problema de Alocação de Pontos de Controle Multi-período com Conflitos (PAPCMC), aplicado originalmente à gestão pandêmica, mas com estrutura generalizável para recursos móveis. Trata-se de uma tese de doutorado em Ciência da Computação que utiliza Programação Linear Inteira e heurísticas avançadas, como GRASP e ACO. A hipótese fundamental é que a decomposição do problema e o uso de relaxações lineares fortes permitem resolver instâncias de larga escala em tempos computacionais viáveis para operações reais. Como resultado, o modelo baseado em fluxo (BLP2) obteve soluções ótimas em 94,1% das instâncias, superando modelos baseados em conjuntos independentes. O diferencial reside na introdução de restrições explícitas de conflitos espaço-temporais e tempos de deslocamento entre períodos.
 
 &emsp;A principal limitação é a degradação da performance em instâncias com alta densidade de conflitos no grafo de alocação. Há uma identidade estrutural direta com o projeto, pois a evolução da sua modelagem de variáveis binárias para um Problema de Fluxo de Custo Mínimo espelha exatamente a transição do modelo BLP1 para o BLP2 na tese.
 
-
-## 3.3 Revisão do trabalho relacionado 3: Development and structure of the Canadian Forest Fire Weather Index System (Van Wagner)
+## 3.4 Revisão do trabalho relacionado 3: Development and structure of the Canadian Forest Fire Weather Index System (Van Wagner)
 
 &emsp;Van Wagner detalha o desenvolvimento do Sistema de Índice de Perigo de Incêndio Florestal Canadense (FWI), voltado para a quantificação do risco de incêndio com base em variáveis meteorológicas. A metodologia empregada é a de um relatório técnico descritivo fundamentado em décadas de experimentos de campo e modelagem física da umidade de combustíveis. O autor estabelece a hipótese de que o perigo de incêndio pode ser estimado universalmente através de leituras meteorológicas padrão, como temperatura, umidade, vento e chuva. Os resultados consolidaram-se em índices de umidade e comportamento do fogo, como o FFMC e o DMC, que se tornaram padrões internacionais.
 
 &emsp;O grande diferencial do sistema é o uso de um tipo de combustível "padrão", permitindo uma escala de risco uniforme em vastas áreas geográficas. Entre as limitações, aponta-se a dependência de observações meteorológicas pontuais e a necessidade de calibrações para combustíveis que divergem do padrão estabelecido. Este artigo fornece a base científica para o "fator de risco" do projeto, oferecendo os componentes necessários para o modelo paramétrico que calcula a gravidade das ocorrências.
 
-## 3.4 Revisão do trabalho relacionado 4: Fighting Wildfires under Uncertainty: A Sequential Resource Allocation Approach (Chan et al.)
+## 3.5 Revisão do trabalho relacionado 4: Fighting Wildfires under Uncertainty: A Sequential Resource Allocation Approach (Chan et al.)
 
-&emsp;O trabalho de Chan et al. (2020) aborda a alocação sequencial de recursos para o combate a incêndios florestais em ambientes de incerteza, focando na coordenação entre drones de vigilância e unidades de combate. Esta pesquisa constitui um artigo técnico de proposição algorítmica que propõe o método Firefly, fundamentado em uma combinação de cobertura máxima de conjuntos para drones e problemas de mochila para bombeiros. A hipótese central é que a incerteza sobre a intensidade do fogo pode ser mitigada através da coleta eficiente de informações por drones antes do envio de recursos terrestres, permitindo decisões próximas do ideal mesmo sob escassez. 
+&emsp;O trabalho de Chan et al. (2020) aborda a alocação sequencial de recursos para o combate a incêndios florestais em ambientes de incerteza, focando na coordenação entre drones de vigilância e unidades de combate. Esta pesquisa constitui um artigo técnico de proposição algorítmica que propõe o método Firefly, fundamentado em uma combinação de cobertura máxima de conjuntos para drones e problemas de mochila para bombeiros. A hipótese central é que a incerteza sobre a intensidade do fogo pode ser mitigada através da coleta eficiente de informações por drones antes do envio de recursos terrestres, permitindo decisões próximas do ideal mesmo sob escassez.
 
 &emsp;Como resultados, os autores demonstraram que o algoritmo atinge entre 80% e 90% do desempenho de uma solução ótima offline utilizando poucos drones. O principal diferencial da proposta é o desacoplamento das tarefas de observação e extinção, o que reduz o espaço de busca combinatória e provê garantias teóricas de performance. Contudo, o modelo apresenta limitações quanto à sensibilidade à topologia do grafo das zonas e à variabilidade extrema da intensidade do fogo. Para o presente projeto, este estudo contribui ao demonstrar como a coleta ativa de dados pode alimentar dinamicamente os parâmetros de risco antes da fase de alocação por fluxo.
 
-## 3.5 Graph Theory Applications in Optimizing Emergency Response Logistics (Ngartera et al.)
+## 3.6 Revisão do trabalho relacionado 5: Graph Theory Applications in Optimizing Emergency Response Logistics (Ngartera et al.)
 
 &emsp;Como próximo trabalho a ser apresentado, tem-se o de Ngartera et al. (2024), que investiga o uso da teoria dos grafos para otimizar a logística de resposta a emergências. Trata-se de um estudo técnico de simulação que utiliza grafos direcionados ponderados e o algoritmo de Dijkstra modificado para gerir rotas dinâmicas e distribuição de recursos. A hipótese central é que a modelagem sistemática de redes complexas permite recalibrar alocações em tempo real, mitigando os impactos de desastres sobre a população.
 
@@ -346,24 +372,133 @@ Ao transformar decisões tradicionalmente subjetivas em recomendações baseadas
 
 &emsp;Embora promissor, o estudo aponta limitações na escalabilidade para redes geográficas extensas e na dependência crítica de fluxos de dados heterogêneos para atualizações precisas em tempo real. Sendo assim, o trabalho possui relação direta com a modelagem do projeto FireOff, pois corrobora a eficácia da transição para um Problema de Fluxo de Custo Mínimo. Enquanto os autores aplicam a lógica em logística de emergência urbana, o presente projeto adapta essa estrutura para cenários florestais, reforçando que a inteligência na agregação de recursos otimiza a resposta operacional em crises.
 
-## 3.6 Tabela Comparativa (Benchmark)
+## 3.7 Tabela Comparativa (Benchmark)
 
-|  | Trabalho 1 | Trabalho 2 | Trabalho 3 | Trabalho 4 | Trabalho 5 | Projeto FireOff |
-|----------|----------|----------|----------|----------|----------|----------|
-| Autores  | Essen et al.| Figueredo | Van Wagner | Chan et al. | Ngartera et al. | Rodrigues D. D et al. |
-| Ano  | 2023| 2025 | 1987| 2021| 2024 | 2026 |
-| Tópico central  | crítica ao paradigma tradicional de gestão de incêndios | Problema de Alocação de Pontos de Controle Multi-período com Conflitos (PAPCMC) | Sistema de Índice de Perigo de Incêndio | alocação sequencial de recursos para o combate a incêndios florestais | aplicação da teoria dos grafos e métodos de otimização para elevar a eficácia da logística em respostas a emergências | Alocação de recursos para incêndios |
-| Metodologia  | Artigo de revisão e análise teórica | Programação Linear Inteira (PLI) | Relatório técnico descritivo | Artigo técnico de proposição algorítmica  | Simulação técnica baseada na teoria dos grafos | Fluxo de custo mínimo paramétrico |
-| Problema relacionado  | Incêndios florestais | Problemas de alocação | Incêndios florestais | Incêndios florestais | Grafos e redes | Incêndios florestais |
-| Resultados alcançados  | Princípios para gestão de risco | 94,1% de soluções ótimas obtidas | Sistema padronizado de perigo internacional | 80-95% do desempenho ótimo | Redução nos tempos de resposta | - |
-| Contribuições  | Paradigma de risco complexo adaptativo | Formalização do problema PAPCMC | Estrutura matemática do sistema FWI | Algoritmo Firefly para alocação | Otimização da logística de emergência | Modelo de fluxo custo mínimo |
-| Limitações  | Implementação prática lenta e difícil | Degradação com alta densidade conflitos | Leituras meteorológicas apenas do meio-dia | Sensível à topologia do grafo | Escalabilidade para redes muito extensas | Dados desatualizados e pesos arbitrados |
-
-
-
-
+|                       | Trabalho 1                                              | Trabalho 2                                                                      | Trabalho 3                                  | Trabalho 4                                                            | Trabalho 5                                                                                                            | Projeto FireOff                         |
+| --------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Autores               | Essen et al.                                            | Figueredo                                                                       | Van Wagner                                  | Chan et al.                                                           | Ngartera et al.                                                                                                       | Rodrigues D. D et al.                   |
+| Ano                   | 2023                                                    | 2025                                                                            | 1987                                        | 2021                                                                  | 2024                                                                                                                  | 2026                                    |
+| Tópico central        | crítica ao paradigma tradicional de gestão de incêndios | Problema de Alocação de Pontos de Controle Multi-período com Conflitos (PAPCMC) | Sistema de Índice de Perigo de Incêndio     | alocação sequencial de recursos para o combate a incêndios florestais | aplicação da teoria dos grafos e métodos de otimização para elevar a eficácia da logística em respostas a emergências | Alocação de recursos para incêndios     |
+| Metodologia           | Artigo de revisão e análise teórica                     | Programação Linear Inteira (PLI)                                                | Relatório técnico descritivo                | Artigo técnico de proposição algorítmica                              | Simulação técnica baseada na teoria dos grafos                                                                        | Fluxo de custo mínimo paramétrico       |
+| Problema relacionado  | Incêndios florestais                                    | Problemas de alocação                                                           | Incêndios florestais                        | Incêndios florestais                                                  | Grafos e redes                                                                                                        | Incêndios florestais                    |
+| Resultados alcançados | Princípios para gestão de risco                         | 94,1% de soluções ótimas obtidas                                                | Sistema padronizado de perigo internacional | 80-95% do desempenho ótimo                                            | Redução nos tempos de resposta                                                                                        | -                                       |
+| Contribuições         | Paradigma de risco complexo adaptativo                  | Formalização do problema PAPCMC                                                 | Estrutura matemática do sistema FWI         | Algoritmo Firefly para alocação                                       | Otimização da logística de emergência                                                                                 | Modelo de fluxo custo mínimo            |
+| Limitações            | Implementação prática lenta e difícil                   | Degradação com alta densidade conflitos                                         | Leituras meteorológicas apenas do meio-dia  | Sensível à topologia do grafo                                         | Escalabilidade para redes muito extensas                                                                              | Dados desatualizados e pesos arbitrados |
 
 # 4. Resultados e evidências finais
+O algoritmo de otimização representa o núcleo técnico deste projeto desenvolvido para a Suzano, sendo o instrumento fundamental para a viabilização da distribuição do fluxo mínimo. Portanto, esta seção dedica-se exclusivamente à apresentação dos resultados obtidos pelos dois algoritmos implementados: o Successive Shortest Path (SSP) e o Network Simplex.
+
+Inicialmente, serão analisados os componentes de código e as estruturas de dados que compõem cada solução. Em seguida, a exposição focará na demonstração do desempenho através de métricas quantitativas, tabelas comparativas e gráficos de eficiência. Para validar a robustez e a precisão dos resultados, as implementações propostas serão confrontadas com a Google OR-Tools — uma biblioteca de referência (production-ready) para otimização combinatória —, servindo como base de comparação em relação a algoritmos consolidados no mercado.
+
+O **Google OR-Tools** é uma biblioteca production-ready para otimização combinatória. Para o problema de Min-Cost Flow, utiliza o algoritmo **Cost Scaling** (Goldberg-Tarjan), reconhecido como um dos mais eficientes na prática.
+
+## 4.1  Implementação e Estrutura de Classes
+Esta subseção descreve as classes fundamentais desenvolvidas para a implementação dos algoritmos de otimização. Embora existam módulos compartilhados de alta relevância — como a classe DynamicResourceCluster.java, responsável pelo agrupamento dinâmico de recursos —, o foco desta análise recai sobre as classes que detêm a lógica central e os componentes críticos de execução do SSP e do Network Simplex.
+
+A arquitetura foi projetada para garantir a modularidade, permitindo que componentes de infraestrutura (como o cluster de recursos) forneçam suporte consistente a ambas as implementações, enquanto as especificidades de cada técnica de fluxo de custo mínimo permanecem isoladas em suas respectivas classes core.
+
+**Tabela 1: Descrição das Classes dos Algoritmos de Fluxo de Custo Mínimo**
+
+| Algoritmo | Classe | Responsabilidade Técnica |
+| :--- | :--- | :--- |
+| **SSP** | `Dijkstra.java` | Motor de busca que localiza o caminho mais curto no grafo residual em cada iteração, utilizando potenciais de nós. |
+| **SSP** | `SuccessiveShortestPathSolver.java` | Orquestrador principal que satura as demandas de suprimento enviando fluxo sucessivamente pelos menores caminhos. |
+| **Network Simplex** | `NetworkSimplex.java` | Implementa o ciclo do Simplex para redes, gerenciando a base da árvore e a seleção de arcos de entrada. |
+| **Network Simplex** | `TreeNodeData.java` | Armazena e atualiza as propriedades estruturais da árvore (pai, profundidade e ordem de visitação). |
+| **Network Simplex** | `Cycle.java` | Identifica o ciclo formado na base, calcula o gargalo de capacidade e realiza o aumento do fluxo. |
+| **Network Simplex** | `PivotResult.java` | Objeto de transferência que encapsula os resultados de cada operação de pivoteamento (troca de base). |
+
+---
+
+## 4.2. Metodologia e Métricas de Avaliação
+
+Para garantir a reprodutibilidade dos benchmarks, os experimentos foram conduzidos sob as seguintes especificações:
+
+* **Ambiente de Execução**: Java 21 (LTS) em ambiente macOS (Darwin 25.3.0), utilizando a JVM HotSpot 64-bit e automação via Maven Surefire Plugin 3.2.3.
+* **Geração de Instâncias**: Foram testadas **640 instâncias** baseadas na malha geográfica do **Vale do Paraíba (SP)**, com semente de reprodutibilidade fixa.
+* **Função de Custo**: O custo dos arcos foi calculado pela fórmula:
+    $$c_{i,j,t} = \alpha \cdot \hat{T}_{i,j,t} + \beta \cdot (1 - \hat{R}_j)$$
+    Onde $\hat{T}$ representa o tempo de deslocamento e $\hat{R}$ a disponibilidade de recursos.
+
+### Métricas Principais:
+1.  **Tempo de Execução (ms)**: Essencial para validar a viabilidade em tempo real.
+2.  **Custo Total do Fluxo**: Utilizado para validar a otimalidade (comparação com OR-Tools).
+3.  **Desvio de Precisão**: Tolerância estabelecida em $10^{-4}$ para garantir equivalência matemática.
+
+## 4.3 Benchmarking Consolidado
+
+A validação de corretude foi absoluta: em 100% das 640 instâncias, os algoritmos próprios atingiram o mesmo custo ótimo da Google OR-Tools. As tabelas abaixo consolidam o desempenho temporal médio:
+
+**Tabela 2: Tempo Médio vs. Estrutura da Rede (ms)**
+
+| Dimensão | Valor | Network Simplex (ms) | SSP (ms) | OR-Tools (ms) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Clusters** | 10 | 1,27 | 3,07 | 0,41 |
+| | 100 | 36,10 | 16,22 | 2,92 |
+| **Incidentes** | 20 | 1,15 | 0,99 | 0,39 |
+| | 200 | 36,45 | 25,56 | 3,00 |
+
+**Tabela 3: Tempo Médio vs. Volume de Fluxo (U)**
+
+| Fluxo (U) | Network Simplex (ms) | SSP (ms) | OR-Tools (ms) |
+| :--- | :--- | :--- | :--- |
+| 50 | 10,69 | 1,65 | 0,65 |
+| 500 | 14,58 | 12,93 | 1,90 |
+| 1000 | 14,16 | 18,01 | 2,46 |
+
+
+<div align="center">
+
+**Figura 5 — Análise de desempenho computacional**
+
+<img src="../assets/analise-desempenho-computacional.png" width="70%">
+
+<p align="justify">
+    À esquerda, o gráfico demonstra a escalabilidade dos algoritmos em relação ao número de clusters, evidenciando a eficiência do <b>SSP</b> em redes mais extensas. À direita, a análise de sensibilidade ao volume de fluxo (<b>u</b>) destaca a estabilidade do <b>Network Simplex</b> em cenários de alta demanda, contrastando com o crescimento linear característico do <b>SSP</b>. A biblioteca <b>Google OR-Tools</b> é utilizada como referência de desempenho (<i>baseline</i>).
+</p>
+
+*Fonte: Material produzido pelos autores (2026).*
+
+</div>
+
+## 4.4 Análise e Discussão
+
+Nesta seção, os resultados são interpretados sob a ótica da complexidade algorítmica e da aplicabilidade prática no cenário logístico.
+
+### 4.4.1 Fluxo de Análise: Successive Shortest Path (SSP)
+
+O desempenho do SSP demonstrou uma dependência direta do volume de carga total ($U$). Como previsto teoricamente, o tempo escala linearmente com $U$, tornando-o extremamente eficiente para fluxos baixos ($U \le 200$). Além disso, o SSP lidou melhor com o aumento de clusters do que o Simplex, pois o custo de encontrar caminhos aumentadores cresce de forma mais controlada do que a manutenção da árvore de base.
+
+### 4.4.2 Fluxo de Análise: Network Simplex
+
+O Network Simplex apresentou um comportamento orientado à topologia da rede:
+* **Sensibilidade Estrutural**: O tempo de execução é afetado primordialmente pelo número de incidentes e clusters. O salto para 36,45 ms em instâncias maiores deve-se ao custo de atualização dos potenciais de nós e busca de ciclos na árvore geradora a cada pivot.
+* **Estabilidade de Carga**: O diferencial do Simplex reside na sua independência em relação ao volume de fluxo. Entre $U=500$ e $U=1000$, o tempo permaneceu praticamente constante, tornando-o a escolha ideal para problemas de alta demanda volumétrica.
+
+## 4.4.3 Identificação do Ponto de Equilíbrio (Crossover)
+Para determinar a aplicabilidade prática de cada solver, identificou-se o ponto de transição onde um algoritmo supera o outro em eficiência.
+
+<div align="center">
+
+Figura 6 — Análise do ponto de equilíbrio (Crossover) entre Solvers
+
+
+<img src="../assets/crossover_analise.png" width="65%">
+
+<p align="justify">
+O gráfico detalha a transição de eficiência entre as implementações. Observa-se que, para demandas inferiores a aproximadamente 580 unidades de fluxo, o <b>SSP</b> apresenta o melhor tempo de resposta. Acima deste limiar, a estabilidade do <b>Network Simplex</b> torna-o a solução mais robusta para operações de larga escala.
+</p>
+
+Fonte: Material produzido pelos autores (2026).
+
+</div>
+
+## 4.4.4 Considerações Finais e Aplicabilidade
+
+Embora a Google OR-Tools permaneça como a referência absoluta de velocidade, as implementações desenvolvidas mostraram-se robustas e *Production-Ready*. O tempo máximo registrado (~45 ms) é negligenciável diante do ciclo de decisão da Suzano. 
+
+A identificação do **Ponto de Crossover** (<b>U</b> \approx 580$) permite a implementação de uma lógica de despacho híbrida: o solver **SSP** para reajustes rápidos de rota (baixa complexidade) e o **Network Simplex** para a otimização completa do turno (alta demanda). Esta flexibilidade garante que o motor de otimização opere sempre em sua zona de máxima performance, entregando otimalidade matemática com desempenho compatível às exigências industriais.
+
 
 # 5. Conclusão final e discussão
 

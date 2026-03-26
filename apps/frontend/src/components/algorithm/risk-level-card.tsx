@@ -34,6 +34,7 @@ interface RiskLevelCardProps {
   description: string;
   resources: ResourcesConfig;
   onResourceChange: (resourceKey: ResourceKey, value: number) => void;
+  hideHeader?: boolean;
 }
 
 export function RiskLevelCard({
@@ -41,15 +42,18 @@ export function RiskLevelCard({
   description,
   resources,
   onResourceChange,
+  hideHeader = false,
 }: RiskLevelCardProps) {
   return (
     <article className="rounded-xl bg-[var(--color-dark-secondary)] p-6 border border-[var(--color-dark-secondary)]">
-      <header className="mb-5">
-        <h3 className="text-lg font-semibold text-[var(--color-light)] mb-1">
-          Nível {level}
-        </h3>
-        <p className="text-sm text-[var(--color-gray)]">{description}</p>
-      </header>
+      {!hideHeader && (
+        <header className="mb-5">
+          <h3 className="text-lg font-semibold text-[var(--color-light)] mb-1">
+            Nível {level}
+          </h3>
+          <p className="text-sm text-[var(--color-gray)]">{description}</p>
+        </header>
+      )}
 
       <div className="flex flex-col gap-3">
         {RESOURCES_CONFIG.map(({ key, name, icon }) => (
