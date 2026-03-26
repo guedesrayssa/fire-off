@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -60,28 +60,28 @@ export function incidentDetailsModal({
     });
 
   const statusOptions = [
-    { value: IncidentStatus.OPEN, label: 'Pendente' },
-    { value: IncidentStatus.WAITING_OPERATOR, label: 'Aguardando Operador' },
-    { value: IncidentStatus.IN_PROGRESS, label: 'Em Andamento' },
-    { value: IncidentStatus.SOLVED, label: 'Finalizada' },
+    { value: IncidentStatus.OPEN, label: "Pendente" },
+    { value: IncidentStatus.WAITING_OPERATOR, label: "Aguardando Operador" },
+    { value: IncidentStatus.IN_PROGRESS, label: "Em Andamento" },
+    { value: IncidentStatus.SOLVED, label: "Finalizada" },
   ];
 
   const formatDate = (dateStr?: string | null) => {
-    if (!dateStr) return '—';
-    return new Date(dateStr).toLocaleString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
+    if (!dateStr) return "—";
+    return new Date(dateStr).toLocaleString("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
     });
   };
 
   const getSeverityStyles = (level: number) => {
-    if (level >= 5) return 'border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978]';
-    if (level >= 4) return 'border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a]';
-    if (level >= 3) return 'border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066]';
-    return 'border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1]';
+    if (level >= 5) return "border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978]";
+    if (level >= 4) return "border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a]";
+    if (level >= 3) return "border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066]";
+    return "border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1]";
   };
 
   return (
@@ -119,7 +119,7 @@ export function incidentDetailsModal({
         <div className="scrollbar-custom flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-4 text-sm">
           {/* Status */}
           <div className="flex flex-col gap-2">
-              <span className="text-[0.64rem] font-semibold uppercase tracking-[0.14em] text-white/45">
+            <span className="text-[0.64rem] font-semibold uppercase tracking-[0.14em] text-white/45">
               Status
             </span>
             <select
@@ -128,7 +128,7 @@ export function incidentDetailsModal({
                 handleStatusChange(e.target.value as IncidentStatus)
               }
               disabled={isLoading}
-                className="h-9 w-fit rounded-lg border border-white/12 bg-[#182334] px-3 text-[0.78rem] font-semibold text-white/88 transition-colors focus:border-[#3AFF8F]/30 focus:outline-none disabled:opacity-50"
+              className="h-9 w-fit rounded-lg border border-white/12 bg-[#182334] px-3 text-[0.78rem] font-semibold text-white/88 transition-colors focus:border-[#3AFF8F]/30 focus:outline-none disabled:opacity-50"
             >
               {statusOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -142,29 +142,37 @@ export function incidentDetailsModal({
           {!isEditing && (
             <div className="grid grid-cols-1 gap-3 text-white/78 sm:grid-cols-2">
               <div className="flex flex-col gap-1">
-                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Localização Central</span>
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">
+                  Localização Central
+                </span>
                 <span className="text-[0.82rem] font-semibold text-white/92">
-                  {item.latitude?.toFixed(4) ?? 0},{' '}
+                  {item.latitude?.toFixed(4) ?? 0},{" "}
                   {item.longitude?.toFixed(4) ?? 0}
                 </span>
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Fazenda</span>
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">
+                  Fazenda
+                </span>
                 <span className="text-[0.82rem] font-semibold text-white/92">
-                  {item.productiveUnit?.name || 'Sem Unidade'}
+                  {item.productiveUnit?.name || "Sem Unidade"}
                 </span>
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Fator de Risco Base</span>
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">
+                  Fator de Risco Base
+                </span>
                 <span className="text-[0.82rem] font-semibold text-white/92">
-                  {item.riskFactor ?? 'N/A'}
+                  {item.riskFactor ?? "N/A"}
                 </span>
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Nível de Severidade</span>
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">
+                  Nível de Severidade
+                </span>
                 <span
                   className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full border px-2 text-[0.72rem] font-bold tracking-[-0.02em] ${getSeverityStyles(item.level)}`}
                 >
@@ -173,34 +181,42 @@ export function incidentDetailsModal({
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Área Estimada</span>
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">
+                  Área Estimada
+                </span>
                 <span className="text-[0.82rem] font-semibold text-white/92">
                   {item.estimatedAreaHectares != null
                     ? `${item.estimatedAreaHectares} ha`
-                    : '—'}
+                    : "—"}
                 </span>
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Confirmado em Campo</span>
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">
+                  Confirmado em Campo
+                </span>
                 <span
                   className={`text-[0.82rem] font-semibold ${
-                    item.confirmed ? 'text-[#73f5b4]' : 'text-[#ffe066]'
+                    item.confirmed ? "text-[#73f5b4]" : "text-[#ffe066]"
                   }`}
                 >
-                  {item.confirmed ? 'Sim' : 'Não'}
+                  {item.confirmed ? "Sim" : "Não"}
                 </span>
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Criado em</span>
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">
+                  Criado em
+                </span>
                 <span className="text-[0.82rem] font-semibold text-white/92">
                   {formatDate(item.createdAt)}
                 </span>
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">Resolvido em</span>
+                <span className="text-[0.68rem] uppercase tracking-[0.12em] text-white/42">
+                  Resolvido em
+                </span>
                 <span className="text-[0.82rem] font-semibold text-white/92">
                   {formatDate(item.solvedAt)}
                 </span>
@@ -211,7 +227,9 @@ export function incidentDetailsModal({
           {/* Edit mode */}
           {isEditing && (
             <div className="dashboard-panel-soft flex flex-col gap-4 rounded-lg p-4">
-              <h3 className="text-[0.82rem] font-semibold text-white/86">Editar ocorrência</h3>
+              <h3 className="text-[0.82rem] font-semibold text-white/86">
+                Editar ocorrência
+              </h3>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
@@ -264,8 +282,8 @@ export function incidentDetailsModal({
                         }
                         className={`w-10 h-10 rounded-md font-bold text-sm transition-colors cursor-pointer ${
                           editData.level === lvl
-                            ? 'bg-[#3AFF8F] text-[#0d1c16]'
-                            : 'border border-white/12 bg-[#182334] text-white/55 hover:bg-[#202f44]'
+                            ? "bg-[#3AFF8F] text-[#0d1c16]"
+                            : "border border-white/12 bg-[#182334] text-white/55 hover:bg-[#202f44]"
                         }`}
                       >
                         {lvl}
@@ -280,7 +298,7 @@ export function incidentDetailsModal({
                   </label>
                   <input
                     type="number"
-                    value={editData.estimatedAreaHectares ?? ''}
+                    value={editData.estimatedAreaHectares ?? ""}
                     onChange={(e) =>
                       setEditData((prev) => ({
                         ...prev,
@@ -310,11 +328,11 @@ export function incidentDetailsModal({
                         }
                         className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors cursor-pointer ${
                           editData.confirmed === val
-                            ? 'border border-[#3AFF8F]/32 bg-[#3AFF8F]/10 text-[#73f5b4]'
-                            : 'border border-white/12 bg-[#182334] text-white/58 hover:text-white/80'
+                            ? "border border-[#3AFF8F]/32 bg-[#3AFF8F]/10 text-[#73f5b4]"
+                            : "border border-white/12 bg-[#182334] text-white/58 hover:text-white/80"
                         }`}
                       >
-                        {val ? 'Sim' : 'Não'}
+                        {val ? "Sim" : "Não"}
                       </button>
                     ))}
                   </div>
@@ -334,7 +352,7 @@ export function incidentDetailsModal({
                   disabled={isLoading}
                   className="h-9 rounded-lg bg-[#3AFF8F] px-4 text-[0.78rem] font-semibold text-[#0d1c16] transition-colors hover:bg-[#5cffaa] disabled:opacity-50"
                 >
-                  {isLoading ? 'Salvando...' : 'Salvar Alterações'}
+                  {isLoading ? "Salvando..." : "Salvar Alterações"}
                 </button>
               </div>
             </div>

@@ -1,4 +1,4 @@
-import IncidentDetailsClient from './client';
+import IncidentDetailsClient from "./client";
 
 interface IncidentDetailsPageProps {
   params: Promise<{
@@ -6,9 +6,8 @@ interface IncidentDetailsPageProps {
   }>;
 }
 
-export default async function IncidentDetailsPage({
+export default function IncidentDetailsPage({
   params,
 }: IncidentDetailsPageProps) {
-  const { id } = await params;
-  return <IncidentDetailsClient incidentId={id} />;
+  return <IncidentDetailsClient incidentId={params.id} />;
 }

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useEffect, useMemo, useState, useRef } from 'react';
 import Link from 'next/link';
@@ -23,8 +23,8 @@ import {
   RiskLevelCard,
   type ResourcesConfig,
   type ResourceKey,
-} from '@/components/algorithm/risk-level-card';
-import { Button } from '@/components/ui/button';
+} from "@/components/algorithm/risk-level-card";
+import { Button } from "@/components/ui/button";
 
 const EMPTY_ALLOCATION: ResourcesConfig = {
   AIRPLANE: 0,
@@ -137,20 +137,20 @@ function calculateDistanceKm(
 }
 
 function getSeverityStyles(level: number) {
-  if (level >= 5) return 'border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978]';
-  if (level >= 4) return 'border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a]';
-  if (level >= 3) return 'border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066]';
-  return 'border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1]';
+  if (level >= 5) return "border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978]";
+  if (level >= 4) return "border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a]";
+  if (level >= 3) return "border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066]";
+  return "border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1]";
 }
 
 function formatDate(date?: string | null): string {
-  if (!date) return '-';
-  return new Date(date).toLocaleString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
+  if (!date) return "-";
+  return new Date(date).toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
@@ -234,7 +234,7 @@ export default function IncidentDetailsClient({ incidentId }: { incidentId: stri
         setBases(basesResponse);
         setAllocationDraft(getSuggestedAllocation(incidentResponse.level));
       } catch (error) {
-        console.error('Erro ao carregar detalhes da ocorrência:', error);
+        console.error("Erro ao carregar detalhes da ocorrência:", error);
         setIncident(null);
       } finally {
         setIsLoading(false);

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
@@ -17,11 +17,11 @@ export function IncidentFilterBar() {
     searchParams?.get("region") || "",
   );
   const [searchTerm, setSearchTerm] = useState(
-    searchParams?.get('search') || '',
+    searchParams?.get("search") || "",
   );
 
   useEffect(() => {
-    const currentQuery = searchParams?.toString() || '';
+    const currentQuery = searchParams?.toString() || "";
     const params = new URLSearchParams(currentQuery);
 
     if (selectedSeverity) params.set("severity", selectedSeverity);
@@ -30,8 +30,8 @@ export function IncidentFilterBar() {
     if (selectedRegion) params.set("region", selectedRegion);
     else params.delete("region");
 
-    if (searchTerm) params.set('search', searchTerm);
-    else params.delete('search');
+    if (searchTerm) params.set("search", searchTerm);
+    else params.delete("search");
 
     const newQuery = params.toString();
 
