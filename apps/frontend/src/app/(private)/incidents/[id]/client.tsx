@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
-import { AdvancedMarker, Map, Pin } from '@vis.gl/react-google-maps';
-import { GoogleMapsAPIProvider } from '@/contexts/map-context';
-import { defaultRestrictions, severityConfig } from '@/components/ui/map';
-import { incidentService } from '@/services/incident.service';
-import { resourceService } from '@/services/resource.service';
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { AdvancedMarker, Map, Pin } from "@vis.gl/react-google-maps";
+import { GoogleMapsAPIProvider } from "@/contexts/map-context";
+import { defaultRestrictions, severityConfig } from "@/components/ui/map";
+import { incidentService } from "@/services/incident.service";
+import { resourceService } from "@/services/resource.service";
 import {
   IncidentResponseDTO,
   IncidentStatus,
@@ -16,13 +16,13 @@ import {
   incidentStatusDisplayNames,
   resourceTypeDisplayNames,
   operationalStatusDisplayNames,
-} from '@/types';
+} from "@/types";
 import {
   RiskLevelCard,
   type ResourcesConfig,
   type ResourceKey,
-} from '@/components/algorithm/risk-level-card';
-import { Button } from '@/components/ui/button';
+} from "@/components/algorithm/risk-level-card";
+import { Button } from "@/components/ui/button";
 
 const EMPTY_ALLOCATION: ResourcesConfig = {
   airplane: 0,
@@ -102,10 +102,10 @@ function getSuggestedAllocation(level: number): ResourcesConfig {
 }
 
 function mapResourceTypeToAllocationKey(type: ResourceType): ResourceKey {
-  if (type === ResourceType.AIRCRAFT) return 'airplane';
-  if (type === ResourceType.TRUCK) return 'water_truck';
-  if (type === ResourceType.BRIGADE) return 'utility_vehicle';
-  return 'vehicle_4x4';
+  if (type === ResourceType.AIRCRAFT) return "airplane";
+  if (type === ResourceType.TRUCK) return "water_truck";
+  if (type === ResourceType.BRIGADE) return "utility_vehicle";
+  return "vehicle_4x4";
 }
 
 function calculateDistanceKm(
@@ -133,20 +133,20 @@ function calculateDistanceKm(
 }
 
 function getSeverityStyles(level: number) {
-  if (level >= 5) return 'border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978]';
-  if (level >= 4) return 'border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a]';
-  if (level >= 3) return 'border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066]';
-  return 'border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1]';
+  if (level >= 5) return "border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978]";
+  if (level >= 4) return "border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a]";
+  if (level >= 3) return "border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066]";
+  return "border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1]";
 }
 
 function formatDate(date?: string | null): string {
-  if (!date) return '-';
-  return new Date(date).toLocaleString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
+  if (!date) return "-";
+  return new Date(date).toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
@@ -154,10 +154,13 @@ interface IncidentDetailsClientProps {
   incidentId: string;
 }
 
-export default function IncidentDetailsClient({ incidentId }: IncidentDetailsClientProps) {
+export default function IncidentDetailsClient({
+  incidentId,
+}: IncidentDetailsClientProps) {
   const [incident, setIncident] = useState<IncidentResponseDTO | null>(null);
   const [resources, setResources] = useState<ResourceResponseDTO[]>([]);
-  const [allocationDraft, setAllocationDraft] = useState<ResourcesConfig>(EMPTY_ALLOCATION);
+  const [allocationDraft, setAllocationDraft] =
+    useState<ResourcesConfig>(EMPTY_ALLOCATION);
   const [isLoading, setIsLoading] = useState(true);
   const [isApplying, setIsApplying] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
@@ -175,7 +178,7 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
         setResources(resourcesResponse);
         setAllocationDraft(getSuggestedAllocation(incidentResponse.level));
       } catch (error) {
-        console.error('Erro ao carregar detalhes da ocorrência:', error);
+        console.error("Erro ao carregar detalhes da ocorrência:", error);
         setIncident(null);
         setResources([]);
       } finally {
@@ -192,7 +195,9 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
   );
 
   const allocatedResources = useMemo(() => {
-    return resources.filter((resource) => resource.assignedIncidentId === incident?.id);
+    return resources.filter(
+      (resource) => resource.assignedIncidentId === incident?.id,
+    );
   }, [resources, incident?.id]);
 
   const relatedResources = useMemo(() => {
@@ -200,7 +205,8 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
 
     return resources
       .filter((resource) => {
-        if (resource.latitude == null || resource.longitude == null) return false;
+        if (resource.latitude == null || resource.longitude == null)
+          return false;
 
         if (resource.assignedIncidentId === incident.id) return true;
 
@@ -221,25 +227,29 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
   }, [resources, incident]);
 
   const currentAllocation = useMemo(() => {
-    return allocatedResources.reduce<ResourcesConfig>((accumulator, resource) => {
-      const key = mapResourceTypeToAllocationKey(resource.type);
-      accumulator[key] += 1;
-      return accumulator;
-    }, {
-      airplane: 0,
-      helicopter: 0,
-      water_truck: 0,
-      vehicle_4x2: 0,
-      utility_vehicle: 0,
-      vehicle_4x4: 0,
-    });
+    return allocatedResources.reduce<ResourcesConfig>(
+      (accumulator, resource) => {
+        const key = mapResourceTypeToAllocationKey(resource.type);
+        accumulator[key] += 1;
+        return accumulator;
+      },
+      {
+        airplane: 0,
+        helicopter: 0,
+        water_truck: 0,
+        vehicle_4x2: 0,
+        utility_vehicle: 0,
+        vehicle_4x4: 0,
+      },
+    );
   }, [allocatedResources]);
 
   const statusHistory = useMemo(() => {
     const fromBackend = incident?.statusHistory ?? [];
     if (fromBackend.length > 0) {
       return [...fromBackend].sort(
-        (a, b) => new Date(b.changedAt).getTime() - new Date(a.changedAt).getTime(),
+        (a, b) =>
+          new Date(b.changedAt).getTime() - new Date(a.changedAt).getTime(),
       );
     }
 
@@ -263,7 +273,7 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
     setAllocationDraft(suggestedAllocation);
 
     if (incident.confirmed) {
-      setFeedbackMessage('Sugestão aplicada no painel de alocação.');
+      setFeedbackMessage("Sugestão aplicada no painel de alocação.");
       return;
     }
 
@@ -271,17 +281,19 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
     try {
       const updated = await incidentService.confirm(incident.id);
       setIncident(updated);
-      setFeedbackMessage('Sugestão aceita e ocorrência confirmada com sucesso.');
+      setFeedbackMessage(
+        "Sugestão aceita e ocorrência confirmada com sucesso.",
+      );
     } catch (error) {
       console.error(error);
-      setFeedbackMessage('Não foi possível confirmar a ocorrência no momento.');
+      setFeedbackMessage("Não foi possível confirmar a ocorrência no momento.");
     } finally {
       setIsApplying(false);
     }
   };
 
   const handleApplyCustomSuggestion = () => {
-    setFeedbackMessage('Nova sugestão de alocação atualizada no front.');
+    setFeedbackMessage("Nova sugestão de alocação atualizada no front.");
   };
 
   if (isLoading) {
@@ -298,7 +310,9 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
     return (
       <main className="dashboard-shell">
         <section className="dashboard-panel animate-dashboard-in px-5 py-8">
-          <p className="text-white/75">Não foi possível carregar a ocorrência solicitada.</p>
+          <p className="text-white/75">
+            Não foi possível carregar a ocorrência solicitada.
+          </p>
           <Link
             href="/incidents"
             className="mt-4 inline-flex h-10 items-center rounded-xl border border-white/12 bg-white/3 px-4 text-[0.84rem] font-semibold text-white/85 transition-colors hover:bg-white/8"
@@ -317,12 +331,12 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
           <div className="max-w-3xl">
             <h1
               className="text-[1.5rem] font-semibold text-white sm:text-[1.75rem] lg:text-[1.95rem]"
-              style={{ letterSpacing: '-0.02em' }}
+              style={{ letterSpacing: "-0.02em" }}
             >
               Ocorrência #{incident.id.substring(0, 8)}
             </h1>
             <p className="mt-1 text-[0.78rem] text-white/58">
-              {incident.productiveUnit?.name || 'Sem unidade vinculada'}
+              {incident.productiveUnit?.name || "Sem unidade vinculada"}
             </p>
           </div>
 
@@ -341,7 +355,7 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
               disabled={isApplying}
               className="px-4 text-[0.82rem]"
             >
-              {isApplying ? 'Aplicando...' : 'Aceitar sugestão'}
+              {isApplying ? "Aplicando..." : "Aceitar sugestão"}
             </Button>
           </div>
         </div>
@@ -374,7 +388,7 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
               FWI
             </p>
             <p className="mt-1 text-[1.08rem] font-semibold tracking-[-0.03em] text-[#7fd1ff]">
-              {Number.isFinite(fwiValue) ? fwiValue.toFixed(2) : '-'}
+              {Number.isFinite(fwiValue) ? fwiValue.toFixed(2) : "-"}
             </p>
           </div>
 
@@ -400,7 +414,10 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
 
       <section className="dashboard-panel animate-dashboard-in dashboard-delay-1 px-4 py-4 sm:px-5 sm:py-5">
         <div className="mb-3">
-          <h2 className="dashboard-section-title" style={{ letterSpacing: '-0.02em' }}>
+          <h2
+            className="dashboard-section-title"
+            style={{ letterSpacing: "-0.02em" }}
+          >
             Mapa da ocorrência e recursos relacionados
           </h2>
         </div>
@@ -412,19 +429,26 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
                 <Map
                   mapId="incident-detail-map"
                   defaultZoom={11}
-                  defaultCenter={{ lat: incident.latitude, lng: incident.longitude }}
+                  defaultCenter={{
+                    lat: incident.latitude,
+                    lng: incident.longitude,
+                  }}
                   mapTypeId="satellite"
                   disableDefaultUI={true}
                   zoomControl={true}
                   restriction={defaultRestrictions}
                 >
                   <AdvancedMarker
-                    position={{ lat: incident.latitude, lng: incident.longitude }}
+                    position={{
+                      lat: incident.latitude,
+                      lng: incident.longitude,
+                    }}
                   >
                     <Pin
                       background={
-                        severityConfig[incident.level as keyof typeof severityConfig]?.color ||
-                        '#FF0A0A'
+                        severityConfig[
+                          incident.level as keyof typeof severityConfig
+                        ]?.color || "#FF0A0A"
                       }
                       glyphColor="#ffffff"
                       borderColor="#ffffff"
@@ -432,17 +456,24 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
                   </AdvancedMarker>
 
                   {relatedResources
-                    .filter((resource) => resource.latitude != null && resource.longitude != null)
+                    .filter(
+                      (resource) =>
+                        resource.latitude != null && resource.longitude != null,
+                    )
                     .map((resource) => {
-                      const isAllocated = resource.assignedIncidentId === incident.id;
+                      const isAllocated =
+                        resource.assignedIncidentId === incident.id;
 
                       return (
                         <AdvancedMarker
                           key={resource.id}
-                          position={{ lat: resource.latitude!, lng: resource.longitude! }}
+                          position={{
+                            lat: resource.latitude!,
+                            lng: resource.longitude!,
+                          }}
                         >
                           <Pin
-                            background={isAllocated ? '#53b7ff' : '#3AFF8F'}
+                            background={isAllocated ? "#53b7ff" : "#3AFF8F"}
                             borderColor="#ffffff"
                             glyphColor="#0d1c16"
                           />
@@ -472,7 +503,10 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
       <section className="grid grid-cols-1 gap-3 animate-dashboard-in dashboard-delay-2 lg:grid-cols-12">
         <div className="dashboard-panel px-4 py-4 sm:px-5 sm:py-5 lg:col-span-7">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="dashboard-section-title" style={{ letterSpacing: '-0.02em' }}>
+            <h2
+              className="dashboard-section-title"
+              style={{ letterSpacing: "-0.02em" }}
+            >
               Recursos alocados
             </h2>
             <span className="text-[0.76rem] text-white/58">
@@ -484,16 +518,27 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
             <table className="w-full min-w-lg border-separate border-spacing-y-2">
               <thead>
                 <tr>
-                  <th className="text-left text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-white/45">ID</th>
-                  <th className="text-left text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-white/45">Tipo</th>
-                  <th className="text-left text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-white/45">Status</th>
-                  <th className="text-left text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-white/45">Última mudança</th>
+                  <th className="text-left text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-white/45">
+                    ID
+                  </th>
+                  <th className="text-left text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-white/45">
+                    Tipo
+                  </th>
+                  <th className="text-left text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-white/45">
+                    Status
+                  </th>
+                  <th className="text-left text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-white/45">
+                    Última mudança
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {allocatedResources.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="rounded-lg border border-dashed border-white/10 px-3 py-4 text-center text-[0.76rem] text-white/45">
+                    <td
+                      colSpan={4}
+                      className="rounded-lg border border-dashed border-white/10 px-3 py-4 text-center text-[0.76rem] text-white/45"
+                    >
                       Nenhum recurso alocado no momento.
                     </td>
                   </tr>
@@ -522,19 +567,30 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
 
         <div className="dashboard-panel px-4 py-4 sm:px-5 sm:py-5 lg:col-span-5">
           <div className="mb-3">
-            <h2 className="dashboard-section-title" style={{ letterSpacing: '-0.02em' }}>
+            <h2
+              className="dashboard-section-title"
+              style={{ letterSpacing: "-0.02em" }}
+            >
               Sugestão de alocação
             </h2>
           </div>
 
           <div className="mb-3 grid grid-cols-2 gap-2">
             <div className="dashboard-panel-soft rounded-lg px-3 py-2">
-              <p className="text-[0.64rem] uppercase tracking-[0.12em] text-white/44">Sugestão base</p>
-              <p className="mt-1 text-[0.76rem] text-white/78">Nível {incident.level}</p>
+              <p className="text-[0.64rem] uppercase tracking-[0.12em] text-white/44">
+                Sugestão base
+              </p>
+              <p className="mt-1 text-[0.76rem] text-white/78">
+                Nível {incident.level}
+              </p>
             </div>
             <div className="dashboard-panel-soft rounded-lg px-3 py-2">
-              <p className="text-[0.64rem] uppercase tracking-[0.12em] text-white/44">Atual em campo</p>
-              <p className="mt-1 text-[0.76rem] text-white/78">{allocatedResources.length} recurso(s)</p>
+              <p className="text-[0.64rem] uppercase tracking-[0.12em] text-white/44">
+                Atual em campo
+              </p>
+              <p className="mt-1 text-[0.76rem] text-white/78">
+                {allocatedResources.length} recurso(s)
+              </p>
             </div>
           </div>
 
@@ -544,7 +600,10 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
             resources={allocationDraft}
             hideHeader
             onResourceChange={(resourceKey, value) => {
-              setAllocationDraft((previous) => ({ ...previous, [resourceKey]: Math.max(0, value) }));
+              setAllocationDraft((previous) => ({
+                ...previous,
+                [resourceKey]: Math.max(0, value),
+              }));
             }}
           />
 
@@ -566,24 +625,38 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
           </div>
 
           {feedbackMessage && (
-            <p className="mt-3 text-[0.76rem] font-medium text-white/74">{feedbackMessage}</p>
+            <p className="mt-3 text-[0.76rem] font-medium text-white/74">
+              {feedbackMessage}
+            </p>
           )}
 
           <div className="mt-4 rounded-lg border border-white/10 bg-black/10 px-3 py-2.5">
-            <p className="text-[0.66rem] uppercase tracking-[0.12em] text-white/45">Comparativo rápido</p>
+            <p className="text-[0.66rem] uppercase tracking-[0.12em] text-white/45">
+              Comparativo rápido
+            </p>
             <div className="mt-1 grid grid-cols-2 gap-2 text-[0.75rem] text-white/75">
               <p>
-                Sugerido total: {Object.values(suggestedAllocation).reduce((sum, current) => sum + current, 0)}
+                Sugerido total:{" "}
+                {Object.values(suggestedAllocation).reduce(
+                  (sum, current) => sum + current,
+                  0,
+                )}
               </p>
               <p>
-                Em edição: {Object.values(allocationDraft).reduce((sum, current) => sum + current, 0)}
+                Em edição:{" "}
+                {Object.values(allocationDraft).reduce(
+                  (sum, current) => sum + current,
+                  0,
+                )}
               </p>
               <p>
-                Alocado: {Object.values(currentAllocation).reduce((sum, current) => sum + current, 0)}
+                Alocado:{" "}
+                {Object.values(currentAllocation).reduce(
+                  (sum, current) => sum + current,
+                  0,
+                )}
               </p>
-              <p>
-                Relacionados no mapa: {relatedResources.length}
-              </p>
+              <p>Relacionados no mapa: {relatedResources.length}</p>
             </div>
           </div>
         </div>
@@ -591,46 +664,60 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
 
       <section className="grid grid-cols-1 gap-3 animate-dashboard-in dashboard-delay-3 xl:grid-cols-12">
         <div className="dashboard-panel px-4 py-4 sm:px-5 sm:py-5 xl:col-span-5">
-          <h2 className="dashboard-section-title" style={{ letterSpacing: '-0.02em' }}>
+          <h2
+            className="dashboard-section-title"
+            style={{ letterSpacing: "-0.02em" }}
+          >
             Detalhes completos
           </h2>
 
           <div className="mt-3 grid grid-cols-1 gap-2 text-[0.78rem] text-white/80">
             <div className="dashboard-panel-soft rounded-lg px-3 py-2">
-              <span className="text-white/48">ID:</span> <span className="font-mono">{incident.id}</span>
+              <span className="text-white/48">ID:</span>{" "}
+              <span className="font-mono">{incident.id}</span>
             </div>
             <div className="dashboard-panel-soft rounded-lg px-3 py-2">
-              <span className="text-white/48">Status:</span> {incident.statusDisplayName}
+              <span className="text-white/48">Status:</span>{" "}
+              {incident.statusDisplayName}
             </div>
             <div className="dashboard-panel-soft rounded-lg px-3 py-2">
-              <span className="text-white/48">Nível de risco:</span> {incident.level}
+              <span className="text-white/48">Nível de risco:</span>{" "}
+              {incident.level}
             </div>
             <div className="dashboard-panel-soft rounded-lg px-3 py-2">
-              <span className="text-white/48">FWI:</span>{' '}
-              {Number.isFinite(fwiValue) ? fwiValue.toFixed(2) : '-'}
+              <span className="text-white/48">FWI:</span>{" "}
+              {Number.isFinite(fwiValue) ? fwiValue.toFixed(2) : "-"}
             </div>
             <div className="dashboard-panel-soft rounded-lg px-3 py-2">
-              <span className="text-white/48">Latitude/Longitude:</span>{' '}
+              <span className="text-white/48">Latitude/Longitude:</span>{" "}
               {incident.latitude.toFixed(5)}, {incident.longitude.toFixed(5)}
             </div>
             <div className="dashboard-panel-soft rounded-lg px-3 py-2">
-              <span className="text-white/48">Área estimada:</span>{' '}
-              {incident.estimatedAreaHectares != null ? `${incident.estimatedAreaHectares} ha` : '-'}
+              <span className="text-white/48">Área estimada:</span>{" "}
+              {incident.estimatedAreaHectares != null
+                ? `${incident.estimatedAreaHectares} ha`
+                : "-"}
             </div>
             <div className="dashboard-panel-soft rounded-lg px-3 py-2">
-              <span className="text-white/48">Confirmado:</span> {incident.confirmed ? 'Sim' : 'Não'}
+              <span className="text-white/48">Confirmado:</span>{" "}
+              {incident.confirmed ? "Sim" : "Não"}
             </div>
             <div className="dashboard-panel-soft rounded-lg px-3 py-2">
-              <span className="text-white/48">Criada em:</span> {formatDate(incident.createdAt)}
+              <span className="text-white/48">Criada em:</span>{" "}
+              {formatDate(incident.createdAt)}
             </div>
             <div className="dashboard-panel-soft rounded-lg px-3 py-2">
-              <span className="text-white/48">Resolvida em:</span> {formatDate(incident.solvedAt)}
+              <span className="text-white/48">Resolvida em:</span>{" "}
+              {formatDate(incident.solvedAt)}
             </div>
           </div>
         </div>
 
         <div className="dashboard-panel px-4 py-4 sm:px-5 sm:py-5 xl:col-span-7">
-          <h2 className="dashboard-section-title" style={{ letterSpacing: '-0.02em' }}>
+          <h2
+            className="dashboard-section-title"
+            style={{ letterSpacing: "-0.02em" }}
+          >
             Histórico de status
           </h2>
 
@@ -642,13 +729,18 @@ export default function IncidentDetailsClient({ incidentId }: IncidentDetailsCli
             )}
 
             {statusHistory.map((item, index) => (
-              <div key={`${item.changedAt}-${index}`} className="dashboard-panel-soft rounded-lg px-3 py-2.5">
+              <div
+                key={`${item.changedAt}-${index}`}
+                className="dashboard-panel-soft rounded-lg px-3 py-2.5"
+              >
                 <p className="text-[0.7rem] uppercase tracking-[0.12em] text-white/45">
                   {formatDate(item.changedAt)}
                 </p>
                 <p className="mt-1 text-[0.8rem] font-semibold text-white/86">
-                  {item.from ? incidentStatusDisplayNames[item.from as IncidentStatus] : 'Criação'}
-                  {' -> '}
+                  {item.from
+                    ? incidentStatusDisplayNames[item.from as IncidentStatus]
+                    : "Criação"}
+                  {" -> "}
                   {incidentStatusDisplayNames[item.to as IncidentStatus]}
                 </p>
               </div>

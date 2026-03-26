@@ -1,4 +1,4 @@
-import IncidentDetailsClient from './client';
+import IncidentDetailsClient from "./client";
 
 interface IncidentDetailsPageProps {
   params: {
@@ -6,6 +6,8 @@ interface IncidentDetailsPageProps {
   };
 }
 
-export default function IncidentDetailsPage({ params }: IncidentDetailsPageProps) {
+export default function IncidentDetailsPage({
+  params,
+}: IncidentDetailsPageProps) {
   return <IncidentDetailsClient incidentId={params.id} />;
 }

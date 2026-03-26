@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import Link from 'next/link';
-import { Icon } from '@/components/ui/icon';
-import { baseService } from '@/services/base.service';
-import { productiveUnitService } from '@/services/productive-unit.service';
-import { BaseStationResponseDTO, ProductiveUnitResponseDTO } from '@/types';
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import Link from "next/link";
+import { Icon } from "@/components/ui/icon";
+import { baseService } from "@/services/base.service";
+import { productiveUnitService } from "@/services/productive-unit.service";
+import { BaseStationResponseDTO, ProductiveUnitResponseDTO } from "@/types";
 
 export function IncidentFilterBar() {
   const router = useRouter();
@@ -14,16 +14,16 @@ export function IncidentFilterBar() {
   const pathname = usePathname();
 
   const [selectedLocation, setSelectedLocation] = useState(
-    searchParams?.get('location') || '',
+    searchParams?.get("location") || "",
   );
   const [selectedUnit, setSelectedUnit] = useState(
-    searchParams?.get('unit') || '',
+    searchParams?.get("unit") || "",
   );
   const [selectedDate, setSelectedDate] = useState<string>(
-    searchParams?.get('date') || '',
+    searchParams?.get("date") || "",
   );
   const [searchTerm, setSearchTerm] = useState(
-    searchParams?.get('search') || '',
+    searchParams?.get("search") || "",
   );
   const [locations, setLocations] = useState<BaseStationResponseDTO[]>([]);
   const [productiveUnits, setProductiveUnits] = useState<
@@ -40,27 +40,27 @@ export function IncidentFilterBar() {
         setLocations(bases);
         setProductiveUnits(units);
       } catch (err) {
-        console.error('Erro ao carregar dados dos filtros:', err);
+        console.error("Erro ao carregar dados dos filtros:", err);
       }
     }
     loadFilterData();
   }, []);
 
   useEffect(() => {
-    const currentQuery = searchParams?.toString() || '';
+    const currentQuery = searchParams?.toString() || "";
     const params = new URLSearchParams(currentQuery);
 
-    if (selectedLocation) params.set('location', selectedLocation);
-    else params.delete('location');
+    if (selectedLocation) params.set("location", selectedLocation);
+    else params.delete("location");
 
-    if (selectedUnit) params.set('unit', selectedUnit);
-    else params.delete('unit');
+    if (selectedUnit) params.set("unit", selectedUnit);
+    else params.delete("unit");
 
-    if (selectedDate) params.set('date', selectedDate);
-    else params.delete('date');
+    if (selectedDate) params.set("date", selectedDate);
+    else params.delete("date");
 
-    if (searchTerm) params.set('search', searchTerm);
-    else params.delete('search');
+    if (searchTerm) params.set("search", searchTerm);
+    else params.delete("search");
 
     const newQuery = params.toString();
 
@@ -81,7 +81,10 @@ export function IncidentFilterBar() {
     <div className="flex flex-col gap-3.5">
       <div className="mb-0.5 flex flex-col gap-1.5 xl:flex-row xl:items-end xl:justify-between">
         <div>
-          <h2 className="dashboard-section-title" style={{ letterSpacing: '-0.02em' }}>
+          <h2
+            className="dashboard-section-title"
+            style={{ letterSpacing: "-0.02em" }}
+          >
             Filtros
           </h2>
         </div>
@@ -90,10 +93,10 @@ export function IncidentFilterBar() {
           <button
             type="button"
             onClick={() => {
-              setSearchTerm('');
-              setSelectedLocation('');
-              setSelectedUnit('');
-              setSelectedDate('');
+              setSearchTerm("");
+              setSelectedLocation("");
+              setSelectedUnit("");
+              setSelectedDate("");
             }}
             className="inline-flex h-10 items-center justify-center rounded-xl border border-white/12 bg-white/3 px-3 text-[0.84rem] font-semibold text-white/80 transition-colors hover:border-[#53b7ff]/24 hover:bg-white/8 hover:text-white"
           >

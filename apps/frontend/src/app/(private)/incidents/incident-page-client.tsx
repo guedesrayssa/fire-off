@@ -1,22 +1,20 @@
-'use client';
+"use client";
 
-import { ViewToggle } from '@/components/specific/incident/view-toggle';
-import { Suspense, useEffect, useState } from 'react';
-import { IncidentFilterBar } from '@/components/specific/incident/incidentfilterbar';
-import { IncidentContent } from './incident-content';
-import { IncidentResponseDTO } from '@/types';
-import { incidentService } from '@/services/incident.service';
-import { IncidentStatus } from '@/types';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { ViewToggle } from "@/components/specific/incident/view-toggle";
+import { Suspense, useEffect, useState } from "react";
+import { IncidentFilterBar } from "@/components/specific/incident/incidentfilterbar";
+import { IncidentContent } from "./incident-content";
+import { IncidentResponseDTO } from "@/types";
+import { incidentService } from "@/services/incident.service";
+import { IncidentStatus } from "@/types";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export function IncidentPageClient() {
   const [dataBase, setDataBase] = useState<IncidentResponseDTO[]>([]);
 
   useEffect(() => {
-    incidentService.findAll()
-      .then(setDataBase)
-      .catch(console.error);
+    incidentService.findAll().then(setDataBase).catch(console.error);
   }, []);
 
   const pendingCount = dataBase.filter(
@@ -38,7 +36,7 @@ export function IncidentPageClient() {
           <div className="max-w-3xl">
             <h1
               className="text-[1.55rem] font-semibold text-white sm:text-[1.82rem] lg:text-[1.98rem]"
-              style={{ letterSpacing: '-0.02em' }}
+              style={{ letterSpacing: "-0.02em" }}
             >
               Ocorrências
             </h1>

@@ -1,4 +1,4 @@
-import { IncidentResponseDTO } from '@/types';
+import { IncidentResponseDTO } from "@/types";
 
 interface IncidentCardProps {
   data: IncidentResponseDTO;
@@ -8,22 +8,22 @@ interface IncidentCardProps {
 export function IncidentCard({ data, onView }: IncidentCardProps) {
   const getSeverityStyles = (level: number) => {
     if (level >= 5) {
-      return 'border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978]';
+      return "border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978]";
     }
     if (level >= 4) {
-      return 'border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a]';
+      return "border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a]";
     }
     if (level >= 3) {
-      return 'border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066]';
+      return "border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066]";
     }
-    return 'border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1]';
+    return "border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1]";
   };
 
   return (
     <div
       draggable
       onDragStart={(e) => {
-        e.dataTransfer.setData('incidentId', data.id);
+        e.dataTransfer.setData("incidentId", data.id);
       }}
       className="dashboard-panel-soft dashboard-panel-hover flex cursor-grab flex-col gap-3 rounded-xl px-3 py-3 active:cursor-grabbing"
     >
@@ -40,7 +40,7 @@ export function IncidentCard({ data, onView }: IncidentCardProps) {
           ID {data.id.substring(0, 8)}
         </span>
         <span className="truncate text-[0.8rem] text-white/74">
-          {data.productiveUnit?.name || 'Sem unidade vinculada'}
+          {data.productiveUnit?.name || "Sem unidade vinculada"}
         </span>
       </div>
 
@@ -58,7 +58,7 @@ export function IncidentCard({ data, onView }: IncidentCardProps) {
             Criado em
           </p>
           <p className="mt-0.5 text-[0.76rem] font-semibold text-white/80">
-            {new Date(data.createdAt).toLocaleDateString('pt-BR')}
+            {new Date(data.createdAt).toLocaleDateString("pt-BR")}
           </p>
         </div>
       </div>

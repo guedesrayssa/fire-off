@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { ResourceItem } from './resource-item';
-import type { IconName } from '@/components/ui/icon';
+import { ResourceItem } from "./resource-item";
+import type { IconName } from "@/components/ui/icon";
 
 export type ResourceKey =
-  | 'airplane'
-  | 'helicopter'
-  | 'water_truck'
-  | 'vehicle_4x2'
-  | 'utility_vehicle'
-  | 'vehicle_4x4';
+  | "airplane"
+  | "helicopter"
+  | "water_truck"
+  | "vehicle_4x2"
+  | "utility_vehicle"
+  | "vehicle_4x4";
 
 export interface ResourcesConfig {
   airplane: number;
@@ -21,12 +21,12 @@ export interface ResourcesConfig {
 }
 
 const RESOURCES_CONFIG: { key: ResourceKey; name: string; icon: IconName }[] = [
-  { key: 'airplane', name: 'Avião', icon: 'Aeroplane1Solid' },
-  { key: 'helicopter', name: 'Helicóptero', icon: 'Helicopter2Solid' },
-  { key: 'water_truck', name: 'Caminhão-pipa', icon: 'TruckDelivery1Solid' },
-  { key: 'vehicle_4x2', name: 'Veículo 4x2', icon: 'Car2Solid' },
-  { key: 'utility_vehicle', name: 'Veículo utilitário', icon: 'Car6Solid' },
-  { key: 'vehicle_4x4', name: 'Veículo 4x4', icon: 'Car4Solid' },
+  { key: "airplane", name: "Avião", icon: "Aeroplane1Solid" },
+  { key: "helicopter", name: "Helicóptero", icon: "Helicopter2Solid" },
+  { key: "water_truck", name: "Caminhão-pipa", icon: "TruckDelivery1Solid" },
+  { key: "vehicle_4x2", name: "Veículo 4x2", icon: "Car2Solid" },
+  { key: "utility_vehicle", name: "Veículo utilitário", icon: "Car6Solid" },
+  { key: "vehicle_4x4", name: "Veículo 4x4", icon: "Car4Solid" },
 ];
 
 interface RiskLevelCardProps {
