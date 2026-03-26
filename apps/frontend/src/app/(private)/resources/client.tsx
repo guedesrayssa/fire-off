@@ -41,14 +41,19 @@ export default function ResourcesClient() {
       try {
         const [realResources, bases] = await Promise.all([
           resourceService.findAll(),
-          baseService.findAll()
+          baseService.findAll(),
         ]);
 
-        const baseMap = bases.reduce((acc, b) => ({ ...acc, [b.id]: b.name }), {} as Record<string, string>);
+        const baseMap = bases.reduce(
+          (acc, b) => ({ ...acc, [b.id]: b.name }),
+          {} as Record<string, string>,
+        );
 
-        const legacyFormatted: Resource[] = realResources.map(r => {
-          const kind = (r.type === 'AIRCRAFT' && r.name.toLowerCase().includes('heli')) ? 'HELICOPTER' : 
-                       (r.type === 'AIRCRAFT' ? 'PLANE' : 'TRUCK') as any;
+        const legacyFormatted: Resource[] = realResources.map((r) => {
+          const kind =
+            r.type === "AIRCRAFT" && r.name.toLowerCase().includes("heli")
+              ? "HELICOPTER"
+              : ((r.type === "AIRCRAFT" ? "PLANE" : "TRUCK") as any);
 
           return {
             id: r.id,
@@ -57,9 +62,13 @@ export default function ResourcesClient() {
             type: r.type as any,
             status: r.status as any,
             uf: "SP",
-            baseName: r.baseStationId ? (baseMap[r.baseStationId] || "Desconhecido") : "Sem Base",
+            baseName: r.baseStationId
+              ? baseMap[r.baseStationId] || "Desconhecido"
+              : "Sem Base",
             linkedBaseId: r.baseStationId || undefined,
-            location: r.latitude ? { latitude: r.latitude, longitude: r.longitude! } : undefined
+            location: r.latitude
+              ? { latitude: r.latitude, longitude: r.longitude! }
+              : undefined,
           };
         });
 
@@ -101,12 +110,20 @@ export default function ResourcesClient() {
     () =>
       resources.filter((resource) => {
         const matchesUf = selectedUf === "TODOS" || resource.uf === selectedUf;
-        const matchesStatus = selectedStatus === "TODOS" || resource.status === selectedStatus;
-        const matchesType = selectedType === "TODOS" || resource.kind === selectedType;
+        const matchesStatus =
+          selectedStatus === "TODOS" || resource.status === selectedStatus;
+        const matchesType =
+          selectedType === "TODOS" || resource.kind === selectedType;
         const matchesSearch =
           search === "" ||
           normalize(
-            [resource.kind, resource.id, resource.uf, resource.baseName, resource.status].join(" "),
+            [
+              resource.kind,
+              resource.id,
+              resource.uf,
+              resource.baseName,
+              resource.status,
+            ].join(" "),
           ).includes(normalize(search));
 
         return matchesUf && matchesStatus && matchesType && matchesSearch;
@@ -133,7 +150,9 @@ export default function ResourcesClient() {
       header: "ID",
       width: "19%",
       render: (resource) => (
-        <span className="font-mono text-[0.78rem] tracking-tight text-white/80">{resource.id}</span>
+        <span className="font-mono text-[0.78rem] tracking-tight text-white/80">
+          {resource.id}
+        </span>
       ),
     },
     {
@@ -146,7 +165,9 @@ export default function ResourcesClient() {
       key: "baseName",
       header: "Base",
       width: "29%",
-      render: (resource) => <span className="text-white/88">{resource.baseName}</span>,
+      render: (resource) => (
+        <span className="text-white/88">{resource.baseName}</span>
+      ),
     },
     {
       key: "status",
@@ -204,20 +225,36 @@ export default function ResourcesClient() {
 
         <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-4">
           <div className="dashboard-panel-soft rounded-2xl px-3.5 py-3">
-            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.15em] text-white/48">Total</p>
-            <p className="mt-1 text-[1.22rem] font-semibold tracking-[-0.04em] text-white">{resources.length}</p>
+            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.15em] text-white/48">
+              Total
+            </p>
+            <p className="mt-1 text-[1.22rem] font-semibold tracking-[-0.04em] text-white">
+              {resources.length}
+            </p>
           </div>
           <div className="dashboard-panel-soft rounded-2xl border-[#53b7ff]/18 px-3.5 py-3">
-            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.15em] text-white/48">Em uso</p>
-            <p className="mt-1 text-[1.22rem] font-semibold tracking-[-0.04em] text-[#7fd1ff]">{inUse}</p>
+            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.15em] text-white/48">
+              Em uso
+            </p>
+            <p className="mt-1 text-[1.22rem] font-semibold tracking-[-0.04em] text-[#7fd1ff]">
+              {inUse}
+            </p>
           </div>
           <div className="dashboard-panel-soft rounded-2xl border-[#3aff8f]/18 px-3.5 py-3">
-            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.15em] text-white/48">Disponiveis</p>
-            <p className="mt-1 text-[1.22rem] font-semibold tracking-[-0.04em] text-[#73f5b4]">{available}</p>
+            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.15em] text-white/48">
+              Disponiveis
+            </p>
+            <p className="mt-1 text-[1.22rem] font-semibold tracking-[-0.04em] text-[#73f5b4]">
+              {available}
+            </p>
           </div>
           <div className="dashboard-panel-soft rounded-2xl border-[#ff6969]/18 px-3.5 py-3">
-            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.15em] text-white/48">Manutencao</p>
-            <p className="mt-1 text-[1.22rem] font-semibold tracking-[-0.04em] text-[#ff8b8b]">{maintenance}</p>
+            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.15em] text-white/48">
+              Manutencao
+            </p>
+            <p className="mt-1 text-[1.22rem] font-semibold tracking-[-0.04em] text-[#ff8b8b]">
+              {maintenance}
+            </p>
           </div>
         </div>
       </section>
@@ -225,13 +262,18 @@ export default function ResourcesClient() {
       <section className="dashboard-panel animate-dashboard-in dashboard-delay-1 px-4 py-4 sm:px-5">
         <div className="mb-4 flex flex-col gap-1.5 xl:flex-row xl:items-end xl:justify-between">
           <div>
-            <h2 className="dashboard-section-title" style={{ letterSpacing: "-0.02em" }}>
+            <h2
+              className="dashboard-section-title"
+              style={{ letterSpacing: "-0.02em" }}
+            >
               Filtros
             </h2>
           </div>
           <p className="text-[0.78rem] font-medium text-white/55">
             {filteredResources.length} resultado(s)
-            {activeFiltersCount > 0 ? ` com ${activeFiltersCount} filtro(s) ativo(s)` : ""}
+            {activeFiltersCount > 0
+              ? ` com ${activeFiltersCount} filtro(s) ativo(s)`
+              : ""}
           </p>
         </div>
 
@@ -322,7 +364,10 @@ export default function ResourcesClient() {
 
       <section className="animate-dashboard-in dashboard-delay-2">
         <div className="mb-3 flex flex-col gap-1">
-          <h2 className="dashboard-section-title" style={{ letterSpacing: "-0.02em" }}>
+          <h2
+            className="dashboard-section-title"
+            style={{ letterSpacing: "-0.02em" }}
+          >
             Lista de recursos
           </h2>
         </div>
