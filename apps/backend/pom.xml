@@ -107,6 +107,7 @@
             <version>${jjwt.version}</version>
             <scope>runtime</scope>
         </dependency>
+
         <!-- Dotenv support -->
         <dependency>
             <groupId>me.paulschwarz</groupId>

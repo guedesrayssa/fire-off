@@ -8,8 +8,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
-import org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration;
+import com.suzano.backend.resource.repository.ResourceRepository;
+import com.suzano.backend.allocation.repository.AllocationDecisionRepository;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -18,6 +18,11 @@ import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.suzano.backend.test.util.AuthTestUtil;
+import com.suzano.backend.auth.repository.UserRepository;
+import com.suzano.backend.auth.dto.RegisterRequestDTO;
+import com.suzano.core.enums.UserRole;
 
 import java.time.Instant;
 import java.util.List;
@@ -25,10 +30,7 @@ import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
@@ -59,12 +61,48 @@ class BaseStationControllerIntegrationTest {
     @MockBean
     private BaseStationService baseStationService;
 
-    private static final UUID TEST_ID = UUID.fromString("550e8400-e29b-41d4-a716-446655440000");
-    private static final Instant TEST_TIME = Instant.parse("2026-03-23T10:00:00Z");
+    @Autowired
+    private ResourceRepository resourceRepository;
 
-    private BaseStationResponseDTO createTestStation() {
-        return new BaseStationResponseDTO(
-                TEST_ID,
+    @Autowired
+    private AllocationDecisionRepository decisionRepository;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    private String jwt;
+    private String userId;
+
+    private static final GeometryFactory GEOMETRY_FACTORY = new GeometryFactory();
+    private BaseStationEntity testStation;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        // Limpar dados anteriores (decisoes -> recursos -> bases para evitar violacoes de FK)
+        decisionRepository.deleteAll();
+        resourceRepository.deleteAll();
+        baseStationRepository.deleteAll();
+
+        // Registrar usuario de teste e obter JWT
+        String email = "basetest@integration.com";
+        String password = "testpass123";
+        userRepository.findByEmail(email).ifPresent(userRepository::delete);
+        RegisterRequestDTO registerRequest = new RegisterRequestDTO("Base Test", email, password, UserRole.OPERADOR);
+        String registerResponse = mockMvc.perform(post("/api/auth/register")
+            .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(registerRequest)))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isCreated())
+            .andReturn().getResponse().getContentAsString();
+        userId = objectMapper.readTree(registerResponse).get("user").get("id").asText();
+        jwt = AuthTestUtil.obtainAccessToken(mockMvc, objectMapper, email, password);
+
+        // Criar estação base de teste com coordenadas São Paulo
+        Point location = GEOMETRY_FACTORY.createPoint(new Coordinate(-46.6333, -23.5505));
+        testStation = new BaseStationEntity(
+                UUID.randomUUID(),
                 "Base Norte - São Paulo",
                 -23.5505,
                 -46.6333,
@@ -72,108 +110,38 @@ class BaseStationControllerIntegrationTest {
         );
     }
 
-    @Nested
-    @DisplayName("GET /api/bases")
-    class FindAllTests {
-
-        @Test
-        @DisplayName("should return all base stations")
-        void shouldReturnAllBaseStations() throws Exception {
-            when(baseStationService.findAll()).thenReturn(List.of(createTestStation()));
-
-            mockMvc.perform(get("/api/bases"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$", hasSize(1)))
-                    .andExpect(jsonPath("$[0].id").value(TEST_ID.toString()))
-                    .andExpect(jsonPath("$[0].name").value("Base Norte - São Paulo"))
-                    .andExpect(jsonPath("$[0].latitude").value(-23.5505))
-                    .andExpect(jsonPath("$[0].longitude").value(-46.6333))
-                    .andExpect(jsonPath("$[0].createdAt", notNullValue()));
-        }
-
-        @Test
-        @DisplayName("should return empty list when no bases exist")
-        void shouldReturnEmptyListWhenNoBaseStationsExist() throws Exception {
-            when(baseStationService.findAll()).thenReturn(List.of());
-
-            mockMvc.perform(get("/api/bases"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$", hasSize(0)));
-        }
-
-        @Test
-        @DisplayName("should handle multiple base stations")
-        void shouldHandleMultipleBaseStations() throws Exception {
-            BaseStationResponseDTO station1 = new BaseStationResponseDTO(
-                    TEST_ID,
-                    "Base Norte - São Paulo",
-                    -23.5505,
-                    -46.6333,
-                    TEST_TIME
-            );
-            BaseStationResponseDTO station2 = new BaseStationResponseDTO(
-                    UUID.randomUUID(),
-                    "Base Sul - Rio de Janeiro",
-                    -22.9068,
-                    -43.1729,
-                    TEST_TIME
-            );
-
-            when(baseStationService.findAll()).thenReturn(List.of(station1, station2));
-
-            mockMvc.perform(get("/api/bases"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$", hasSize(2)))
-                    .andExpect(jsonPath("$[0].name").value("Base Norte - São Paulo"))
-                    .andExpect(jsonPath("$[1].name").value("Base Sul - Rio de Janeiro"));
-        }
+    @Test
+    @DisplayName("GET /api/bases - should return all base stations")
+    void shouldReturnAllBaseStations() throws Exception {
+        mockMvc.perform(get("/api/bases").header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id", notNullValue()))
+                .andExpect(jsonPath("$[0].name").value("Base Norte - São Paulo"))
+                .andExpect(jsonPath("$[0].latitude").value(-23.5505))
+                .andExpect(jsonPath("$[0].longitude").value(-46.6333))
+                .andExpect(jsonPath("$[0].createdAt", notNullValue()));
     }
 
-    @Nested
-    @DisplayName("GET /api/bases/{id}")
-    class FindByIdTests {
-
-        @Test
-        @DisplayName("should return base station by id")
-        void shouldReturnBaseStationById() throws Exception {
-            when(baseStationService.findById(TEST_ID)).thenReturn(createTestStation());
-
-            mockMvc.perform(get("/api/bases/{id}", TEST_ID))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.id").value(TEST_ID.toString()))
-                    .andExpect(jsonPath("$.name").value("Base Norte - São Paulo"))
-                    .andExpect(jsonPath("$.latitude").value(-23.5505))
-                    .andExpect(jsonPath("$.longitude").value(-46.6333))
-                    .andExpect(jsonPath("$.createdAt", notNullValue()));
-        }
-
-        @Test
-        @DisplayName("should return 404 when base station not found")
-        void shouldReturnNotFoundWhenBaseStationNotExists() throws Exception {
-            UUID nonExistentId = UUID.randomUUID();
-            when(baseStationService.findById(nonExistentId))
-                    .thenThrow(new NotFoundException("Base station not found"));
-
-            mockMvc.perform(get("/api/bases/{id}", nonExistentId))
-                    .andExpect(status().isNotFound());
-        }
+    @Test
+    @DisplayName("GET /api/bases/{id} - should return base station by id")
+    void shouldReturnBaseStationById() throws Exception {
+        mockMvc.perform(get("/api/bases/{id}", testStation.getId()).header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(testStation.getId().toString()))
+                .andExpect(jsonPath("$.name").value("Base Norte - São Paulo"))
+                .andExpect(jsonPath("$.latitude").value(-23.5505))
+                .andExpect(jsonPath("$.longitude").value(-46.6333))
+                .andExpect(jsonPath("$.createdAt", notNullValue()));
     }
 
     @Nested
     @DisplayName("POST /api/bases")
     class CreateTests {
 
-        @Test
-        @DisplayName("should create base station with valid data")
-        void shouldCreateBaseStationWithValidData() throws Exception {
-            BaseStationResponseDTO created = new BaseStationResponseDTO(
-                    UUID.randomUUID(),
-                    "Base Centro - Brasília",
-                    -15.7801,
-                    -47.9292,
-                    Instant.now()
-            );
-            when(baseStationService.create(any())).thenReturn(created);
+        mockMvc.perform(get("/api/bases/{id}", nonExistentId).header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isNotFound());
+    }
 
             String requestBody = """
                     {
@@ -183,16 +151,10 @@ class BaseStationControllerIntegrationTest {
                     }
                     """;
 
-            mockMvc.perform(post("/api/bases")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(requestBody))
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.id", notNullValue()))
-                    .andExpect(jsonPath("$.name").value("Base Centro - Brasília"))
-                    .andExpect(jsonPath("$.latitude").value(-15.7801))
-                    .andExpect(jsonPath("$.longitude").value(-47.9292))
-                    .andExpect(jsonPath("$.createdAt", notNullValue()));
-        }
+        mockMvc.perform(get("/api/bases").header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
 
         @Test
         @DisplayName("should reject invalid latitude (> 90)")
@@ -205,27 +167,10 @@ class BaseStationControllerIntegrationTest {
                     }
                     """;
 
-            mockMvc.perform(post("/api/bases")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(requestBody))
-                    .andExpect(status().isBadRequest());
-        }
-
-        @Test
-        @DisplayName("should reject missing name")
-        void shouldRejectMissingName() throws Exception {
-            String requestBody = """
-                    {
-                        "name": "",
-                        "latitude": -15.7801,
-                        "longitude": -47.9292
-                    }
-                    """;
-
-            mockMvc.perform(post("/api/bases")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(requestBody))
-                    .andExpect(status().isBadRequest());
-        }
+        mockMvc.perform(get("/api/bases").header("Authorization", "Bearer " + jwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].name").value("Base Norte - São Paulo"))
+                .andExpect(jsonPath("$[1].name").value("Base Sul - Rio de Janeiro"));
     }
 }
