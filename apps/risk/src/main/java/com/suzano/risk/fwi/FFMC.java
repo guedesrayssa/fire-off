@@ -18,12 +18,35 @@ package com.suzano.risk.fwi;
  * Report 35.
  * 
  * @author Grupo 04
- * @version 0.3
- * @since Sprint 3
+ * @version 0.4
+ * @since Sprint 4
  */
 
-public class FFMC { // o ffmc (Fine Fuel Moisture Code) mede o quão seco esta o material fino na superficie e varia de 0 a 101 aprox.
-    
+public class FFMC {
+
+    /**
+     * Calcula o Fine Fuel Moisture Code (FFMC).
+     * <p>
+     * O FFMC mede o quao seco esta o material combustivel fino na superficie
+     * (folhas, gravetos pequenos). Varia de 0 a 101, onde valores maiores
+     * indicam combustivel mais seco e maior facilidade de ignicao.
+     * </p>
+     * <p>
+     * O calculo considera:
+     * <ul>
+     *   <li>Efeito da chuva na umidade do combustivel</li>
+     *   <li>Equilibrio de secagem (Ed) e molhamento (Ew)</li>
+     *   <li>Taxas de secagem/molhamento baseadas em temperatura, umidade e vento</li>
+     * </ul>
+     * </p>
+     *
+     * @param prevFFMC    FFMC do dia anterior (valor inicial tipico: 85.0)
+     * @param temperature temperatura do ar em graus Celsius
+     * @param humidity    umidade relativa em porcentagem (0-100)
+     * @param windSpeed   velocidade do vento em km/h
+     * @param rain        precipitacao nas ultimas 24h em mm
+     * @return FFMC calculado (0-101), onde maior = combustivel mais seco
+     */
     public static double compute(double prevFFMC, double temperature, double humidity, double windSpeed, double rain) {
 
         // mo é o conteúdo de umidade do combustivel e prevFFMC é o ffmc do dia anterior

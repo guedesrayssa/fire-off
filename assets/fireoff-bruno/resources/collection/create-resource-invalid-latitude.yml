@@ -1,0 +1,54 @@
+info:
+  name: Create Resource - Invalid Latitude
+  type: http
+  seq: 4
+
+docs: |-
+  Validates latitude bounds during resource creation.
+  Mandatory variables: `baseUrl`, `accessToken`, `baseStationId`.
+  `selectedResourceName` is generated in `before-request`.
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/resources"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{selectedResourceName}}",
+        "type": "BRIGADE",
+        "latitude": 100,
+        "longitude": -46.6333,
+        "baseStationId": "{{baseStationId}}"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("selectedResourceName", `Recurso ${suffix}`, { persist: true });
+    - type: tests
+      code: |-
+        test("should reject an invalid latitude", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+        test("should pinpoint latitude validation", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Bad Request");
+          expect(body.fields).to.have.property("latitude");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

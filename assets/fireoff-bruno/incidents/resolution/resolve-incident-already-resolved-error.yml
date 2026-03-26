@@ -1,0 +1,41 @@
+docs: |-
+  Purpose: Validate resolution when the incident is already solved.
+  Required vars: baseUrl, accessToken, solvedIncidentId, userId.
+
+info:
+  name: Resolve Incident Already Resolved - Error
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/incidents/{{solvedIncidentId}}/solve"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+    - name: X-User-Id
+      value: "{{userId}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject resolving an already solved incident", function () {
+          expect(res.getStatus()).to.equal(409);
+        });
+
+        test("should return the conflict envelope for resolved incidents", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Conflict");
+          expect(body.message).to.contain("Incidente ja esta com status SOLVED");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

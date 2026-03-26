@@ -1,0 +1,50 @@
+info:
+  name: Get Resource By ID - Success
+  type: http
+  seq: 2
+
+docs: |-
+  Retrieves a resource by its current selected identifier.
+  Mandatory variables: `baseUrl`, `accessToken`, `selectedResourceId`.
+  The request may update the selected resource variables on success.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/resources/{{selectedResourceId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("selectedResourceId", res.body.id, { persist: true });
+          bru.setEnvVar("selectedResourceName", res.body.name, { persist: true });
+          if (res.body.status === "AVAILABLE") {
+            bru.setEnvVar("availableResourceId", res.body.id, { persist: true });
+          }
+        }
+    - type: tests
+      code: |-
+        test("should fetch the selected resource", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return the resource body", function () {
+          const body = res.getBody();
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.name).to.be.a("string").and.not.empty;
+          expect(body.type).to.equal("BRIGADE");
+          expect(body.status).to.equal("AVAILABLE");
+          expect(body.baseStationId).to.be.a("string").and.not.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

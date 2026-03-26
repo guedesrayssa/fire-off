@@ -1,0 +1,86 @@
+docs: |-
+  Creates an available resource under the base station created earlier in the smoke flow.
+  Requires `accessToken` and `baseStationId`.
+
+info:
+  name: Smoke - Create Resource
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/resources"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{selectedResourceName}}",
+        "type": "BRIGADE",
+        "latitude": -23.5505,
+        "longitude": -46.6333,
+        "baseStationId": "{{baseStationId}}"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("selectedResourceName", `Recurso Smoke ${suffix}`, { persist: true });
+    - type: after-response
+      code: |-
+        if (res.status === 201 && res.body?.id) {
+          bru.setEnvVar("selectedResourceId", res.body.id, { persist: true });
+          bru.setEnvVar("selectedResourceName", res.body.name, { persist: true });
+          if (res.body.status === "AVAILABLE") {
+            bru.setEnvVar("availableResourceId", res.body.id, { persist: true });
+          }
+        }
+    - type: tests
+      code: |-
+        test("should create a brigade resource", function () {
+          expect(res.getStatus()).to.equal(201);
+          const body = res.getBody();
+          expect(body).to.include.keys(
+            "id",
+            "name",
+            "type",
+            "typeDisplayName",
+            "status",
+            "statusDisplayName",
+            "latitude",
+            "longitude",
+            "baseStationId",
+            "lastStatusChange",
+            "createdAt"
+          );
+          expect(body.id).to.be.a("string").and.not.empty;
+          expect(body.name).to.equal(bru.getEnvVar("selectedResourceName"));
+          expect(body.type).to.equal("BRIGADE");
+          expect(body.typeDisplayName).to.be.a("string").and.not.empty;
+          expect(body.status).to.equal("AVAILABLE");
+          expect(body.statusDisplayName).to.be.a("string").and.not.empty;
+          expect(body.baseStationId).to.equal(bru.getEnvVar("baseStationId"));
+          expect(body.assignedIncidentId).to.equal(null);
+          expect(body.createdAt).to.be.a("string").and.not.empty;
+        });
+
+        test("should persist the created resource identifiers", function () {
+          const body = res.getBody();
+          expect(bru.getEnvVar("selectedResourceId")).to.equal(body.id);
+          expect(bru.getEnvVar("selectedResourceName")).to.equal(body.name);
+          expect(bru.getEnvVar("availableResourceId")).to.equal(body.id);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

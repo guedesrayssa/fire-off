@@ -57,11 +57,12 @@ public enum IncidentStatus {
 
     /**
      * Verifica se este status representa uma ocorrência ativa.
+     * Considera WAITING_OPERATOR como ativo pois ainda aguarda alocação.
      *
-     * @return true se a ocorrência está ativa
+     * @return true se a ocorrência está ativa (não resolvida)
      */
     public boolean isActive() {
-        return this == OPEN || this == IN_PROGRESS;
+        return this != SOLVED;
     }
 
     /**

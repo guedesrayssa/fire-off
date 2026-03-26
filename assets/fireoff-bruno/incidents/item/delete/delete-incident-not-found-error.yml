@@ -1,0 +1,37 @@
+docs: |-
+  Purpose: Validate incident deletion when the incident does not exist.
+  Required vars: baseUrl, accessToken, missingIncidentId.
+
+info:
+  name: Delete Incident Not Found - Error
+  type: http
+  seq: 2
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/incidents/{{missingIncidentId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return not found when deleting a missing incident", function () {
+          expect(res.getStatus()).to.equal(404);
+        });
+
+        test("should return the standard not-found envelope for delete", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Not Found");
+          expect(body.message).to.contain("Incidente nao encontrado");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

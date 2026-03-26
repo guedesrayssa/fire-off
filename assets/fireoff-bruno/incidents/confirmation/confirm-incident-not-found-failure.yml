@@ -1,0 +1,42 @@
+info:
+  name: Confirm Incident - Not Found - Failure
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/incidents/{{missingIncidentId}}/confirm"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+    - name: X-User-Id
+      value: "{{userId}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return not found when confirming a missing incident", function () {
+          expect(res.getStatus()).to.equal(404);
+        });
+
+        test("should return the standard not-found envelope for confirm", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Not Found");
+          expect(body.message).to.contain("Incidente nao encontrado");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Exercises the not-found path for incident confirmation.
+  Required variables: missingIncidentId, userId, accessToken.
+  The incident id must not exist.

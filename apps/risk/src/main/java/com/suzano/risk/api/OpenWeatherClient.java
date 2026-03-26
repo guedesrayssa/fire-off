@@ -10,9 +10,39 @@ import org.json.JSONObject;
 
 import com.suzano.risk.model.WeatherData;
 
+/**
+ * Cliente HTTP para a API OpenWeather.
+ * <p>
+ * Responsavel por obter dados meteorologicos em tempo real da API OpenWeather
+ * One Call 3.0, utilizados no calculo do Fire Weather Index (FWI).
+ * </p>
+ * <p>
+ * A chave da API e carregada automaticamente via {@link ConfigLoader}.
+ * </p>
+ *
+ * @see WeatherData
+ * @see ConfigLoader
+ *
+ * @author Grupo 04
+ * @version 0.4
+ * @since Sprint 4
+ */
 public class OpenWeatherClient {
     private static final String API_KEY = ConfigLoader.getOpenWeatherApiKey();
 
+    /**
+     * Obtem dados meteorologicos atuais para uma coordenada geografica.
+     * <p>
+     * Realiza uma chamada HTTP GET para a API OpenWeather One Call 3.0
+     * e extrai temperatura, umidade, velocidade do vento e precipitacao.
+     * </p>
+     *
+     * @param lat latitude da localizacao em graus decimais
+     * @param lon longitude da localizacao em graus decimais
+     * @return dados meteorologicos encapsulados em WeatherData
+     * @throws IOException          se ocorrer erro de comunicacao com a API
+     * @throws InterruptedException se a requisicao for interrompida
+     */
     public WeatherData getWeatherData(double lat, double lon)
             throws IOException, InterruptedException {
         String url = "https://api.openweathermap.org/data/3.0/onecall" + "?lat=" + lat + "&lon=" + lon + "&units=metric" + "&appid=" + API_KEY;

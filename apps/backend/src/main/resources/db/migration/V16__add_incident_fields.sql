@@ -1,0 +1,3 @@
+ALTER TABLE incidents
+ADD COLUMN IF NOT EXISTS estimated_area_hectares DOUBLE PRECISION,
+ADD COLUMN IF NOT EXISTS status_history JSONB NOT NULL DEFAULT '[]'::jsonb;
