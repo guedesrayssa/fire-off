@@ -44,6 +44,19 @@ public class AllocationController {
     }
 
     /**
+     * Gera (ou regenera) sugestões de alocação para o incidente sem recalcular o risco meteorológico.
+     * Útil para incidentes já existentes que ainda não possuem sugestões.
+     *
+     * @param incidentId UUID do incidente
+     * @return lista de sugestões geradas
+     */
+    @PostMapping("/suggestions/generate")
+    public List<AllocationSuggestionDTO> generateSuggestions(@PathVariable("incidentId") UUID incidentId) {
+        service.generateSuggestionsForIncident(incidentId);
+        return service.listSuggestions(incidentId);
+    }
+
+    /**
      * Aceita uma sugestão de alocação e realiza o despacho automático.
      *
      * @param incidentId UUID do incidente
