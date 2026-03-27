@@ -62,7 +62,10 @@ public class GlobalExceptionHandler {
         body.put("timestamp", Instant.now());
         body.put("status", HttpStatus.BAD_REQUEST.value());
         body.put("error", "Bad Request");
-        body.put("message", "Erro de validacao");
+        
+        // Tenta pegar a primeira mensagem específica de erro se houver
+        String message = fieldErrors.values().stream().findFirst().orElse("Erro de validacao");
+        body.put("message", message);
         body.put("fields", fieldErrors);
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
@@ -101,7 +104,10 @@ public class GlobalExceptionHandler {
         body.put("timestamp", Instant.now());
         body.put("status", HttpStatus.BAD_REQUEST.value());
         body.put("error", "Bad Request");
-        body.put("message", "Erro de validacao");
+        
+        // Tenta pegar a primeira mensagem específica de erro se houver
+        String message = fieldErrors.values().stream().findFirst().orElse("Erro de validacao");
+        body.put("message", message);
         body.put("fields", fieldErrors);
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
@@ -116,6 +122,24 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, Object>> handleIllegalState(IllegalStateException ex) {
         return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    /**
+     * Trata excecoes de integridade de dados (ex: violacao de constraint de chave estrangeira).
+     *
+     * @param ex excecao DataIntegrityViolationException
+     * @return resposta HTTP 409 Conflict com mensagem amigavel
+     */
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleDataIntegrity(org.springframework.dao.DataIntegrityViolationException ex) {
+        String message = "Não foi possível realizar a operação devido a dependências ou restrições de integridade.";
+        
+        // Se for erro de delecao (comum em PostgreSQL), podemos ser mais especificos
+        if (ex.getMostSpecificCause().getMessage().contains("is still referenced from table")) {
+           message = "Não é possível excluir este recurso, pois ele está sendo utilizado por outros registros.";
+        }
+        
+        return buildResponse(HttpStatus.CONFLICT, message);
     }
 
     /**

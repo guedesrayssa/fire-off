@@ -98,11 +98,25 @@ export default function ResourcesClient() {
     [resources],
   );
   const statusOptions = useMemo(
-    () => [...new Set(resources.map((resource) => resource.status))],
+    () =>
+      [
+        ...new Set(
+          resources
+            .map((resource) => resource.status as string | null | undefined)
+            .filter((s): s is string => Boolean(s) && Object.prototype.hasOwnProperty.call(resourceStatusLabels, s!)),
+        ),
+      ].sort(),
     [resources],
   );
   const typeOptions = useMemo(
-    () => [...new Set(resources.map((resource) => resource.kind))],
+    () =>
+      [
+        ...new Set(
+          resources
+            .map((resource) => resource.kind as string | null | undefined)
+            .filter((k): k is string => Boolean(k) && Object.prototype.hasOwnProperty.call(resourceTypeLabels, k!)),
+        ),
+      ].sort(),
     [resources],
   );
 

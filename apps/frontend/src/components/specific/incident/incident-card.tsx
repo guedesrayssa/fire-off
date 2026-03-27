@@ -31,16 +31,20 @@ export function IncidentCard({ data, onView }: IncidentCardProps) {
         <div
           className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full border px-2 text-[0.72rem] font-bold tracking-[-0.02em] ${getSeverityStyles(data.level)}`}
         >
-          {data.level}
+          Nível {data.level}
+        </div>
+        <div className="flex gap-3 text-gray-400 text-base">
+          <div className="flex items-center gap-1"></div>
+          <div className="flex items-center gap-1"></div>
         </div>
       </div>
 
       <div className="flex flex-col gap-1">
-        <span className="font-mono text-[0.75rem] font-semibold tracking-tight text-white/84">
-          ID {data.id.substring(0, 8)}
-        </span>
-        <span className="truncate text-[0.8rem] text-white/74">
-          {data.productiveUnit?.name || "Sem unidade vinculada"}
+        <div className="flex justify-between items-center text-base">
+          <span className="font-bold text-gray-200">ID {data.id}</span>
+        </div>
+        <span className="text-gray-300 text-base">
+          {data.productiveUnit?.name || 'Unidade'}
         </span>
       </div>
 
@@ -93,6 +97,7 @@ export function IncidentCard({ data, onView }: IncidentCardProps) {
         >
           Visualizar
         </button>
+        <button className="text-gray-400 hover:text-white transition-colors cursor-pointer"></button>
       </div>
     </div>
   );

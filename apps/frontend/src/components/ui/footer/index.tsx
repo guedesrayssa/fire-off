@@ -29,7 +29,6 @@ const navItems = [
   { href: '/resources', label: 'Recursos', icon: 'BoxArchive1Solid' as const },
   { href: '/incidents', label: 'Ocorrências', icon: 'User4Solid' as const },
   { href: '/map', label: 'Mapa', icon: 'MapMarker1Solid' as const },
-  { href: '/settings', label: 'Configurações', icon: 'Gear1Solid' as const },
 ];
 
 export function Footer() {

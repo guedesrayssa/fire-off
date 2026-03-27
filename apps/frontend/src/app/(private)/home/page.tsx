@@ -31,46 +31,82 @@ import { RiskHeatmap } from '@/components/specific/home/risk-heatmap';
 const PAGE_SIZE = 10;
 
 const getSeverityStyles = (level: number) => {
-  if (level >= 5) return 'border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]';
-  if (level >= 4) return 'border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]';
-  if (level >= 3) return 'border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]';
+  if (level >= 5)
+    return 'border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]';
+  if (level >= 4)
+    return 'border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]';
+  if (level >= 3)
+    return 'border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]';
   return 'border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]';
 };
 
 const CheckIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <polyline points="20 6 9 17 4 12" />
   </svg>
 );
 
 const CloseIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <line x1="18" y1="6" x2="6" y2="18" />
     <line x1="6" y1="6" x2="18" y2="18" />
   </svg>
 );
 
 const ChevronLeft = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <polyline points="15 18 9 12 15 6" />
   </svg>
 );
 
 const ChevronRight = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <polyline points="9 18 15 12 9 6" />
   </svg>
 );
 
-
 const SeverityCircle = ({ level }: { level?: number }) => {
   if (level === undefined) return <span>-</span>;
   return (
-    <span className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full border px-2 text-[0.72rem] font-bold tracking-[-0.02em] ${getSeverityStyles(level)}`}>
+    <span
+      className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full border px-2 text-[0.72rem] font-bold tracking-[-0.02em] ${getSeverityStyles(level)}`}
+    >
       {level}
     </span>
   );
@@ -186,23 +222,51 @@ function IncidentActionButtons({
 }
 
 const baseColumns: TableColumn<IncidentResponseDTO>[] = [
-  { key: 'id', header: 'ID', width: '12%', render: (row) => row.id.substring(0, 8) },
-  { key: 'statusDisplayName', header: 'Estado', width: '12%', align: 'center', render: (row) => row.statusDisplayName },
   {
-    key: 'level', header: 'Grau de severidade', width: '20%', align: 'center',
+    key: 'id',
+    header: 'ID',
+    width: '12%',
+    render: (row) => row.id.substring(0, 8),
+  },
+  {
+    key: 'statusDisplayName',
+    header: 'Estado',
+    width: '12%',
+    align: 'center',
+    render: (row) => row.statusDisplayName,
+  },
+  {
+    key: 'level',
+    header: 'Grau de severidade',
+    width: '20%',
+    align: 'center',
     render: (row) => <SeverityCircle level={row.level} />,
   },
 ];
 
 const ongoingColumns: TableColumn<IncidentResponseDTO>[] = [
   ...baseColumns,
-  { key: 'productiveUnit', header: 'Unidade Produtiva', width: '35%', align: 'center', render: (row) => row.productiveUnit?.name || 'N/A' },
-  { key: 'createdAt', header: 'Data de criação', width: '21%', align: 'right', render: (row) => new Date(row.createdAt).toLocaleDateString('pt-BR') },
+  {
+    key: 'productiveUnit',
+    header: 'Unidade Produtiva',
+    width: '35%',
+    align: 'center',
+    render: (row) => row.productiveUnit?.name || 'N/A',
+  },
+  {
+    key: 'createdAt',
+    header: 'Data de criação',
+    width: '21%',
+    align: 'right',
+    render: (row) => new Date(row.createdAt).toLocaleDateString('pt-BR'),
+  },
 ];
 
 export default function Home() {
   const [role, setRole] = useState<'operador' | 'executivo'>('operador');
-  const [statistics, setStatistics] = useState<DashboardStatisticsDTO | null>(null);
+  const [statistics, setStatistics] = useState<DashboardStatisticsDTO | null>(
+    null,
+  );
   const [user, setUser] = useState<UserResponseDTO | null>(null);
   const userRef = useRef<UserResponseDTO | null>(null);
   const [incidents, setIncidents] = useState<IncidentResponseDTO[]>([]);
@@ -240,21 +304,31 @@ export default function Home() {
       }
     }
 
-    const storedRole = localStorage.getItem('user_role') as 'operador' | 'executivo';
+    const storedRole = localStorage.getItem('user_role') as
+      | 'operador'
+      | 'executivo';
     if (storedRole) setRole(storedRole);
 
     loadHomeData();
   }, []);
 
   const unattendedIncidents = incidents.filter(
-    (i) => i.status === IncidentStatus.OPEN || i.status === IncidentStatus.WAITING_OPERATOR,
+    (i) =>
+      i.status === IncidentStatus.OPEN ||
+      i.status === IncidentStatus.WAITING_OPERATOR,
   );
   const ongoingIncidents = incidents.filter(
     (i) => i.status === IncidentStatus.IN_PROGRESS,
   );
 
-  const unattendedPage_clamped = Math.min(unattendedPage, Math.max(0, Math.ceil(unattendedIncidents.length / PAGE_SIZE) - 1));
-  const ongoingPage_clamped = Math.min(ongoingPage, Math.max(0, Math.ceil(ongoingIncidents.length / PAGE_SIZE) - 1));
+  const unattendedPage_clamped = Math.min(
+    unattendedPage,
+    Math.max(0, Math.ceil(unattendedIncidents.length / PAGE_SIZE) - 1),
+  );
+  const ongoingPage_clamped = Math.min(
+    ongoingPage,
+    Math.max(0, Math.ceil(ongoingIncidents.length / PAGE_SIZE) - 1),
+  );
 
   const unattendedPageData = unattendedIncidents.slice(
     unattendedPage_clamped * PAGE_SIZE,
@@ -268,16 +342,27 @@ export default function Home() {
   const unattendedColumns: TableColumn<IncidentResponseDTO>[] = [
     ...baseColumns,
     {
-      key: 'productiveUnit', header: 'Unidade Produtiva', width: '30%', align: 'center',
+      key: 'productiveUnit',
+      header: 'Unidade Produtiva',
+      width: '30%',
+      align: 'center',
       render: (row) => row.productiveUnit?.name || 'S/N',
     },
     {
-      key: 'createdAt', header: 'Data de criação', width: '15%', align: 'center',
+      key: 'createdAt',
+      header: 'Data de criação',
+      width: '15%',
+      align: 'center',
       render: (row) => new Date(row.createdAt).toLocaleDateString('pt-BR'),
     },
     {
-      key: 'actions', header: '', width: '11%', align: 'right',
-      render: (row) => <IncidentActionButtons row={row} onConfirm={handleConfirm} />,
+      key: 'actions',
+      header: '',
+      width: '11%',
+      align: 'right',
+      render: (row) => (
+        <IncidentActionButtons row={row} onConfirm={handleConfirm} />
+      ),
     },
   ];
 
@@ -308,12 +393,18 @@ export default function Home() {
                 <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5 self-end">
                   {isOperator ? (
                     <Link href="/incidents/new">
-                      <Button variant="primary" className="rounded-full px-3.5 py-2 text-[0.82rem] font-semibold shadow-[0_10px_22px_rgba(58,255,143,0.12)]">
+                      <Button
+                        variant="primary"
+                        className="rounded-full px-3.5 py-2 text-[0.82rem] font-semibold shadow-[0_10px_22px_rgba(58,255,143,0.12)]"
+                      >
                         Nova ocorrência
                       </Button>
                     </Link>
                   ) : (
-                    <Link href="/incidents" className="inline-flex items-center rounded-full border border-white/10 bg-white/4 px-3.5 py-2 text-[0.82rem] font-semibold text-white transition-all duration-200 hover:border-[#3AFF8F]/18 hover:bg-white/8">
+                    <Link
+                      href="/incidents"
+                      className="inline-flex items-center rounded-full border border-white/10 bg-white/4 px-3.5 py-2 text-[0.82rem] font-semibold text-white transition-all duration-200 hover:border-[#3AFF8F]/18 hover:bg-white/8"
+                    >
                       Ver ocorrências
                     </Link>
                   )}
@@ -321,16 +412,44 @@ export default function Home() {
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-4">
-                <InfoCard title="Ocorrências não atendidas" value={String(unattendedIncidents.length)}
-                  icon={<Icon name="Bell1Solid" size={14} />} variant="primary" hasDropdown dropdownType="menu" />
-                <InfoCard title="Ocorrências em andamento" value={String(ongoingIncidents.length).padStart(2, '0')}
-                  icon={<Icon name="User4Solid" size={14} />} variant="default" hasDropdown dropdownType="menu" />
-                <InfoCard title="Recursos ativos" value={String(dashboardStatistics?.resources.active ?? 0)}
-                  percentage={String(dashboardStatistics?.resources.percentage ?? 0)}
-                  icon={<Icon name="BoxArchive1Solid" size={14} />} variant="default" hasDropdown dropdownType="chevron" />
-                <InfoCard title="Recursos disponíveis"
-                  value={String((dashboardStatistics?.resources.total ?? 0) - (dashboardStatistics?.resources.active ?? 0))}
-                  icon={<Icon name="BoxArchive1Solid" size={14} />} variant="default" hasDropdown dropdownType="chevron" />
+                <InfoCard
+                  title="Ocorrências não atendidas"
+                  value={String(unattendedIncidents.length)}
+                  icon={<Icon name="Bell1Solid" size={14} />}
+                  variant="primary"
+                  hasDropdown
+                  dropdownType="menu"
+                />
+                <InfoCard
+                  title="Ocorrências em andamento"
+                  value={String(ongoingIncidents.length).padStart(2, '0')}
+                  icon={<Icon name="User4Solid" size={14} />}
+                  variant="default"
+                  hasDropdown
+                  dropdownType="menu"
+                />
+                <InfoCard
+                  title="Recursos ativos"
+                  value={String(dashboardStatistics?.resources.active ?? 0)}
+                  percentage={String(
+                    dashboardStatistics?.resources.percentage ?? 0,
+                  )}
+                  icon={<Icon name="BoxArchive1Solid" size={14} />}
+                  variant="default"
+                  hasDropdown
+                  dropdownType="chevron"
+                />
+                <InfoCard
+                  title="Recursos disponíveis"
+                  value={String(
+                    (dashboardStatistics?.resources.total ?? 0) -
+                      (dashboardStatistics?.resources.active ?? 0),
+                  )}
+                  icon={<Icon name="BoxArchive1Solid" size={14} />}
+                  variant="default"
+                  hasDropdown
+                  dropdownType="chevron"
+                />
               </div>
             </section>
 
@@ -343,12 +462,19 @@ export default function Home() {
 
                 <section className="dashboard-panel animate-dashboard-in dashboard-delay-1 px-4 py-3.5 sm:px-5">
                   <div className="mb-3 flex flex-col gap-1.5">
-                    <h2 className="dashboard-section-title">Filtrar ocorrências</h2>
+                    <h2 className="dashboard-section-title">
+                      Filtrar ocorrências
+                    </h2>
                     <p className="dashboard-section-description">
-                      Refine a leitura do painel por localidade, unidade ou data para tomar decisões com mais contexto.
+                      Refine a leitura do painel por localidade, unidade ou data
+                      para tomar decisões com mais contexto.
                     </p>
                   </div>
-                  <Suspense fallback={<div className="h-10 w-full rounded-lg bg-[#1A2332] animate-pulse" />}>
+                  <Suspense
+                    fallback={
+                      <div className="h-10 w-full rounded-lg bg-[#1A2332] animate-pulse" />
+                    }
+                  >
                     <IncidentFilterBar />
                   </Suspense>
                 </section>
@@ -359,19 +485,27 @@ export default function Home() {
               <section className="animate-dashboard-in dashboard-delay-1">
                 <div className="mb-3 flex items-end justify-between">
                   <div className="flex flex-col gap-1">
-                    <h2 className="dashboard-section-title">Ocorrências não atendidas</h2>
+                    <h2 className="dashboard-section-title">
+                      Ocorrências não atendidas
+                    </h2>
                     <p className="dashboard-section-description">
-                      Priorize as ocorrências pendentes com base em severidade e capacidade de alocação recomendada.
+                      Priorize as ocorrências pendentes com base em severidade e
+                      capacidade de alocação recomendada.
                     </p>
                   </div>
                   {unattendedIncidents.length > 0 && (
                     <span className="shrink-0 rounded-full bg-[#3aff8f]/10 px-2.5 py-0.5 text-[0.7rem] font-semibold text-green-accent">
-                      {unattendedIncidents.length} pendente{unattendedIncidents.length !== 1 ? 's' : ''}
+                      {unattendedIncidents.length} pendente
+                      {unattendedIncidents.length !== 1 ? 's' : ''}
                     </span>
                   )}
                 </div>
-                <Table columns={unattendedColumns} data={unattendedPageData} keyExtractor={(row) => row.id}
-                  emptyMessage="Nenhuma ocorrência pendente no momento." />
+                <Table
+                  columns={unattendedColumns}
+                  data={unattendedPageData}
+                  keyExtractor={(row) => row.id}
+                  emptyMessage="Nenhuma ocorrência pendente no momento."
+                />
                 <Pagination
                   total={unattendedIncidents.length}
                   page={unattendedPage_clamped}
@@ -385,9 +519,12 @@ export default function Home() {
             <section className="animate-dashboard-in dashboard-delay-2">
               <div className="mb-3 flex items-end justify-between">
                 <div className="flex flex-col gap-1">
-                  <h2 className="dashboard-section-title">Ocorrências em andamento</h2>
+                  <h2 className="dashboard-section-title">
+                    Ocorrências em andamento
+                  </h2>
                   <p className="dashboard-section-description">
-                    Visão contínua das operações ativas para acompanhar status, recursos alocados e tempo de atividade.
+                    Visão contínua das operações ativas para acompanhar status,
+                    recursos alocados e tempo de atividade.
                   </p>
                 </div>
                 {ongoingIncidents.length > 0 && (
@@ -396,8 +533,12 @@ export default function Home() {
                   </span>
                 )}
               </div>
-              <Table columns={ongoingColumns} data={ongoingPageData} keyExtractor={(row) => row.id}
-                emptyMessage="Nenhuma ocorrência em andamento." />
+              <Table
+                columns={ongoingColumns}
+                data={ongoingPageData}
+                keyExtractor={(row) => row.id}
+                emptyMessage="Nenhuma ocorrência em andamento."
+              />
               <Pagination
                 total={ongoingIncidents.length}
                 page={ongoingPage_clamped}
@@ -412,11 +553,9 @@ export default function Home() {
                 <div className="max-w-2xl">
                   <h2 className="dashboard-section-title">Mapa operacional</h2>
                   <p className="dashboard-section-description mt-1.5">
-                    Visualização geográfica das ocorrências e bases com filtro rápido por região.
+                    Visualização geográfica das ocorrências e bases com filtro
+                    rápido por região.
                   </p>
-                </div>
-                <div className="w-full xl:max-w-52">
-                  <MapSearchFilters />
                 </div>
               </div>
               <div className="mt-4 aspect-video overflow-hidden rounded-[1.2rem] border border-white/8 bg-[#16202C] shadow-[0_12px_28px_rgba(5,10,19,0.16)]">
@@ -426,9 +565,12 @@ export default function Home() {
 
             <section className="dashboard-panel animate-dashboard-in dashboard-delay-4 px-4 py-4 sm:px-5">
               <div className="mb-4 max-w-2xl">
-                <h2 className="dashboard-section-title">Mapa de risco de incêndio</h2>
+                <h2 className="dashboard-section-title">
+                  Mapa de risco de incêndio
+                </h2>
                 <p className="dashboard-section-description mt-1.5">
-                  Leitura visual das regiões mais sensíveis para antecipar resposta e reforçar monitoramento onde o risco é maior.
+                  Leitura visual das regiões mais sensíveis para antecipar
+                  resposta e reforçar monitoramento onde o risco é maior.
                 </p>
               </div>
               <RiskHeatmap />
@@ -444,7 +586,9 @@ export default function Home() {
                   <CheckIcon />
                 </div>
                 <div className="flex flex-col">
-                  <h4 className="mb-1 text-sm font-bold tracking-tight text-white">Incidente aceito</h4>
+                  <h4 className="mb-1 text-sm font-bold tracking-tight text-white">
+                    Incidente aceito
+                  </h4>
                   <p className="max-w-62.5 text-[0.72rem] font-medium leading-relaxed text-gray-400">
                     Você pode acompanhar a ocorrência{' '}
                     <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[0.68rem] font-bold text-emerald-400">
@@ -453,8 +597,12 @@ export default function Home() {
                     na página de ocorrências.
                   </p>
                 </div>
-                <button type="button" onClick={() => setAcceptedIncident(null)}
-                  className="-mr-1 -mt-1 p-1 text-gray-500 transition-colors hover:text-white" title="Fechar">
+                <button
+                  type="button"
+                  onClick={() => setAcceptedIncident(null)}
+                  className="-mr-1 -mt-1 p-1 text-gray-500 transition-colors hover:text-white"
+                  title="Fechar"
+                >
                   <CloseIcon />
                 </button>
               </div>
