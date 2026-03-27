@@ -67,10 +67,19 @@ export function IncidentCard({ data, onView }: IncidentCardProps) {
         <span className="text-gray-300 text-base">{data.productiveUnit?.name || 'Unidade'}</span>
       </div>
 
-      <div className="text-base text-gray-300">
-        <span className="text-gray-400">Recursos demandados:</span>
-        <br />
-        Buscando...
+      <div className="text-sm text-gray-300">
+        <div className="flex justify-between">
+          <span className="text-gray-400">Risco Delineado:</span>
+          <span className="font-semibold text-emerald-400">
+            {data.riskFactor != null ? `${(data.riskFactor * 100).toFixed(0)}%` : 'N/A'}
+          </span>
+        </div>
+        <div className="flex justify-between mt-1">
+          <span className="text-gray-400">Área Atingida:</span>
+          <span>
+            {data.estimatedAreaHectares != null ? `${data.estimatedAreaHectares} ha` : 'Desconhecida'}
+          </span>
+        </div>
       </div>
 
       <div className="flex justify-between items-center mt-2">

@@ -12,6 +12,7 @@ import com.suzano.backend.incident.event.IncidentCreatedEvent;
 import com.suzano.backend.incident.repository.IncidentRepository;
 import com.suzano.backend.incident.repository.ReportRepository;
 import com.suzano.backend.risk.RiskService;
+import com.suzano.backend.allocation.service.AllocationService;
 import com.suzano.backend.shared.exception.NotFoundException;
 import com.suzano.backend.shared.geo.GeoPointConverter;
 import com.suzano.core.geo.GeoUtils;
@@ -56,6 +57,7 @@ public class IncidentService {
     private final ObjectMapper objectMapper;
     private final RiskService riskService;
     private final ApplicationEventPublisher eventPublisher;
+    private final AllocationService allocationService;
 
     /**
      * Construtor com injecao de dependencias.
@@ -64,6 +66,7 @@ public class IncidentService {
      * @param reportRepository repositorio JPA de reportes
      * @param riskService      servico de calculo de risco
      * @param eventPublisher   publicador de eventos Spring
+     * @param allocationService servico de alocacao
      */
     public IncidentService(
             IncidentRepository repository,
@@ -71,7 +74,8 @@ public class IncidentService {
             EntityManager entityManager,
             ObjectMapper objectMapper,
             RiskService riskService,
-            ApplicationEventPublisher eventPublisher
+            ApplicationEventPublisher eventPublisher,
+            AllocationService allocationService
     ) {
         this.repository = repository;
         this.reportRepository = reportRepository;
@@ -79,6 +83,7 @@ public class IncidentService {
         this.objectMapper = objectMapper;
         this.riskService = riskService;
         this.eventPublisher = eventPublisher;
+        this.allocationService = allocationService;
     }
 
     /**
@@ -250,6 +255,10 @@ public class IncidentService {
         entity.setLevel(risk.level());
 
         entity = repository.save(entity);
+
+        // Gera novas sugestões sempre que o risco é recalculado (ou para antigas ocorrencias)
+        allocationService.generateSuggestionsForIncident(entity.getId());
+
         return IncidentResponseDTO.from(entity);
     }
 

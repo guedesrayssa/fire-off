@@ -121,8 +121,12 @@ public class AllocationService {
         IncidentEntity incidentEntity = findIncident(incidentId);
 
         // Remover sugestões anteriores deste algoritmo para o incidente
+        // SOMENTE se não houver decisões associadas (evita race condition com accept)
         List<AllocationSuggestionEntity> oldSuggestions = suggestionRepository.findByIncidentIdAndAlgorithm(incidentId, algorithmType);
-        suggestionRepository.deleteAll(oldSuggestions);
+        List<AllocationSuggestionEntity> deletable = oldSuggestions.stream()
+                .filter(s -> decisionRepository.findBySuggestionId(s.getId()).isEmpty())
+                .toList();
+        suggestionRepository.deleteAll(deletable);
 
         // 1. Buscar recursos disponíveis
         List<ResourceEntity> availableResources = resourceRepository.findAll().stream()
@@ -181,17 +185,19 @@ public class AllocationService {
         // 5.2 Demanda dos incidentes (por tipo, usando DemandByLevelService)
         List<DemandByLevelDTO> demandsForLevel = demandByLevelService.getDemandsByLevel(incidentEntity.getLevel());
         for (Incident inc : incidents) {
-            // Para cada tipo de recurso disponível, buscar demanda
+            int totalIncidentDemand = 0;
+            // Para cada tipo de recurso disponível, buscar demanda e acumular
             for (ResourceType resourceType : ResourceType.values()) {
-                int demand = demandsForLevel.stream()
+                int demandForType = demandsForLevel.stream()
                         .filter(d -> d.resourceType() == resourceType)
                         .mapToInt(DemandByLevelDTO::quantity)
                         .findFirst()
                         .orElse(0);
-                if (demand <= 0) demand = 1;
-                demand = Math.min(demand, totalAvailableSupply);
-                graph.setDemand(inc, demand);
+                totalIncidentDemand += demandForType;
             }
+            if (totalIncidentDemand <= 0) totalIncidentDemand = 1;
+            totalIncidentDemand = Math.min(totalIncidentDemand, totalAvailableSupply);
+            graph.setDemand(inc, totalIncidentDemand);
         }
         // 6. Selecionar algoritmo
         SolverType solverType = switch (algorithmType) {
@@ -233,61 +239,67 @@ public class AllocationService {
      */
     @Transactional
     public List<AllocationDecisionDTO> acceptSuggestion(UUID incidentId, UUID suggestionId, java.util.UUID decidedById) {
-        IncidentEntity incident = findIncident(incidentId);
-        AllocationSuggestionEntity suggestion = suggestionRepository.findById(suggestionId)
-                .orElseThrow(() -> NotFoundException.forEntity("Sugestao de alocacao", suggestionId));
+        org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AllocationService.class);
+        try {
+            IncidentEntity incident = findIncident(incidentId);
+            AllocationSuggestionEntity suggestion = suggestionRepository.findById(suggestionId)
+                    .orElseThrow(() -> NotFoundException.forEntity("Sugestao de alocacao", suggestionId));
 
-        if (!suggestion.getIncident().getId().equals(incidentId)) {
-            throw new IllegalArgumentException("A sugestao informada nao pertence ao incidente");
+            if (!suggestion.getIncident().getId().equals(incidentId)) {
+                throw new IllegalArgumentException("A sugestao informada nao pertence ao incidente");
+            }
+
+            log.info("Aceitando sugestao {} tipo={} qtd={} para incidente {}",
+                    suggestionId, suggestion.getResourceType(), suggestion.getSuggestedQuantity(), incidentId);
+
+            List<ResourceEntity> availableResources = resourceRepository.findByType(suggestion.getResourceType()).stream()
+                    .filter(ResourceEntity::isAvailable)
+                    .sorted(Comparator.comparingDouble(resource -> distance(resource.getLocation(), incident.getLocation())))
+                    .toList();
+
+            log.info("Recursos disponiveis do tipo {}: {}", suggestion.getResourceType(), availableResources.size());
+
+            int requiredQuantity = suggestion.getSuggestedQuantity();
+            int toAllocate = Math.min(requiredQuantity, availableResources.size());
+
+            List<ResourceEntity> selectedResources = availableResources.stream()
+                    .limit(toAllocate)
+                    .toList();
+
+            List<AllocationDecisionEntity> decisions = new ArrayList<>();
+            Instant now = Instant.now();
+
+            com.suzano.backend.auth.entity.UserEntity decidedBy = userRepository.findById(decidedById)
+                    .orElseThrow(() -> NotFoundException.forEntity("Usuario", decidedById));
+
+            for (ResourceEntity resource : selectedResources) {
+                resource.assignToIncident(incidentId);
+
+                AllocationDecisionEntity decision = new AllocationDecisionEntity();
+                decision.setSuggestion(suggestion);
+                decision.setIncident(incident);
+                decision.setResource(resource);
+                decision.setOrigin(AllocationOrigin.ALGORITHM);
+                decision.setCreatedAt(now);
+                decision.setDecidedBy(decidedBy);
+
+                decisions.add(decision);
+            }
+
+            resourceRepository.saveAll(selectedResources);
+            List<AllocationDecisionEntity> savedDecisions = decisionRepository.saveAll(decisions);
+
+            log.info("Alocacao concluida: {} decisoes criadas", savedDecisions.size());
+
+            return savedDecisions.stream()
+                    .map(AllocationDecisionDTO::from)
+                    .toList();
+        } catch (Exception e) {
+            org.slf4j.LoggerFactory.getLogger(AllocationService.class)
+                    .error("ERRO em acceptSuggestion incidentId={} suggestionId={}: {} - {}",
+                            incidentId, suggestionId, e.getClass().getSimpleName(), e.getMessage(), e);
+            throw e;
         }
-
-        List<ResourceEntity> availableResources = resourceRepository.findByType(suggestion.getResourceType()).stream()
-                .filter(ResourceEntity::isAvailable)
-                .sorted(Comparator.comparingDouble(resource -> distance(resource.getLocation(), incident.getLocation())))
-                .toList();
-
-        int requiredQuantity = suggestion.getSuggestedQuantity();
-
-        if (availableResources.size() < requiredQuantity) {
-            throw new IllegalStateException(
-                    String.format(
-                            "Recursos insuficientes para alocacao. Necessarios: %d, disponiveis: %d",
-                            requiredQuantity,
-                            availableResources.size()
-                    )
-            );
-        }
-
-        List<ResourceEntity> selectedResources = availableResources.stream()
-                .limit(requiredQuantity)
-                .toList();
-
-        List<AllocationDecisionEntity> decisions = new ArrayList<>();
-        Instant now = Instant.now();
-
-        com.suzano.backend.auth.entity.UserEntity decidedBy = userRepository.findById(decidedById)
-                .orElseThrow(() -> NotFoundException.forEntity("Usuario", decidedById));
-
-        for (ResourceEntity resource : selectedResources) {
-            resource.assignToIncident(incidentId);
-
-            AllocationDecisionEntity decision = new AllocationDecisionEntity();
-            decision.setSuggestion(suggestion);
-            decision.setIncident(incident);
-            decision.setResource(resource);
-            decision.setOrigin(AllocationOrigin.ALGORITHM);
-            decision.setCreatedAt(now);
-            decision.setDecidedBy(decidedBy);
-
-            decisions.add(decision);
-        }
-
-        resourceRepository.saveAll(selectedResources);
-        List<AllocationDecisionEntity> savedDecisions = decisionRepository.saveAll(decisions);
-
-        return savedDecisions.stream()
-                .map(AllocationDecisionDTO::from)
-                .toList();
     }
 
     /**

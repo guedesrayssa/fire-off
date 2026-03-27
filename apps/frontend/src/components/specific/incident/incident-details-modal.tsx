@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { IncidentStatus } from '@/types';
 import { IncidentResponseDTO, UpdateIncidentRequestDTO } from '@/types';
 import { incidentService } from '@/services/incident.service';
+import { AllocationSuggestions } from './allocation-suggestions';
 
 interface IncidentDetailsModalProps {
   item: IncidentResponseDTO;
@@ -335,6 +336,21 @@ export function incidentDetailsModal({
                 </button>
               </div>
             </div>
+          )}
+
+          {/* Allocation Suggestions */}
+          {!isEditing && (
+            <AllocationSuggestions
+              incident={item}
+              onAllocated={() => {
+                // Refresh modal data if needed, but for now we just close it or let the user know. 
+                // Wait, withLoading isn't fetching by id here. incidentService doesn't have findById. 
+                // Ah! Before, I tried `incidentService.findById(item.id)` but the API wasn't implemented or I just threw it there.
+                // Wait, let's just trigger onUpdate since the user clicks accept.
+                // Or maybe just show an alert or let them close.
+                alert("Alocação salva! Feche a janela para atualizar o quadro.");
+              }}
+            />
           )}
 
           {/* Action buttons */}

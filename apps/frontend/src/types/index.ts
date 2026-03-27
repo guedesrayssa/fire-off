@@ -46,3 +46,10 @@ export type {
   ReportStats,
   DashboardStatisticsDTO,
 } from './api-contracts';
+
+export type {
+  AllocationSuggestionDTO,
+  AcceptAllocationRequestDTO,
+  AllocateManuallyRequestDTO,
+  AllocationDecisionDTO,
+} from './allocation';
