@@ -275,11 +275,33 @@ export default function Home() {
   const [unattendedPage, setUnattendedPage] = useState(0);
   const [ongoingPage, setOngoingPage] = useState(0);
   const handleConfirm = useCallback(async (id: string) => {
-    const updated = await incidentService.confirm(id, userRef.current?.id);
-    setIncidents((prev) => prev.map((i) => (i.id === id ? updated : i)));
-    setAcceptedIncident(id.substring(0, 8));
-    setTimeout(() => setAcceptedIncident(null), 5000);
-    setUnattendedPage(0);
+    try {
+      const userId = userRef.current?.id;
+      if (!userId) throw new Error('Usuário não autenticado');
+
+      const suggestions = await incidentService.getSuggestions(id);
+      
+      if (!suggestions || suggestions.length === 0) {
+        await incidentService.confirm(id, userId);
+      } else {
+        const mainSuggestionId = suggestions[0].id;
+        await incidentService.acceptSuggestion(id, mainSuggestionId, userId);
+      }
+
+      const [stats, updatedIncidents] = await Promise.all([
+        statisticsService.getDashboardStatistics(),
+        incidentService.findAllActive(),
+      ]);
+
+      setStatistics(stats);
+      setIncidents(updatedIncidents);
+      setAcceptedIncident(id.substring(0, 8));
+      setTimeout(() => setAcceptedIncident(null), 5000);
+      setUnattendedPage(0);
+    } catch (err) {
+      console.error('Erro ao aceitar alocação:', err);
+      throw err;
+    }
   }, []);
 
   useEffect(() => {

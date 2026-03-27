@@ -236,4 +236,31 @@ export const incidentService = {
     if (checkUnauthorized(response)) return;
     if (!response.ok) throw new Error('Falha ao excluir ocorrência no Java');
   },
+
+  async getSuggestions(incidentId: string): Promise<any[]> {
+    const response = await fetch(`${API_URL}/incidents/${incidentId}/suggestions`, {
+      method: 'GET',
+      headers: getHeaders(),
+      cache: 'no-store',
+    });
+
+    if (checkUnauthorized(response)) return [];
+    if (!response.ok) throw new Error('Falha ao buscar sugestões');
+    return response.json();
+  },
+
+  async acceptSuggestion(incidentId: string, suggestionId: string, userId: string): Promise<void> {
+    const response = await fetch(`${API_URL}/incidents/${incidentId}/accept`, {
+      method: 'POST',
+      headers: getHeaders({ 'X-User-Id': userId }),
+      body: JSON.stringify({ suggestionId }),
+      cache: 'no-store',
+    });
+
+    if (checkUnauthorized(response)) return;
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || 'Falha ao aceitar sugestão');
+    }
+  },
 };

@@ -116,7 +116,7 @@ export function AccountSettingsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-[var(--color-light)]/70">Carregando...</div>
+        <div className="text-light/70">Carregando...</div>
       </div>
     );
   }
@@ -130,12 +130,12 @@ export function AccountSettingsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-8 max-w-4xl">
+    <div className="flex flex-col gap-8 max-w-4xl mx-auto w-full">
       <header>
-        <h1 className="text-xl font-semibold text-[var(--color-light)] mb-2">
+        <h1 className="text-xl font-semibold text-light mb-2">
           Dados da conta
         </h1>
-        <p className="text-sm text-[var(--color-light)]/85 max-w-2xl leading-relaxed">
+        <p className="text-sm text-light/85 max-w-2xl leading-relaxed">
           Gerencie suas informações pessoais e credenciais de acesso.
         </p>
       </header>
@@ -149,7 +149,7 @@ export function AccountSettingsPage() {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full bg-[var(--color-dark-primary)] border border-[var(--color-gray)]/30 rounded-lg py-3 px-4 text-sm text-[var(--color-light)] placeholder-[var(--color-gray)] focus:outline-none focus:ring-2 focus:ring-[var(--color-teal)]"
+            className="w-full bg-dark-primary border border-gray/30 rounded-lg py-3 px-4 text-sm text-light placeholder-gray focus:outline-none focus:ring-2 focus:ring-teal"
             placeholder="Seu nome"
           />
           {nameError && <p className="text-sm text-red-400">{nameError}</p>}
@@ -159,7 +159,7 @@ export function AccountSettingsPage() {
               type="button"
               onClick={handleSaveName}
               disabled={isSavingName}
-              className="flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium min-h-[44px] bg-[var(--color-green-accent)] text-[var(--color-dark-primary)] hover:bg-[var(--color-green-accent)]/90 disabled:opacity-70 disabled:cursor-not-allowed transition-colors duration-200"
+              className="flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium min-h-[44px] bg-green-accent text-dark-primary hover:bg-green-accent/90 disabled:opacity-70 disabled:cursor-not-allowed transition-colors duration-200"
             >
               {isSavingName ? 'Salvando...' : 'Salvar nome'}
             </button>
@@ -176,7 +176,7 @@ export function AccountSettingsPage() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full bg-[var(--color-dark-primary)] border border-[var(--color-gray)]/30 rounded-lg py-3 px-4 text-sm text-[var(--color-light)] placeholder-[var(--color-gray)] focus:outline-none focus:ring-2 focus:ring-[var(--color-teal)]"
+            className="w-full bg-dark-primary border border-gray/30 rounded-lg py-3 px-4 text-sm text-light placeholder-gray focus:outline-none focus:ring-2 focus:ring-teal"
             placeholder="seu@email.com"
           />
           {emailError && <p className="text-sm text-red-400">{emailError}</p>}
@@ -186,7 +186,7 @@ export function AccountSettingsPage() {
               type="button"
               onClick={handleSaveEmail}
               disabled={isSavingEmail}
-              className="flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium min-h-[44px] bg-[var(--color-green-accent)] text-[var(--color-dark-primary)] hover:bg-[var(--color-green-accent)]/90 disabled:opacity-70 disabled:cursor-not-allowed transition-colors duration-200"
+              className="flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium min-h-[44px] bg-green-accent text-dark-primary hover:bg-green-accent/90 disabled:opacity-70 disabled:cursor-not-allowed transition-colors duration-200"
             >
               {isSavingEmail ? 'Salvando...' : 'Salvar email'}
             </button>
@@ -203,21 +203,21 @@ export function AccountSettingsPage() {
             type="password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className="w-full bg-[var(--color-dark-primary)] border border-[var(--color-gray)]/30 rounded-lg py-3 px-4 text-sm text-[var(--color-light)] placeholder-[var(--color-gray)] focus:outline-none focus:ring-2 focus:ring-[var(--color-teal)]"
+            className="w-full bg-dark-primary border border-gray/30 rounded-lg py-3 px-4 text-sm text-light placeholder-gray focus:outline-none focus:ring-2 focus:ring-teal"
             placeholder="Senha atual"
           />
           <input
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="w-full bg-[var(--color-dark-primary)] border border-[var(--color-gray)]/30 rounded-lg py-3 px-4 text-sm text-[var(--color-light)] placeholder-[var(--color-gray)] focus:outline-none focus:ring-2 focus:ring-[var(--color-teal)]"
+            className="w-full bg-dark-primary border border-gray/30 rounded-lg py-3 px-4 text-sm text-light placeholder-gray focus:outline-none focus:ring-2 focus:ring-teal"
             placeholder="Nova senha"
           />
           <input
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className="w-full bg-[var(--color-dark-primary)] border border-[var(--color-gray)]/30 rounded-lg py-3 px-4 text-sm text-[var(--color-light)] placeholder-[var(--color-gray)] focus:outline-none focus:ring-2 focus:ring-[var(--color-teal)]"
+            className="w-full bg-dark-primary border border-gray/30 rounded-lg py-3 px-4 text-sm text-light placeholder-gray focus:outline-none focus:ring-2 focus:ring-teal"
             placeholder="Confirmar nova senha"
           />
           {passwordError && <p className="text-sm text-red-400">{passwordError}</p>}
@@ -227,7 +227,7 @@ export function AccountSettingsPage() {
               type="button"
               onClick={handleSavePassword}
               disabled={isSavingPassword}
-              className="flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium min-h-[44px] bg-[var(--color-green-accent)] text-[var(--color-dark-primary)] hover:bg-[var(--color-green-accent)]/90 disabled:opacity-70 disabled:cursor-not-allowed transition-colors duration-200"
+              className="flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium min-h-[44px] bg-green-accent text-dark-primary hover:bg-green-accent/90 disabled:opacity-70 disabled:cursor-not-allowed transition-colors duration-200"
             >
               {isSavingPassword ? 'Salvando...' : 'Alterar senha'}
             </button>

@@ -59,6 +59,9 @@ export const baseStationService = {
     });
 
     if (checkUnauthorized(response)) return;
-    if (!response.ok) throw new Error('Falha ao excluir base');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || 'Falha ao excluir base');
+    }
   },
 };

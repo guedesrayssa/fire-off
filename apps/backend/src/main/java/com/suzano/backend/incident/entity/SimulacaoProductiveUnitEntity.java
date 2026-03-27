@@ -23,8 +23,15 @@ public class SimulacaoProductiveUnitEntity {
     @Column(nullable = false, unique = true)
     private String code;
 
+    @Column(nullable = false, columnDefinition = "geography(Point,4326)")
+    private org.locationtech.jts.geom.Point location;
+
     @Column(name = "area_hectares", nullable = false)
     private Double areaHectares;
+
+    public org.locationtech.jts.geom.Point getLocation() {
+        return location;
+    }
 
     protected SimulacaoProductiveUnitEntity() {
     }

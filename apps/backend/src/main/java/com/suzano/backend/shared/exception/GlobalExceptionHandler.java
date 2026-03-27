@@ -18,39 +18,14 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Handler global de excecoes para a API REST.
- * <p>
- * Converte excecoes em respostas HTTP padronizadas com estrutura:
- * <pre>
- * {
- *   "timestamp": "2025-03-19T10:30:00Z",
- *   "status": 404,
- *   "error": "Not Found",
- *   "message": "Incidente nao encontrado: uuid"
- * }
- * </pre>
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /**
-     * Trata excecoes de recurso nao encontrado.
-     *
-     * @param ex excecao NotFoundException
-     * @return resposta HTTP 404 com detalhes do erro
-     */
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleNotFound(NotFoundException ex) {
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
-    /**
-     * Trata excecoes de validacao do Bean Validation.
-     *
-     * @param ex excecao de validacao
-     * @return resposta HTTP 400 com detalhes dos campos invalidos
-     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> fieldErrors = new HashMap<>();
@@ -71,15 +46,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
-    /**
-     * Trata excecoes de validacao do Spring 6.1+ (HandlerMethodValidationException).
-     * <p>
-     * No Spring Boot 3.2+, validacoes em records podem lancar esta excecao
-     * em vez de MethodArgumentNotValidException.
-     *
-     * @param ex excecao de validacao
-     * @return resposta HTTP 400 com detalhes dos campos invalidos
-     */
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<Map<String, Object>> handleMethodValidation(HandlerMethodValidationException ex) {
         Map<String, String> fieldErrors = new HashMap<>();
@@ -124,19 +90,16 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
     }
 
-    /**
-     * Trata excecoes de integridade de dados (ex: violacao de constraint de chave estrangeira).
-     *
-     * @param ex excecao DataIntegrityViolationException
-     * @return resposta HTTP 409 Conflict com mensagem amigavel
-     */
     @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> handleDataIntegrity(org.springframework.dao.DataIntegrityViolationException ex) {
         String message = "Não foi possível realizar a operação devido a dependências ou restrições de integridade.";
         
-        // Se for erro de delecao (comum em PostgreSQL), podemos ser mais especificos
-        if (ex.getMostSpecificCause().getMessage().contains("is still referenced from table")) {
-           message = "Não é possível excluir este recurso, pois ele está sendo utilizado por outros registros.";
+        Throwable cause = ex.getMostSpecificCause();
+        if (cause != null && cause.getMessage() != null) {
+            String causeMsg = cause.getMessage();
+            if (causeMsg.contains("is still referenced from table") || causeMsg.contains("violates foreign key constraint")) {
+                message = "Não é possível excluir este recurso, pois ele está sendo utilizado por outros registros.";
+            }
         }
         
         return buildResponse(HttpStatus.CONFLICT, message);
@@ -246,5 +209,9 @@ public class GlobalExceptionHandler {
         body.put("message", message);
 
         return ResponseEntity.status(status).body(body);
+    }
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>> handleGenericException(Exception ex) {
+        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Ocorreu um erro inesperado no servidor.");
     }
 }

@@ -21,6 +21,10 @@ import java.util.UUID;
 @Repository
 public interface IncidentRepository extends JpaRepository<IncidentEntity, UUID> {
 
+    @Override
+    @Query("SELECT i FROM IncidentEntity i LEFT JOIN FETCH i.productiveUnit")
+    List<IncidentEntity> findAll();
+
     /**
      * Busca incidentes por status.
      *
@@ -57,7 +61,7 @@ public interface IncidentRepository extends JpaRepository<IncidentEntity, UUID> 
      *
      * @return lista de incidentes ativos ordenados por risco decrescente
      */
-    @Query("SELECT i FROM IncidentEntity i WHERE i.status <> 'SOLVED' ORDER BY i.riskFactor DESC")
+    @Query("SELECT i FROM IncidentEntity i LEFT JOIN FETCH i.productiveUnit WHERE i.status <> 'SOLVED' ORDER BY i.riskFactor DESC")
     List<IncidentEntity> findAllActiveOrderByRisk();
 
     /**

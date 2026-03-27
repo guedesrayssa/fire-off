@@ -17,6 +17,9 @@ import com.suzano.backend.shared.exception.NotFoundException;
 import com.suzano.backend.shared.geo.GeoPointConverter;
 import com.suzano.core.geo.GeoUtils;
 import com.suzano.core.enums.IncidentStatus;
+import com.suzano.backend.allocation.repository.AllocationDecisionRepository;
+import com.suzano.backend.allocation.repository.AllocationSuggestionRepository;
+import com.suzano.core.enums.ResourceType;
 import jakarta.persistence.EntityManager;
 import org.locationtech.jts.geom.Point;
 import org.springframework.context.ApplicationEventPublisher;
@@ -57,7 +60,8 @@ public class IncidentService {
     private final ObjectMapper objectMapper;
     private final RiskService riskService;
     private final ApplicationEventPublisher eventPublisher;
-    private final AllocationService allocationService;
+    private final AllocationDecisionRepository allocationDecisionRepository;
+    private final AllocationSuggestionRepository allocationSuggestionRepository;
 
     /**
      * Construtor com injecao de dependencias.
@@ -75,7 +79,8 @@ public class IncidentService {
             ObjectMapper objectMapper,
             RiskService riskService,
             ApplicationEventPublisher eventPublisher,
-            AllocationService allocationService
+            AllocationDecisionRepository allocationDecisionRepository,
+            AllocationSuggestionRepository allocationSuggestionRepository
     ) {
         this.repository = repository;
         this.reportRepository = reportRepository;
@@ -83,7 +88,8 @@ public class IncidentService {
         this.objectMapper = objectMapper;
         this.riskService = riskService;
         this.eventPublisher = eventPublisher;
-        this.allocationService = allocationService;
+        this.allocationDecisionRepository = allocationDecisionRepository;
+        this.allocationSuggestionRepository = allocationSuggestionRepository;
     }
 
     /**
@@ -91,10 +97,10 @@ public class IncidentService {
      *
      * @return lista de DTOs de resposta
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public List<IncidentResponseDTO> findAll() {
         return repository.findAll().stream()
-                .map(IncidentResponseDTO::from)
+                .map(this::convertToResponseDTO)
                 .toList();
     }
 
@@ -105,11 +111,11 @@ public class IncidentService {
      * @return DTO de resposta
      * @throws NotFoundException se o incidente nao existir
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public IncidentResponseDTO findById(UUID id) {
         IncidentEntity entity = repository.findById(id)
                 .orElseThrow(() -> NotFoundException.forEntity("Incidente", id));
-        return IncidentResponseDTO.from(entity);
+        return convertToResponseDTO(entity);
     }
 
     /**
@@ -118,10 +124,10 @@ public class IncidentService {
      * @param status status desejado
      * @return lista de incidentes com o status especificado
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public List<IncidentResponseDTO> findByStatus(IncidentStatus status) {
         return repository.findByStatus(status).stream()
-                .map(IncidentResponseDTO::from)
+                .map(this::convertToResponseDTO)
                 .toList();
     }
 
@@ -132,10 +138,10 @@ public class IncidentService {
      *
      * @return lista de incidentes ativos, do mais critico para o menos critico
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public List<IncidentResponseDTO> findAllActive() {
         return repository.findAllActiveOrderByRisk().stream()
-                .map(IncidentResponseDTO::from)
+                .map(this::convertToResponseDTO)
                 .toList();
     }
 
@@ -199,6 +205,9 @@ public class IncidentService {
                 request.confirmed(),
                 createdBy
         );
+
+        incident.setProductiveUnit(findClosestProductiveUnit(request.latitude(), request.longitude()));
+
         incident.setStatusHistory(serializeStatusHistory(List.of(
                 new IncidentResponseDTO.StatusHistoryEntry(null, incident.getStatus(), incident.getCreatedAt())
         )));
@@ -216,7 +225,7 @@ public class IncidentService {
                 request.longitude()
         ));
 
-        return IncidentResponseDTO.from(incident);
+        return convertToResponseDTO(incident);
     }
 
     @Transactional
@@ -230,7 +239,7 @@ public class IncidentService {
         entity.setProductiveUnit(resolveProductiveUnit(request.productiveUnitId()));
 
         entity = repository.save(entity);
-        return IncidentResponseDTO.from(entity);
+        return convertToResponseDTO(entity);
     }
 
     /**
@@ -255,11 +264,7 @@ public class IncidentService {
         entity.setLevel(risk.level());
 
         entity = repository.save(entity);
-
-        // Gera novas sugestões sempre que o risco é recalculado (ou para antigas ocorrencias)
-        allocationService.generateSuggestionsForIncident(entity.getId());
-
-        return IncidentResponseDTO.from(entity);
+        return convertToResponseDTO(entity);
     }
 
     /**
@@ -282,7 +287,7 @@ public class IncidentService {
         }
 
         entity = repository.save(entity);
-        return IncidentResponseDTO.from(entity);
+        return convertToResponseDTO(entity);
     }
 
     /**
@@ -375,7 +380,7 @@ public class IncidentService {
         entity.setStatusHistory(serializeStatusHistory(history));
 
         entity = repository.save(entity);
-        return IncidentResponseDTO.from(entity);
+        return convertToResponseDTO(entity);
     }
 
     private List<IncidentResponseDTO.StatusHistoryEntry> readStatusHistory(String statusHistory) {
@@ -395,6 +400,80 @@ public class IncidentService {
             return objectMapper.writeValueAsString(history);
         } catch (Exception ex) {
             throw new IllegalStateException("Nao foi possivel serializar statusHistory do incidente", ex);
+        }
+    }
+
+    private String calculateDemandSummary(Integer level) {
+        if (level == null) return "Sem demanda definida";
+        return switch (level) {
+            case 1 -> "1 Brigada";
+            case 2 -> "1 Brigada, 1 Veículo";
+            case 3 -> "2 Brigadas, 1 Veículo";
+            case 4 -> "3 Brigadas, 2 Veículos";
+            case 5 -> "4 Brigadas, 2 Veículos";
+            default -> level > 5 ? "Demanda crítica (5+)" : "1 Brigada";
+        };
+    }
+
+    private IncidentResponseDTO convertToResponseDTO(IncidentEntity entity) {
+        // Correção rápida: se ainda não tem unidade, mostra a mais próxima por conveniência (transiente)
+        // Sem salvar no banco durante o GET para evitar efeitos colaterais
+        SimulacaoProductiveUnitEntity productiveUnit = entity.getProductiveUnit();
+        if (productiveUnit == null && entity.getLocation() != null) {
+            productiveUnit = findClosestProductiveUnit(
+                entity.getLocation().getY(), 
+                entity.getLocation().getX()
+            );
+        }
+
+        String demandSummary = calculateDemandSummary(entity.getLevel());
+        int allocatedCount = (int) allocationDecisionRepository.countByIncidentId(entity.getId());
+        
+        // Usamos uma versão customizada do factory para injetar a unidade caso seja nula na entidade
+        return new IncidentResponseDTO(
+                entity.getId(),
+                entity.getLocation() != null ? entity.getLocation().getY() : null,
+                entity.getLocation() != null ? entity.getLocation().getX() : null,
+                entity.getRiskFactor(),
+                entity.getLevel(),
+                entity.getStatus(),
+                entity.getStatus().getDisplayName(),
+                entity.getConfirmed(),
+                entity.getEstimatedAreaHectares(),
+                IncidentResponseDTO.ProductiveUnitView.from(productiveUnit),
+                entity.getCreatedBy(),
+                entity.getCreatedAt(),
+                entity.getSolvedAt(),
+                IncidentResponseDTO.parseStatusHistory(entity.getStatusHistory()),
+                demandSummary,
+                allocatedCount
+        );
+    }
+
+    private SimulacaoProductiveUnitEntity findClosestProductiveUnit(double latitude, double longitude) {
+        try {
+            List<?> result = entityManager.createNativeQuery(
+                "SELECT id FROM productive_units " +
+                "ORDER BY location <-> ST_SetSRID(ST_MakePoint(:lon, :lat), 4326) " +
+                "LIMIT 1")
+                .setParameter("lon", longitude)
+                .setParameter("lat", latitude)
+                .getResultList();
+            
+            if (result == null || result.isEmpty()) return null;
+            
+            Object idObj = result.get(0);
+            UUID unitId = null;
+            if (idObj instanceof UUID) {
+                unitId = (UUID) idObj;
+            } else if (idObj instanceof String) {
+                unitId = UUID.fromString((String) idObj);
+            }
+            
+            return (unitId != null) ? entityManager.find(SimulacaoProductiveUnitEntity.class, unitId) : null;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
         }
     }
 }
