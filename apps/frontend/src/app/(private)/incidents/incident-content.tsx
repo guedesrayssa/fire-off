@@ -1,19 +1,17 @@
-'use client';
+"use client";
 
-import { useSearchParams } from 'next/navigation';
-import { useState, useEffect, Suspense } from 'react';
-import { IncidentStatus } from '@/types';
-import { IncidentResponseDTO } from '@/types';
-import { incidentService } from '@/services/incident.service';
-import { KanbanColumn } from '@/components/specific/incident/kanban-column';
-import { incidentDetailsModal as IncidentDetailsModal } from '@/components/specific/incident/incident-details-modal';
+import { useSearchParams } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { useRouter } from "next/navigation";
+import { IncidentStatus } from "@/types";
+import { IncidentResponseDTO } from "@/types";
+import { incidentService } from "@/services/incident.service";
+import { KanbanColumn } from "@/components/specific/incident/kanban-column";
 
 function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const view = searchParams?.get('view') || 'quadro';
-  const [selectedItem, setSelectedItem] = useState<IncidentResponseDTO | null>(
-    null,
-  );
+  const view = searchParams?.get("view") || "quadro";
   const [incidents, setIncidents] =
     useState<IncidentResponseDTO[]>(initialData);
 
@@ -21,8 +19,23 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
     setIncidents(initialData);
   }, [initialData]);
 
-  const searchQuery = searchParams?.get('search')?.toLowerCase() || '';
-  const filterLocation = searchParams?.get('location') || '';
+  const searchQuery = searchParams?.get("search")?.toLowerCase() || "";
+  const filterLocation = searchParams?.get("location") || "";
+  const filterUnit = searchParams?.get("unit") || "";
+  const filterDate = searchParams?.get("date") || "";
+
+  const getSeverityStyles = (level: number) => {
+    if (level >= 5) {
+      return "border-[#ff4d5e]/60 bg-[#ff4d5e]/10 text-[#ff6978]";
+    }
+    if (level >= 4) {
+      return "border-[#ff922b]/60 bg-[#ff922b]/10 text-[#ffad5a]";
+    }
+    if (level >= 3) {
+      return "border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066]";
+    }
+    return "border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1]";
+  };
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -30,7 +43,7 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
 
   const handleDrop = async (e: React.DragEvent, status: IncidentStatus) => {
     e.preventDefault();
-    const id = e.dataTransfer.getData('incidentId');
+    const id = e.dataTransfer.getData("incidentId");
     if (id) {
       setIncidents((prev) =>
         prev.map((o) =>
@@ -56,14 +69,19 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
 
   const filteredData = incidents.filter((d) => {
     const matchesSearch =
-      searchQuery === '' ||
+      searchQuery === "" ||
       d.id.toLowerCase().includes(searchQuery) ||
-      (d.productiveUnit?.name || '').toLowerCase().includes(searchQuery);
+      (d.productiveUnit?.name || "").toLowerCase().includes(searchQuery);
 
     const matchesLocation =
-      filterLocation === '' || (d.productiveUnit?.id || '') === filterLocation;
+      filterLocation === "" || (d.productiveUnit?.id || "") === filterLocation;
+    const matchesUnit =
+      filterUnit === "" || (d.productiveUnit?.id || "") === filterUnit;
+    const matchesDate =
+      filterDate === "" ||
+      new Date(d.createdAt).toISOString().slice(0, 10) === filterDate;
 
-    return matchesSearch && matchesLocation;
+    return matchesSearch && matchesLocation && matchesUnit && matchesDate;
   });
 
   const pending = filteredData.filter((d) => d.status === IncidentStatus.OPEN);
@@ -74,24 +92,24 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
 
   return (
     <>
-      {view === 'lista' ? (
-        <div className="flex-1 w-full bg-[#1a2332] border border-gray-700/50 rounded-xl p-8">
-          <div className="flex flex-col gap-8">
+      {view === "lista" ? (
+        <div className="dashboard-panel px-3 py-3 sm:px-4 sm:py-4">
+          <div className="flex flex-col gap-4">
             {[
               {
-                title: 'Pendentes',
+                title: "Pendentes",
                 count: pending.length,
                 items: pending,
                 status: IncidentStatus.OPEN,
               },
               {
-                title: 'Em andamento',
+                title: "Em andamento",
                 count: inProgress.length,
                 items: inProgress,
                 status: IncidentStatus.IN_PROGRESS,
               },
               {
-                title: 'Finalizadas',
+                title: "Finalizadas",
                 count: done.length,
                 items: done,
                 status: IncidentStatus.SOLVED,
@@ -99,57 +117,57 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
             ].map((section) => (
               <div
                 key={section.title}
-                className="flex flex-col gap-5 rounded-lg border border-transparent transition-colors hover:border-gray-700 p-2 -m-2"
+                className="dashboard-panel-soft flex flex-col gap-3 rounded-xl px-3.5 py-3"
                 onDragOver={handleDragOver}
                 onDrop={(e) => handleDrop(e, section.status)}
               >
                 <div className="flex items-center gap-2">
-                  <h2 className="text-white font-bold">{section.title}</h2>
-                  <span className="bg-emerald-500/20 text-emerald-500 px-2 py-0.5 rounded text-base font-bold">
+                  <h2 className="text-[0.95rem] font-semibold text-white">
+                    {section.title}
+                  </h2>
+                  <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#3AFF8F]/12 px-2 text-[0.72rem] font-semibold text-[#73f5b4]">
                     {section.count}
                   </span>
                 </div>
-                <div className="flex flex-col gap-2">
+
+                <div className="flex flex-col gap-2.5">
                   {section.items.map((item) => (
                     <div
                       key={item.id}
                       draggable
                       onDragStart={(e) => {
-                        e.dataTransfer.setData('incidentId', item.id);
+                        e.dataTransfer.setData("incidentId", item.id);
                       }}
-                      className="bg-[#202C3F] p-5 rounded-lg flex items-center justify-between cursor-grab active:cursor-grabbing hover:border-gray-600 border border-transparent transition-colors"
+                      className="dashboard-panel-soft dashboard-panel-hover flex items-center justify-between gap-3 rounded-xl px-3 py-2.5"
                     >
-                      <div className="flex items-center gap-8">
+                      <div className="flex min-w-0 items-center gap-3 sm:gap-6">
                         <div
-                          className={`px-3 py-1.5 rounded-md text-base font-semibold shrink-0 ${
-                            item.level === 5
-                              ? 'bg-red-500/20 text-red-500'
-                              : item.level === 3
-                                ? 'bg-yellow-500/20 text-yellow-500'
-                                : 'bg-emerald-500/20 text-emerald-500'
-                          }`}
+                          className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full border px-2 text-[0.72rem] font-bold tracking-[-0.02em] ${getSeverityStyles(item.level)}`}
                         >
-                          Nível {item.level}
+                          {item.level}
                         </div>
-                        <span className="font-bold text-gray-200 w-20">
+
+                        <span className="w-20 shrink-0 text-[0.74rem] font-semibold text-white/84">
                           ID {item.id.substring(0, 8)}
                         </span>
-                        <span className="text-gray-300 w-48 truncate">
-                          {item.productiveUnit?.name || 'Sem Unidade'}
+
+                        <span className="w-44 truncate text-[0.78rem] text-white/72 sm:w-56">
+                          {item.productiveUnit?.name || "Sem Unidade"}
                         </span>
                       </div>
+
                       <button
-                        onClick={() => setSelectedItem(item)}
-                        className="bg-[#32445E] hover:bg-[#3a506b] text-gray-200 text-base px-3 py-1.5 rounded transition-colors cursor-pointer"
+                        onClick={() => router.push(`/incidents/${item.id}`)}
+                        className="inline-flex h-8 items-center rounded-lg border border-[#53b7ff]/20 bg-[#243247] px-3 text-[0.76rem] font-semibold text-[#9edcff] transition-colors hover:border-[#53b7ff]/35 hover:bg-[#2c3d56]"
                       >
                         Visualizar
                       </button>
                     </div>
                   ))}
                   {section.items.length === 0 && (
-                    <span className="text-gray-500 text-base italic">
-                      Nenhum item
-                    </span>
+                    <div className="rounded-lg border border-dashed border-white/10 px-3 py-4 text-center text-[0.76rem] text-white/42">
+                      Nenhuma ocorrência nesta coluna.
+                    </div>
                   )}
                 </div>
               </div>
@@ -157,22 +175,22 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
           </div>
         </div>
       ) : (
-        <div className="flex-1 w-full flex gap-8 overflow-x-auto min-h-125">
+        <div className="flex w-full min-h-128 gap-3 overflow-x-auto pb-1">
           {[
             {
-              title: 'Pendentes',
+              title: "Pendentes",
               count: pending.length,
               status: IncidentStatus.OPEN,
               items: pending,
             },
             {
-              title: 'Em andamento',
+              title: "Em andamento",
               count: inProgress.length,
               status: IncidentStatus.IN_PROGRESS,
               items: inProgress,
             },
             {
-              title: 'Finalizadas',
+              title: "Finalizadas",
               count: done.length,
               status: IncidentStatus.SOLVED,
               items: done,
@@ -186,23 +204,10 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
               items={col.items}
               onDrop={handleDrop}
               onDragOver={handleDragOver}
-              onViewItem={setSelectedItem}
+              onViewItem={(item) => router.push(`/incidents/${item.id}`)}
             />
           ))}
         </div>
-      )}
-
-      {selectedItem && (
-        <IncidentDetailsModal
-          item={selectedItem}
-          onClose={() => setSelectedItem(null)}
-          onUpdate={(updated) => {
-            setIncidents((prev) =>
-              prev.map((o) => (o.id === updated.id ? updated : o)),
-            );
-            setSelectedItem(updated);
-          }}
-        />
       )}
     </>
   );
