@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Map, AdvancedMarker, useMap, Pin } from '@vis.gl/react-google-maps';
-import { MarkerClusterer, type Marker } from '@googlemaps/markerclusterer';
-import { CustomMarkerClustererRenderer } from './marker-clusterer';
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Map, AdvancedMarker, useMap, Pin } from "@vis.gl/react-google-maps";
+import { MarkerClusterer, type Marker } from "@googlemaps/markerclusterer";
+import { CustomMarkerClustererRenderer } from "./marker-clusterer";
 import {
   defaultMapCenter,
   defaultMapContainerStyle,
@@ -14,18 +14,22 @@ import {
   toBaseStationDisplay,
   type IncidentDisplay,
   type BaseStationDisplay,
-} from './default-config';
-import { incidentService } from '@/services/incident.service';
-import { baseService } from '@/services/base.service';
-import { resourceService } from '@/services/resource.service';
-import { IncidentResponseDTO, BaseStationResponseDTO, ResourceResponseDTO } from '@/types';
-import { IncidentInfoWindow } from './incident-info-window';
-import { BaseInfoWindow } from './base-info-window';
-import { SearchLocationInfoWindow } from './search-location-info-window';
-import { useMapFilters } from './map-filters-context';
-import { useMapSearch } from '@/contexts/map-search-context';
-import { ResourceType, OperationalStatus } from '@/types';
-import Image from 'next/image';
+} from "./default-config";
+import { incidentService } from "@/services/incident.service";
+import { baseService } from "@/services/base.service";
+import { resourceService } from "@/services/resource.service";
+import {
+  IncidentResponseDTO,
+  BaseStationResponseDTO,
+  ResourceResponseDTO,
+} from "@/types";
+import { IncidentInfoWindow } from "./incident-info-window";
+import { BaseInfoWindow } from "./base-info-window";
+import { SearchLocationInfoWindow } from "./search-location-info-window";
+import { useMapFilters } from "./map-filters-context";
+import { useMapSearch } from "@/contexts/map-search-context";
+import { ResourceType, OperationalStatus } from "@/types";
+import Image from "next/image";
 
 export const MapComponent = () => {
   const router = useRouter();
@@ -58,7 +62,7 @@ export const MapComponent = () => {
         setBases(allBases);
         setResources(allResources);
       } catch (err) {
-        console.error('Falha ao carregar dados do mapa:', err);
+        console.error("Falha ao carregar dados do mapa:", err);
       }
     }
     fetchMapData();
@@ -132,8 +136,7 @@ export const MapComponent = () => {
     if (!map) return;
 
     const nextLines: google.maps.Polyline[] = [];
-    incidents.forEach(incident => {
-    });
+    incidents.forEach((incident) => {});
 
     connectionLines.current = nextLines;
 
@@ -287,7 +290,7 @@ export const MapComponent = () => {
           }
           onClose={() => setSelectedIncident(null)}
           onViewDetails={() => {
-            router.push(`/occurrences/${selectedIncident.incident.id}`);
+            router.push(`/incidents/${selectedIncident.incident.id}`);
           }}
         />
       )}

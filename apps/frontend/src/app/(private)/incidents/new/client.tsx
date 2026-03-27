@@ -1,14 +1,12 @@
-'use client';
+"use client";
 
-import { Map, type MapMouseEvent } from '@vis.gl/react-google-maps';
-import Link from 'next/link';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { defaultMapCenter, defaultRestrictions } from '@/components/ui/map';
-import type { GeoPoint } from '@/types';
-import { incidentService } from '@/services/incident.service';
-import { ReportSource } from '@/types';
-import { IncidentStatus } from '@/types';
+import { Map, type MapMouseEvent } from "@vis.gl/react-google-maps";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { defaultMapCenter, defaultRestrictions } from "@/components/ui/map";
+import type { GeoPoint } from "@/types";
+import { incidentService } from "@/services/incident.service";
+import { ReportSource } from "@/types";
 export default function NewincidentClient() {
   const router = useRouter();
 
@@ -63,7 +61,9 @@ export default function NewincidentClient() {
     if (channels.radio) sources.push(ReportSource.PATROL);
 
     if (sources.length === 0) {
-      setFormError('Selecione ao menos um canal de recebimento antes de criar a ocorrência.');
+      setFormError(
+        "Selecione ao menos um canal de recebimento antes de criar a ocorrência.",
+      );
       return;
     }
 
@@ -76,7 +76,7 @@ export default function NewincidentClient() {
       confirmed: confirmed === true,
     });
 
-    router.push('/incidents');
+    router.push("/incidents");
   };
 
   const Step = ({
@@ -95,20 +95,20 @@ export default function NewincidentClient() {
     return (
       <div
         className={`relative flex gap-6 ${
-          isLocked ? 'pointer-events-none opacity-40' : ''
+          isLocked ? "pointer-events-none opacity-40" : ""
         }`}
       >
         {num < 4 && (
-          <div className="absolute bottom-0 left-[17px] top-[44px] w-[2px] bg-slate-700/60 z-0" />
+          <div className="absolute bottom-0 left-4.25 top-11 w-0.5 bg-slate-700/60 z-0" />
         )}
 
         <div
-          className={`relative z-10 flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full text-base font-bold transition-all duration-300 ${
+          className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base font-bold transition-all duration-300 ${
             isActive
-              ? 'border-2 border-[#25b583] bg-transparent text-[#25b583] shadow-[0_0_12px_rgba(37,181,131,0.25)]'
+              ? "border-2 border-[#25b583] bg-transparent text-[#25b583] shadow-[0_0_12px_rgba(37,181,131,0.25)]"
               : isCompleted
-                ? 'border-2 border-[#25b583] bg-[#25b583] text-[#0f172a] shadow-[0_0_12px_rgba(37,181,131,0.25)]'
-                : 'border-2 border-slate-700/60 bg-transparent text-[#6b7280]'
+                ? "border-2 border-[#25b583] bg-[#25b583] text-[#0f172a] shadow-[0_0_12px_rgba(37,181,131,0.25)]"
+                : "border-2 border-slate-700/60 bg-transparent text-[#6b7280]"
           }`}
         >
           {num}
@@ -117,7 +117,7 @@ export default function NewincidentClient() {
         <div className="flex-1 pb-10 pt-1.5">
           <h2
             className={`text-lg font-bold tracking-tight mb-4 transition-colors ${
-              isActive || isCompleted ? 'text-gray-200' : 'text-gray-500'
+              isActive || isCompleted ? "text-gray-200" : "text-gray-500"
             }`}
           >
             {title}
@@ -132,7 +132,7 @@ export default function NewincidentClient() {
     <div className="w-full max-w-4xl rounded-2xl bg-[#1A2332] p-8 lg:p-12 shadow-xl border border-gray-800">
       <Step num={1} title="Selecione a localização estimada da ocorrência">
         {currentStep === 1 ? (
-          <div className="h-[360px] w-full mt-2 overflow-hidden rounded-[18px] border border-gray-700/50 relative">
+          <div className="h-90 w-full mt-2 overflow-hidden rounded-[18px] border border-gray-700/50 relative">
             <Map
               mapId="incident-creation-map"
               defaultZoom={11}
@@ -147,10 +147,10 @@ export default function NewincidentClient() {
           </div>
         ) : (
           <p className="text-gray-500 font-semibold mb-2">
-            R:{' '}
+            R:{" "}
             {location
               ? `Próximo à marcação (${location.latitude.toFixed(2)}, ${location.longitude.toFixed(2)})`
-              : 'Não definida'}
+              : "Não definida"}
           </p>
         )}
       </Step>
@@ -159,9 +159,9 @@ export default function NewincidentClient() {
         <div className="flex flex-col gap-3">
           {(
             [
-              ['whatsapp', 'WhatsApp'],
-              ['satellite', 'Satélite'],
-              ['radio', 'Rádio'],
+              ["whatsapp", "WhatsApp"],
+              ["satellite", "Satélite"],
+              ["radio", "Rádio"],
             ] as const
           ).map(([key, label]) => (
             <label
@@ -171,8 +171,8 @@ export default function NewincidentClient() {
               <div
                 className={`flex h-5 w-5 items-center justify-center rounded-md border text-background transition-colors ${
                   channels[key]
-                    ? 'border-[#25b583] bg-[#25b583]'
-                    : 'border-gray-600 bg-transparent'
+                    ? "border-[#25b583] bg-[#25b583]"
+                    : "border-gray-600 bg-transparent"
                 }`}
               >
                 {channels[key] && (
@@ -195,7 +195,7 @@ export default function NewincidentClient() {
               />
               <span
                 className={`text-sm ${
-                  channels[key] ? 'text-gray-300' : 'text-gray-500'
+                  channels[key] ? "text-gray-300" : "text-gray-500"
                 }`}
               >
                 {label}
@@ -209,8 +209,8 @@ export default function NewincidentClient() {
         <div className="flex flex-col gap-3">
           {(
             [
-              [true, 'Sim'],
-              [false, 'Não'],
+              [true, "Sim"],
+              [false, "Não"],
             ] as const
           ).map(([val, label]) => (
             <label
@@ -218,8 +218,8 @@ export default function NewincidentClient() {
               className="flex items-center gap-3 cursor-pointer select-none w-fit"
             >
               <div
-                className={`flex h-[18px] w-[18px] items-center justify-center rounded-full border transition-colors ${
-                  confirmed === val ? 'border-[#25b583]' : 'border-gray-600'
+                className={`flex h-4.5 w-4.5 items-center justify-center rounded-full border transition-colors ${
+                  confirmed === val ? "border-[#25b583]" : "border-gray-600"
                 }`}
               >
                 {confirmed === val && (
@@ -235,7 +235,7 @@ export default function NewincidentClient() {
               />
               <span
                 className={`text-sm ${
-                  confirmed === val ? 'text-gray-300' : 'text-gray-500'
+                  confirmed === val ? "text-gray-300" : "text-gray-500"
                 }`}
               >
                 {label}
@@ -249,16 +249,16 @@ export default function NewincidentClient() {
         <div className="max-w-md">
           <p className="mb-4 text-sm font-semibold text-gray-200">
             {confirmed
-              ? 'O sistema executará uma análise de risco na região; Em seguida, alocará a demanda conforme o nível de gravidade da ocorrência.'
-              : 'O fogo ainda não foi confirmado; o sistema executará uma análise de risco na região enquanto isso.'}
+              ? "O sistema executará uma análise de risco na região; Em seguida, alocará a demanda conforme o nível de gravidade da ocorrência."
+              : "O fogo ainda não foi confirmado; o sistema executará uma análise de risco na região enquanto isso."}
           </p>
 
           <button
             onClick={submitincident}
             className={`px-6 py-2.5 rounded-md font-semibold text-white transition-colors cursor-pointer ${
               confirmed
-                ? 'bg-[#D32F2F] hover:bg-[#B71C1C]'
-                : 'bg-[#00937a] hover:bg-[#007f6b]'
+                ? "bg-[#D32F2F] hover:bg-[#B71C1C]"
+                : "bg-[#00937a] hover:bg-[#007f6b]"
             }`}
           >
             Criar Ocorrência

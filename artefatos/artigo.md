@@ -40,7 +40,7 @@ Nessa seção, buscou-se descrever quais foram os materiais utilizados ao longo 
 
 ## 2.1 Identificação do problema
 
-O problema identificado se refere à não otimizada alocação de recursos para resposta a emergências florestais, decorrente da escolha manual e subjetiva feita pelos operadores do Centro de Operações em Incêndios (COI) quanto à origem dos recursos assim que uma ocorrência de incêndio é identificada. É importante considerar o fluxo operacional e as decisões cotidianas tomadas pela COI em situações de emergência:
+O problema identificado se refere à má alocação de recursos para resposta a emergências florestais, decorrente da escolha manual e subjetiva feita pelos operadores do Centro de Operações em Incêndios (COI) quanto à origem dos recursos assim que uma ocorrência de incêndio é identificada. É importante considerar o fluxo operacional e as decisões cotidianas tomadas pela COI em situações de emergência:
 
 - Um possível incêndio é identificado pelo COI pelos meios de denúncia (como mensagens do Whatsapp ou ligações) ou sensores próprios.
 - O COI aciona um dos rastreadores (bases operacionais onde brigadistas estão de prontidão e recursos como veículos e ferramentas estão guardados).
@@ -513,5 +513,7 @@ FIGUEREDO, Pedro Jorge de Abreu. O problema de alocação de pontos de controle.
 CHAN, H.; TRAN-THANH, L.; VISWANATHAN, N. Fighting wildfires under uncertainty: a sequential resource allocation approach. In: PROCEEDINGS OF THE TWENTY-NINTH INTERNATIONAL JOINT CONFERENCE ON ARTIFICIAL INTELLIGENCE (IJCAI-20), Yokohama, 2020. p. 4305-4311. Disponível em: https://www.ijcai.org/Proceedings/2020/0596.pdf. Acesso em: 23 fev. 2026.
 
 NGARTERA, L.; NELIO, N.; NGARKODJE, N. Graph theory applications in optimizing emergency response logistics. Journal of Mathematics Research, v. 16, n. 4, p. 1-16, 2024. DOI: 10.5539/jmr.v16n4p1. Disponível em: https://ccsenet.org/journal/index.php/jmr/article/view/0/50585. Acesso em: 20 fev. 2026.
+
+PERNICE, K. UX Prototypes: Low Fidelity vs. High Fidelity. Nielsen Norman Group, 18 dez. 2016. Disponível em: https://www.nngroup.com/articles/ux-prototype-hi-lo-fidelity/. Acesso em: 26 fev. 2026.
 
 VAN WAGNER, C. E. Development and structure of the Canadian Forest Fire Weather Index System. Ottawa: Canadian Forestry Service, 1987. 37 p. (Forestry Technical Report, 35). Disponível em: https://ostr-backend-prod.azure.cloud.nrcan-rncan.gc.ca/server/api/core/bitstreams/5a865686-e097-40df-abc0-65f54c6ff379/content. Acesso em: 9 mar. 2026.

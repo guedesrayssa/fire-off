@@ -20,9 +20,16 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
   }, [initialData]);
 
   const searchQuery = searchParams?.get("search")?.toLowerCase() || "";
-  const filterLocation = searchParams?.get("location") || "";
-  const filterUnit = searchParams?.get("unit") || "";
-  const filterDate = searchParams?.get("date") || "";
+  const filterSeverity = searchParams?.get("severity") || "";
+  const filterRegion = searchParams?.get("region") || "";
+
+  const getRegion = (latitude: number) => {
+    if (latitude >= -5) return "norte";
+    if (latitude >= -13) return "nordeste";
+    if (latitude >= -20) return "centro-oeste";
+    if (latitude >= -24) return "sudeste";
+    return "sul";
+  };
 
   const getSeverityStyles = (level: number) => {
     if (level >= 5) {
@@ -73,15 +80,17 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
       d.id.toLowerCase().includes(searchQuery) ||
       (d.productiveUnit?.name || "").toLowerCase().includes(searchQuery);
 
-    const matchesLocation =
-      filterLocation === "" || (d.productiveUnit?.id || "") === filterLocation;
-    const matchesUnit =
-      filterUnit === "" || (d.productiveUnit?.id || "") === filterUnit;
-    const matchesDate =
-      filterDate === "" ||
-      new Date(d.createdAt).toISOString().slice(0, 10) === filterDate;
+    const matchesSeverity =
+      filterSeverity === "" ||
+      (filterSeverity === "baixa" && d.level <= 2) ||
+      (filterSeverity === "media" && d.level === 3) ||
+      (filterSeverity === "alta" && d.level === 4) ||
+      (filterSeverity === "critica" && d.level >= 5);
 
-    return matchesSearch && matchesLocation && matchesUnit && matchesDate;
+    const matchesRegion =
+      filterRegion === "" || getRegion(d.latitude) === filterRegion;
+
+    return matchesSearch && matchesSeverity && matchesRegion;
   });
 
   const pending = filteredData.filter((d) => d.status === IncidentStatus.OPEN);

@@ -94,7 +94,7 @@ A análise de complexidade do Network Simplex segue a metodologia descrita em Ah
 
 Cada pivot consiste em cinco operações principais:
 
-| Operação | Complexidade | Por que esta complexidade? |
+| Operação | Custo | Por que esta complexidade? |
 |----------|-------|----------------------------|
 | Buscar arco entrante | $O(E)$ | Varredura linear de todos os arcos fora da árvore para encontrar custo reduzido mínimo |
 | Detectar ciclo (LCA) | $O(V)$ | Subir na árvore até encontrar ancestral comum; no pior caso, a altura da árvore é $O(V)$ |
@@ -134,18 +134,15 @@ Melhor caso — $\Omega(E)$:
 
 $$T_{\text{melhor}}(V, E) = \Omega(E)$$
 
-Caso típico — $O(V \times E)$:
-- Condição: número de pivots proporcional a $V$ (observado empiricamente em redes reais)
-- Derivação: empiricamente, observa-se $P \approx c \times V$ para alguma constante $c$, então:
-  $T = P \times O(E) = O(V) \times O(E) = O(V \times E)$
-- Por que $O$ e não $\Theta$? Embora o comportamento observado sugira crescimento proporcional a $V \times E$, não há garantia teórica de um limite inferior $\Omega(V \times E)$, pois existem instâncias onde o número de pivots pode ser significativamente menor que $V$ (por exemplo, quando a solução inicial está próxima da ótima). Assim, $O(V \times E)$ representa um limite superior consistente com o comportamento típico, mas não um limite assintoticamente justo.
+Caso típico — $\Theta(V \times E)$:
+- Condição: número de pivots proporcional a $V$ (observado empiricamente)
+- Derivação: $P = c \times V$ para alguma constante $c$, então $T = O(V) \times O(E) = O(V \times E)$
+- Por que $\Theta$? Em instâncias típicas, tanto o limite superior quanto inferior são proporcionais a $V \times E$
 
-$$
-T_{\text{típico}}(V, E) = O(V \times E)
-$$
+$$T_{\text{típico}}(V, E) = \Theta(V \times E)$$
 
 Pior caso — $O(V^2 \times E)$:
-- Condição: degenerescência elevada, ou seja, muitos pivots consecutivos com $\delta = 0$
+- Condição: degenerescência elevada — muitos pivots consecutivos com $\delta = 0$
 - Derivação: com Regra de Bland, $P = O(V^2)$ no pior caso (Ahuja et al., Teorema 11.10)
 - Por que $O$ e não $\Theta$? Este é um limite superior; instâncias que atingem este limite são raras
 
@@ -284,7 +281,7 @@ Melhor caso — $\Omega((V+E) \log V)$:
 
 $$T_{\text{melhor}}(V, E, U) = \Omega((V+E) \log V)$$
 
-Caso típico: $\Theta(U \times (V+E) \log V)$:
+Caso típico — $O(U \times (V+E) \log V)$:
 
 Para entender o caso típico, precisamos do conceito de gargalo.
 
@@ -316,14 +313,13 @@ Na prática, o gargalo médio depende da estrutura da instância:
 - Instâncias com capacidades grandes e demandas concentradas tendem a ter gargalos maiores
 - No nosso problema de alocação, clusters tipicamente têm vários veículos, então o gargalo médio tende a ser maior que 1
 
-Sob a hipótese de gargalo médio constante (observada em muitas instâncias práticas),
-temos:
+Para o caso típico, assumimos que o gargalo médio é uma constante $k > 1$, o que dá:
 
 $$I = \frac{U}{k} = O(U)$$
 
 Portanto:
 
-$$T_{\text{típico}}(V, E, U) = O(U) \times O((V+E) \log V) = \Theta(U \times (V+E) \log V)$$
+$$T_{\text{típico}}(V, E, U) = O(U) \times O((V+E) \log V) = O(U \times (V+E) \log V)$$
 
 Pior caso — $O(U \times (V+E) \log V)$:
 - Condição: cada iteração envia exatamente 1 unidade (gargalo sempre = 1)
@@ -365,7 +361,7 @@ $$\text{Espaço total} = O(V + E)$$
 | Caso | Tempo | Espaço | Condição | Parte dominante |
 |------|-------|--------|----------|-----------------|
 | Melhor | $\Omega((V+E) \log V)$ | $O(V+E)$ | $U = 1$ | Dijkstra (única iteração) |
-| Típico | $\Theta(U \times (V+E) \log V)$ | $O(V+E)$ | Gargalo médio > 1 | Dijkstra × número de iterações |
+| Típico | $O(U \times (V+E) \log V)$ | $O(V+E)$ | Gargalo médio > 1 | Dijkstra × número de iterações |
 | Pior | $O(U \times (V+E) \log V)$ | $O(V+E)$ | Gargalo sempre = 1 | Número de iterações = U |
 
 ---
@@ -377,7 +373,7 @@ $$\text{Espaço total} = O(V + E)$$
 | Aspecto | Network Simplex | SSP |
 |---------|-----------------|-----|
 | Melhor caso | $\Omega(E)$ | $\Omega((V+E) \log V)$ |
-| Caso típico | $\Theta(V \times E)$ | $\Theta(U \times (V+E) \log V)$ |
+| Caso típico | $\Theta(V \times E)$ | $O(U \times (V+E) \log V)$ |
 | Pior caso | $O(V^2 \times E)$ | $O(U \times (V+E) \log V)$ |
 | Espaço | $O(V+E)$ | $O(V+E)$ |
 | Depende de U | Não | Sim (linear) |
@@ -421,8 +417,8 @@ Fixando a configuração em 50 clusters × 100 incidentes (V = 150, E ≈ 10.000
 | 1000 | 14,16 | 18,01 | 1,3× mais rápido |
 
 Observações:
-1. O Network Simplex mantém tempo aproximadamente constante (~14 ms) independente de $U$, confirmando que sua complexidade não depende de $U$
-2. O SSP cresce linearmente com $U$, confirmando a complexidade $O(U \times \ldots)$
+1. O Network Simplex mantém tempo aproximadamente constante (~14 ms) independente de $U$ — confirma que sua complexidade não depende de $U$
+2. O SSP cresce linearmente com $U$ — confirma a complexidade $O(U \times \ldots)$
 3. O ponto de cruzamento ocorre em $U \approx 400$-500
 
 ```
@@ -474,7 +470,7 @@ Ambas as implementações produzem soluções ótimas equivalentes ao solver de 
 | Algoritmo | Melhor caso | Típico | Pior caso | Parte dominante |
 |-----------|-------------|--------|-----------|-----------------|
 | Network Simplex | $\Omega(E)$ | $\Theta(V \times E)$ | $O(V^2 \times E)$ | Busca do arco entrante |
-| SSP | $\Omega((V+E) \log V)$ | $\Theta(U \times (V+E) \log V)$ | $O(U \times (V+E) \log V)$ | Dijkstra |
+| SSP | $\Omega((V+E) \log V)$ | $O(U \times (V+E) \log V)$ | $O(U \times (V+E) \log V)$ | Dijkstra |
 
 ### 6.2 Principais conclusões
 

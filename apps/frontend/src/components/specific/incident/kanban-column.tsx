@@ -1,6 +1,6 @@
-import { IncidentStatus } from '@/types';
-import { IncidentResponseDTO } from '@/types';
-import { IncidentCard } from './incident-card';
+import { IncidentStatus } from "@/types";
+import { IncidentResponseDTO } from "@/types";
+import { IncidentCard } from "./incident-card";
 
 interface KanbanColumnProps {
   title: string;
@@ -23,14 +23,14 @@ export function KanbanColumn({
 }: KanbanColumnProps) {
   return (
     <div
-      className="flex-1 min-w-95 flex flex-col gap-5 bg-transparent rounded-xl border-2 border-transparent transition-colors"
+      className="dashboard-panel flex min-w-[19.8rem] flex-1 flex-col gap-3 rounded-xl px-3 py-3"
       onDragOver={onDragOver}
       onDrop={(e) => onDrop(e, status)}
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h2 className="text-white font-bold text-xl">{title}</h2>
-          <span className="bg-emerald-500/20 text-emerald-500 px-2 py-0.5 rounded text-base font-bold">
+          <h2 className="text-[0.95rem] font-semibold text-white">{title}</h2>
+          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#3AFF8F]/12 px-2 text-[0.72rem] font-semibold text-[#73f5b4]">
             {count}
           </span>
         </div>
@@ -43,22 +43,26 @@ export function KanbanColumn({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="text-gray-400"
+          className="text-white/42"
         >
           <circle cx="12" cy="12" r="1"></circle>
           <circle cx="19" cy="12" r="1"></circle>
           <circle cx="5" cy="12" r="1"></circle>
         </svg>
       </div>
-      {items.map((item) => (
-        <IncidentCard
-          key={item.id}
-          data={item}
-          onView={() => onViewItem(item)}
-        />
-      ))}
-      <div className="flex-1 min-h-[100px] rounded-lg border border-dashed border-gray-700/50 flex flex-col justify-center items-center text-gray-500 text-sm">
-        Arraste aqui
+
+      <div className="flex min-h-80 flex-1 flex-col gap-2.5">
+        {items.map((item) => (
+          <IncidentCard
+            key={item.id}
+            data={item}
+            onView={() => onViewItem(item)}
+          />
+        ))}
+      </div>
+
+      <div className="flex min-h-[3.2rem] items-center justify-center rounded-lg border border-dashed border-white/10 text-[0.74rem] text-white/42">
+        Arraste e solte aqui
       </div>
     </div>
   );
