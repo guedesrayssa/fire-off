@@ -56,6 +56,10 @@ export async function register(payload: RegisterPayload): Promise<AuthResponse> 
 }
 
 export function saveToken(token: string, remember: boolean = false): void {
+  // Clear both storages first to avoid stale token issues
+  localStorage.removeItem("auth_token");
+  sessionStorage.removeItem("auth_token");
+
   if (remember) {
     localStorage.setItem("auth_token", token);
   } else {
