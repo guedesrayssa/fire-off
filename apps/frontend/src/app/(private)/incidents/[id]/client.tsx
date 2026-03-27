@@ -27,12 +27,12 @@ import {
 import { Button } from "@/components/ui/button";
 
 const EMPTY_ALLOCATION: ResourcesConfig = {
-  airplane: 0,
-  helicopter: 0,
-  water_truck: 0,
-  vehicle_4x2: 0,
-  utility_vehicle: 0,
-  vehicle_4x4: 0,
+  AIRPLANE: 0,
+  HELICOPTER: 0,
+  WATER_TRUCK: 0,
+  VEHICLE_4X2: 0,
+  UTILITY_VEHICLE: 0,
+  VEHICLE_4X4: 0,
 };
 
 function getSuggestedAllocation(level: number): ResourcesConfig {
@@ -40,76 +40,76 @@ function getSuggestedAllocation(level: number): ResourcesConfig {
 
   if (normalized === 1) {
     return {
-      airplane: 0,
-      helicopter: 0,
-      water_truck: 1,
-      vehicle_4x2: 1,
-      utility_vehicle: 0,
-      vehicle_4x4: 0,
+      AIRPLANE: 0,
+      HELICOPTER: 0,
+      WATER_TRUCK: 1,
+      VEHICLE_4X2: 1,
+      UTILITY_VEHICLE: 0,
+      VEHICLE_4X4: 0,
     };
   }
 
   if (normalized === 2) {
     return {
-      airplane: 0,
-      helicopter: 0,
-      water_truck: 1,
-      vehicle_4x2: 1,
-      utility_vehicle: 1,
-      vehicle_4x4: 1,
+      AIRPLANE: 0,
+      HELICOPTER: 0,
+      WATER_TRUCK: 1,
+      VEHICLE_4X2: 1,
+      UTILITY_VEHICLE: 1,
+      VEHICLE_4X4: 1,
     };
   }
 
   if (normalized === 3) {
     return {
-      airplane: 0,
-      helicopter: 1,
-      water_truck: 2,
-      vehicle_4x2: 1,
-      utility_vehicle: 1,
-      vehicle_4x4: 1,
+      AIRPLANE: 0,
+      HELICOPTER: 1,
+      WATER_TRUCK: 2,
+      VEHICLE_4X2: 1,
+      UTILITY_VEHICLE: 1,
+      VEHICLE_4X4: 1,
     };
   }
 
   if (normalized === 4) {
     return {
-      airplane: 1,
-      helicopter: 1,
-      water_truck: 3,
-      vehicle_4x2: 2,
-      utility_vehicle: 1,
-      vehicle_4x4: 2,
+      AIRPLANE: 1,
+      HELICOPTER: 1,
+      WATER_TRUCK: 3,
+      VEHICLE_4X2: 2,
+      UTILITY_VEHICLE: 1,
+      VEHICLE_4X4: 2,
     };
   }
 
   if (normalized === 5) {
     return {
-      airplane: 1,
-      helicopter: 2,
-      water_truck: 4,
-      vehicle_4x2: 2,
-      utility_vehicle: 2,
-      vehicle_4x4: 3,
+      AIRPLANE: 1,
+      HELICOPTER: 2,
+      WATER_TRUCK: 4,
+      VEHICLE_4X2: 2,
+      UTILITY_VEHICLE: 2,
+      VEHICLE_4X4: 3,
     };
   }
 
   return {
-    airplane: 2,
-    helicopter: 2,
-    water_truck: 5,
-    vehicle_4x2: 3,
-    utility_vehicle: 2,
-    vehicle_4x4: 4,
+    AIRPLANE: 2,
+    HELICOPTER: 2,
+    WATER_TRUCK: 5,
+    VEHICLE_4X2: 3,
+    UTILITY_VEHICLE: 2,
+    VEHICLE_4X4: 4,
   };
 }
 
 function mapResourceTypeToAllocationKey(type: ResourceType): ResourceKey {
-  if (type === ResourceType.AIRPLANE) return "airplane";
-  if (type === ResourceType.HELICOPTER) return "helicopter";
-  if (type === ResourceType.WATER_TRUCK) return "water_truck";
-  if (type === ResourceType.VEHICLE_4X2) return "vehicle_4x2";
-  if (type === ResourceType.UTILITY_VEHICLE) return "utility_vehicle";
-  return "vehicle_4x4";
+  if (type === ResourceType.AIRPLANE) return "AIRPLANE";
+  if (type === ResourceType.HELICOPTER) return "HELICOPTER";
+  if (type === ResourceType.WATER_TRUCK) return "WATER_TRUCK";
+  if (type === ResourceType.VEHICLE_4X2) return "VEHICLE_4X2";
+  if (type === ResourceType.UTILITY_VEHICLE) return "UTILITY_VEHICLE";
+  return "VEHICLE_4X4";
 }
 
 function calculateDistanceKm(
@@ -379,12 +379,12 @@ export default function IncidentDetailsClient({
         return accumulator;
       },
       {
-        airplane: 0,
-        helicopter: 0,
-        water_truck: 0,
-        vehicle_4x2: 0,
-        utility_vehicle: 0,
-        vehicle_4x4: 0,
+        AIRPLANE: 0,
+        HELICOPTER: 0,
+        WATER_TRUCK: 0,
+        VEHICLE_4X2: 0,
+        UTILITY_VEHICLE: 0,
+        VEHICLE_4X4: 0,
       },
     );
   }, [allocatedResources]);
