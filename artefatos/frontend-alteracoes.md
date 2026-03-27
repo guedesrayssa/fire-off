@@ -29,7 +29,6 @@ As principais evoluções realizadas foram:
     <sub>Figura X: Tela Inicial Antiga</sub><br>
 </div>
 
-
 **O que mudou visualmente:**
 
 - Melhor organização da informação crítica para leitura rápida.
@@ -59,19 +58,18 @@ As principais evoluções realizadas foram:
 - Interação de cadastro e gestão de recursos mais clara no layout.
 
 ### 2.3 Tela de Ocorrências
+
 <div align="center">
     <sub>Figura X: Tela de Ocorrências Antiga</sub><br>
 | <img src="../assets/Ocorr_ncias _ FireOff.jpeg" alt="Tela ocorrencias antes" width="100%"> 
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
-
 <div align="center">
     <sub>Figura X: Tela de Ocorrências Nova</sub><br>
 <img src="../assets/tela-ocorrencias-nova.png" alt="Tela ocorrencias depois" width="100%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
-
 
 **O que mudou visualmente:**
 
@@ -81,7 +79,7 @@ As principais evoluções realizadas foram:
 
 ## 3. Adição da Páginas de Detalhe da Ocorrência
 
-Além da evolução da tela principal de ocorrências, foi incorporada uma tela de detalhes da ocorrência (a partir do botão "visualizar" no card da ocorrência), para apoiar o fluxo operacional de visualização. 
+Além da evolução da tela principal de ocorrências, foi incorporada uma tela de detalhes da ocorrência (a partir do botão "visualizar" no card da ocorrência), para apoiar o fluxo operacional de visualização.
 
 Essa tela possui a função do operador de poder modificar a quantidade de recursos alocados para a ocorrência, não dependendo obrigaóriamente da sugestão do algoritmo, podendo ser uma decisão humana baseada em outros fatores não computados.
 
@@ -101,7 +99,7 @@ Essa tela possui a função do operador de poder modificar a quantidade de recur
 
 Essas telas foram criadas para atender a possíveis criações de novas bases e unidades, além de oferecer transparência sobre o benchmark dos algoritmos e facilitar a gestão de conta do usuário.
 
-### 4.1 Tela de Bases 
+### 4.1 Tela de Bases
 
 <div align="center">
     <sub>Figura X: Tela de Bases</sub><br>
@@ -111,7 +109,7 @@ Essas telas foram criadas para atender a possíveis criações de novas bases e 
 
 **Objetivo:** permitir o cadastro e manutenção de novas bases operacionais que surgirem.
 
-### 4.2 Tela de Unidades 
+### 4.2 Tela de Unidades
 
 <div align="center">
     <sub>Figura X: Tela de Unidades</sub><br>
@@ -124,7 +122,6 @@ Essas telas foram criadas para atender a possíveis criações de novas bases e 
 ### 4.3 Tela de Benchmark
 
 Tela estática e informativa para comparação dos dois algoritmos utilizados pelo sistema.
-
 
 <div align="center">
         <sub>Figura X: Tela de Benchmark</sub><br>
@@ -175,4 +172,3 @@ As alterações visuais realizadas melhoram a experiência de uso no cenário op
 - Navegação mais previsível e fluida.
 - Melhor suporte a tarefas de cadastro, monitoramento e tomada de decisão.
 - Interface mais madura e alinhada ao uso real do sistema.
-
