@@ -67,18 +67,26 @@ export function IncidentCard({ data, onView }: IncidentCardProps) {
         <span className="text-gray-300 text-base">{data.productiveUnit?.name || 'Unidade'}</span>
       </div>
 
-      <div className="text-sm text-gray-300">
-        <div className="flex justify-between">
-          <span className="text-gray-400">Risco Delineado:</span>
-          <span className="font-semibold text-emerald-400">
-            {data.riskFactor != null ? `${(data.riskFactor * 100).toFixed(0)}%` : 'N/A'}
-          </span>
+      <div className="grid grid-cols-2 gap-2">
+        <div className="rounded-lg border border-white/8 bg-black/10 px-2.5 py-2">
+          <p className="text-[0.64rem] uppercase tracking-[0.12em] text-white/42">
+            FWI
+          </p>
+          <p className="mt-0.5 text-[0.76rem] font-semibold text-white/80">
+            {Number.isFinite(Number(data.riskFactor))
+              ? Number(data.riskFactor).toFixed(2)
+              : "-"}
+          </p>
         </div>
-        <div className="flex justify-between mt-1">
-          <span className="text-gray-400">Área Atingida:</span>
-          <span>
-            {data.estimatedAreaHectares != null ? `${data.estimatedAreaHectares} ha` : 'Desconhecida'}
-          </span>
+        <div className="rounded-lg border border-white/8 bg-black/10 px-2.5 py-2">
+          <p className="text-[0.64rem] uppercase tracking-[0.12em] text-white/42">
+            Área estimada
+          </p>
+          <p className="mt-0.5 text-[0.76rem] font-semibold text-white/80">
+            {data.estimatedAreaHectares != null
+              ? `${data.estimatedAreaHectares.toFixed(1)} ha`
+              : "N/D"}
+          </p>
         </div>
       </div>
 
