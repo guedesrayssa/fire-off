@@ -19,14 +19,14 @@ As principais evoluções realizadas foram:
 
 <div align="center">
 <sub>Figura 1: Tela Inicial Antiga</sub><br>
-  <img src="../assets/home.jpeg" alt="Tela de Mapa" style="max-width:100%; height:auto;">
+    <img src="../assets/home.jpeg" alt="Tela inicial antiga" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
 <div align="center">
 <sub>Figura 2: Tela Inicial Nova</sub><br>
-	<img src="../assets/tela-inicial-nova.png" alt="Tela inicial depois" width="100%"> 
-    <sub>Fonte: Autoria própria (2025).</sub><br>
+    <img src="../assets/tela-inicial-nova.png" alt="Tela inicial nova" width="100%">
+    <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
 **O que mudou visualmente:**
@@ -61,7 +61,7 @@ As principais evoluções realizadas foram:
 
 <div align="center">
     <sub>Figura 5: Tela de Ocorrências Antiga</sub><br>
-| <img src="../assets/Ocorr_ncias _ FireOff.jpeg" alt="Tela ocorrencias antes" width="100%"> 
+<img src="../assets/Ocorr_ncias%20_%20FireOff.jpeg" alt="Tela ocorrencias antes" width="100%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
@@ -77,15 +77,28 @@ As principais evoluções realizadas foram:
 - Cards e áreas de ação com leitura mais direta para operação.
 - Ajustes de composição para facilitar identificação de severidade, localização e despacho.
 
-## 3. Adição da Páginas de Detalhe da Ocorrência
+## 3. Adição de Páginas de Detalhe da Ocorrência
 
 Além da evolução da tela principal de ocorrências, foi incorporada uma tela de detalhes da ocorrência (a partir do botão "visualizar" no card da ocorrência), para apoiar o fluxo operacional de visualização.
 
-Essa tela possui a função do operador de poder modificar a quantidade de recursos alocados para a ocorrência, não dependendo obrigaóriamente da sugestão do algoritmo, podendo ser uma decisão humana baseada em outros fatores não computados.
+Essa tela permite que o operador modifique a quantidade de recursos alocados para a ocorrência, sem depender obrigatoriamente da sugestão do algoritmo, viabilizando uma decisão humana baseada em fatores não computados.
 
 <div align="center">
     <sub>Figura 7: Tela de Detalhe da Ocorrência (Nova)</sub><br>
-	<img src="../assets/tela-criando-ocorrencia.jpeg" alt="Detalhe de ocorrência - preenchimento" width="80%">
+	<img src="../assets/tela-detalhes-ocorrencia-nova.jpeg" alt="Detalhe de ocorrência - preenchimento" width="80%">
+<br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+<div align="center">
+    <sub>Figura 8: Tela de Detalhe da Ocorrência (Nova)</sub><br>
+	<img src="../assets/tela-detalhes-ocorrencia-nova2.jpeg" alt="Detalhe de ocorrência - preenchimento" width="80%">
+<br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+
+<div align="center">
+    <sub>Figura 9: Tela de Detalhe da Ocorrência (Nova)</sub><br>
+	<img src="../assets/tela-detalhes-ocorrencia-nova3.jpeg" alt="Detalhe de ocorrência - preenchimento" width="80%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
@@ -99,38 +112,49 @@ Essa tela possui a função do operador de poder modificar a quantidade de recur
 
 Essas telas foram criadas para atender a possíveis criações de novas bases e unidades, além de oferecer transparência sobre o benchmark dos algoritmos e facilitar a gestão de conta do usuário.
 
-### 4.1 Tela de Bases
+### 4.1 Tela Landing Page
+
+Tela de boas-vindas e introdução ao sistema, com informações sobre o propósito do FireOff, seus principais recursos e um guia rápido para os novos usuários. Essa tela tem a função de apresentar o sistema de forma clara e acolhedora, facilitando a navegação inicial e incentivando o engajamento dos usuários.
 
 <div align="center">
-    <sub>Figura 8: Tela de Bases</sub><br>
+    <sub>Figura 10: Tela Landing Page</sub><br>
+	<img src="../assets/tela-lading-page-nova.png" alt="Tela landing page nova" width="85%">
+<br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+
+### 4.2 Tela de Bases
+
+<div align="center">
+    <sub>Figura 11: Tela de Bases</sub><br>
 	<img src="../assets/tela-bases-nova.png" alt="Tela de bases nova" width="85%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
 **Objetivo:** permitir o cadastro e manutenção de novas bases operacionais que surgirem.
 
-### 4.2 Tela de Unidades
+### 4.3 Tela de Unidades
 
 <div align="center">
-    <sub>Figura 9: Tela de Unidades</sub><br>
+    <sub>Figura 12: Tela de Unidades</sub><br>
 	<img src="../assets/tela-unidades-nova.png" alt="Tela de unidades nova" width="85%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
 **Objetivo:** permitir o cadastro de novas unidades produtivas, mantendo a estrutura operacional atualizada no sistema.
 
-### 4.3 Tela de Benchmark
+### 4.4 Tela de Benchmark
 
 Tela estática e informativa para comparação dos dois algoritmos utilizados pelo sistema.
 
 <div align="center">
-        <sub>Figura 10: Tela de Benchmark</sub><br>
+    <sub>Figura 13: Tela de Benchmark</sub><br>
 	<img src="../assets/tela-bench1-nova.png" alt="Benchmark algoritmo 1" width="85%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
 <div align="center">
-        <sub>Figura 11: Tela de Benchmark</sub><br>
+    <sub>Figura 14: Tela de Benchmark</sub><br>
 	<img src="../assets/tela-bench2-nova.png" alt="Benchmark algoritmo 2" width="85%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -140,20 +164,35 @@ Tela estática e informativa para comparação dos dois algoritmos utilizados pe
 - Dar transparência sobre critérios comparativos dos algoritmos.
 - Facilitar entendimento executivo/técnico sem exigir navegação complexa.
 
-### 4.4 Tela Configuração de Conta
+### 4.5 Tela Configuração do Algoritmo
 
-Tela dedicada para atualização de dados do usuário (nome, e-mail e senha).
+Tela dedicada para o usuário configurar o algoritmo, podendo escolher entre os dois algoritmos disponíveis, além de configurar o peso de cada critério utilizado pelo algoritmo para a alocação de recursos.
 
 <div align="center">
-    <sub>Figura 12: Tela de Configuração de Conta</sub><br>
+    <sub>Figura 15: Tela de Configuração do Algoritmo</sub><br>
+	<img src="../assets/tela-opcoes-algoritmo.jpeg" alt="Tela configuração do algoritmo" width="80%">
+<br><sup>Fonte: Autoria própria (2025).</sup>
+</div>
+
+**Objetivo da tela:**
+
+- Dar autonomia ao usuário para escolher o algoritmo mais adequado ao cenário.
+- Permitir ajustes finos nos critérios de alocação, alinhando o sistema às necessidades operacionais específicas.
+
+### 4.6 Tela Configuração de Conta
+
+Tela dedicada para atualização dos dados do usuário, permitindo edição de nome, e-mail e senha.
+
+<div align="center">
+    <sub>Figura 16: Tela de Configuração de Conta</sub><br>
 	<img src="../assets/config%20de%20conta.jpeg" alt="Tela configuração de conta" width="80%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
 **Objetivo da tela:**
 
-- Centralizar gestão de dados pessoais do usuário.
-- Melhorar autonomia e manutenção de credenciais.
+- Centralizar a gestão de dados pessoais e credenciais do usuário.
+- Reforçar segurança e autonomia no gerenciamento da conta.
 
 ## 5. Melhoria da Navbar
 
