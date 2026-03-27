@@ -18,15 +18,15 @@ As principais evoluções realizadas foram:
 ### 2.1 Tela Inicial (Home)
 
 <div align="center">
-<sub>Figura X: Tela Inicial Antiga</sub><br>
+<sub>Figura 1: Tela Inicial Antiga</sub><br>
   <img src="../assets/home.jpeg" alt="Tela de Mapa" style="max-width:100%; height:auto;">
   <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
 <div align="center">
-<sub>Figura X: Tela Inicial Nova</sub><br>
+<sub>Figura 2: Tela Inicial Nova</sub><br>
 	<img src="../assets/tela-inicial-nova.png" alt="Tela inicial depois" width="100%"> 
-    <sub>Figura X: Tela Inicial Antiga</sub><br>
+    <sub>Fonte: Autoria própria (2025).</sub><br>
 </div>
 
 **O que mudou visualmente:**
@@ -39,13 +39,13 @@ As principais evoluções realizadas foram:
 ### 2.2 Tela de Recursos
 
 <div align="center">
-    <sub>Figura X: Tela de Recursos Antiga</sub><br>
+    <sub>Figura 3: Tela de Recursos Antiga</sub><br>
 <img src="../assets/recursos.jpeg" alt="Tela recursos antes" width="100%"> 
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
 <div align="center">
-    <sub>Figura X: Tela de Recursos Nova</sub><br>
+    <sub>Figura 4: Tela de Recursos Nova</sub><br>
  <img src="../assets/tela-recursos-nova.png" alt="Tela recursos depois" width="100%">
  <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -60,13 +60,13 @@ As principais evoluções realizadas foram:
 ### 2.3 Tela de Ocorrências
 
 <div align="center">
-    <sub>Figura X: Tela de Ocorrências Antiga</sub><br>
+    <sub>Figura 5: Tela de Ocorrências Antiga</sub><br>
 | <img src="../assets/Ocorr_ncias _ FireOff.jpeg" alt="Tela ocorrencias antes" width="100%"> 
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
 <div align="center">
-    <sub>Figura X: Tela de Ocorrências Nova</sub><br>
+    <sub>Figura 6: Tela de Ocorrências Nova</sub><br>
 <img src="../assets/tela-ocorrencias-nova.png" alt="Tela ocorrencias depois" width="100%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -84,7 +84,7 @@ Além da evolução da tela principal de ocorrências, foi incorporada uma tela 
 Essa tela possui a função do operador de poder modificar a quantidade de recursos alocados para a ocorrência, não dependendo obrigaóriamente da sugestão do algoritmo, podendo ser uma decisão humana baseada em outros fatores não computados.
 
 <div align="center">
-    <sub>Figura X: Tela de Detalhe da Ocorrência (Nova)</sub><br>
+    <sub>Figura 7: Tela de Detalhe da Ocorrência (Nova)</sub><br>
 	<img src="../assets/tela-criando-ocorrencia.jpeg" alt="Detalhe de ocorrência - preenchimento" width="80%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -102,7 +102,7 @@ Essas telas foram criadas para atender a possíveis criações de novas bases e 
 ### 4.1 Tela de Bases
 
 <div align="center">
-    <sub>Figura X: Tela de Bases</sub><br>
+    <sub>Figura 8: Tela de Bases</sub><br>
 	<img src="../assets/tela-bases-nova.png" alt="Tela de bases nova" width="85%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -112,7 +112,7 @@ Essas telas foram criadas para atender a possíveis criações de novas bases e 
 ### 4.2 Tela de Unidades
 
 <div align="center">
-    <sub>Figura X: Tela de Unidades</sub><br>
+    <sub>Figura 9: Tela de Unidades</sub><br>
 	<img src="../assets/tela-unidades-nova.png" alt="Tela de unidades nova" width="85%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -124,13 +124,13 @@ Essas telas foram criadas para atender a possíveis criações de novas bases e 
 Tela estática e informativa para comparação dos dois algoritmos utilizados pelo sistema.
 
 <div align="center">
-        <sub>Figura X: Tela de Benchmark</sub><br>
+        <sub>Figura 10: Tela de Benchmark</sub><br>
 	<img src="../assets/tela-bench1-nova.png" alt="Benchmark algoritmo 1" width="85%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
 <div align="center">
-        <sub>Figura X: Tela de Benchmark</sub><br>
+        <sub>Figura 11: Tela de Benchmark</sub><br>
 	<img src="../assets/tela-bench2-nova.png" alt="Benchmark algoritmo 2" width="85%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
@@ -145,7 +145,7 @@ Tela estática e informativa para comparação dos dois algoritmos utilizados pe
 Tela dedicada para atualização de dados do usuário (nome, e-mail e senha).
 
 <div align="center">
-    <sub>Figura X: Tela de Configuração de Conta</sub><br>
+    <sub>Figura 12: Tela de Configuração de Conta</sub><br>
 	<img src="../assets/config%20de%20conta.jpeg" alt="Tela configuração de conta" width="80%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
