@@ -293,11 +293,12 @@ export default function IncidentDetailsClient({
     async function loadDetails() {
       setIsLoading(true);
       try {
-        const [incidentResponse, resourcesResponse, basesResponse] = await Promise.all([
-          incidentService.findById(incidentId),
-          resourceService.findAll(),
-          baseService.findAll(),
-        ]);
+        const [incidentResponse, resourcesResponse, basesResponse] =
+          await Promise.all([
+            incidentService.findById(incidentId),
+            resourceService.findAll(),
+            baseService.findAll(),
+          ]);
 
         setIncident(incidentResponse);
         setResources(resourcesResponse);
@@ -472,7 +473,15 @@ export default function IncidentDetailsClient({
           className="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/12 bg-white/3 text-white/85 transition-colors hover:bg-white/8 sm:right-5 sm:top-5"
           aria-label="Fechar"
         >
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            className="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
@@ -489,7 +498,6 @@ export default function IncidentDetailsClient({
               {incident.productiveUnit?.name || "Sem unidade vinculada"}
             </p>
           </div>
-
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-5">
@@ -765,7 +773,9 @@ export default function IncidentDetailsClient({
                     </p>
                     <p className="mt-1 text-[0.8rem] font-semibold text-white/86">
                       {item.from
-                        ? incidentStatusDisplayNames[item.from as IncidentStatus]
+                        ? incidentStatusDisplayNames[
+                            item.from as IncidentStatus
+                          ]
                         : "Criação"}
                       {" -> "}
                       {incidentStatusDisplayNames[item.to as IncidentStatus]}
@@ -775,7 +785,6 @@ export default function IncidentDetailsClient({
               </div>
             </div>
           </div>
-
         </div>
       </section>
     </main>
