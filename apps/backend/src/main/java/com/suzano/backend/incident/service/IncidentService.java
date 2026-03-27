@@ -416,38 +416,41 @@ public class IncidentService {
     }
 
     private IncidentResponseDTO convertToResponseDTO(IncidentEntity entity) {
-        // Correção rápida: se ainda não tem unidade, mostra a mais próxima por conveniência (transiente)
-        // Sem salvar no banco durante o GET para evitar efeitos colaterais
-        SimulacaoProductiveUnitEntity productiveUnit = entity.getProductiveUnit();
-        if (productiveUnit == null && entity.getLocation() != null) {
-            productiveUnit = findClosestProductiveUnit(
-                entity.getLocation().getY(), 
-                entity.getLocation().getX()
-            );
-        }
+        try {
+            // Correção rápida: se ainda não tem unidade, mostra a mais próxima por conveniência (transiente)
+            SimulacaoProductiveUnitEntity productiveUnit = entity.getProductiveUnit();
+            if (productiveUnit == null && entity.getLocation() != null) {
+                productiveUnit = findClosestProductiveUnit(
+                    entity.getLocation().getY(), 
+                    entity.getLocation().getX()
+                );
+            }
 
-        String demandSummary = calculateDemandSummary(entity.getLevel());
-        int allocatedCount = (int) allocationDecisionRepository.countByIncidentId(entity.getId());
-        
-        // Usamos uma versão customizada do factory para injetar a unidade caso seja nula na entidade
-        return new IncidentResponseDTO(
-                entity.getId(),
-                entity.getLocation() != null ? entity.getLocation().getY() : null,
-                entity.getLocation() != null ? entity.getLocation().getX() : null,
-                entity.getRiskFactor(),
-                entity.getLevel(),
-                entity.getStatus(),
-                entity.getStatus().getDisplayName(),
-                entity.getConfirmed(),
-                entity.getEstimatedAreaHectares(),
-                IncidentResponseDTO.ProductiveUnitView.from(productiveUnit),
-                entity.getCreatedBy(),
-                entity.getCreatedAt(),
-                entity.getSolvedAt(),
-                IncidentResponseDTO.parseStatusHistory(entity.getStatusHistory()),
-                demandSummary,
-                allocatedCount
-        );
+            String demandSummary = calculateDemandSummary(entity.getLevel());
+            int allocatedCount = (int) allocationDecisionRepository.countByIncidentId(entity.getId());
+            
+            return new IncidentResponseDTO(
+                    entity.getId(),
+                    entity.getLocation() != null ? entity.getLocation().getY() : null,
+                    entity.getLocation() != null ? entity.getLocation().getX() : null,
+                    entity.getRiskFactor(),
+                    entity.getLevel(),
+                    entity.getStatus(),
+                    entity.getStatus() != null ? entity.getStatus().getDisplayName() : "N/D",
+                    entity.getConfirmed(),
+                    entity.getEstimatedAreaHectares(),
+                    IncidentResponseDTO.ProductiveUnitView.from(productiveUnit),
+                    entity.getCreatedBy(),
+                    entity.getCreatedAt(),
+                    entity.getSolvedAt(),
+                    IncidentResponseDTO.parseStatusHistory(entity.getStatusHistory()),
+                    demandSummary,
+                    allocatedCount
+            );
+        } catch (Exception e) {
+            e.printStackTrace();
+            return IncidentResponseDTO.from(entity);
+        }
     }
 
     private SimulacaoProductiveUnitEntity findClosestProductiveUnit(double latitude, double longitude) {

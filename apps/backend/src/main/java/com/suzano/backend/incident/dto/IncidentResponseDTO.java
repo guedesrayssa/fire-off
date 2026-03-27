@@ -77,14 +77,17 @@ public record IncidentResponseDTO(
             longitude = entity.getLocation().getX();
         }
 
+        IncidentStatus status = entity.getStatus();
+        String statusDisplayName = (status != null) ? status.getDisplayName() : "N/D";
+
         return new IncidentResponseDTO(
                 entity.getId(),
                 latitude,
                 longitude,
                 entity.getRiskFactor(),
                 entity.getLevel(),
-                entity.getStatus(),
-                entity.getStatus().getDisplayName(),
+                status,
+                statusDisplayName,
                 entity.getConfirmed(),
                 entity.getEstimatedAreaHectares(),
                 ProductiveUnitView.from(entity.getProductiveUnit()),
@@ -105,7 +108,9 @@ public record IncidentResponseDTO(
         try {
             return OBJECT_MAPPER.readValue(statusHistory, STATUS_HISTORY_TYPE);
         } catch (Exception ex) {
-            throw new IllegalStateException("Nao foi possivel converter statusHistory do incidente", ex);
+            // Em vez de quebrar a aplicação (500), apenas logamos e retornamos lista vazia
+            System.err.println("Erro ao converter statusHistory: " + ex.getMessage());
+            return List.of();
         }
     }
 
