@@ -7,8 +7,6 @@ import { IncidentContent } from "./incident-content";
 import { IncidentResponseDTO } from "@/types";
 import { incidentService } from "@/services/incident.service";
 import { IncidentStatus } from "@/types";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 export function IncidentPageClient() {
   const [dataBase, setDataBase] = useState<IncidentResponseDTO[]>([]);
@@ -43,17 +41,6 @@ export function IncidentPageClient() {
           </div>
 
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5 self-end">
-            <Link href="/incidents/new">
-              <Button
-                variant="primary"
-                rounded="lg"
-                size="md"
-                className="px-7 py-2.5 text-[0.84rem] font-semibold shadow-[0_10px_22px_rgba(58,255,143,0.12)]"
-              >
-                Nova ocorrência
-              </Button>
-            </Link>
-
             <Suspense
               fallback={
                 <div className="h-10 w-48 rounded-xl border border-white/10 bg-[#182334]" />

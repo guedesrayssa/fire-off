@@ -47,18 +47,22 @@ export function IncidentCard({ data, onView }: IncidentCardProps) {
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-lg border border-white/8 bg-black/10 px-2.5 py-2">
           <p className="text-[0.64rem] uppercase tracking-[0.12em] text-white/42">
-            Status
+            FWI
           </p>
           <p className="mt-0.5 text-[0.76rem] font-semibold text-white/80">
-            {data.statusDisplayName}
+            {Number.isFinite(Number(data.riskFactor))
+              ? Number(data.riskFactor).toFixed(2)
+              : "-"}
           </p>
         </div>
         <div className="rounded-lg border border-white/8 bg-black/10 px-2.5 py-2">
           <p className="text-[0.64rem] uppercase tracking-[0.12em] text-white/42">
-            Criado em
+            Área estimada
           </p>
           <p className="mt-0.5 text-[0.76rem] font-semibold text-white/80">
-            {new Date(data.createdAt).toLocaleDateString("pt-BR")}
+            {data.estimatedAreaHectares != null
+              ? `${data.estimatedAreaHectares.toFixed(1)} ha`
+              : "N/D"}
           </p>
         </div>
       </div>
