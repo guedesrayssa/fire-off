@@ -132,8 +132,14 @@ export const incidentService = {
     if (checkUnauthorized(response)) throw new Error('Não autorizado');
     if (!response.ok) {
       const respError = await response.text();
-      console.error('Falha ao criar ocorrência no Java HTTP:', response.status, respError);
-      throw new Error(`Falha ao criar ocorrência no Java (HTTP ${response.status})`);
+      console.error(
+        'Falha ao criar ocorrência no Java HTTP:',
+        response.status,
+        respError,
+      );
+      throw new Error(
+        `Falha ao criar ocorrência no Java (HTTP ${response.status})`,
+      );
     }
 
     return response.json();
@@ -176,11 +182,16 @@ export const incidentService = {
     const response = await fetch(`${API_URL}/incidents/${id}/confirm`, {
       method: 'POST',
       headers,
+      body: JSON.stringify({}),
       cache: 'no-store',
     });
 
     if (checkUnauthorized(response)) throw new Error('Não autorizado');
-    if (!response.ok) throw new Error('Falha ao confirmar ocorrência no Java');
+    if (!response.ok) {
+      const errBody = await response.json().catch(() => ({}));
+      const msg = errBody?.message || `HTTP ${response.status}`;
+      throw new Error(`Falha ao confirmar ocorrência: ${msg}`);
+    }
 
     return response.json();
   },
@@ -190,6 +201,7 @@ export const incidentService = {
     const response = await fetch(`${API_URL}/incidents/${id}/solve`, {
       method: 'POST',
       headers,
+      body: JSON.stringify({}),
       cache: 'no-store',
     });
 
@@ -200,11 +212,14 @@ export const incidentService = {
   },
 
   async recalculateRisk(id: string): Promise<IncidentResponseDTO> {
-    const response = await fetch(`${API_URL}/incidents/${id}/recalculate-risk`, {
-      method: 'POST',
-      headers: getHeaders(),
-      cache: 'no-store',
-    });
+    const response = await fetch(
+      `${API_URL}/incidents/${id}/recalculate-risk`,
+      {
+        method: 'POST',
+        headers: getHeaders(),
+        cache: 'no-store',
+      },
+    );
 
     if (!response.ok) throw new Error('Falha ao recalcular risco no Java');
 

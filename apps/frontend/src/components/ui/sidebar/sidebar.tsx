@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { type IconName } from '../icon';
 import { SidebarItem } from './sidebar-item';
 import { Icon } from '../icon';
 import Image from 'next/image';
 import { useSidebar } from '@/contexts/sidebar-context';
+import { getMe, type User } from '@/services/auth';
+import Link from 'next/link';
 
 const navItems: { label: string; href: string; icon: IconName }[] = [
   { label: 'Início', href: '/home', icon: 'Home2Solid' },
@@ -24,6 +26,23 @@ const settingsItems = [
 export function Sidebar() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const { close } = useSidebar();
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    getMe()
+      .then(setUser)
+      .catch((err) => console.error('Erro ao buscar usuário:', err));
+  }, []);
+
+  const getInitials = (name: string) => {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+    return parts[0].substring(0, 2).toUpperCase();
+  };
+
+  const initials = user?.name ? getInitials(user.name) : '...';
 
   return (
     <aside className="flex h-full flex-col gap-6 bg-[#1a2332] p-6 text-gray-300 w-72 shadow-[0_8px_28px_0_rgba(1,5,17,0.30)]">
@@ -79,18 +98,23 @@ export function Sidebar() {
       </nav>
 
       <div className="border-t border-gray-700/50 pt-4">
-        <button className="flex items-center justify-between w-full text-gray-300 hover:text-white py-2 px-3 rounded-lg hover:bg-[#0f1419] transition-colors">
+        <Link
+          href="/settings/account"
+          className="flex items-center justify-between w-full text-gray-300 hover:text-white py-2 px-3 rounded-lg hover:bg-[#0f1419] transition-colors"
+        >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-linear-to-br from-pink-500 to-orange-400 flex items-center justify-center text-white text-sm font-semibold">
-              BM
+              {initials}
             </div>
             <div className="text-left">
-              <div className="text-sm font-medium text-white">Bruna Mayer</div>
+              <div className="text-sm font-medium text-white">
+                {user?.name || 'Carregando...'}
+              </div>
               <div className="text-xs text-gray-400">Configurar Conta</div>
             </div>
           </div>
           <Icon name="ChevronDownOutlined" size={16} className="-rotate-90" />
-        </button>
+        </Link>
       </div>
     </aside>
   );
