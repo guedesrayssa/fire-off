@@ -5,7 +5,8 @@ import com.suzano.backend.incident.repository.IncidentRepository;
 import com.suzano.backend.risk.RiskService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.event.EventListener;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,13 +24,16 @@ public class IncidentRiskCalculationListener {
 
     private final RiskService riskService;
     private final IncidentRepository incidentRepository;
+    private final com.suzano.backend.allocation.service.AllocationService allocationService;
 
     public IncidentRiskCalculationListener(
             RiskService riskService,
-            IncidentRepository incidentRepository
+            IncidentRepository incidentRepository,
+            com.suzano.backend.allocation.service.AllocationService allocationService
     ) {
         this.riskService = riskService;
         this.incidentRepository = incidentRepository;
+        this.allocationService = allocationService;
     }
 
     /**
@@ -40,11 +44,9 @@ public class IncidentRiskCalculationListener {
      * @param event evento contendo dados do incidente criado
      */
     @Async
-    @EventListener
-    @Transactional
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleIncidentCreated(IncidentCreatedEvent event) {
         log.info("Iniciando calculo de risco async para incidente {}", event.incidentId());
-
         try {
             RiskService.RiskResult risk = riskService.calculateRisk(event.latitude(), event.longitude());
 
@@ -55,11 +57,14 @@ public class IncidentRiskCalculationListener {
                         incidentRepository.save(incident);
                         log.info("Risco calculado para incidente {}: FWI={}, level={}",
                                 event.incidentId(), risk.fwi(), risk.level());
+                        // Trigger allocation suggestions after risk is saved
+                        allocationService.generateSuggestionsForIncident(incident.getId());
+                        log.info("Sugestões geradas para incidente {}", incident.getId());
                     },
                     () -> log.warn("Incidente {} nao encontrado para atualizar risco", event.incidentId())
             );
         } catch (Exception e) {
-            log.error("Erro ao calcular risco para incidente {}: {}", event.incidentId(), e.getMessage(), e);
+            log.error("Erro ao calcular risco para incidente {}: {}", event.incidentId(), e.getMessage());
+        }
         }
     }
-}
