@@ -275,8 +275,13 @@ public class IncidentService {
         IncidentEntity entity = findIncident(id);
 
         entity.setConfirmed(true);
-        entity = repository.save(entity);
 
+        if (entity.getStatus() == IncidentStatus.OPEN ||
+            entity.getStatus() == IncidentStatus.WAITING_OPERATOR) {
+            return updateStatus(entity, IncidentStatus.IN_PROGRESS);
+        }
+
+        entity = repository.save(entity);
         return IncidentResponseDTO.from(entity);
     }
 
