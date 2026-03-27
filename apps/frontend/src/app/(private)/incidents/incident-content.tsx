@@ -104,7 +104,9 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
 
   const pending = filteredData.filter((d) => d.status === IncidentStatus.OPEN);
   const inProgress = filteredData.filter(
-    (d) => d.status === IncidentStatus.IN_PROGRESS,
+    (d) =>
+      d.status === IncidentStatus.IN_PROGRESS ||
+      d.status === IncidentStatus.WAITING_OPERATOR,
   );
   const done = filteredData.filter((d) => d.status === IncidentStatus.SOLVED);
 

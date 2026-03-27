@@ -61,6 +61,13 @@ public class IncidentRiskCalculationListener {
                         // Trigger allocation suggestions after risk is saved
                         allocationService.generateSuggestionsForIncident(incident.getId());
                         log.info("Sugestões geradas para incidente {}", incident.getId());
+
+                        // Update status to WAITING_OPERATOR after suggestions are generated
+                        if (incident.getStatus() == com.suzano.core.enums.IncidentStatus.OPEN) {
+                            incident.setStatus(com.suzano.core.enums.IncidentStatus.WAITING_OPERATOR);
+                            incidentRepository.save(incident);
+                            log.info("Status do incidente {} atualizado para WAITING_OPERATOR", incident.getId());
+                        }
                     },
                     () -> log.warn("Incidente {} nao encontrado para atualizar risco", event.incidentId())
             );

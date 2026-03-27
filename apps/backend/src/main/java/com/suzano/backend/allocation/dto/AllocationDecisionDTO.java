@@ -62,7 +62,7 @@ public record AllocationDecisionDTO(
                 entity.getResource().getName(),
                 entity.getOrigin(),
                 entity.getOrigin().getLabel(),
-                entity.getCreatedAt()
+                entity.getDecidedAt()
         );
     }
 }

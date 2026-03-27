@@ -40,8 +40,8 @@ public class AllocationDecisionEntity {
     @JoinColumn(name = "decided_by", nullable = false)
     private UserEntity decidedBy;
 
-    @Column(nullable = false, updatable = false)
-    private Instant createdAt;
+    @Column(name = "decided_at", nullable = false, updatable = false)
+    private Instant decidedAt;
 
     public UUID getId() {
         return id;
@@ -67,8 +67,8 @@ public class AllocationDecisionEntity {
         return decidedBy;
     }
 
-    public Instant getCreatedAt() {
-        return createdAt;
+    public Instant getDecidedAt() {
+        return decidedAt;
     }
 
     public void setId(UUID id) {
@@ -95,7 +95,7 @@ public class AllocationDecisionEntity {
         this.decidedBy = decidedBy;
     }
 
-    public void setCreatedAt(Instant createdAt) {
-        this.createdAt = createdAt;
+    public void setDecidedAt(Instant decidedAt) {
+        this.decidedAt = decidedAt;
     }
 }

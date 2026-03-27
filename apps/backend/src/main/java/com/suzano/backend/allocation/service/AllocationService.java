@@ -280,7 +280,7 @@ public class AllocationService {
                 decision.setIncident(incident);
                 decision.setResource(resource);
                 decision.setOrigin(AllocationOrigin.ALGORITHM);
-                decision.setCreatedAt(now);
+                decision.setDecidedAt(now);
                 decision.setDecidedBy(decidedBy);
 
                 decisions.add(decision);
@@ -329,9 +329,12 @@ public class AllocationService {
             requestedByType.merge(resourceType, quantity, Integer::sum);
         }
 
-        // Apaga todas as sugestões antigas do incidente antes de criar as novas manuais
+        // Apaga sugestões antigas do incidente que não têm decisões associadas
         List<AllocationSuggestionEntity> oldSuggestions = suggestionRepository.findByIncidentId(incidentId);
-        suggestionRepository.deleteAll(oldSuggestions);
+        List<AllocationSuggestionEntity> deletable = oldSuggestions.stream()
+                .filter(s -> decisionRepository.findBySuggestionId(s.getId()).isEmpty())
+                .toList();
+        suggestionRepository.deleteAll(deletable);
 
         List<AllocationDecisionEntity> decisions = new ArrayList<>();
         Instant now = Instant.now();
@@ -375,7 +378,7 @@ public class AllocationService {
                 decision.setIncident(incident);
                 decision.setResource(resource);
                 decision.setOrigin(AllocationOrigin.MANUAL);
-                decision.setCreatedAt(now);
+                decision.setDecidedAt(now);
                 decision.setDecidedBy(decidedBy);
 
                 decisions.add(decision);

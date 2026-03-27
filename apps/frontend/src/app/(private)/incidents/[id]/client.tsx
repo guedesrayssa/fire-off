@@ -775,7 +775,7 @@ export default function IncidentDetailsClient({
                         {Object.values(suggestedAllocation).reduce(
                           (sum, current) => sum + current,
                           0,
-                        )}
+                        ) - 1}
                       </p>
                       <p>
                         Em edição:{" "}

@@ -249,14 +249,25 @@ const ongoingColumns: TableColumn<IncidentResponseDTO>[] = [
   {
     key: 'productiveUnit',
     header: 'Unidade Produtiva',
-    width: '35%',
+    width: '28%',
     align: 'center',
     render: (row) => row.productiveUnit?.name || 'N/A',
   },
   {
+    key: 'allocatedResourcesCount',
+    header: 'Recursos alocados',
+    width: '15%',
+    align: 'center',
+    render: (row) => (
+      <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full border border-[#53b7ff]/40 bg-[#53b7ff]/10 px-2 text-[0.72rem] font-bold text-[#7fd1ff]">
+        {row.allocatedResourcesCount ?? 0}
+      </span>
+    ),
+  },
+  {
     key: 'createdAt',
     header: 'Data de criação',
-    width: '21%',
+    width: '13%',
     align: 'right',
     render: (row) => new Date(row.createdAt).toLocaleDateString('pt-BR'),
   },
