@@ -21,11 +21,13 @@ A aplicação tem três partes:
 
 ```
 apps/
-├── core/       → Entidades de domínio (Incident, Resource, BaseStation)
-├── graph/      → Algoritmos de otimização (SSP, Network Simplex)
-├── backend/    → API REST Spring Boot 3.2.2
-├── frontend/   → Interface React/Next.js 16
-└── risk/       → Cálculo de risco via FWI (Fire Weather Index)
+├── core/              → Entidades de domínio (Incident, Resource, BaseStation)
+├── graph/             → Algoritmos de otimização (SSP, Network Simplex)
+├── backend/           → API REST Spring Boot 3.2.2
+├── frontend/          → Interface React/Next.js 16
+├── risk/              → Cálculo de risco via FWI (Fire Weather Index)
+├── docker-compose.yml → Orquestração Docker para produção
+└── .env.example       → Template de variáveis de ambiente
 
 assets/
 └── fireoff-bruno/  → Testes E2E de API (136 cenários)
@@ -163,10 +165,15 @@ O frontend tem uma página em `/settings/algorithm/benchmark` que mostra esses d
 
 ### 6.1 Pré-requisitos
 
+**Para desenvolvimento:**
 - Java 21
 - Maven 3.9 ou superior
 - Node.js 18 ou superior
 - PostgreSQL (ou conta no Supabase)
+
+**Para produção (Docker):**
+- Docker 24 ou superior
+- Docker Compose v2
 
 ### 6.2 Backend
 
@@ -197,6 +204,97 @@ Para rodar a suite completa de benchmarks (640 instâncias, 3 algoritmos):
 ```bash
 mvn test -f apps/pom.xml -pl graph -Dtest=FullBenchmarkTest
 ```
+
+### 6.5 Docker (produção)
+
+O projeto inclui configuração Docker para deploy em produção. Os containers são otimizados com multi-stage builds para imagens pequenas e seguras.
+
+**Estrutura de arquivos:**
+
+```
+apps/
+├── backend/
+│   ├── Dockerfile        # Multi-stage: Maven → JRE Alpine (~200MB)
+│   └── .dockerignore
+├── frontend/
+│   ├── Dockerfile        # Multi-stage: Node → standalone (~100MB)
+│   └── .dockerignore
+├── docker-compose.yml    # Orquestração dos serviços
+└── .env.example          # Template de variáveis de ambiente
+```
+
+**Configurar variáveis de ambiente:**
+
+```bash
+cd apps
+cp .env.example .env
+```
+
+Edite o arquivo `.env` com suas credenciais:
+
+```bash
+# Banco de dados (Supabase ou PostgreSQL)
+DATABASE_URL=jdbc:postgresql://seu-host:5432/postgres
+DATABASE_USERNAME=postgres
+DATABASE_PASSWORD=sua-senha
+
+# Segurança
+JWT_SECRET=chave-secreta-com-pelo-menos-256-bits
+
+# CORS (origens permitidas para o frontend)
+CORS_ALLOWED_ORIGINS=http://localhost:3000
+
+# APIs externas
+OPENWEATHER_API_KEY=sua-chave-openweather
+
+# Frontend
+NEXT_PUBLIC_API_URL=http://localhost:8080/api
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=sua-chave-google-maps
+```
+
+**Compilar as imagens:**
+
+```bash
+cd apps
+docker compose build
+```
+
+Este comando constrói duas imagens:
+- `suzano-backend`: Spring Boot com Java 21 (JRE Alpine)
+- `suzano-frontend`: Next.js standalone (Node Alpine)
+
+**Executar os serviços:**
+
+```bash
+docker compose up
+```
+
+Os serviços ficam disponíveis em:
+- Frontend: http://localhost:3000
+- Backend: http://localhost:8080
+
+O frontend aguarda o backend estar saudável (healthcheck via `/actuator/health`) antes de iniciar.
+
+**Comandos úteis:**
+
+```bash
+# Executar em background
+docker compose up -d
+
+# Ver logs
+docker compose logs -f
+
+# Parar serviços
+docker compose down
+
+# Rebuild forçado (após mudanças no código)
+docker compose up --build
+```
+
+**Notas:**
+- O banco de dados não está incluído no compose (usa Supabase externo)
+- As imagens usam multi-stage build para otimização de tamanho
+- O backend expõe o endpoint `/actuator/health` para healthchecks
 
 ---
 
