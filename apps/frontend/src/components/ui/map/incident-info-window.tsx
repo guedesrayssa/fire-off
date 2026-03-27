@@ -32,14 +32,14 @@ export const IncidentInfoWindow = ({
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
           <div className="text-gray-300">Status</div>
           <div className="text-white font-medium">
-            {incidentStatusDisplayNames[incident.currentStatus]}
+            {incidentStatusDisplayNames[incident.status]}
           </div>
 
           <div className="text-gray-300">Nível de Severidade</div>
           <div className="text-white font-medium">{incident.level}</div>
 
-          <div className="text-gray-300">Fazenda</div>
-          <div className="text-white font-medium">{incident.farm.name}</div>
+          <div className="text-gray-300">Unidade Produtiva</div>
+          <div className="text-white font-medium">{incident.productiveUnit?.name ?? 'N/A'}</div>
 
           <div className="text-gray-300">Tempo de atividade</div>
           <div className="text-white font-medium">{activeTimeFormatted}</div>
