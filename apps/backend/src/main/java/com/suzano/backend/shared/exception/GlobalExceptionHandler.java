@@ -137,7 +137,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<Map<String, Object>> handleBadCredentials(BadCredentialsException ex) {
-        return buildResponse(HttpStatus.UNAUTHORIZED, "Credenciais inválidas");
+        return buildResponse(HttpStatus.UNAUTHORIZED, "Email ou senha inválidos.");
     }
 
     /**
