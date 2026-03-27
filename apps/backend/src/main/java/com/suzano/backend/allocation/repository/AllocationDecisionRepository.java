@@ -11,6 +11,7 @@ import java.util.UUID;
 public interface AllocationDecisionRepository extends JpaRepository<AllocationDecisionEntity, UUID> {
 
     List<AllocationDecisionEntity> findByIncidentId(UUID incidentId);
+    long countByIncidentId(UUID incidentId);
     List<AllocationDecisionEntity> findBySuggestionId(UUID suggestionId);
     List<AllocationDecisionEntity> findByResourceId(UUID resourceId);
 

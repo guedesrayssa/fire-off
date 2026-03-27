@@ -9,6 +9,10 @@ import { baseStationService } from "@/services/base-station.service";
 import { resourceService } from "@/services/resource.service";
 import { BaseStationResponseDTO } from "@/types/base-station";
 
+interface BaseWithResources extends BaseStationResponseDTO {
+  resourceCount: number;
+}
+
 function formatDate(dateString: string) {
   return new Date(dateString).toLocaleDateString("pt-BR", {
     day: "2-digit",
@@ -25,48 +29,45 @@ function normalize(value: string) {
   return value.toLowerCase().trim();
 }
 
-interface BaseWithResources extends BaseStationResponseDTO {
-  resourceCount: number;
-}
-
 export default function BasesClient() {
   const [bases, setBases] = useState<BaseWithResources[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
 
-  useEffect(() => {
-    async function loadData() {
+  const loadData = async () => {
+    setIsLoading(true);
+    try {
+      const [basesData, resourcesData] = await Promise.all([
+        baseStationService.findAll(),
+        resourceService.findAll(),
+      ]);
+
+      const resourceCountByBase = resourcesData.reduce(
+        (acc, resource) => {
+          if (resource.baseStationId) {
+            acc[resource.baseStationId] = (acc[resource.baseStationId] || 0) + 1;
+          }
+          return acc;
+        },
+        {} as Record<string, number>
+      );
+
+      const basesWithResources: BaseWithResources[] = basesData.map((base) => ({
+        ...base,
+        resourceCount: resourceCountByBase[base.id] || 0,
+      }));
+
+      setBases(basesWithResources);
+    } catch (error) {
+      console.error("Erro ao carregar dados:", error);
+      setBases([]);
+    } finally {
       setIsLoading(true);
-      try {
-        const [basesData, resourcesData] = await Promise.all([
-          baseStationService.findAll(),
-          resourceService.findAll(),
-        ]);
-
-        const resourceCountByBase = resourcesData.reduce(
-          (acc, resource) => {
-            if (resource.baseStationId) {
-              acc[resource.baseStationId] = (acc[resource.baseStationId] || 0) + 1;
-            }
-            return acc;
-          },
-          {} as Record<string, number>
-        );
-
-        const basesWithResources: BaseWithResources[] = basesData.map((base) => ({
-          ...base,
-          resourceCount: resourceCountByBase[base.id] || 0,
-        }));
-
-        setBases(basesWithResources);
-      } catch (error) {
-        console.error("Erro ao carregar dados:", error);
-        setBases([]);
-      } finally {
-        setIsLoading(false);
-      }
+      setIsLoading(false);
     }
+  };
 
+  useEffect(() => {
     loadData();
     window.addEventListener("focus", loadData);
 
@@ -80,16 +81,23 @@ export default function BasesClient() {
     [bases]
   );
 
-  const filteredBases = useMemo(
-    () =>
-      bases.filter((base) => {
-        if (search === "") return true;
-        return normalize(base.name).includes(normalize(search));
-      }),
-    [bases, search]
-  );
+  const filteredBases = useMemo(() => {
+    if (!search.trim()) return bases;
+    const term = normalize(search);
+    return bases.filter((base) => normalize(base.name).includes(term));
+  }, [bases, search]);
 
   const activeFiltersCount = search.trim() !== "" ? 1 : 0;
+
+  const handleDelete = async (id: string, name: string) => {
+    if (!confirm(`Tem certeza que deseja excluir a base "${name}"?`)) return;
+    try {
+      await baseStationService.delete(id);
+      await loadData();
+    } catch (error: any) {
+      alert(error?.message || "Erro ao excluir base");
+    }
+  };
 
   const columns: TableColumn<BaseWithResources>[] = [
     {
@@ -144,19 +152,25 @@ export default function BasesClient() {
     },
     {
       key: "actions",
-      header: "Acoes",
-      width: "10%",
+      header: "Ações",
+      width: "12%",
       align: "right",
       render: (base) => (
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2">
           <Link
             href={`/bases/new?edit=${encodeURIComponent(base.id)}`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/18 bg-[#3a4558] px-2.5 text-[0.76rem] font-semibold text-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-200 hover:border-white/30 hover:bg-[#4b586d] active:translate-y-px"
-            aria-label={`Editar ${base.name}`}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/18 bg-[#3a4558] text-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-200 hover:border-white/30 hover:bg-[#4b586d] active:translate-y-px"
+            title="Editar base"
           >
             <Icon name="PenToSquareSolid" size={14} />
-            Editar
           </Link>
+          <button
+            onClick={() => handleDelete(base.id, base.name)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 transition-all duration-200 hover:border-red-500/50 hover:bg-red-500/20 active:translate-y-px"
+            title="Excluir base"
+          >
+            <Icon name="MinusOutlined" size={15} />
+          </button>
         </div>
       ),
     },
@@ -208,7 +222,7 @@ export default function BasesClient() {
           </div>
           <div className="dashboard-panel-soft rounded-2xl border-[#53b7ff]/18 px-3.5 py-3">
             <p className="text-[0.62rem] font-semibold uppercase tracking-[0.15em] text-white/48">
-              Media por base
+              Média por base
             </p>
             <p className="mt-1 text-[1.22rem] font-semibold tracking-[-0.04em] text-[#7fd1ff]">
               {bases.length > 0 ? (totalResources / bases.length).toFixed(1) : 0}

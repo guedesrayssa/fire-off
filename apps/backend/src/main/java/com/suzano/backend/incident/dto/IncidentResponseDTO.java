@@ -46,7 +46,9 @@ public record IncidentResponseDTO(
         UUID createdBy,
         Instant createdAt,
         Instant solvedAt,
-        List<StatusHistoryEntry> statusHistory
+        List<StatusHistoryEntry> statusHistory,
+        String demandSummary,
+        Integer allocatedResourcesCount
 
 ) {
 
@@ -63,6 +65,10 @@ public record IncidentResponseDTO(
      * @return DTO de resposta
      */
     public static IncidentResponseDTO from(IncidentEntity entity) {
+        return from(entity, null, 0);
+    }
+
+    public static IncidentResponseDTO from(IncidentEntity entity, String demandSummary, Integer allocatedResourcesCount) {
         Double latitude = null;
         Double longitude = null;
 
@@ -85,11 +91,13 @@ public record IncidentResponseDTO(
                 entity.getCreatedBy(),
                 entity.getCreatedAt(),
                 entity.getSolvedAt(),
-                parseStatusHistory(entity.getStatusHistory())
+                parseStatusHistory(entity.getStatusHistory()),
+                demandSummary,
+                allocatedResourcesCount
         );
     }
 
-    private static List<StatusHistoryEntry> parseStatusHistory(String statusHistory) {
+    public static List<StatusHistoryEntry> parseStatusHistory(String statusHistory) {
         if (statusHistory == null || statusHistory.isBlank()) {
             return List.of();
         }

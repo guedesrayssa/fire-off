@@ -49,6 +49,8 @@ export interface IncidentResponseDTO {
   createdAt: string;
   solvedAt?: string;
   statusHistory: StatusHistoryEntry[];
+  demandSummary?: string;
+  allocatedResourcesCount?: number;
 }
 
 // ============================================================================
