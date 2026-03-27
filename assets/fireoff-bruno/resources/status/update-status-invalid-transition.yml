@@ -1,0 +1,47 @@
+info:
+  name: Update Resource Status - Invalid Transition
+  type: http
+  seq: 3
+
+docs: |-
+  Validates an invalid transition between resource statuses.
+  Mandatory variables: `baseUrl`, `accessToken`, `availableResourceId`.
+  This request does not update runtime state.
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/resources/{{availableResourceId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "ON_SITE",
+        "force": false
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an invalid status transition", function () {
+          expect(res.getStatus()).to.equal(409);
+        });
+
+        test("should return a conflict payload", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Conflict");
+          expect(body.message).to.contain("Invalid status transition");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

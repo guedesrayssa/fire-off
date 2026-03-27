@@ -1,0 +1,44 @@
+docs: |-
+  Purpose: Validate incident status updates when the incident does not exist.
+  Required vars: baseUrl, accessToken, missingIncidentId.
+  Body fields: status.
+
+info:
+  name: Update Incident Status Not Found - Error
+  type: http
+  seq: 8
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/incidents/{{missingIncidentId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "WAITING_OPERATOR"
+      }
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should return not found when updating the status of a missing incident", function () {
+          expect(res.getStatus()).to.equal(404);
+        });
+
+        test("should return the standard not-found envelope for status updates", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Not Found");
+          expect(body.message).to.contain("Incidente nao encontrado");
+        });
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

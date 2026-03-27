@@ -1,19 +1,55 @@
-export type { GeoPoint } from './geo';
-export { geoPointToLatLng } from './geo';
-
 export {
   IncidentStatus,
   ResourceType,
   OperationalStatus,
   ReportSource,
+  UserRole,
   incidentStatusDisplayNames,
   resourceTypeDisplayNames,
   operationalStatusDisplayNames,
   reportSourceDisplayNames,
+  userRoleDisplayNames,
 } from './enums';
 
-export type { Farm } from './organization';
+export type { GeoPoint, Farm, Resource, BaseStation, FireReport, Incident } from './core-domain';
+export { geoPointToLatLng } from './core-domain';
 
-export type { Resource, BaseStation } from './resource';
+export type {
+  CreateIncidentRequestDTO,
+  UpdateIncidentRequestDTO,
+  ProductiveUnitView,
+  StatusHistoryEntry,
+  IncidentResponseDTO,
 
-export type { FireReport, Incident } from './fire';
+  UserDTO,
+  AuthResponseDTO,
+  LoginRequestDTO,
+  RegisterRequestDTO,
+  RefreshTokenRequestDTO,
+  UpdateEmailRequestDTO,
+  UpdatePasswordRequestDTO,
+  UpdateProfileRequestDTO,
+  UserResponseDTO,
+
+  BaseStationResponseDTO,
+  CreateBaseStationRequestDTO,
+
+  ResourceResponseDTO,
+  CreateResourceRequestDTO,
+  UpdateResourceStatusDTO,
+
+  ProductiveUnitResponseDTO,
+  CreateProductiveUnitRequestDTO,
+
+  OccurrenceStats,
+  ResourceStats,
+  ReportStats,
+  DashboardStatisticsDTO,
+} from './api-contracts';
+
+export type {
+  AllocationSuggestionDTO,
+  AcceptAllocationRequestDTO,
+  AllocateManuallyRequestDTO,
+  AllocationDecisionDTO,
+} from './allocation';

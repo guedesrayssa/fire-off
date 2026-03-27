@@ -123,7 +123,7 @@ class IncidentLifecycleFlowTest {
         // Brigadas terrestres
         brigadasDisponiveis = new ArrayList<>();
         for (int i = 1; i <= 3; i++) {
-            Resource brigada = new Resource("brigada-" + i, ResourceType.BRIGADE);
+            Resource brigada = new Resource("brigada-" + i, ResourceType.UTILITY_VEHICLE);
             brigada.setName("Brigada " + i);
             brigada.setLocation(baseOperacional.getLocation());
             brigadasDisponiveis.add(brigada);
@@ -132,14 +132,14 @@ class IncidentLifecycleFlowTest {
         // Caminhões-pipa
         caminhoesDisponiveis = new ArrayList<>();
         for (int i = 1; i <= 2; i++) {
-            Resource caminhao = new Resource("caminhao-" + i, ResourceType.TRUCK);
+            Resource caminhao = new Resource("caminhao-" + i, ResourceType.WATER_TRUCK);
             caminhao.setName("Caminhão-Pipa " + i);
             caminhao.setLocation(baseOperacional.getLocation());
             caminhoesDisponiveis.add(caminhao);
         }
 
         // Aeronave
-        aeronave = new Resource("aeronave-1", ResourceType.AIRCRAFT);
+        aeronave = new Resource("aeronave-1", ResourceType.AIRPLANE);
         aeronave.setName("Helicóptero Águia 1");
         aeronave.setLocation(baseOperacional.getLocation());
     }
@@ -218,13 +218,13 @@ class IncidentLifecycleFlowTest {
         assertTrue(condicoesAtuais.daysSinceLastRain() > 7);
 
         // === FASE 7: Definir demanda de recursos ===
-        ocorrencia.setResourceDemand(ResourceType.BRIGADE, 2);
-        ocorrencia.setResourceDemand(ResourceType.TRUCK, 1);
-        ocorrencia.setResourceDemand(ResourceType.AIRCRAFT, 1);
+        ocorrencia.setResourceDemand(ResourceType.UTILITY_VEHICLE, 2);
+        ocorrencia.setResourceDemand(ResourceType.WATER_TRUCK, 1);
+        ocorrencia.setResourceDemand(ResourceType.AIRPLANE, 1);
 
-        assertEquals(2, ocorrencia.getResourceDemand(ResourceType.BRIGADE));
-        assertEquals(1, ocorrencia.getResourceDemand(ResourceType.TRUCK));
-        assertEquals(1, ocorrencia.getResourceDemand(ResourceType.AIRCRAFT));
+        assertEquals(2, ocorrencia.getResourceDemand(ResourceType.UTILITY_VEHICLE));
+        assertEquals(1, ocorrencia.getResourceDemand(ResourceType.WATER_TRUCK));
+        assertEquals(1, ocorrencia.getResourceDemand(ResourceType.AIRPLANE));
         assertEquals(4, ocorrencia.getTotalResourceDemand());
 
         // === FASE 8: Transição para aguardando operador ===
@@ -256,11 +256,11 @@ class IncidentLifecycleFlowTest {
         // === FASE 10: Simular agrupamento de recursos (DynamicResourceCluster) ===
         DynamicResourceCluster clusterBrigadas = new DynamicResourceCluster(
             "cluster-brigadas-rp",
-            ResourceType.BRIGADE,
+            ResourceType.UTILITY_VEHICLE,
             baseOperacional.getLocation(),
             brigadasDisponiveis.size(),
-            ResourceType.BRIGADE.getAverageSpeedKmh(),
-            ResourceType.BRIGADE.getMobilizationTimeMinutes()
+            ResourceType.UTILITY_VEHICLE.getAverageSpeedKmh(),
+            ResourceType.UTILITY_VEHICLE.getMobilizationTimeMinutes()
         );
 
         assertEquals(3, clusterBrigadas.getCapacity());
@@ -448,7 +448,7 @@ class IncidentLifecycleFlowTest {
         assertThrows(IllegalStateException.class, ocorrencia::startResponse);
 
         // Recurso
-        Resource brigada = new Resource(ResourceType.BRIGADE);
+        Resource brigada = new Resource(ResourceType.UTILITY_VEHICLE);
 
         // Não pode chegar no local sem estar despachado
         assertThrows(IllegalStateException.class, brigada::arriveOnSite);
@@ -477,9 +477,9 @@ class IncidentLifecycleFlowTest {
         assertTrue(distancia < 50); // Menos de 50km na mesma região
 
         // Tempo de resposta por tipo de recurso
-        double tempoBrigada = ResourceType.BRIGADE.estimateTravelTimeMinutes(distancia);
-        double tempoCaminhao = ResourceType.TRUCK.estimateTravelTimeMinutes(distancia);
-        double tempoAeronave = ResourceType.AIRCRAFT.estimateTravelTimeMinutes(distancia);
+        double tempoBrigada = ResourceType.UTILITY_VEHICLE.estimateTravelTimeMinutes(distancia);
+        double tempoCaminhao = ResourceType.WATER_TRUCK.estimateTravelTimeMinutes(distancia);
+        double tempoAeronave = ResourceType.AIRPLANE.estimateTravelTimeMinutes(distancia);
 
         // Para distâncias curtas (< 32km), o tempo de mobilização domina:
         // Aeronave: 30min mobilização, Caminhão: 10min, Brigada: 20min
@@ -489,13 +489,13 @@ class IncidentLifecycleFlowTest {
 
         // Para distâncias maiores (> 32km), aeronave seria mais rápida
         double distanciaLonga = 100.0; // 100 km
-        double tempoAeronaveDistante = ResourceType.AIRCRAFT.estimateTravelTimeMinutes(distanciaLonga);
-        double tempoCaminhaoDistante = ResourceType.TRUCK.estimateTravelTimeMinutes(distanciaLonga);
+        double tempoAeronaveDistante = ResourceType.AIRPLANE.estimateTravelTimeMinutes(distanciaLonga);
+        double tempoCaminhaoDistante = ResourceType.WATER_TRUCK.estimateTravelTimeMinutes(distanciaLonga);
         assertTrue(tempoAeronaveDistante < tempoCaminhaoDistante);
 
         // Verificar se recursos podem chegar em tempo razoável
-        assertTrue(ResourceType.AIRCRAFT.canReachWithin(distancia, 60)); // 1 hora
-        assertTrue(ResourceType.TRUCK.canReachWithin(distancia, 60)); // 1 hora
+        assertTrue(ResourceType.AIRPLANE.canReachWithin(distancia, 60)); // 1 hora
+        assertTrue(ResourceType.WATER_TRUCK.canReachWithin(distancia, 60)); // 1 hora
     }
 
     @Test
@@ -539,15 +539,15 @@ class IncidentLifecycleFlowTest {
         assertTrue(ocorrencia2.isActive());
 
         // Definir demandas
-        ocorrencia1.setResourceDemand(ResourceType.BRIGADE, 1);
-        ocorrencia1.setResourceDemand(ResourceType.TRUCK, 1);
+        ocorrencia1.setResourceDemand(ResourceType.UTILITY_VEHICLE, 1);
+        ocorrencia1.setResourceDemand(ResourceType.WATER_TRUCK, 1);
 
-        ocorrencia2.setResourceDemand(ResourceType.BRIGADE, 2);
-        ocorrencia2.setResourceDemand(ResourceType.AIRCRAFT, 1);
+        ocorrencia2.setResourceDemand(ResourceType.UTILITY_VEHICLE, 2);
+        ocorrencia2.setResourceDemand(ResourceType.AIRPLANE, 1);
 
         // Total de recursos necessários
-        int totalBrigadas = ocorrencia1.getResourceDemand(ResourceType.BRIGADE)
-                         + ocorrencia2.getResourceDemand(ResourceType.BRIGADE);
+        int totalBrigadas = ocorrencia1.getResourceDemand(ResourceType.UTILITY_VEHICLE)
+                         + ocorrencia2.getResourceDemand(ResourceType.UTILITY_VEHICLE);
         assertEquals(3, totalBrigadas);
 
         // Verificar se temos recursos suficientes

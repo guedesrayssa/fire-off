@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import { GoogleMapsAPIProvider } from "@/contexts/map-context";
-import { getDefaultResources } from "../store";
 import NewResourceClient from "./client";
 
 export const metadata: Metadata = {
   title: "Cadastro de recurso",
 };
-
-const baseOptions = [...new Set(getDefaultResources().map((resource) => resource.baseName))]
-  .sort((a, b) => a.localeCompare(b));
 
 type NewResourcePageProps = {
   searchParams?: Promise<{
@@ -23,7 +19,7 @@ export default async function NewResourcePage({ searchParams }: NewResourcePageP
   return (
     <GoogleMapsAPIProvider>
       <main>
-        <NewResourceClient baseOptions={baseOptions} initialEditId={initialEditId} />
+        <NewResourceClient initialEditId={initialEditId} />
       </main>
     </GoogleMapsAPIProvider>
   );

@@ -46,7 +46,7 @@ class IncidentStatusTest {
     @Test
     void isActiveSuccess() {
         assertTrue(IncidentStatus.OPEN.isActive());
-        assertFalse(IncidentStatus.WAITING_OPERATOR.isActive());
+        assertTrue(IncidentStatus.WAITING_OPERATOR.isActive()); // Ativo pois ainda aguarda alocação
         assertTrue(IncidentStatus.IN_PROGRESS.isActive());
         assertFalse(IncidentStatus.SOLVED.isActive());
     }

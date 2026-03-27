@@ -1,0 +1,76 @@
+docs: |-
+  Creates an executive user and seeds session fixtures.
+  Required: {{baseUrl}}, {{testExecutivePassword}}.
+  The request script generates the unique name and email before sending.
+
+info:
+  name: Register User - Executive Success
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/register"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{testExecutiveName}}",
+        "email": "{{testExecutiveEmail}}",
+        "password": "{{testExecutivePassword}}",
+        "role": "EXECUTIVO"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const suffix = Date.now();
+        bru.setEnvVar("testExecutiveName", `Bruno Executivo ${suffix}`, { persist: true });
+        bru.setEnvVar("testExecutiveEmail", `bruno.executivo.${suffix}@example.com`, { persist: true });
+    - type: after-response
+      code: |-
+        if (res.status >= 200 && res.status < 300 && res.body?.accessToken) {
+          bru.setEnvVar("accessToken", res.body.accessToken, { persist: true });
+          bru.setEnvVar("refreshToken", res.body.refreshToken, { persist: true });
+          if (res.body.user?.id) {
+            bru.setEnvVar("userId", res.body.user.id, { persist: true });
+          }
+        }
+    - type: tests
+      code: |-
+        test("should create an executive session", function () {
+          expect(res.getStatus()).to.equal(201);
+          const body = res.getBody();
+          expect(body.accessToken).to.be.a("string").and.not.empty;
+          expect(body.refreshToken).to.be.a("string").and.not.empty;
+          expect(body.expiresIn).to.be.a("number").and.greaterThan(0);
+          expect(body.tokenType).to.equal("Bearer");
+        });
+
+        test("should return the created executive user", function () {
+          const body = res.getBody();
+          expect(body.user).to.include.keys("id", "name", "email", "role");
+          expect(body.user.id).to.be.a("string").and.not.empty;
+          expect(body.user.name).to.equal(bru.getEnvVar("testExecutiveName"));
+          expect(body.user.email).to.equal(bru.getEnvVar("testExecutiveEmail"));
+          expect(body.user.role).to.equal("EXECUTIVO");
+        });
+
+        test("should persist auth data to the environment", function () {
+          const body = res.getBody();
+          expect(bru.getEnvVar("accessToken")).to.equal(body.accessToken);
+          expect(bru.getEnvVar("refreshToken")).to.equal(body.refreshToken);
+          expect(bru.getEnvVar("userId")).to.equal(body.user.id);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

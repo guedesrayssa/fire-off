@@ -170,13 +170,13 @@ class IncidentTest {
         GeoPoint location = new GeoPoint(-23.5, -46.6);
         Incident incident = new Incident(1, farm, location, IncidentStatus.OPEN, 1, 2.5);
 
-        incident.setResourceDemand(ResourceType.BRIGADE, 3);
-        incident.setResourceDemand(ResourceType.TRUCK, 2);
-        incident.setResourceDemand(ResourceType.AIRCRAFT, 1);
+        incident.setResourceDemand(ResourceType.UTILITY_VEHICLE, 3);
+        incident.setResourceDemand(ResourceType.WATER_TRUCK, 2);
+        incident.setResourceDemand(ResourceType.AIRPLANE, 1);
 
-        assertEquals(3, incident.getResourceDemand(ResourceType.BRIGADE));
-        assertEquals(2, incident.getResourceDemand(ResourceType.TRUCK));
-        assertEquals(1, incident.getResourceDemand(ResourceType.AIRCRAFT));
+        assertEquals(3, incident.getResourceDemand(ResourceType.UTILITY_VEHICLE));
+        assertEquals(2, incident.getResourceDemand(ResourceType.WATER_TRUCK));
+        assertEquals(1, incident.getResourceDemand(ResourceType.AIRPLANE));
         assertEquals(0, incident.getResourceDemand(ResourceType.VEHICLE_4X4)); // Nao definido
         assertEquals(6, incident.getTotalResourceDemand());
     }
@@ -187,12 +187,12 @@ class IncidentTest {
         GeoPoint location = new GeoPoint(-23.5, -46.6);
         Incident incident = new Incident(1, farm, location, IncidentStatus.OPEN, 1, 2.5);
 
-        incident.setResourceDemand(ResourceType.BRIGADE, 3);
-        assertEquals(3, incident.getResourceDemand(ResourceType.BRIGADE));
+        incident.setResourceDemand(ResourceType.UTILITY_VEHICLE, 3);
+        assertEquals(3, incident.getResourceDemand(ResourceType.UTILITY_VEHICLE));
 
-        incident.setResourceDemand(ResourceType.BRIGADE, 0);
-        assertEquals(0, incident.getResourceDemand(ResourceType.BRIGADE));
-        assertFalse(incident.getResourceDemands().containsKey(ResourceType.BRIGADE));
+        incident.setResourceDemand(ResourceType.UTILITY_VEHICLE, 0);
+        assertEquals(0, incident.getResourceDemand(ResourceType.UTILITY_VEHICLE));
+        assertFalse(incident.getResourceDemands().containsKey(ResourceType.UTILITY_VEHICLE));
     }
 
     @Test
@@ -202,7 +202,7 @@ class IncidentTest {
         Incident incident = new Incident(1, farm, location, IncidentStatus.OPEN, 1, 2.5);
 
         assertThrows(IllegalArgumentException.class, () -> {
-            incident.setResourceDemand(ResourceType.BRIGADE, -1);
+            incident.setResourceDemand(ResourceType.UTILITY_VEHICLE, -1);
         });
     }
 

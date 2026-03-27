@@ -23,7 +23,7 @@ class FlowAssignmentTest {
     @BeforeEach
     void setUp() {
         cluster = new DynamicResourceCluster(
-            ResourceType.TRUCK,
+            ResourceType.WATER_TRUCK,
             new GeoPoint(-23.5, -46.6),
             5
         );

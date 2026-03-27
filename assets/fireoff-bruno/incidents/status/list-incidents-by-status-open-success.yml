@@ -1,0 +1,40 @@
+info:
+  name: List Incidents By Status OPEN - Success
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/incidents/status/{{incidentStatus}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  variables:
+    - name: incidentStatus
+      value: OPEN
+  scripts:
+    - type: tests
+      code: |-
+        test("should return only OPEN incidents", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.be.an("array");
+          body.forEach(function (incident) {
+            expect(incident.status).to.equal("OPEN");
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Lists incidents filtered by OPEN status.
+  Required variables: incidentStatus, accessToken.
+  The status value is supplied through the URL template.

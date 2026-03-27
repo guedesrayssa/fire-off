@@ -1,0 +1,51 @@
+info:
+  name: List Bases - Success
+  type: http
+  seq: 1
+
+docs: |-
+  Lists all bases.
+  Requires `accessToken`.
+  Persists `baseId` from the first returned base.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/bases"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && Array.isArray(res.body) && res.body.length > 0 && res.body[0]?.id) {
+          bru.setEnvVar("baseId", res.body[0].id, { persist: true });
+          bru.setEnvVar("baseStationId", res.body[0].id, { persist: true });
+        }
+    - type: tests
+      code: |-
+        test("should return a list of bases", function () {
+          expect(res.getStatus()).to.equal(200);
+          const body = res.getBody();
+          expect(body).to.be.an("array");
+        });
+
+        test("should expose the first base when the list is not empty", function () {
+          const body = res.getBody();
+          if (body.length === 0) {
+            return;
+          }
+
+          expect(body[0]).to.include.keys("id", "name", "latitude", "longitude", "createdAt");
+          expect(body[0].id).to.equal(bru.getEnvVar("baseId"));
+          expect(body[0].id).to.equal(bru.getEnvVar("baseStationId"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

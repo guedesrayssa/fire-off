@@ -1,0 +1,42 @@
+docs: |-
+  Purpose: Validate incident status updates with an empty body.
+  Required vars: baseUrl, accessToken, incidentId.
+  Body fields: none.
+
+info:
+  name: Update Incident Status Empty Body - Error
+  type: http
+  seq: 5
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/incidents/{{incidentId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {}
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("should reject an empty incident status payload", function () {
+          expect(res.getStatus()).to.equal(400);
+        });
+
+        test("should report the required status field", function () {
+          const body = res.getBody();
+          expect(body.error).to.equal("Bad Request");
+          expect(body.fields).to.have.property("status");
+        });
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,6 +1,5 @@
 import { Lineicons } from '@lineiconshq/react-lineicons';
 import {
-
   Home2Solid,
   BoxArchive1Solid,
   User4Solid,
@@ -8,6 +7,7 @@ import {
   FileMultipleSolid,
   Gear1Solid,
   ChevronDownSolid,
+  ChevronLeftSolid,
   PenToSquareSolid,
   Bell1Solid,
   Aeroplane1Solid,
@@ -16,7 +16,6 @@ import {
   Car2Solid,
   Car4Solid,
   Car6Solid,
-
   User4Outlined,
   Gear1Outlined,
   EyeOutlined,
@@ -29,7 +28,9 @@ import {
   MinusOutlined,
   PlusOutlined,
   MenuMeatballs1Outlined,
-  Envelope1Solid
+  Envelope1Solid,
+  Layers1Solid,
+  
 } from '@lineiconshq/free-icons';
 
 const icons = {
@@ -41,6 +42,7 @@ const icons = {
   FileMultipleSolid,
   Gear1Solid,
   ChevronDownSolid,
+  ChevronLeftSolid,
   PenToSquareSolid,
   Bell1Solid,
   Aeroplane1Solid,
@@ -49,7 +51,6 @@ const icons = {
   Car2Solid,
   Car4Solid,
   Car6Solid,
-
   User4Outlined,
   Gear1Outlined,
   EyeOutlined,
@@ -62,7 +63,8 @@ const icons = {
   MinusOutlined,
   PlusOutlined,
   MenuMeatballs1Outlined,
-  Envelope1Solid
+  Envelope1Solid,
+  Layers1Solid
 };
 
 export type IconName = keyof typeof icons;

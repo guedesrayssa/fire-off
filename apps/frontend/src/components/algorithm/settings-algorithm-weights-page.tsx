@@ -2,9 +2,24 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { AlgorithmWeightCard } from './algorithm-weight-card';
+import { getToken, checkUnauthorized } from '@/services/auth';
 
 const DEFAULT_SLIDER_VALUE = 50;
-const STORAGE_KEY = 'algorithm_weights';
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+function getHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+
+  if (typeof window !== 'undefined') {
+    const token = getToken();
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+  }
+  return headers;
+}
 
 export function SettingsAlgorithmWeightsPage() {
   const [sliderValue, setSliderValue] = useState(DEFAULT_SLIDER_VALUE);
@@ -12,46 +27,73 @@ export function SettingsAlgorithmWeightsPage() {
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (!stored) return;
-
-    try {
-      const parsed = JSON.parse(stored) as { timeWeight: number; riskWeight: number };
-      if (
-        typeof parsed.timeWeight === 'number' &&
-        typeof parsed.riskWeight === 'number' &&
-        parsed.timeWeight + parsed.riskWeight === 100
-      ) {
-        setSliderValue(parsed.riskWeight);
+    async function carregarConfiguracao() {
+      try {
+        const response = await fetch(`${API_URL}/config/algorithm`, {
+          headers: getHeaders(),
+        });
+        if (checkUnauthorized(response)) return;
+        if (response.ok) {
+          const data = await response.json();
+          if (data.weights?.distance !== undefined && data.weights?.severity !== undefined) {
+            const total = data.weights.distance + data.weights.severity;
+            if (total > 0) {
+              const severityPercent = Math.round((data.weights.severity / total) * 100);
+              setSliderValue(severityPercent);
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Erro ao carregar pesos:', error);
       }
-    } catch {
     }
+    carregarConfiguracao();
   }, []);
 
-  const handleRestore = useCallback(() => {
+  const handleRestore = useCallback(async () => {
     setSliderValue(DEFAULT_SLIDER_VALUE);
-    if (typeof window !== 'undefined') {
-      window.localStorage.removeItem(STORAGE_KEY);
+    setIsSaving(true);
+    try {
+      const response = await fetch(`${API_URL}/config/algorithm`, {
+        method: 'PUT',
+        headers: getHeaders(),
+        body: JSON.stringify({
+          weights: { distance: 1.0, severity: 1.0 },
+        }),
+      });
+      if (checkUnauthorized(response)) return;
+      setLastSavedAt(null);
+    } catch (error) {
+      console.error('Erro ao restaurar pesos:', error);
+    } finally {
+      setIsSaving(false);
     }
-    setLastSavedAt(null);
   }, []);
 
   const handleSave = useCallback(async () => {
     setIsSaving(true);
     try {
-      const timeWeight = 100 - sliderValue;
-      const riskWeight = sliderValue;
+      const distanceWeight = (100 - sliderValue) / 100;
+      const severityWeight = sliderValue / 100;
 
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({ timeWeight, riskWeight }),
-        );
+      const response = await fetch(`${API_URL}/config/algorithm`, {
+        method: 'PUT',
+        headers: getHeaders(),
+        body: JSON.stringify({
+          weights: { distance: distanceWeight, severity: severityWeight },
+        }),
+      });
+
+      if (checkUnauthorized(response)) return;
+
+      if (!response.ok) {
+        throw new Error('Falha ao salvar configuração');
       }
 
       setLastSavedAt(new Date());
+    } catch (error) {
+      console.error('Erro ao salvar pesos:', error);
+      alert('Erro ao salvar configuração');
     } finally {
       setIsSaving(false);
     }
@@ -79,7 +121,7 @@ export function SettingsAlgorithmWeightsPage() {
 
       {lastSavedAt && (
         <p className="text-xs text-[var(--color-light)]/70">
-          Configuração salva localmente às{' '}
+          Configuração salva às{' '}
           {lastSavedAt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
           .
         </p>

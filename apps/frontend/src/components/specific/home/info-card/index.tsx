@@ -26,52 +26,89 @@ export function InfoCard({
   dropdownType = 'menu',
   onDropdownClick,
 }: InfoCardProps) {
-  const bgColor = variant === 'primary' ? 'bg-[#00D9A3]' : 'bg-[#2D3142]';
-
-  const textColor = variant === 'primary' ? 'text-[#1A1A1A]' : 'text-white';
+  const isPrimary = variant === 'primary';
+  const containerStyles = isPrimary
+    ? 'bg-[#14d3ad] text-[#16202C] border border-[#3AFF8F]/28 shadow-[0_12px_24px_rgba(0,217,163,0.1)]'
+    : 'bg-[#202C3F] text-white border border-white/8 shadow-[0_12px_24px_rgba(5,10,19,0.14)]';
 
   return (
     <div
-      className={`${bgColor} ${textColor} rounded-2xl p-5 flex flex-col justify-between min-h-[120px] relative`}
+      className={`${containerStyles} dashboard-panel-hover relative flex min-h-[126px] flex-col justify-between gap-4 overflow-hidden rounded-[1.2rem] p-3.5 sm:p-4`}
     >
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-2">
+      <div className="pointer-events-none absolute right-0 top-0 h-16 w-16 rounded-full bg-white/6 blur-3xl" />
+
+      <div className="relative flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-2.5">
           {icon && (
-            <div className="flex items-center justify-center">{icon}</div>
+            <div
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                isPrimary ? 'bg-black/8 text-[#16202C]' : 'bg-white/6 text-[#3AFF8F]'
+              }`}
+            >
+              {icon}
+            </div>
           )}
-          <span className="text-xs font-medium">{title}</span>
+
+          <div className="min-w-0">
+            <span
+              className={`block text-[0.8rem] font-medium leading-5 ${
+                isPrimary ? 'text-[#16202C]/92' : 'text-white/80'
+              }`}
+            >
+              {title}
+            </span>
+          </div>
         </div>
 
-        {hasDropdown && (
-          <button
-            onClick={onDropdownClick}
-            className="hover:opacity-80 transition-opacity"
-            aria-label="Toggle menu"
-          ></button>
-        )}
       </div>
 
-      <div className="flex items-baseline gap-2">
-        <span className="text-4xl font-bold leading-none">{value}</span>
+      <div className="relative flex items-end justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[1.8rem] font-bold leading-none tracking-[-0.05em] sm:text-[2rem]">
+              {value}
+            </span>
+            {percentage && (
+              <span
+                className={`text-[0.72rem] font-semibold ${
+                  isPrimary ? 'text-[#16202C]/68' : 'text-white/52'
+                }`}
+              >
+                {percentage}%
+              </span>
+            )}
+          </div>
+
+          {trend ? (
+            <div
+              className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.64rem] font-semibold ${
+                trend.isPositive
+                  ? isPrimary
+                    ? 'bg-black/10 text-[#16202C]'
+                    : 'bg-[#3AFF8F]/10 text-[#3AFF8F]'
+                  : 'bg-red-500/10 text-red-300'
+              }`}
+            >
+              <Icon
+                name="ArrowUpwardOutlined"
+                size={10}
+                className={trend.isPositive ? '' : 'rotate-180'}
+              />
+              <span>{trend.value}</span>
+            </div>
+          ) : null}
+        </div>
+
         {percentage && (
-          <span className="text-lg font-medium opacity-70">({percentage})</span>
+          <div
+            className={`hidden rounded-xl px-2.5 py-1.5 text-right text-[0.64rem] font-semibold xl:block ${
+              isPrimary ? 'bg-black/8 text-[#16202C]/72' : 'bg-white/6 text-white/62'
+            }`}
+          >
+            Capacidade
+          </div>
         )}
       </div>
-
-      {trend && (
-        <div className="flex items-center gap-1 mt-1">
-          <span
-            className={`text-xs font-medium ${trend.isPositive ? 'text-inherit' : 'text-red-400'}`}
-          >
-            {trend.value}
-          </span>
-          <Icon
-            name="ArrowUpwardOutlined"
-            size={12}
-            className={trend.isPositive ? '' : 'rotate-180'}
-          />
-        </div>
-      )}
     </div>
   );
 }

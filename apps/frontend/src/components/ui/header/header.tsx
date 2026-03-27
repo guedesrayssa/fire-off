@@ -8,29 +8,32 @@ import { useSidebar } from '@/contexts/sidebar-context';
 export function Header() {
   const { isOpen, toggle } = useSidebar();
 
+  if (isOpen) {
+    return null;
+  }
+
   return (
-    <header className="flex items-center justify-between py-4 px-6">
-      <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-30 px-4 pt-4 sm:px-6 lg:px-8">
+      <div className="dashboard-panel grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-3 px-3 py-2.5 shadow-[0_18px_38px_rgba(5,10,19,0.16)] backdrop-blur-sm">
         <button
           onClick={toggle}
-          className="text-gray-400 hover:text-white transition-colors"
-          aria-label={isOpen ? 'Fechar menu' : 'Abrir menu'}
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/8 bg-white/4 text-gray-300 transition-all duration-200 hover:border-[#3AFF8F]/30 hover:bg-white/8 hover:text-white"
+          aria-label="Abrir menu"
+          type="button"
         >
-          <Icon
-            name={isOpen ? 'OutdentOutlined' : 'MenuHamburger1Outlined'}
-            size={28}
-          />
+          <Icon name="MenuHamburger1Outlined" size={20} />
         </button>
-      </div>
 
-      <Navbar />
+        <div className="flex justify-center">
+          <Navbar />
+        </div>
 
-      <div className="flex gap-3">
         <Link
           href="/settings/account"
-          className="p-2 bg-[#202C3F] hover:bg-[#26344b] transition-colors rounded-full"
+          className="flex h-11 w-11 items-center justify-center justify-self-end rounded-full border border-white/8 bg-[#202C3F] text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3AFF8F]/25 hover:bg-[#26344b]"
+          aria-label="Abrir configurações da conta"
         >
-          <Icon name="User4Outlined" size={28} />
+          <Icon name="User4Outlined" size={20} />
         </Link>
       </div>
     </header>

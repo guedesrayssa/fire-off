@@ -16,7 +16,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showDevWarning, setShowDevWarning] = useState(false);
-  const [role, setRole] = useState<'operador' | 'executivo'>('operador');
 
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const { name, value, type, checked } = e.target;
@@ -31,9 +30,16 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
 
-    // TODO: remover bypass temporário quando backend estiver pronto
-    // Bypass temporário - redireciona direto para home
-    window.location.href = '/home';
+    try {
+      const { login, saveToken } = await import('@/services/auth');
+      const res = await login(form);
+      saveToken(res.accessToken, form.remember);
+      window.location.href = '/home';
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erro ao realizar login');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -73,27 +79,6 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <div className="mb-6 flex bg-[#1A2332] rounded-lg p-1 w-full max-w-110">
-            <button
-              type="button"
-              onClick={() => setRole('operador')}
-              className={`flex-1 py-2 text-sm font-semibold rounded-md transition-colors cursor-pointer ${
-                role === 'operador' ? 'bg-[#25B583] text-[#0f172a]' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              Visão Operador
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole('executivo')}
-              className={`flex-1 py-2 text-sm font-semibold rounded-md transition-colors cursor-pointer ${
-                role === 'executivo' ? 'bg-[#25B583] text-[#0f172a]' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              Visão Executivo
-            </button>
-          </div>
-
           <form
             onSubmit={handleSubmit}
             className="flex w-full max-w-110 flex-col gap-5"
@@ -109,13 +94,16 @@ export default function LoginPage() {
                 Email
               </label>
               <div className="relative">
-                <i className="lni lni-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray pointer-events-none" />
+                <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-gray pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
                 <input
                   id="email"
                   name="email"
                   type="email"
                   required
-                  placeholder="Email@email.com"
+                  placeholder="example@email.com"
                   value={form.email}
                   onChange={handleChange}
                   autoComplete="email"
@@ -132,7 +120,10 @@ export default function LoginPage() {
                 Senha
               </label>
               <div className="relative">
-                <i className="lni lni-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray pointer-events-none" />
+                <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-gray pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
                 <input
                   id="password"
                   name="password"
@@ -154,18 +145,22 @@ export default function LoginPage() {
                   aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                   tabIndex={0}
                 >
-                  <i
-                    className={
-                      showPassword
-                        ? 'lni lni-eye-close text-lg'
-                        : 'lni lni-eye text-lg'
-                    }
-                  />
+                  {showPassword ? (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                  ) : (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
                 </button>
               </div>
             </div>
 
-            
             <div className="flex items-center justify-between">
               <label className="flex cursor-pointer items-center gap-2.5 text-sm text-light">
                 <input
@@ -177,7 +172,7 @@ export default function LoginPage() {
                 />
                 Lembrar
               </label>
-              <button
+              {/* <button
                 type="button"
                 onClick={(e) => {
                   e.preventDefault();
@@ -187,10 +182,9 @@ export default function LoginPage() {
                 className="text-sm font-medium text-green-accent transition-opacity hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary rounded cursor-pointer"
               >
                 Esqueceu a senha?
-              </button>
+              </button> */}
             </div>
 
-            
             <div className="flex w-full justify-center">
               <button
                 type="submit"

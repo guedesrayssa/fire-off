@@ -1,0 +1,65 @@
+docs: |-
+  Exchanges the current refresh token for a new access token.
+  Required: {{baseUrl}}, {{refreshToken}}.
+  On success, refreshes accessToken, refreshToken, and userId.
+
+info:
+  name: Refresh Token - Success
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/auth/refresh"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "refreshToken": "{{refreshToken}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status >= 200 && res.status < 300 && res.body?.accessToken) {
+          bru.setEnvVar("accessToken", res.body.accessToken, { persist: true });
+          bru.setEnvVar("refreshToken", res.body.refreshToken, { persist: true });
+          if (res.body.user?.id) {
+            bru.setEnvVar("userId", res.body.user.id, { persist: true });
+          }
+        }
+    - type: tests
+      code: |-
+        test("should refresh the session tokens", function () {
+          expect(res.getStatus()).to.equal(200);
+          const body = res.getBody();
+          expect(body.accessToken).to.be.a("string").and.not.empty;
+          expect(body.refreshToken).to.be.a("string").and.not.empty;
+          expect(body.expiresIn).to.be.a("number").and.greaterThan(0);
+          expect(body.tokenType).to.equal("Bearer");
+        });
+
+        test("should return the authenticated user after refresh", function () {
+          const body = res.getBody();
+          expect(body.user).to.include.keys("id", "name", "email", "role");
+          expect(body.user.id).to.be.a("string").and.not.empty;
+        });
+
+        test("should persist the rotated tokens to the environment", function () {
+          const body = res.getBody();
+          expect(bru.getEnvVar("accessToken")).to.equal(body.accessToken);
+          expect(bru.getEnvVar("refreshToken")).to.equal(body.refreshToken);
+          expect(bru.getEnvVar("userId")).to.equal(body.user.id);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

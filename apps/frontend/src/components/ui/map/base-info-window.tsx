@@ -7,11 +7,13 @@ interface BaseInfoWindowProps {
 
 export const BaseInfoWindow = ({ baseDisplay, onClose }: BaseInfoWindowProps) => {
   const { base, region, resourceSummary, coverageRadiusKm } = baseDisplay;
-  
-  const truckData = resourceSummary.byType['TRUCK' as keyof typeof resourceSummary.byType];
-  const aircraftData = resourceSummary.byType['AIRCRAFT' as keyof typeof resourceSummary.byType];
-  const brigadeData = resourceSummary.byType['BRIGADE' as keyof typeof resourceSummary.byType];
-  const vehicleData = resourceSummary.byType['VEHICLE_4X4' as keyof typeof resourceSummary.byType];
+
+  const airplaneData = resourceSummary.byType['AIRPLANE' as keyof typeof resourceSummary.byType];
+  const helicopterData = resourceSummary.byType['HELICOPTER' as keyof typeof resourceSummary.byType];
+  const waterTruckData = resourceSummary.byType['WATER_TRUCK' as keyof typeof resourceSummary.byType];
+  const vehicle4x2Data = resourceSummary.byType['VEHICLE_4X2' as keyof typeof resourceSummary.byType];
+  const utilityVehicleData = resourceSummary.byType['UTILITY_VEHICLE' as keyof typeof resourceSummary.byType];
+  const vehicle4x4Data = resourceSummary.byType['VEHICLE_4X4' as keyof typeof resourceSummary.byType];
   
   const availabilityPercentage = resourceSummary.total > 0 
     ? Math.round((resourceSummary.available / resourceSummary.total) * 100)
@@ -53,12 +55,44 @@ export const BaseInfoWindow = ({ baseDisplay, onClose }: BaseInfoWindowProps) =>
           </div>
         </div>
 
-        
+
         <div>
           <h3 className="text-[#4ADE80] font-semibold mb-3 text-base">Recursos da Base</h3>
           <div className="space-y-3">
-            
-            {truckData.total > 0 && (
+
+            {airplaneData?.total > 0 && (
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-2 text-white">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                  </svg>
+                  <span>Aviões</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-green-400 font-medium">{airplaneData.available}</span>
+                  <span className="text-gray-400">/</span>
+                  <span className="text-white font-medium">{airplaneData.total}</span>
+                </div>
+              </div>
+            )}
+
+            {helicopterData?.total > 0 && (
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-2 text-white">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                  </svg>
+                  <span>Helicópteros</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-green-400 font-medium">{helicopterData.available}</span>
+                  <span className="text-gray-400">/</span>
+                  <span className="text-white font-medium">{helicopterData.total}</span>
+                </div>
+              </div>
+            )}
+
+            {waterTruckData?.total > 0 && (
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2 text-white">
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
@@ -67,61 +101,46 @@ export const BaseInfoWindow = ({ baseDisplay, onClose }: BaseInfoWindowProps) =>
                   <span>Caminhões-Pipa</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-green-400 font-medium">
-                    {truckData.available}
-                  </span>
+                  <span className="text-green-400 font-medium">{waterTruckData.available}</span>
                   <span className="text-gray-400">/</span>
-                  <span className="text-white font-medium">
-                    {truckData.total}
-                  </span>
+                  <span className="text-white font-medium">{waterTruckData.total}</span>
                 </div>
               </div>
             )}
 
-            
-            {aircraftData.total > 0 && (
+            {vehicle4x2Data?.total > 0 && (
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2 text-white">
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                    <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
                   </svg>
-                  <span>Aeronaves</span>
+                  <span>Veículos 4x2</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-green-400 font-medium">
-                    {aircraftData.available}
-                  </span>
+                  <span className="text-green-400 font-medium">{vehicle4x2Data.available}</span>
                   <span className="text-gray-400">/</span>
-                  <span className="text-white font-medium">
-                    {aircraftData.total}
-                  </span>
+                  <span className="text-white font-medium">{vehicle4x2Data.total}</span>
                 </div>
               </div>
             )}
 
-            
-            {brigadeData.total > 0 && (
+            {utilityVehicleData?.total > 0 && (
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2 text-white">
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                    <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
                   </svg>
-                  <span>Brigadas</span>
+                  <span>Veículos Utilitários</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-green-400 font-medium">
-                    {brigadeData.available}
-                  </span>
+                  <span className="text-green-400 font-medium">{utilityVehicleData.available}</span>
                   <span className="text-gray-400">/</span>
-                  <span className="text-white font-medium">
-                    {brigadeData.total}
-                  </span>
+                  <span className="text-white font-medium">{utilityVehicleData.total}</span>
                 </div>
               </div>
             )}
 
-            
-            {vehicleData.total > 0 && (
+            {vehicle4x4Data?.total > 0 && (
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2 text-white">
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
@@ -130,13 +149,9 @@ export const BaseInfoWindow = ({ baseDisplay, onClose }: BaseInfoWindowProps) =>
                   <span>Veículos 4x4</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-green-400 font-medium">
-                    {vehicleData.available}
-                  </span>
+                  <span className="text-green-400 font-medium">{vehicle4x4Data.available}</span>
                   <span className="text-gray-400">/</span>
-                  <span className="text-white font-medium">
-                    {vehicleData.total}
-                  </span>
+                  <span className="text-white font-medium">{vehicle4x4Data.total}</span>
                 </div>
               </div>
             )}

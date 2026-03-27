@@ -67,7 +67,7 @@ class DBScanResourceClusterTest {
         @DisplayName("Deve processar recurso único como cluster individual")
         void shouldProcessSingleResourceAsIndividualCluster() {
             DBScanResourceCluster clusterer = new DBScanResourceCluster();
-            Resource resource = new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6));
+            Resource resource = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6));
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(List.of(resource));
 
@@ -79,8 +79,8 @@ class DBScanResourceClusterTest {
         @DisplayName("Deve ignorar recursos sem localização")
         void shouldIgnoreResourcesWithoutLocation() {
             DBScanResourceCluster clusterer = new DBScanResourceCluster();
-            Resource withLocation = new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6));
-            Resource withoutLocation = new Resource(ResourceType.TRUCK);
+            Resource withLocation = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6));
+            Resource withoutLocation = new Resource(ResourceType.WATER_TRUCK);
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(List.of(withLocation, withoutLocation));
 
@@ -109,15 +109,15 @@ class DBScanResourceClusterTest {
             DBScanResourceCluster clusterer = new DBScanResourceCluster(1000.0, 1);
 
             GeoPoint location = new GeoPoint(-23.5, -46.6);
-            Resource truck = new Resource(ResourceType.TRUCK, location);
-            Resource brigade = new Resource(ResourceType.BRIGADE, location);
+            Resource truck = new Resource(ResourceType.WATER_TRUCK, location);
+            Resource brigade = new Resource(ResourceType.UTILITY_VEHICLE, location);
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(List.of(truck, brigade));
 
             // Deve ter exatamente 2 clusters (um para cada tipo)
             assertEquals(2, clusters.size());
-            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.TRUCK));
-            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.BRIGADE));
+            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.WATER_TRUCK));
+            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.UTILITY_VEHICLE));
         }
 
         @Test
@@ -126,10 +126,10 @@ class DBScanResourceClusterTest {
             DBScanResourceCluster clusterer = new DBScanResourceCluster(1000.0, 1);
 
             List<Resource> resources = List.of(
-                    new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6)),
-                    new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6)),
-                    new Resource(ResourceType.BRIGADE, new GeoPoint(-23.5, -46.6)),
-                    new Resource(ResourceType.AIRCRAFT, new GeoPoint(-23.5, -46.6))
+                    new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6)),
+                    new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6)),
+                    new Resource(ResourceType.UTILITY_VEHICLE, new GeoPoint(-23.5, -46.6)),
+                    new Resource(ResourceType.AIRPLANE, new GeoPoint(-23.5, -46.6))
             );
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(resources);
@@ -141,9 +141,9 @@ class DBScanResourceClusterTest {
             assertEquals(4, totalResources);
 
             // Deve ter clusters para cada tipo
-            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.TRUCK));
-            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.BRIGADE));
-            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.AIRCRAFT));
+            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.WATER_TRUCK));
+            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.UTILITY_VEHICLE));
+            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.AIRPLANE));
         }
     }
 
@@ -158,7 +158,7 @@ class DBScanResourceClusterTest {
 
             List<Resource> resources = new ArrayList<>();
             for (int i = 0; i < 5; i++) {
-                resources.add(new Resource(ResourceType.TRUCK, new GeoPoint(-23.5 + i, -46.6 + i)));
+                resources.add(new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5 + i, -46.6 + i)));
             }
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(resources);
@@ -179,7 +179,7 @@ class DBScanResourceClusterTest {
             // Recursos no mesmo ponto
             List<Resource> resources = new ArrayList<>();
             for (int i = 0; i < 10; i++) {
-                resources.add(new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6)));
+                resources.add(new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6)));
             }
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(resources);
@@ -203,7 +203,7 @@ class DBScanResourceClusterTest {
 
             // 50 recursos no mesmo ponto
             for (int i = 0; i < 50; i++) {
-                resources.add(new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6)));
+                resources.add(new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6)));
             }
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(resources);
@@ -222,14 +222,14 @@ class DBScanResourceClusterTest {
         void shouldPreserveDataIntegrityInClusters() {
             DBScanResourceCluster clusterer = new DBScanResourceCluster(100.0, 1);
 
-            Resource truck = new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6));
+            Resource truck = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6));
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(List.of(truck));
 
             assertEquals(1, clusters.size());
             DynamicResourceCluster cluster = clusters.get(0);
 
-            assertEquals(ResourceType.TRUCK, cluster.getType());
+            assertEquals(ResourceType.WATER_TRUCK, cluster.getType());
             assertEquals(1, cluster.getResourceCount());
             assertEquals(-23.5, cluster.getCentroid().lat(), 0.001);
             assertEquals(-46.6, cluster.getCentroid().lon(), 0.001);
@@ -245,7 +245,7 @@ class DBScanResourceClusterTest {
         void centroidShouldBeResourceLocationForSingleResource() {
             DBScanResourceCluster clusterer = new DBScanResourceCluster(100.0, 1);
 
-            Resource resource = new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6));
+            Resource resource = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6));
             List<DynamicResourceCluster> clusters = clusterer.cluster(List.of(resource));
 
             assertEquals(1, clusters.size());
@@ -261,9 +261,9 @@ class DBScanResourceClusterTest {
 
             // 3 recursos no mesmo ponto
             List<Resource> resources = List.of(
-                    new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6)),
-                    new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6)),
-                    new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6))
+                    new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6)),
+                    new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6)),
+                    new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6))
             );
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(resources);
@@ -280,11 +280,11 @@ class DBScanResourceClusterTest {
             // Usar minPoints=1 para garantir que recursos formem cluster
             DBScanResourceCluster clusterer = new DBScanResourceCluster(100.0, 1);
 
-            Resource resource = new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6));
+            Resource resource = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6));
             List<DynamicResourceCluster> clusters = clusterer.cluster(List.of(resource));
 
             assertEquals(1, clusters.size());
-            double expectedSpeed = ResourceType.TRUCK.getAverageSpeedKmh();
+            double expectedSpeed = ResourceType.WATER_TRUCK.getAverageSpeedKmh();
             assertEquals(expectedSpeed, clusters.get(0).getAverageSpeedKmh(), 0.001);
         }
     }

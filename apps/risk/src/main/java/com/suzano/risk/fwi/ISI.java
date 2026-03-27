@@ -18,12 +18,31 @@ package com.suzano.risk.fwi;
  * Report 35.
  * 
  * @author Grupo 04
- * @version 0.3
- * @since Sprint 3
+ * @version 0.4
+ * @since Sprint 4
  */
 
-public class ISI { // velocidade inicial de propagação do fogo, varia de 0 a 50 km/h aprox
+public class ISI {
 
+    /**
+     * Calcula o Initial Spread Index (ISI).
+     * <p>
+     * O ISI estima a velocidade inicial de propagacao do fogo, combinando
+     * o efeito do vento com a secura do combustivel fino (FFMC).
+     * Varia de 0 a ~50, onde valores maiores indicam propagacao mais rapida.
+     * </p>
+     * <p>
+     * O calculo considera:
+     * <ul>
+     *   <li>Funcao de propagacao baseada na umidade do combustivel</li>
+     *   <li>Fator multiplicador exponencial do vento</li>
+     * </ul>
+     * </p>
+     *
+     * @param windSpeed velocidade do vento em km/h
+     * @param ffmc      Fine Fuel Moisture Code calculado
+     * @return ISI calculado, onde maior = propagacao mais rapida
+     */
     public static double compute(double windSpeed, double ffmc) {
 
         double mo = 147.2 * (101 - ffmc) / (59.5 + ffmc); // converte ffmc para umidade

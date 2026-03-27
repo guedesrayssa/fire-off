@@ -1,0 +1,55 @@
+info:
+  name: Get Base By ID - Success
+  type: http
+  seq: 1
+
+docs: |-
+  Fetches a base by id.
+  Requires `baseId` and `accessToken`.
+  Persists `baseId` and `baseName` from the response.
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/bases/{{baseId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("baseId", res.body.id, { persist: true });
+          bru.setEnvVar("baseStationId", res.body.id, { persist: true });
+          if (res.body?.name) {
+            bru.setEnvVar("baseName", res.body.name, { persist: true });
+            bru.setEnvVar("baseStationName", res.body.name, { persist: true });
+          }
+        }
+    - type: tests
+      code: |-
+        test("should fetch the requested base", function () {
+          expect(res.getStatus()).to.equal(200);
+          const body = res.getBody();
+          expect(body).to.include.keys("id", "name", "latitude", "longitude", "createdAt");
+          expect(body.id).to.equal(bru.getEnvVar("baseId"));
+          expect(body.name).to.equal(bru.getEnvVar("baseName"));
+          expect(body.latitude).to.be.a("number");
+          expect(body.longitude).to.be.a("number");
+          expect(body.createdAt).to.be.a("string").and.not.empty;
+        });
+
+        test("should keep the base fixture variables aligned with the response", function () {
+          const body = res.getBody();
+          expect(bru.getEnvVar("baseStationId")).to.equal(body.id);
+          expect(bru.getEnvVar("baseStationName")).to.equal(body.name);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

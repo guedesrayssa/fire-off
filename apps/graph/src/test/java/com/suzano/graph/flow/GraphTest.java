@@ -27,9 +27,9 @@ class GraphTest {
     void setUp() {
         // Criar 3 clusters de recursos
         clusters = Arrays.asList(
-            new DynamicResourceCluster("C1", ResourceType.TRUCK, new GeoPoint(-23.5, -46.6), 5, 60, 10),
-            new DynamicResourceCluster("C2", ResourceType.BRIGADE, new GeoPoint(-23.4, -46.5), 3, 40, 15),
-            new DynamicResourceCluster("C3", ResourceType.AIRCRAFT, new GeoPoint(-23.6, -46.7), 2, 200, 30)
+            new DynamicResourceCluster("C1", ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6), 5, 60, 10),
+            new DynamicResourceCluster("C2", ResourceType.UTILITY_VEHICLE, new GeoPoint(-23.4, -46.5), 3, 40, 15),
+            new DynamicResourceCluster("C3", ResourceType.AIRPLANE, new GeoPoint(-23.6, -46.7), 2, 200, 30)
         );
 
         // Criar 2 incidentes
@@ -121,7 +121,7 @@ class GraphTest {
         @DisplayName("Deve lançar exceção para cluster não encontrado")
         void shouldThrowForUnknownCluster() {
             DynamicResourceCluster unknown = new DynamicResourceCluster(
-                "Unknown", ResourceType.TRUCK, new GeoPoint(0, 0), 1, 60, 10);
+                "Unknown", ResourceType.WATER_TRUCK, new GeoPoint(0, 0), 1, 60, 10);
 
             assertThrows(IllegalArgumentException.class,
                 () -> graph.getClusterIndex(unknown));

@@ -1,0 +1,55 @@
+info:
+  name: Update Resource Status with Force - Success
+  type: http
+  seq: 4
+
+docs: |-
+  Forces a transition to `ON_SITE` when the normal path is blocked.
+  Mandatory variables: `baseUrl`, `accessToken`, `availableResourceId`.
+  The selected resource id is refreshed after success.
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/resources/{{availableResourceId}}/status"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "ON_SITE",
+        "force": true
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200 && res.body?.id) {
+          bru.setEnvVar("selectedResourceId", res.body.id, { persist: true });
+          if (res.body.name) {
+            bru.setEnvVar("selectedResourceName", res.body.name, { persist: true });
+          }
+        }
+    - type: tests
+      code: |-
+        test("should force the status transition", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("should return the forced status", function () {
+          const body = res.getBody();
+          expect(body.status).to.equal("ON_SITE");
+          expect(body.statusDisplayName).to.equal("No Local");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

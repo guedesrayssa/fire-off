@@ -22,8 +22,8 @@ class SuccessiveShortestPathSolverTest {
     @DisplayName("Caso simples: 2 clusters -> 2 incidentes")
     void testSimpleCase() {
         // Setup: 2 clusters, 2 incidents
-        var c1 = new DynamicResourceCluster(ResourceType.BRIGADE, new GeoPoint(-23.0, -46.0), 5);
-        var c2 = new DynamicResourceCluster(ResourceType.BRIGADE, new GeoPoint(-23.1, -46.1), 4);
+        var c1 = new DynamicResourceCluster(ResourceType.UTILITY_VEHICLE, new GeoPoint(-23.0, -46.0), 5);
+        var c2 = new DynamicResourceCluster(ResourceType.UTILITY_VEHICLE, new GeoPoint(-23.1, -46.1), 4);
 
         var farm1 = new Farm("Farm1");
         farm1.setLocation(new GeoPoint(-23.05, -46.05));
@@ -84,7 +84,7 @@ class SuccessiveShortestPathSolverTest {
     @Test
     @DisplayName("Verifica estado do grafo após SSP")
     void testGraphStateAfterSsp() {
-        var c1 = new DynamicResourceCluster(ResourceType.BRIGADE, new GeoPoint(-23.0, -46.0), 5);
+        var c1 = new DynamicResourceCluster(ResourceType.UTILITY_VEHICLE, new GeoPoint(-23.0, -46.0), 5);
         var farm1 = new Farm("Farm1");
         farm1.setLocation(new GeoPoint(-23.05, -46.05));
         var i1 = new Incident(1, farm1, new GeoPoint(-23.05, -46.05), IncidentStatus.OPEN, 3, 1.0);
