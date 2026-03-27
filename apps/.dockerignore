@@ -1,0 +1,39 @@
+# Frontend (not needed for backend build)
+frontend/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Maven target directories (will be rebuilt)
+**/target/
+
+# Git
+.git/
+.gitignore
+
+# Docker
+docker-compose*.yml
+.dockerignore
+Dockerfile
+
+# Docs
+*.md
+docs/
+
+# Environment files (handled via env_file in compose)
+.env
+.env.example
+.env.local
+
+# Node (in case)
+node_modules/
+.next/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

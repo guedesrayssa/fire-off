@@ -5,7 +5,6 @@ import { useState, useEffect, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { IncidentStatus } from "@/types";
 import { IncidentResponseDTO } from "@/types";
-import { incidentService } from "@/services/incident.service";
 import { KanbanColumn } from "@/components/specific/incident/kanban-column";
 
 function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
@@ -51,36 +50,6 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
       return "border-[#ffd43b]/55 bg-[#ffd43b]/10 text-[#ffe066]";
     }
     return "border-[#20c997]/55 bg-[#20c997]/10 text-[#44e0b1]";
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-  };
-
-  const handleDrop = async (e: React.DragEvent, status: IncidentStatus) => {
-    e.preventDefault();
-    const id = e.dataTransfer.getData("incidentId");
-    if (id) {
-      setIncidents((prev) =>
-        prev.map((o) =>
-          o.id === id
-            ? {
-                ...o,
-                status: status,
-                // statusHistory: [...o.statusHistory, status], -> no futuro servir como histórico de status
-              }
-            : o,
-        ),
-      );
-
-      try {
-        await incidentService.updateStatus(id, status);
-        const latest = await incidentService.findAll();
-        setIncidents(latest);
-      } catch (err) {
-        console.error(err);
-      }
-    }
   };
 
   const filteredData = incidents.filter((d) => {
@@ -138,8 +107,6 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
               <div
                 key={section.title}
                 className="dashboard-panel-soft flex flex-col gap-3 rounded-xl px-3.5 py-3"
-                onDragOver={handleDragOver}
-                onDrop={(e) => handleDrop(e, section.status)}
               >
                 <div className="flex items-center gap-2">
                   <h2 className="text-[0.95rem] font-semibold text-white">
@@ -154,10 +121,6 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
                   {section.items.map((item) => (
                     <div
                       key={item.id}
-                      draggable
-                      onDragStart={(e) => {
-                        e.dataTransfer.setData("incidentId", item.id);
-                      }}
                       className="dashboard-panel-soft dashboard-panel-hover flex items-center justify-between gap-3 rounded-xl px-3 py-2.5"
                     >
                       <div className="flex min-w-0 items-center gap-3 sm:gap-6">
@@ -218,8 +181,6 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
               count={col.count}
               status={col.status}
               items={col.items}
-              onDrop={handleDrop}
-              onDragOver={handleDragOver}
               onViewItem={(item) => router.push(`/incidents/${item.id}`)}
             />
           ))}
