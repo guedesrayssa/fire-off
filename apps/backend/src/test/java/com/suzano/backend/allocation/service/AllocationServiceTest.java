@@ -31,6 +31,7 @@ import static org.mockito.Mockito.*;
 
 class AllocationServiceTest {
 
+
     @Mock
     private AllocationSuggestionRepository suggestionRepository;
     @Mock
@@ -41,6 +42,10 @@ class AllocationServiceTest {
     private ResourceRepository resourceRepository;
     @Mock
     private UserRepository userRepository;
+    @Mock
+    private com.suzano.backend.config.service.DemandByLevelService demandByLevelService;
+    @Mock
+    private com.suzano.backend.config.service.AlgorithmConfigurationService algorithmConfigurationService;
 
     @InjectMocks
     private AllocationService allocationService;
@@ -51,7 +56,15 @@ class AllocationServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        allocationService = new AllocationService(suggestionRepository, decisionRepository, incidentRepository, resourceRepository, userRepository);
+        allocationService = new AllocationService(
+            suggestionRepository,
+            decisionRepository,
+            incidentRepository,
+            resourceRepository,
+            userRepository,
+            demandByLevelService,
+            algorithmConfigurationService
+        );
     }
 
     @Test

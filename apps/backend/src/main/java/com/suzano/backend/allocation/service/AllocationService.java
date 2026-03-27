@@ -1,4 +1,16 @@
 package com.suzano.backend.allocation.service;
+import com.suzano.graph.solver.MinCostFlowSolver;
+import com.suzano.graph.solver.MinCostFlowSolverFactory;
+import com.suzano.graph.solver.model.SolverType;
+import com.suzano.graph.solver.model.FlowSolution;
+import com.suzano.graph.solver.model.FlowAssignment;
+import com.suzano.graph.flow.Graph;
+import com.suzano.core.domain.resource.DynamicResourceCluster;
+import com.suzano.core.domain.resource.Resource;
+import com.suzano.graph.clustering.ProximityResourceCluster;
+import com.suzano.graph.clustering.ResourceCluster;
+import com.suzano.core.domain.fire.Incident;
+import com.suzano.core.enums.AlgorithmType;
 
 import com.suzano.backend.allocation.dto.AllocateManuallyRequestDTO;
 import com.suzano.backend.allocation.dto.AllocationDecisionDTO;
@@ -17,6 +29,10 @@ import com.suzano.core.enums.ResourceType;
 import org.locationtech.jts.geom.Point;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.suzano.backend.config.service.DemandByLevelService;
+import com.suzano.backend.config.service.AlgorithmConfigurationService;
+import com.suzano.backend.config.dto.DemandByLevelDTO;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -40,24 +56,41 @@ import java.util.UUID;
 @Service
 public class AllocationService {
 
+
     private final AllocationSuggestionRepository suggestionRepository;
     private final AllocationDecisionRepository decisionRepository;
     private final IncidentRepository incidentRepository;
     private final ResourceRepository resourceRepository;
     private final com.suzano.backend.auth.repository.UserRepository userRepository;
+    private final DemandByLevelService demandByLevelService;
+    private final AlgorithmConfigurationService algorithmConfigurationService;
 
     public AllocationService(
             AllocationSuggestionRepository suggestionRepository,
             AllocationDecisionRepository decisionRepository,
             IncidentRepository incidentRepository,
             ResourceRepository resourceRepository,
-            com.suzano.backend.auth.repository.UserRepository userRepository
+            com.suzano.backend.auth.repository.UserRepository userRepository,
+            DemandByLevelService demandByLevelService,
+            AlgorithmConfigurationService algorithmConfigurationService
     ) {
         this.suggestionRepository = suggestionRepository;
         this.decisionRepository = decisionRepository;
         this.incidentRepository = incidentRepository;
         this.resourceRepository = resourceRepository;
         this.userRepository = userRepository;
+        this.demandByLevelService = demandByLevelService;
+        this.algorithmConfigurationService = algorithmConfigurationService;
+    }
+    /**
+     * Gera sugestões automáticas de alocação para um incidente, usando o algoritmo configurado no banco.
+     * Remove sugestões anteriores do mesmo algoritmo antes de criar novas.
+     * @param incidentId UUID do incidente
+     */
+    @Transactional
+    public void generateSuggestionsForIncident(UUID incidentId) {
+        var configured = algorithmConfigurationService.getConfiguration().algorithmType();
+        generateSuggestionsForIncident(incidentId, configured);
     }
 
     /**
@@ -74,6 +107,118 @@ public class AllocationService {
         return suggestionRepository.findByIncidentIdOrderByCreatedAtDesc(incidentId).stream()
                 .map(AllocationSuggestionDTO::from)
                 .toList();
+    }
+
+        /**
+     * Gera sugestões automáticas de alocação para um incidente, usando o algoritmo informado.
+     * Remove sugestões anteriores do mesmo algoritmo antes de criar novas.
+     *
+     * @param incidentId UUID do incidente
+     * @param algorithmType Algoritmo a ser utilizado para sugestão
+     */
+    @Transactional
+    public void generateSuggestionsForIncident(UUID incidentId, AlgorithmType algorithmType) {
+        IncidentEntity incidentEntity = findIncident(incidentId);
+
+        // Remover sugestões anteriores deste algoritmo para o incidente
+        List<AllocationSuggestionEntity> oldSuggestions = suggestionRepository.findByIncidentIdAndAlgorithm(incidentId, algorithmType);
+        suggestionRepository.deleteAll(oldSuggestions);
+
+        // 1. Buscar recursos disponíveis
+        List<ResourceEntity> availableResources = resourceRepository.findAll().stream()
+            .filter(ResourceEntity::isAvailable)
+            .toList();
+
+        // 2. Converter ResourceEntity → core Resource (com localização)
+        List<Resource> coreResources = new ArrayList<>();
+        for (ResourceEntity entity : availableResources) {
+            org.locationtech.jts.geom.Point jtsPoint = entity.getLocation();
+            com.suzano.core.geo.GeoPoint geoPoint = jtsPoint != null
+                ? new com.suzano.core.geo.GeoPoint(jtsPoint.getY(), jtsPoint.getX())
+                : null;
+
+            Resource coreResource = new Resource(entity.getId().toString(), entity.getType());
+            coreResource.setLocation(geoPoint);
+            coreResources.add(coreResource);
+        }
+
+        // 3. Clusterizar
+        ResourceCluster clusterer = new ProximityResourceCluster();
+        List<DynamicResourceCluster> clusters = clusterer.cluster(coreResources);
+
+        // 4. Converter IncidentEntity → core Incident (com localização real)
+        com.suzano.core.domain.organization.Farm fakeFarm = new com.suzano.core.domain.organization.Farm(1, "FAKE");
+        org.locationtech.jts.geom.Point jtsIncidentPoint = incidentEntity.getLocation();
+        com.suzano.core.geo.GeoPoint incidentGeoPoint = new com.suzano.core.geo.GeoPoint(
+            jtsIncidentPoint.getY(),  // Y=lat
+            jtsIncidentPoint.getX()   // X=lon
+        );
+        Incident coreIncident = new Incident(
+            1,
+            fakeFarm,
+            incidentGeoPoint,         // ← real location, not (0,0)
+            com.suzano.core.enums.IncidentStatus.IN_PROGRESS,
+            incidentEntity.getLevel() != null ? incidentEntity.getLevel() : 1,
+            incidentEntity.getRiskFactor() != null ? incidentEntity.getRiskFactor() : 0.0
+        );
+        List<Incident> incidents = List.of(coreIncident);
+
+        // 5. Construir grafo
+        Graph graph = new Graph(clusters, incidents);
+
+        // 5.1 Supply dos clusters + adicionar arcos cluster→incident
+        int totalAvailableSupply = 0;
+        for (DynamicResourceCluster cluster : clusters) {
+            int count = cluster.getResourceCount();
+            graph.setSupply(cluster, count);
+            totalAvailableSupply += count;
+            for (Incident inc : incidents) {
+                double cost = cluster.estimateResponseTimeMinutes(inc.getCenterLocation());
+                graph.addArc(cluster, inc, cost, count);
+            }
+        }
+
+        // 5.2 Demanda dos incidentes (por tipo, usando DemandByLevelService)
+        List<DemandByLevelDTO> demandsForLevel = demandByLevelService.getDemandsByLevel(incidentEntity.getLevel());
+        for (Incident inc : incidents) {
+            // Para cada tipo de recurso disponível, buscar demanda
+            for (ResourceType resourceType : ResourceType.values()) {
+                int demand = demandsForLevel.stream()
+                        .filter(d -> d.resourceType() == resourceType)
+                        .mapToInt(DemandByLevelDTO::quantity)
+                        .findFirst()
+                        .orElse(0);
+                if (demand <= 0) demand = 1;
+                demand = Math.min(demand, totalAvailableSupply);
+                graph.setDemand(inc, demand);
+            }
+        }
+        // 6. Selecionar algoritmo
+        SolverType solverType = switch (algorithmType) {
+            case NETWORK_SIMPLEX -> SolverType.NETWORK_SIMPLEX;
+            case SUCCESSIVE_SHORTEST_PATH -> SolverType.SSP;
+            case OR_TOOLS -> SolverType.OR_TOOLS;
+        };
+        MinCostFlowSolver solver = MinCostFlowSolverFactory.create(solverType);
+
+        // 7. Executar solver
+        FlowSolution solution = solver.solve(graph);
+
+        // 8. Persistir sugestões de alocação
+        for (FlowAssignment assignment : solution.assignments()) {
+            if (assignment.flow() > 0) {
+                AllocationSuggestionEntity suggestion = new AllocationSuggestionEntity();
+                suggestion.setIncident(incidentEntity);
+                // Mapear corretamente o tipo de recurso do cluster
+                suggestion.setResourceType(assignment.cluster().getType());
+                suggestion.setSuggestedQuantity(assignment.flow());
+                suggestion.setAlgorithm(algorithmType);
+                suggestion.setUnitCost(assignment.unitCost());
+                suggestion.setTotalCost(assignment.cost());
+                suggestion.setCreatedAt(Instant.now());
+                suggestionRepository.save(suggestion);
+            }
+        }
     }
 
     /**
