@@ -10,7 +10,8 @@ import { Icon } from "@/components/ui/icon";
 function getActiveItem(pathname: string): AlgorithmSettingsItem {
   if (pathname.includes("/niveis-risco")) return "niveis-risco";
   if (pathname.includes("/pesos-algoritmo")) return "pesos-algoritmo";
-  if (pathname.includes("/opcoes-algoritmo")) return "opcoes-algoritmo"; 
+  if (pathname.includes("/opcoes-algoritmo")) return "opcoes-algoritmo";
+  if (pathname.includes("/benchmark")) return "benchmark";
   return "pesos-algoritmo";
 }
 

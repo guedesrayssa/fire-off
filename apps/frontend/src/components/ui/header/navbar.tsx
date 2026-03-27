@@ -12,6 +12,7 @@ const navItems = [
   { href: '/map', label: 'Mapa', icon: 'MapMarker1Solid' as const },
   { href: '/bases', label: 'Bases', icon: 'Car6Solid' as const },
   { href: '/productive-units', label: 'Unidades', icon: 'FileMultipleSolid' as const },
+  { href: '/settings/algorithm', label: 'Configurações', icon: 'Gear1Solid' as const },
 ];
 
 export function Navbar() {

@@ -2,12 +2,13 @@
 
 import { Icon, type IconName } from '@/components/ui/icon';
 
-export type AlgorithmSettingsItem = 'niveis-risco' | 'pesos-algoritmo' | 'opcoes-algoritmo';
+export type AlgorithmSettingsItem = 'niveis-risco' | 'pesos-algoritmo' | 'opcoes-algoritmo' | 'benchmark';
 
 const MENU_ITEMS: { id: AlgorithmSettingsItem; label: string; icon: IconName; href: string }[] = [
   { id: 'niveis-risco', label: 'Níveis de risco', icon: 'PenToSquareSolid', href: '/settings/algorithm/niveis-risco' },
   { id: 'pesos-algoritmo', label: 'Pesos do algoritmo', icon: 'Bell1Solid', href: '/settings/algorithm/pesos-algoritmo' },
   { id: 'opcoes-algoritmo', label: 'Opções do algoritmo', icon: 'MenuMeatballs1Outlined', href: '/settings/algorithm/opcoes-algoritmo'},
+  { id: 'benchmark', label: 'Benchmark', icon: 'Layers1Solid', href: '/settings/algorithm/benchmark'},
 ];
 
 interface AlgorithmSettingsMenuProps {

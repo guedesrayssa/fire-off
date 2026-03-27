@@ -14,13 +14,13 @@ import { benchmarkData, algorithmInfo } from "./benchmark-data";
 
 export default function BenchmarkPage() {
   return (
-    <main className="flex flex-col gap-8 p-6">
+    <div className="flex flex-col gap-6">
       {/* Header */}
-      <section className="dashboard-panel px-5 py-5">
-        <h1 className="text-[1.55rem] font-semibold tracking-[-0.07em] text-white sm:text-[1.82rem]">
+      <section>
+        <h1 className="text-xl font-semibold text-white">
           Comparacao de Algoritmos
         </h1>
-        <p className="mt-2 max-w-3xl text-[0.74rem] leading-5 text-white/62">
+        <p className="mt-2 max-w-3xl text-sm leading-5 text-white/60">
           Comparacao de tempo de execucao entre os algoritmos de fluxo de custo
           minimo implementados. Todos os algoritmos retornam a solucao otima
           (mesmo custo), diferindo apenas no tempo de execucao.
@@ -28,11 +28,11 @@ export default function BenchmarkPage() {
       </section>
 
       {/* Chart */}
-      <section className="dashboard-panel px-5 py-5">
-        <h2 className="mb-4 text-lg font-semibold text-white">
+      <section className="rounded-lg border border-white/10 bg-[var(--color-dark-secondary)] p-5">
+        <h2 className="mb-4 text-base font-semibold text-white">
           Tempo de Execucao vs Fluxo Total
         </h2>
-        <div className="h-[400px] w-full">
+        <div className="h-[350px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={benchmarkData}
@@ -97,11 +97,11 @@ export default function BenchmarkPage() {
       </section>
 
       {/* Explanation */}
-      <section className="dashboard-panel px-5 py-5">
-        <h2 className="mb-4 text-lg font-semibold text-white">
+      <section className="rounded-lg border border-white/10 bg-[var(--color-dark-secondary)] p-5">
+        <h2 className="mb-3 text-base font-semibold text-white">
           Analise dos Resultados
         </h2>
-        <div className="space-y-3 text-[0.82rem] leading-6 text-white/80">
+        <div className="space-y-2 text-sm leading-6 text-white/70">
           <p>
             <strong className="text-[#3b82f6]">SSP</strong> e mais rapido para
             fluxo baixo (&lt; 500 unidades) devido a sua complexidade linear em
@@ -116,22 +116,19 @@ export default function BenchmarkPage() {
             O <strong>ponto de cruzamento</strong> ocorre em aproximadamente
             400-500 unidades de fluxo.
           </p>
-          <p className="text-white/60">
-            Configuracao do benchmark: 50 clusters, 100 incidentes. Dados de{" "}
-            <code className="rounded bg-white/10 px-1.5 py-0.5">
-              artefatos/alg_complexidade.md
-            </code>
+          <p className="text-white/50">
+            Configuracao do benchmark: 50 clusters, 100 incidentes.
           </p>
         </div>
       </section>
 
       {/* Table */}
-      <section className="dashboard-panel px-5 py-5">
-        <h2 className="mb-4 text-lg font-semibold text-white">
+      <section className="rounded-lg border border-white/10 bg-[var(--color-dark-secondary)] p-5">
+        <h2 className="mb-3 text-base font-semibold text-white">
           Dados do Benchmark
         </h2>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[0.82rem]">
+          <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-white/10">
                 <th className="px-4 py-3 font-semibold text-white/80">
@@ -170,16 +167,16 @@ export default function BenchmarkPage() {
         {Object.entries(algorithmInfo).map(([key, info]) => (
           <div
             key={key}
-            className="dashboard-panel px-5 py-5"
+            className="rounded-lg border border-white/10 bg-[var(--color-dark-secondary)] p-4"
             style={{ borderLeft: `3px solid ${info.color}` }}
           >
             <h3 className="mb-2 font-semibold text-white">{info.name}</h3>
-            <p className="text-[0.78rem] leading-5 text-white/60">
+            <p className="text-xs leading-5 text-white/60">
               {info.description}
             </p>
           </div>
         ))}
       </section>
-    </main>
+    </div>
   );
 }

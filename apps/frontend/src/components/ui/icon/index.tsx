@@ -63,7 +63,8 @@ const icons = {
   MinusOutlined,
   PlusOutlined,
   MenuMeatballs1Outlined,
-  Envelope1Solid
+  Envelope1Solid,
+  Layers1Solid
 };
 
 export type IconName = keyof typeof icons;
