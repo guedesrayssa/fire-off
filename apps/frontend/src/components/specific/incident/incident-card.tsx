@@ -15,11 +15,7 @@ function getSeverityStyles(level: number) {
 export function IncidentCard({ data, onView }: IncidentCardProps) {
   return (
     <div
-      draggable
-      onDragStart={(e) => {
-        e.dataTransfer.setData('incidentId', data.id);
-      }}
-      className="dashboard-panel-soft rounded-xl p-4 flex flex-col gap-3 cursor-grab active:cursor-grabbing hover:border-white/20 transition-all duration-200"
+      className="dashboard-panel-soft rounded-xl p-4 flex flex-col gap-3 hover:border-white/20 transition-all duration-200"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="font-semibold text-[0.88rem] text-white/90 leading-tight">

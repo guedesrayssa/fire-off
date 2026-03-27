@@ -9,23 +9,29 @@ import { incidentService } from "@/services/incident.service";
 import { IncidentStatus } from "@/types";
 
 export function IncidentPageClient() {
-  const [dataBase, setDataBase] = useState<IncidentResponseDTO[]>([]);
+  const [dataBase, setDataBase] = useState<IncidentResponseDTO[]>([]);
 
-  useEffect(() => {
-    incidentService.findAll().then(setDataBase).catch(console.error);
-  }, []);
+  useEffect(() => {
+    incidentService.findAll().then(setDataBase).catch(console.error);
 
-  const pendingCount = dataBase.filter(
-    (incident) =>
-      incident.status === IncidentStatus.OPEN ||
-      incident.status === IncidentStatus.WAITING_OPERATOR,
-  ).length;
-  const inProgressCount = dataBase.filter(
-    (incident) => incident.status === IncidentStatus.IN_PROGRESS,
-  ).length;
-  const solvedCount = dataBase.filter(
-    (incident) => incident.status === IncidentStatus.SOLVED,
-  ).length;
+    const interval = setInterval(() => {
+      incidentService.findAll().then(setDataBase).catch(console.error);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const pendingCount = dataBase.filter(
+    (incident) =>
+      incident.status === IncidentStatus.OPEN ||
+      incident.status === IncidentStatus.WAITING_OPERATOR,
+  ).length;
+  const inProgressCount = dataBase.filter(
+    (incident) => incident.status === IncidentStatus.IN_PROGRESS,
+  ).length;
+  const solvedCount = dataBase.filter(
+    (incident) => incident.status === IncidentStatus.SOLVED,
+  ).length;
 
 return (
     <main className="dashboard-shell flex flex-col gap-8 text-[0.9rem] lg:gap-10">
