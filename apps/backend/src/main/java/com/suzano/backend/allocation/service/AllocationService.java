@@ -117,6 +117,9 @@ public class AllocationService {
      * Gera sugestões automáticas de alocação para um incidente, usando o algoritmo informado.
      * Remove sugestões anteriores do mesmo algoritmo antes de criar novas.
      *
+     * IMPORTANTE: Executa o algoritmo separadamente para cada tipo de recurso,
+     * respeitando a demanda configurada por nível de risco.
+     *
      * @param incidentId UUID do incidente
      * @param algorithmType Algoritmo a ser utilizado para sugestão
      */
@@ -150,11 +153,7 @@ public class AllocationService {
             coreResources.add(coreResource);
         }
 
-        // 3. Clusterizar
-        ResourceCluster clusterer = new ProximityResourceCluster();
-        List<DynamicResourceCluster> clusters = clusterer.cluster(coreResources);
-
-        // 4. Converter IncidentEntity → core Incident (com localização real)
+        // 3. Converter IncidentEntity → core Incident (com localização real)
         com.suzano.core.domain.organization.Farm fakeFarm = new com.suzano.core.domain.organization.Farm(1, "FAKE");
         org.locationtech.jts.geom.Point jtsIncidentPoint = incidentEntity.getLocation();
         com.suzano.core.geo.GeoPoint incidentGeoPoint = new com.suzano.core.geo.GeoPoint(
@@ -164,69 +163,90 @@ public class AllocationService {
         Incident coreIncident = new Incident(
             1,
             fakeFarm,
-            incidentGeoPoint,         // ← real location, not (0,0)
+            incidentGeoPoint,
             com.suzano.core.enums.IncidentStatus.IN_PROGRESS,
             incidentEntity.getLevel() != null ? incidentEntity.getLevel() : 1,
             incidentEntity.getRiskFactor() != null ? incidentEntity.getRiskFactor() : 0.0
         );
         List<Incident> incidents = List.of(coreIncident);
 
-        // 5. Construir grafo
-        Graph graph = new Graph(clusters, incidents);
-
-        // 5.1 Supply dos clusters + adicionar arcos cluster→incident
-        int totalAvailableSupply = 0;
-        for (DynamicResourceCluster cluster : clusters) {
-            int count = cluster.getResourceCount();
-            graph.setSupply(cluster, count);
-            totalAvailableSupply += count;
-            for (Incident inc : incidents) {
-                double cost = cluster.estimateResponseTimeMinutes(inc.getCenterLocation());
-                graph.addArc(cluster, inc, cost, count);
-            }
-        }
-
-        // 5.2 Demanda dos incidentes (por tipo, usando DemandByLevelService)
+        // 4. Buscar demanda por tipo de recurso para o nível do incidente
         List<DemandByLevelDTO> demandsForLevel = demandByLevelService.getDemandsByLevel(incidentEntity.getLevel());
-        for (Incident inc : incidents) {
-            int totalIncidentDemand = 0;
-            // Para cada tipo de recurso disponível, buscar demanda e acumular
-            for (ResourceType resourceType : ResourceType.values()) {
-                int demandForType = demandsForLevel.stream()
-                        .filter(d -> d.resourceType() == resourceType)
-                        .mapToInt(DemandByLevelDTO::quantity)
-                        .findFirst()
-                        .orElse(0);
-                totalIncidentDemand += demandForType;
-            }
-            if (totalIncidentDemand <= 0) totalIncidentDemand = 1;
-            totalIncidentDemand = Math.min(totalIncidentDemand, totalAvailableSupply);
-            graph.setDemand(inc, totalIncidentDemand);
-        }
-        // 6. Selecionar algoritmo
+
+        // 5. Selecionar algoritmo
         SolverType solverType = switch (algorithmType) {
             case NETWORK_SIMPLEX -> SolverType.NETWORK_SIMPLEX;
             case SUCCESSIVE_SHORTEST_PATH -> SolverType.SSP;
             case OR_TOOLS -> SolverType.OR_TOOLS;
         };
-        MinCostFlowSolver solver = MinCostFlowSolverFactory.create(solverType);
 
-        // 7. Executar solver
-        FlowSolution solution = solver.solve(graph);
+        // 6. Para cada tipo de recurso com demanda > 0, executar o algoritmo separadamente
+        for (ResourceType resourceType : ResourceType.values()) {
+            int demandForType = demandsForLevel.stream()
+                    .filter(d -> d.resourceType() == resourceType)
+                    .mapToInt(DemandByLevelDTO::quantity)
+                    .findFirst()
+                    .orElse(0);
 
-        // 8. Persistir sugestões de alocação
-        for (FlowAssignment assignment : solution.assignments()) {
-            if (assignment.flow() > 0) {
-                AllocationSuggestionEntity suggestion = new AllocationSuggestionEntity();
-                suggestion.setIncident(incidentEntity);
-                // Mapear corretamente o tipo de recurso do cluster
-                suggestion.setResourceType(assignment.cluster().getType());
-                suggestion.setSuggestedQuantity(assignment.flow());
-                suggestion.setAlgorithm(algorithmType);
-                suggestion.setUnitCost(assignment.unitCost());
-                suggestion.setTotalCost(assignment.cost());
-                suggestion.setCreatedAt(Instant.now());
-                suggestionRepository.save(suggestion);
+            if (demandForType <= 0) {
+                continue; // Pular tipos sem demanda
+            }
+
+            // 6.1 Filtrar recursos deste tipo
+            List<Resource> resourcesOfType = coreResources.stream()
+                    .filter(r -> r.getType() == resourceType)
+                    .toList();
+
+            if (resourcesOfType.isEmpty()) {
+                continue; // Pular se não há recursos disponíveis deste tipo
+            }
+
+            // 6.2 Clusterizar apenas recursos deste tipo
+            ResourceCluster clusterer = new ProximityResourceCluster();
+            List<DynamicResourceCluster> clustersOfType = clusterer.cluster(resourcesOfType);
+
+            if (clustersOfType.isEmpty()) {
+                continue;
+            }
+
+            // 6.3 Construir grafo para este tipo
+            Graph graph = new Graph(clustersOfType, incidents);
+
+            // 6.4 Supply dos clusters + adicionar arcos cluster→incident
+            int totalAvailableSupply = 0;
+            for (DynamicResourceCluster cluster : clustersOfType) {
+                int count = cluster.getResourceCount();
+                graph.setSupply(cluster, count);
+                totalAvailableSupply += count;
+                for (Incident inc : incidents) {
+                    double cost = cluster.estimateResponseTimeMinutes(inc.getCenterLocation());
+                    graph.addArc(cluster, inc, cost, count);
+                }
+            }
+
+            // 6.5 Demanda do incidente para este tipo (limitada pelo supply disponível)
+            int actualDemand = Math.min(demandForType, totalAvailableSupply);
+            for (Incident inc : incidents) {
+                graph.setDemand(inc, actualDemand);
+            }
+
+            // 6.6 Executar solver
+            MinCostFlowSolver solver = MinCostFlowSolverFactory.create(solverType);
+            FlowSolution solution = solver.solve(graph);
+
+            // 6.7 Persistir sugestões de alocação para este tipo
+            for (FlowAssignment assignment : solution.assignments()) {
+                if (assignment.flow() > 0) {
+                    AllocationSuggestionEntity suggestion = new AllocationSuggestionEntity();
+                    suggestion.setIncident(incidentEntity);
+                    suggestion.setResourceType(resourceType);
+                    suggestion.setSuggestedQuantity(assignment.flow());
+                    suggestion.setAlgorithm(algorithmType);
+                    suggestion.setUnitCost(assignment.unitCost());
+                    suggestion.setTotalCost(assignment.cost());
+                    suggestion.setCreatedAt(Instant.now());
+                    suggestionRepository.save(suggestion);
+                }
             }
         }
     }
