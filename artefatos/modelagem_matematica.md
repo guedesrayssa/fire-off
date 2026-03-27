@@ -51,7 +51,7 @@
 
 &ensp;Começamos tentando alocar recursos diretamente a partir dos dados brutos, localização do foco, tipo de vegetação, condições climáticas. Não funcionou bem. Havia informação demais para processar de forma coerente, e comparar ocorrências diferentes ficava confuso.
 
-&ensp;A solução foi criar uma métrica intermediária: o **fator de risco**. Em vez de jogar dez variáveis diferentes no modelo de alocação, primeiro condensamos tudo em um número só, que representa "quão grave é essa ocorrência". Isso simplifica a comparação e padroniza a avaliação.
+&ensp;A solução foi criar uma métrica intermediária: o fator de risco. Em vez de jogar dez variáveis diferentes no modelo de alocação, primeiro condensamos tudo em um número só, que representa "quão grave é essa ocorrência". Isso simplifica a comparação e padroniza a avaliação.
 
 &ensp;O fator de risco é calculado a partir de:
 
@@ -186,7 +186,7 @@ A solução é factível porque:
 Ela é ótima porque minimiza:
 
 $$
-\min Z = \sum_{i \in I} \sum_{j \in J} C_{ij} x_{ij}
+\min Z = \sum_{i \in I} \sum_{j \in J} C_{ij} x_{ijt}
 $$
 
 respeitando todas as restrições do modelo.
@@ -251,7 +251,7 @@ $$\hat{R}_j = \frac{R_j - R_{min}}{R_{max} - R_{min}}$$
 
 &ensp;A variável de decisão do modelo é:
 
-$$x_{i,j,t} \geq 0$$
+$$x_{j,t} \geq 0$$
 
 &ensp;**Interpretação**: quantidade (número) do recurso tipo $t$ enviada do rastreador $i$ para a ocorrência $j$.
 
@@ -295,13 +295,13 @@ $$\min Z = \sum_{i \in I} \sum_{j \in J} \sum_{t \in T} c_{i,j,t} \cdot x_{i,j,t
 
 $$\sum_{j \in J} x_{i,j,t} \leq S_{i,t} \quad \forall i \in I, \forall t \in T$$
 
-&ensp;**Interpretação**: a quantidade total de recursos tipo $t$ enviados do rastreador $i$ para todas as ocorrências não pode exceder a quantidade disponível $S_{i,t}$. Nenhum rastreador pode enviar mais recursos do que possui.
+&ensp;Interpretação: a quantidade total de recursos tipo $t$ enviados do rastreador $i$ para todas as ocorrências não pode exceder a quantidade disponível $S_{i,t}$. Nenhum rastreador pode enviar mais recursos do que possui.
 
 ### 8.2. Atendimento Mínimo da Demanda
 
 $$\sum_{i \in I} x_{i,j,t} \geq dem_{j,t} \quad \forall j \in J, \forall t \in T$$
 
-&ensp;**Interpretação**: para cada ocorrência $j$ e cada tipo de recurso $t$, a quantidade total recebida de todos os rastreadores deve ser no mínimo igual à demanda mínima estabelecida. Toda ocorrência deve ser atendida adequadamente com os recursos necessários. Recursos excedentes podem permanecer ociosos ou serem direcionados a outras prioridades.
+&ensp;Interpretação: para cada ocorrência $j$ e cada tipo de recurso $t$, a quantidade total recebida de todos os clusters deve ser no mínimo igual à demanda mínima estabelecida. Toda ocorrência deve ser atendida adequadamente com os recursos necessários. Recursos excedentes podem permanecer ociosos ou serem direcionados a outras prioridades.
 
 ### 8.3. Não Negatividade
 
@@ -313,52 +313,142 @@ $$x_{i,j,t} \geq 0 \quad \forall i \in I, \forall j \in J, \forall t \in T$$
 
 &ensp;A formulação algébrica do modelo (restrições nas seções anteriores) é **estruturalmente equivalente** a um problema de fluxo de custo mínimo. Essa equivalência permite a aplicação de algoritmos especializados muito eficientes, mesmo sem uma representação explícita em rede.
 
-### 9.1. Estrutura Conceitual em Rede
+### 9.1. Definição Formal como Rede de Fluxo
+
+Para rigor matemático, o problema pode ser formalizado como uma rede de fluxo de custo mínimo definida por um grafo dirigido:
+
+$$
+G = (V, E)
+$$
+
+onde:
+
+- $V$ é o conjunto de nós
+- $E \subseteq V \times V$ é o conjunto de arestas dirigidas
+
+#### Conjunto de nós
+
+Define-se:
+
+- Nós de oferta: $V_{\text{oferta}} = \{(i,t) \mid i \in I, t \in T\}$
+- Nós de demanda: $V_{\text{demanda}} = J$
+
+Logo:
+
+$$
+V = V_{\text{oferta}} \cup V_{\text{demanda}}
+$$
+
+#### Conjunto de arestas
+
+Para cada $(i,t) \in V_{\text{oferta}}$ e $j \in V_{\text{demanda}}$, define-se uma aresta:
+
+$$
+((i,t), j) \in E
+$$
+
+#### Funções associadas
+
+- **Fluxo:**
+$$
+x: E \to \mathbb{R}_+
+$$
+
+- **Custo:**
+$$
+c: E \to \mathbb{R}
+$$
+
+com:
+
+$$
+c((i,t), j) = c_{i,j,t}
+$$
+
+- Capacidade:
+
+As arestas possuem capacidade superior não restritiva, sendo o fluxo limitado pelas restrições de oferta e demanda.
+
+### 9.2. Estrutura Conceitual em Rede
 
 &ensp;Conceitualmente, o problema pode ser visualizado como um grafo dirigido com os seguintes componentes:
 
-**Nós**:
+Nós:
 - Nós intermediários representando pares (rastreador $i$, tipo $t$)
 - Nós representando ocorrências $j$
 
-**Arestas**:
+Arestas:
 - De cada par $(i, t)$ para cada ocorrência $j$: capacidade ilimitada, custo unitário $c_{i,j,t}$, fluxo $x_{i,j,t}$
 
-&ensp;A estrutura é caracterizada como um **Problema de Fluxo de Custo Mínimo** por:
+&ensp;A estrutura é caracterizada como um Problema de Fluxo de Custo Mínimo por:
 
-- **Linearidade**: a função objetivo é linear nas variáveis de fluxo
-- **Restrições de Capacidade**: em cada rastreador, $\sum_{j} x_{i,j,t} \leq S_{i,t}$
-- **Restrições de Demanda**: em cada ocorrência, $\sum_{i} x_{i,j,t} \geq dem_{j,t}$
-- **Não-negatividade**: $x_{i,j,t} \geq 0$
+- Linearidade: a função objetivo é linear nas variáveis de fluxo
+- Restrições de Capacidade: em cada rastreador de recursos, $\sum_{j} x_{i,j,t} \leq S_{i,t}$
+- Restrições de Demanda: em cada ocorrência, $\sum_{i} x_{i,j,t} \geq dem_{j,t}$
+- Não-negatividade: $x_{i,j,t} \geq 0$
 
-### 9.2. Conservação de Fluxo (Interpretação Implícita)
+### 9.3. Conservação de Fluxo (Interpretação Implícita)
 
 &ensp;Embora o modelo não inclua nós intermediários que explicitamente conservem fluxo, a estrutura é equivalente. Podemos interpretar implicitamente:
 
-**Fluxo saindo de cada par (rastreador, tipo)**:
+Fluxo saindo de cada par:
 $$\sum_{j \in J} x_{i,j,t} \leq S_{i,t} \quad \forall i, t$$
 
-**Fluxo chegando a cada ocorrência**:
+Fluxo chegando a cada ocorrência:
 $$\sum_{i \in I} x_{i,j,t} \geq dem_{j,t} \quad \forall j, t$$
 
 &ensp;Essa estrutura garante que o fluxo está bem definido e balanceado dentro das restrições operacionais.
 
-### 9.3. Propriedade de Integralidade
+Para obter uma formulação rigorosa de fluxo em redes, definimos a função de balanço $b: V \to \mathbb{R}$:
 
-&ensp;Uma propriedade dos problemas de fluxo em redes é a integralidade: se todas as capacidades e demandas forem valores inteiros e as restrições de conservação de fluxo forem igualdades, então existe uma solução ótima com fluxo inteiro.
+$$
+b(v) =
+\begin{cases}
+S_{i,t}, & \text{se } v = (i,t) \in V_{\text{oferta}} \\
+-\,dem_{j,t}, & \text{se } v = j \in V_{\text{demanda}} \\
+0, & \text{caso contrario}
+\end{cases}
+$$
 
-&ensp;Em nosso contexto:
-- $S_{i,t}$ (capacidade de recursos em cada rastreador) é inteira
-- $dem_{j,t}$ (demanda de cada ocorrência) é inteira
+A conservação de fluxo em cada nó é dada por:
 
-&ensp;Porém, há uma ressalva. A formulação clássica de fluxo em redes exige conservação de fluxo com igualdade para garantir integralidade automaticamente. No nosso modelo, a restrição de demanda é uma desigualdade ($\sum_i x_{i,j,t} \geq dem_{j,t}$), não uma igualdade. Isso significa que a integralidade não é garantida diretamente pela teoria clássica.
+$$
+\sum_{u:(u,v)\in E} x_{u,v} - \sum_{w:(v,w)\in E} x_{v,w} = b(v), \quad \forall v \in V
+$$
 
-&ensp;Para contornar isso, há algumas opções:
-1. Introduzir variáveis de folga que absorvam o excesso de fluxo, convertendo as desigualdades em igualdades.
-2. Aplicar arredondamento controlado na solução final, já que os valores de fluxo tendem a ser próximos de inteiros em instâncias práticas.
-3. Confiar no comportamento dos algoritmos: tanto o SSP quanto o Network Simplex, quando implementados corretamente sobre a estrutura de rede, tendem a produzir soluções inteiras mesmo com desigualdades, desde que os dados de entrada sejam inteiros.
+Essa formulação garante que:
 
-&ensp;Na nossa implementação, verificamos empiricamente que as soluções obtidas são inteiras, então não temos o problema de alocar "1.7 caminhões".
+- Nós de oferta injetam fluxo na rede
+- Nós de demanda consomem fluxo
+- Nós intermediários conservam fluxo
+
+Essa representação é equivalente à formulação algébrica apresentada anteriormente, mas explicita a estrutura clássica de fluxo de custo mínimo.
+
+### 9.4. Propriedade de Integralidade
+
+Uma propriedade fundamental dos problemas de fluxo em redes é a integralidade: se todas as capacidades e balanços $b(v)$ são inteiros, então existe uma solução ótima inteira.
+
+No modelo original, as restrições de demanda são expressas como desigualdades:
+
+$$
+\sum_{i \in I} x_{i,j,t} \geq dem_{j,t}
+$$
+
+Para aplicar diretamente o teorema de integralidade, o problema pode ser reformulado como um fluxo clássico com igualdade, através da introdução de:
+
+- um super-sumidouro conectado aos nós de demanda
+- arestas de folga absorvendo excesso de fluxo
+
+Essa transformação permite reescrever o problema com conservação de fluxo estrita em todos os nós.
+
+Como:
+
+- $S_{i,t}$ são inteiros
+- $dem_{j,t}$ são inteiros
+
+segue que o vetor $b(v)$ é inteiro. Portanto, pela teoria de fluxos em redes, existe uma solução ótima inteira.
+
+Na prática, isso garante que o modelo não produzirá soluções fracionárias inviáveis (como "1.7 caminhões"), mesmo sendo formulado com variáveis contínuas.
 
 ## 10. Representação em Grafo
 
@@ -474,7 +564,7 @@ Onde $\hat{T}_{i,j,t}$ é o tempo normalizado e $\hat{R}_j$ é o risco normaliza
 
 * **Complexidade Teórica:** $O(K \cdot SP)$, onde $K$ é o número de caminhos aumentantes e $SP$ é o custo de uma execução do algoritmo de caminho mínimo. Com Dijkstra usando heap de Fibonacci, $SP = O(E + V \log V)$, resultando em complexidade total $O(K \cdot (E + V \log V))$.
 
-  A literatura às vezes cita $O(U \cdot (E + V \log V))$, mas isso só vale se cada iteração enviasse exatamente 1 unidade de fluxo. Na prática, cada iteração envia o gargalo $\Delta$ (máximo possível pelo caminho), então $K \leq U$ e tipicamente $K \ll U$. O número de iterações depende da estrutura do grafo e das capacidades, não diretamente do fluxo total.
+  A literatura às vezes cita $O(U \cdot (E + V \log V))$, onde $U$ é a quantidade total de fluxo, mas isso só vale se cada iteração enviasse exatamente 1 unidade de fluxo. Na prática, cada iteração envia o gargalo $\Delta$ (máximo possível pelo caminho), então $K \leq U$ e tipicamente $K \ll U$. O número de iterações depende da estrutura do grafo e das capacidades, não diretamente do fluxo total.
 
 * **Escalabilidade:** Eficiente quando o número de caminhos aumentantes é moderado. Em grafos com capacidades unitárias, $K = U$, mas em grafos com capacidades maiores, $K$ pode ser bem menor.
 * **Consumo de Memória:** Baixo, exigindo apenas o armazenamento da topologia do grafo e dos vetores de potencial.
