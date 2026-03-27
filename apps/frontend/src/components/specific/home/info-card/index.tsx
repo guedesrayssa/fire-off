@@ -74,7 +74,7 @@ export function InfoCard({
                   isPrimary ? 'text-[#16202C]/68' : 'text-white/52'
                 }`}
               >
-                {percentage}
+                {percentage}%
               </span>
             )}
           </div>

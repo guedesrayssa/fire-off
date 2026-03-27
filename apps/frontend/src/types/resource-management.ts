@@ -8,7 +8,14 @@ export const ufs = [
 
 export type UF = (typeof ufs)[number];
 
-export const resourceKinds = ["PLANE", "HELICOPTER", "TRUCK"] as const;
+export const resourceKinds = [
+  "PLANE",
+  "HELICOPTER",
+  "TRUCK",
+  "VEHICLE_4X2",
+  "VEHICLE_4X4",
+  "UTILITY_VEHICLE",
+] as const;
 export type ResourceKind = (typeof resourceKinds)[number];
 
 export const resourceStatuses = [
@@ -19,7 +26,13 @@ export const resourceStatuses = [
 
 export type ResourceStatusOption = (typeof resourceStatuses)[number];
 
-export type ManagedResourceType = ResourceType.WATER_TRUCK | ResourceType.AIRPLANE | ResourceType.HELICOPTER;
+export type ManagedResourceType =
+  | ResourceType.WATER_TRUCK
+  | ResourceType.AIRPLANE
+  | ResourceType.HELICOPTER
+  | ResourceType.VEHICLE_4X2
+  | ResourceType.VEHICLE_4X4
+  | ResourceType.UTILITY_VEHICLE;
 
 export type ManagedResource = Resource & {
   type: ManagedResourceType;
@@ -31,15 +44,18 @@ export type ManagedResource = Resource & {
 };
 
 export const resourceKindLabels: Record<ResourceKind, string> = {
-  PLANE: "Aviao",
-  HELICOPTER: "Helicoptero",
-  TRUCK: "Caminhao",
+  PLANE: "Avião",
+  HELICOPTER: "Helicóptero",
+  TRUCK: "Caminhão-pipa",
+  VEHICLE_4X2: "Veículo 4x2",
+  VEHICLE_4X4: "Veículo 4x4",
+  UTILITY_VEHICLE: "Veículo utilitário",
 };
 
 export const resourceStatusLabels: Record<ResourceStatusOption, string> = {
   [OperationalStatus.DISPATCHED]: "Em uso",
-  [OperationalStatus.AVAILABLE]: "Disponivel",
-  [OperationalStatus.MAINTENANCE]: "Em manutencao",
+  [OperationalStatus.AVAILABLE]: "Disponível",
+  [OperationalStatus.MAINTENANCE]: "Em manutenção",
 };
 
 export function kindToResourceType(kind: ResourceKind): ManagedResourceType {
@@ -48,6 +64,15 @@ export function kindToResourceType(kind: ResourceKind): ManagedResourceType {
   }
   if (kind === "HELICOPTER") {
     return ResourceType.HELICOPTER;
+  }
+  if (kind === "VEHICLE_4X2") {
+    return ResourceType.VEHICLE_4X2;
+  }
+  if (kind === "VEHICLE_4X4") {
+    return ResourceType.VEHICLE_4X4;
+  }
+  if (kind === "UTILITY_VEHICLE") {
+    return ResourceType.UTILITY_VEHICLE;
   }
   return ResourceType.AIRPLANE;
 }
@@ -58,6 +83,15 @@ export function resourceTypeToKind(type: ResourceType, id: string): ResourceKind
   }
   if (type === ResourceType.HELICOPTER) {
     return "HELICOPTER";
+  }
+  if (type === ResourceType.VEHICLE_4X2) {
+    return "VEHICLE_4X2";
+  }
+  if (type === ResourceType.VEHICLE_4X4) {
+    return "VEHICLE_4X4";
+  }
+  if (type === ResourceType.UTILITY_VEHICLE) {
+    return "UTILITY_VEHICLE";
   }
   return "PLANE";
 }

@@ -26,6 +26,7 @@ import {
   UserResponseDTO,
 } from '@/types';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { RiskHeatmap } from '@/components/specific/home/risk-heatmap';
 
 const PAGE_SIZE = 10;
@@ -245,18 +246,31 @@ const baseColumns: TableColumn<IncidentResponseDTO>[] = [
 ];
 
 const ongoingColumns: TableColumn<IncidentResponseDTO>[] = [
-  ...baseColumns,
+  {
+    key: 'statusDisplayName',
+    header: 'Estado',
+    width: '14%',
+    align: 'center',
+    render: (row) => row.statusDisplayName,
+  },
+  {
+    key: 'level',
+    header: 'Grau de severidade',
+    width: '20%',
+    align: 'center',
+    render: (row) => <SeverityCircle level={row.level} />,
+  },
   {
     key: 'productiveUnit',
     header: 'Unidade Produtiva',
-    width: '28%',
+    width: '30%',
     align: 'center',
     render: (row) => row.productiveUnit?.name || 'N/A',
   },
   {
     key: 'allocatedResourcesCount',
     header: 'Recursos alocados',
-    width: '15%',
+    width: '18%',
     align: 'center',
     render: (row) => (
       <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full border border-[#53b7ff]/40 bg-[#53b7ff]/10 px-2 text-[0.72rem] font-bold text-[#7fd1ff]">
@@ -267,13 +281,14 @@ const ongoingColumns: TableColumn<IncidentResponseDTO>[] = [
   {
     key: 'createdAt',
     header: 'Data de criação',
-    width: '13%',
+    width: '18%',
     align: 'right',
     render: (row) => new Date(row.createdAt).toLocaleDateString('pt-BR'),
   },
 ];
 
 export default function Home() {
+  const router = useRouter();
   const [role, setRole] = useState<'operador' | 'executivo'>('operador');
   const [statistics, setStatistics] = useState<DashboardStatisticsDTO | null>(
     null,
@@ -571,6 +586,7 @@ export default function Home() {
                 data={ongoingPageData}
                 keyExtractor={(row) => row.id}
                 emptyMessage="Nenhuma ocorrência em andamento."
+                onRowClick={(row) => router.push(`/incidents/${row.id}`)}
               />
               <Pagination
                 total={ongoingIncidents.length}

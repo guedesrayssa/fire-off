@@ -10,15 +10,13 @@ import { defaultMapCenter, defaultRestrictions } from "@/components/ui/map/defau
 import { GeoPoint, BaseStationResponseDTO } from '@/types';
 import { resourceService } from "@/services/resource.service";
 import { baseService } from "@/services/base.service";
-import { statusBadges, typeBadges } from "../typesBadge";
+import { typeBadges } from "../typesBadge";
 import {
   kindToResourceType,
-  resourceStatuses,
   resourceTypeLabels,
   resourceTypes,
   ufs,
   type ResourceOld,
-  type ResourceStatus,
   type ResourceType,
   type UF,
 } from "../types";
@@ -51,7 +49,7 @@ function createInitialResource(): Resource {
     type: kindToResourceType(kind),
     uf: "SP",
     baseName: "",
-    status: resourceStatuses[1],
+    status: "AVAILABLE" as any,
   };
 }
 
@@ -181,10 +179,13 @@ export default function NewResourceClient({ initialEditId = "" }: NewResourceCli
             const existingResource = await resourceService.findById(editId);
             const matchedBase = mapBases.find((base) => base.id === existingResource.baseStationId);
 
-            let kind: "PLANE" | "HELICOPTER" | "TRUCK" = "TRUCK";
+            let kind: "PLANE" | "HELICOPTER" | "TRUCK" | "VEHICLE_4X2" | "VEHICLE_4X4" | "UTILITY_VEHICLE" = "TRUCK";
             if (existingResource.type === 'AIRPLANE') kind = 'PLANE';
             else if (existingResource.type === 'HELICOPTER') kind = 'HELICOPTER';
             else if (existingResource.type === 'WATER_TRUCK') kind = 'TRUCK';
+            else if (existingResource.type === 'VEHICLE_4X2') kind = 'VEHICLE_4X2';
+            else if (existingResource.type === 'VEHICLE_4X4') kind = 'VEHICLE_4X4';
+            else if (existingResource.type === 'UTILITY_VEHICLE') kind = 'UTILITY_VEHICLE';
 
             setResource({
                 id: existingResource.id,
@@ -241,7 +242,6 @@ export default function NewResourceClient({ initialEditId = "" }: NewResourceCli
     true,
     hasLocation && hasBase,
     hasLocation && hasBase && hasIdentification,
-    hasLocation && hasBase && hasIdentification && Boolean(resource.status),
   ];
 
   function goToStep(stepIndex: number) {
@@ -267,11 +267,6 @@ export default function NewResourceClient({ initialEditId = "" }: NewResourceCli
     }
 
     setCurrentStep(2);
-    setErrorMessage("");
-  }
-
-  function advanceFromStatus() {
-    setCurrentStep(3);
     setErrorMessage("");
   }
 
@@ -325,7 +320,7 @@ export default function NewResourceClient({ initialEditId = "" }: NewResourceCli
 
         <AccumulativeWizardStep
           stepNumber={1}
-          totalSteps={4}
+          totalSteps={3}
           title="Selecionar localizacao"
           description="Clique no mapa para marcar a localizacao do recurso e escolha uma base da lista. A base vinculada e a localizacao sao independentes."
           isActive={currentStep === 0}
@@ -427,7 +422,7 @@ export default function NewResourceClient({ initialEditId = "" }: NewResourceCli
 
         <AccumulativeWizardStep
           stepNumber={2}
-          totalSteps={4}
+          totalSteps={3}
           title="Informacoes do recurso"
           description="Defina o identificador principal e o tipo operacional do recurso."
           isActive={currentStep === 1}
@@ -532,70 +527,12 @@ export default function NewResourceClient({ initialEditId = "" }: NewResourceCli
 
         <AccumulativeWizardStep
           stepNumber={3}
-          totalSteps={4}
-          title="Status inicial"
-          description="Defina como o recurso entra no sistema imediatamente apos a criacao."
-          isActive={currentStep === 2}
-          isComplete={stepUnlocked[2]}
-          isLocked={!stepUnlocked[2]}
-          onEdit={() => goToStep(2)}
-          summary={
-            <div>
-              <p className="text-white/45">Status selecionado</p>
-              <div className="mt-2">{statusBadges[resource.status]}</div>
-            </div>
-          }
-        >
-          <div className="mt-5 grid gap-3">
-            {resourceStatuses.map((status) => (
-              <label
-                key={status}
-                className={`flex cursor-pointer items-center gap-3 rounded-[15px] border px-4 py-3 transition-colors ${
-                  resource.status === status
-                    ? "border-emerald-500/40 bg-emerald-500/10"
-                    : "border-white/10 bg-[#202C3F] hover:border-white/20"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="resource-status"
-                  checked={resource.status === status}
-                  onChange={() => updateResource("status", status)}
-                  className="h-4 w-4 accent-emerald-500"
-                />
-                <span>{statusBadges[status]}</span>
-              </label>
-            ))}
-          </div>
-
-          <div className="mt-5 flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => goToStep(1)}
-              className="inline-flex items-center gap-2 rounded-3xl border border-white/10 px-4 py-2 text-sm font-semibold text-gray-300 transition-colors hover:border-white/20 hover:text-white"
-            >
-              <Icon name="ChevronDownOutlined" size={16} className="rotate-90" />
-              Voltar
-            </button>
-
-            <button
-              type="button"
-              onClick={advanceFromStatus}
-              className="rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
-            >
-              Continuar
-            </button>
-          </div>
-        </AccumulativeWizardStep>
-
-        <AccumulativeWizardStep
-          stepNumber={4}
-          totalSteps={4}
+          totalSteps={3}
           title="Confirmacao"
           description="Revise os dados registrados antes de criar o recurso."
-          isActive={currentStep === 3}
+          isActive={currentStep === 2}
           isComplete={false}
-          isLocked={!stepUnlocked[3]}
+          isLocked={!stepUnlocked[2]}
         >
           <div className="mt-5 rounded-2xl border border-white/8 bg-[#202C3F] px-4 py-4">
             <p className="text-sm text-white/70">
@@ -612,12 +549,12 @@ export default function NewResourceClient({ initialEditId = "" }: NewResourceCli
                 <p className="mt-1 text-white">{resource.baseName}</p>
               </div>
               <div>
-                <p className="text-white/45">Localizacao</p>
-                <p className="mt-1 text-white">{formatPoint(resource.location)}</p>
+                <p className="text-white/45">Tipo</p>
+                <div className="mt-2">{typeBadges[resource.kind]}</div>
               </div>
               <div>
-                <p className="text-white/45">Status inicial</p>
-                <div className="mt-2">{statusBadges[resource.status]}</div>
+                <p className="text-white/45">Localizacao</p>
+                <p className="mt-1 text-white">{formatPoint(resource.location)}</p>
               </div>
             </div>
           </div>
@@ -625,7 +562,7 @@ export default function NewResourceClient({ initialEditId = "" }: NewResourceCli
           <div className="mt-5 flex items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => goToStep(2)}
+              onClick={() => goToStep(1)}
               className="inline-flex items-center gap-2 rounded-3xl border border-white/10 px-4 py-2 text-sm font-semibold text-gray-300 transition-colors hover:border-white/20 hover:text-white"
             >
               <Icon name="ChevronDownOutlined" size={16} className="rotate-90" />
@@ -649,10 +586,6 @@ export default function NewResourceClient({ initialEditId = "" }: NewResourceCli
               </button>
             </div>
           </div>
-
-          <p className="mt-3 text-xs text-white/45">
-            O recurso sera registrado localmente no fluxo atual. A vinculacao com backend continua desacoplada.
-          </p>
         </AccumulativeWizardStep>
       </section>
     </main>

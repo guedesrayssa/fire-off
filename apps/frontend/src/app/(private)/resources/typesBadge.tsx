@@ -39,21 +39,42 @@ export const typeBadges: Record<ResourceType, JSX.Element> = {
     <span
       className={`${baseType} border-[#89c8ff]/35 bg-[#89c8ff]/12 text-[#b9e1ff]`}
     >
-      Aviao
+      Avião
     </span>
   ),
   HELICOPTER: (
     <span
       className={`${baseType} border-[#c8a6ff]/35 bg-[#c8a6ff]/12 text-[#dcc4ff]`}
     >
-      Helicoptero
+      Helicóptero
     </span>
   ),
   TRUCK: (
     <span
       className={`${baseType} border-[#f4bd73]/35 bg-[#f4bd73]/12 text-[#ffd8a5]`}
     >
-      Caminhao
+      Caminhão-pipa
+    </span>
+  ),
+  VEHICLE_4X2: (
+    <span
+      className={`${baseType} border-[#7dd3fc]/35 bg-[#7dd3fc]/12 text-[#bae6fd]`}
+    >
+      Veículo 4x2
+    </span>
+  ),
+  VEHICLE_4X4: (
+    <span
+      className={`${baseType} border-[#86efac]/35 bg-[#86efac]/12 text-[#bbf7d0]`}
+    >
+      Veículo 4x4
+    </span>
+  ),
+  UTILITY_VEHICLE: (
+    <span
+      className={`${baseType} border-[#fca5a5]/35 bg-[#fca5a5]/12 text-[#fecaca]`}
+    >
+      Veículo utilitário
     </span>
   ),
 };
