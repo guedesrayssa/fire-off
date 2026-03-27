@@ -26,8 +26,8 @@ export const algorithmInfo = {
     description: "Complexidade: Θ(V × E). Melhor para fluxo alto (> 500 unidades).",
   },
   orTools: {
-    name: "OR-Tools (Referencia)",
+    name: "OR-Tools (Referência)",
     color: "#6b7280", // gray
-    description: "Google OR-Tools Cost Scaling. Usado como referencia para validacao.",
+    description: "Google OR-Tools Cost Scaling. Usado como referência para validação.",
   },
 };

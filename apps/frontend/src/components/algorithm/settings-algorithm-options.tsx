@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 
 export function SettingsAlgorithmOptions() {
-  const [algoritmoSelecionado, setAlgoritmoSelecionado] = useState<"ssp" | "simplex">("ssp");
+  const [algoritmoSelecionado, setAlgoritmoSelecionado] = useState<"ssp" | "simplex" | "ortools">("ssp");
   const [isLoading, setIsLoading] = useState(false);
 
   // 1. Busca a configuração atual assim que a tela carrega
@@ -62,12 +62,12 @@ export function SettingsAlgorithmOptions() {
         Selecione qual motor de cálculo o sistema deve utilizar para despachar as viaturas.
       </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div 
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div
           onClick={() => setAlgoritmoSelecionado("ssp")}
           className={`p-4 rounded-lg cursor-pointer transition-all ${
-            algoritmoSelecionado === "ssp" 
-              ? "border-2 border-emerald-500 bg-emerald-500/10" 
+            algoritmoSelecionado === "ssp"
+              ? "border-2 border-emerald-500 bg-emerald-500/10"
               : "border border-slate-700 hover:border-slate-500"
           }`}
         >
@@ -82,11 +82,11 @@ export function SettingsAlgorithmOptions() {
           </p>
         </div>
 
-        <div 
+        <div
           onClick={() => setAlgoritmoSelecionado("simplex")}
           className={`p-4 rounded-lg cursor-pointer transition-all ${
-            algoritmoSelecionado === "simplex" 
-              ? "border-2 border-emerald-500 bg-emerald-500/10" 
+            algoritmoSelecionado === "simplex"
+              ? "border-2 border-emerald-500 bg-emerald-500/10"
               : "border border-slate-700 hover:border-slate-500"
           }`}
         >
@@ -98,6 +98,25 @@ export function SettingsAlgorithmOptions() {
           </div>
           <p className="text-xs text-slate-400 ml-6">
             Otimiza a rede inteira de uma só vez, garantindo a distribuição de recursos mais eficiente e de menor custo global.
+          </p>
+        </div>
+
+        <div
+          onClick={() => setAlgoritmoSelecionado("ortools")}
+          className={`p-4 rounded-lg cursor-pointer transition-all ${
+            algoritmoSelecionado === "ortools"
+              ? "border-2 border-emerald-500 bg-emerald-500/10"
+              : "border border-slate-700 hover:border-slate-500"
+          }`}
+        >
+          <div className="flex items-center gap-2 mb-1">
+            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${algoritmoSelecionado === "ortools" ? "border-emerald-500" : "border-slate-500"}`}>
+              {algoritmoSelecionado === "ortools" && <div className="w-2 h-2 rounded-full bg-emerald-500" />}
+            </div>
+            <h4 className="font-bold text-white">OR-Tools (Google)</h4>
+          </div>
+          <p className="text-xs text-slate-400 ml-6">
+            Biblioteca oficial da Google para otimização combinatória, usada em produção em projetos de larga escala como logística e roteamento.
           </p>
         </div>
       </div>

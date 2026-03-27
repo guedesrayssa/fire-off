@@ -18,19 +18,19 @@ export default function BenchmarkPage() {
       {/* Header */}
       <section>
         <h1 className="text-xl font-semibold text-white">
-          Comparacao de Algoritmos
+          Comparação de Algoritmos
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-5 text-white/60">
-          Comparacao de tempo de execucao entre os algoritmos de fluxo de custo
-          minimo implementados. Todos os algoritmos retornam a solucao otima
-          (mesmo custo), diferindo apenas no tempo de execucao.
+          Comparação de tempo de execução entre os algoritmos de fluxo de custo
+          mínimo implementados. Todos os algoritmos retornam a solução ótima
+          (mesmo custo), diferindo apenas no tempo de execução.
         </p>
       </section>
 
       {/* Chart */}
       <section className="rounded-lg border border-white/10 bg-[var(--color-dark-secondary)] p-5">
         <h2 className="mb-4 text-base font-semibold text-white">
-          Tempo de Execucao vs Fluxo Total
+          Tempo de Execução vs Fluxo Total
         </h2>
         <div className="h-[350px] w-full">
           <ResponsiveContainer width="100%" height="100%">
@@ -99,25 +99,25 @@ export default function BenchmarkPage() {
       {/* Explanation */}
       <section className="rounded-lg border border-white/10 bg-[var(--color-dark-secondary)] p-5">
         <h2 className="mb-3 text-base font-semibold text-white">
-          Analise dos Resultados
+          Análise dos Resultados
         </h2>
         <div className="space-y-2 text-sm leading-6 text-white/70">
           <p>
-            <strong className="text-[#3b82f6]">SSP</strong> e mais rapido para
-            fluxo baixo (&lt; 500 unidades) devido a sua complexidade linear em
+            <strong className="text-[#3b82f6]">SSP</strong> é mais rápido para
+            fluxo baixo (&lt; 500 unidades) devido à sua complexidade linear em
             U.
           </p>
           <p>
-            <strong className="text-[#22c55e]">Network Simplex</strong> mantem
+            <strong className="text-[#22c55e]">Network Simplex</strong> mantém
             tempo aproximadamente constante independente do fluxo, sendo mais
-            estavel para fluxo alto (&gt; 500 unidades).
+            estável para fluxo alto (&gt; 500 unidades).
           </p>
           <p>
             O <strong>ponto de cruzamento</strong> ocorre em aproximadamente
             400-500 unidades de fluxo.
           </p>
           <p className="text-white/50">
-            Configuracao do benchmark: 50 clusters, 100 incidentes.
+            Configuração do benchmark: 50 clusters, 100 incidentes.
           </p>
         </div>
       </section>
