@@ -10,24 +10,34 @@ package com.suzano.core.enums;
  */
 public enum ResourceType {
     /**
-     * Brigada terrestre de combate a incêndio (pessoal a pé).
+     * Avião para combate aéreo a incêndio.
      */
-    BRIGADE("Brigada", 40.0, 20),
+    AIRPLANE("Avião", 300.0, 30),
+
+    /**
+     * Helicóptero para combate aéreo a incêndio.
+     */
+    HELICOPTER("Helicóptero", 200.0, 20),
 
     /**
      * Caminhão-pipa com tanque de água e equipamento de bombeamento.
      */
-    TRUCK("Caminhão-Pipa", 70.0, 10),
+    WATER_TRUCK("Caminhão-pipa", 70.0, 10),
+
+    /**
+     * Veículo 4x2 para resposta em estradas pavimentadas.
+     */
+    VEHICLE_4X2("Veículo 4x2", 80.0, 5),
+
+    /**
+     * Veículo utilitário para transporte de equipe e equipamentos.
+     */
+    UTILITY_VEHICLE("Veículo utilitário", 60.0, 5),
 
     /**
      * Veículo 4x4 para resposta rápida em terreno difícil.
      */
-    VEHICLE_4X4("Veículo 4x4", 50.0, 10),
-
-    /**
-     * Aeronave (helicóptero ou avião) para combate aéreo a incêndio.
-     */
-    AIRCRAFT("Aeronave", 250.0, 30);
+    VEHICLE_4X4("Veículo 4x4", 50.0, 10);
 
     private final String displayName;
     private final double averageSpeedKmh;
@@ -93,7 +103,7 @@ public enum ResourceType {
      * @return true se é recurso terrestre
      */
     public boolean isGroundBased() {
-        return this != AIRCRAFT;
+        return this != AIRPLANE && this != HELICOPTER;
     }
 
     /**
@@ -102,6 +112,6 @@ public enum ResourceType {
      * @return true se é recurso aéreo
      */
     public boolean isAerial() {
-        return this == AIRCRAFT;
+        return this == AIRPLANE || this == HELICOPTER;
     }
 }

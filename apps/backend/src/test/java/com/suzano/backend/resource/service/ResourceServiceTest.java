@@ -46,7 +46,7 @@ class ResourceServiceTest {
         UUID baseStationId = UUID.randomUUID();
         ResourceEntity resource = new ResourceEntity(
                 "Test Resource",
-                ResourceType.TRUCK,
+                ResourceType.WATER_TRUCK,
                 location,
                 baseStationId
         );
@@ -116,7 +116,7 @@ class ResourceServiceTest {
 
             // Then
             assertThat(result.id()).isEqualTo(id);
-            assertThat(result.type()).isEqualTo(ResourceType.TRUCK);
+            assertThat(result.type()).isEqualTo(ResourceType.WATER_TRUCK);
             assertThat(result.name()).isEqualTo("Test Resource");
             assertThat(result.status()).isEqualTo(OperationalStatus.AVAILABLE);
             verify(resourceRepository).findById(id);
@@ -222,7 +222,7 @@ class ResourceServiceTest {
             UUID baseStationId = UUID.randomUUID();
             CreateResourceRequestDTO dto = new CreateResourceRequestDTO(
                     "WTR-001",
-                    ResourceType.TRUCK,
+                    ResourceType.WATER_TRUCK,
                     -23.5505,
                     -46.6333,
                     baseStationId
@@ -235,7 +235,7 @@ class ResourceServiceTest {
 
             // Then
             assertThat(result.id()).isNotNull();
-            assertThat(result.type()).isEqualTo(ResourceType.TRUCK);
+            assertThat(result.type()).isEqualTo(ResourceType.WATER_TRUCK);
             assertThat(result.name()).isEqualTo("Test Resource");
             assertThat(result.status()).isEqualTo(OperationalStatus.AVAILABLE);
             verify(resourceRepository).save(any(ResourceEntity.class));
@@ -248,7 +248,7 @@ class ResourceServiceTest {
             UUID baseStationId = UUID.randomUUID();
             CreateResourceRequestDTO dto = new CreateResourceRequestDTO(
                     "FBR-001",
-                    ResourceType.BRIGADE,
+                    ResourceType.UTILITY_VEHICLE,
                     -23.5505,
                     -46.6333,
                     baseStationId

@@ -19,7 +19,7 @@ export const resourceStatuses = [
 
 export type ResourceStatusOption = (typeof resourceStatuses)[number];
 
-export type ManagedResourceType = ResourceType.TRUCK | ResourceType.AIRCRAFT;
+export type ManagedResourceType = ResourceType.WATER_TRUCK | ResourceType.AIRPLANE | ResourceType.HELICOPTER;
 
 export type ManagedResource = Resource & {
   type: ManagedResourceType;
@@ -44,18 +44,22 @@ export const resourceStatusLabels: Record<ResourceStatusOption, string> = {
 
 export function kindToResourceType(kind: ResourceKind): ManagedResourceType {
   if (kind === "TRUCK") {
-    return ResourceType.TRUCK;
+    return ResourceType.WATER_TRUCK;
   }
-
-  return ResourceType.AIRCRAFT;
+  if (kind === "HELICOPTER") {
+    return ResourceType.HELICOPTER;
+  }
+  return ResourceType.AIRPLANE;
 }
 
 export function resourceTypeToKind(type: ResourceType, id: string): ResourceKind {
-  if (type === ResourceType.TRUCK) {
+  if (type === ResourceType.WATER_TRUCK) {
     return "TRUCK";
   }
-
-  return id.toUpperCase().startsWith("HEL-") ? "HELICOPTER" : "PLANE";
+  if (type === ResourceType.HELICOPTER) {
+    return "HELICOPTER";
+  }
+  return "PLANE";
 }
 
 export function isManagedResource(value: Partial<ManagedResource>): value is ManagedResource {

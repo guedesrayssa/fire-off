@@ -1,22 +1,57 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { getToken, checkUnauthorized } from "@/services/auth";
+
+type AlgorithmOption = "ssp" | "simplex" | "ortools";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+const ALGORITHM_MAP: Record<AlgorithmOption, string> = {
+  ssp: "SUCCESSIVE_SHORTEST_PATH",
+  simplex: "NETWORK_SIMPLEX",
+  ortools: "OR_TOOLS",
+};
+
+const REVERSE_ALGORITHM_MAP: Record<string, AlgorithmOption> = {
+  SUCCESSIVE_SHORTEST_PATH: "ssp",
+  NETWORK_SIMPLEX: "simplex",
+  OR_TOOLS: "ortools",
+};
+
+function getHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+
+  if (typeof window !== "undefined") {
+    const token = getToken();
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+  }
+  return headers;
+}
 
 export function SettingsAlgorithmOptions() {
-  const [algoritmoSelecionado, setAlgoritmoSelecionado] = useState<"ssp" | "simplex" | "ortools">("ssp");
+  const [algoritmoSelecionado, setAlgoritmoSelecionado] = useState<AlgorithmOption>("ssp");
+  const [clusterSize, setClusterSize] = useState<number>(5);
   const [isLoading, setIsLoading] = useState(false);
 
-  // 1. Busca a configuração atual assim que a tela carrega
   useEffect(() => {
     async function carregarConfiguracao() {
       try {
-        // ATENÇÃO: Troque "/api/algoritmo" pela rota real da sua API
-        const response = await fetch("/api/algoritmo");
+        const response = await fetch(`${API_URL}/config/algorithm`, {
+          headers: getHeaders(),
+        });
+        if (checkUnauthorized(response)) return;
         if (response.ok) {
           const data = await response.json();
-          // Supondo que a API retorne algo como { algoritmo: "simplex" }
-          if (data.algoritmo) {
-            setAlgoritmoSelecionado(data.algoritmo);
+          if (data.algorithmType && REVERSE_ALGORITHM_MAP[data.algorithmType]) {
+            setAlgoritmoSelecionado(REVERSE_ALGORITHM_MAP[data.algorithmType]);
+          }
+          if (data.clusterSize) {
+            setClusterSize(data.clusterSize);
           }
         }
       } catch (error) {
@@ -26,27 +61,27 @@ export function SettingsAlgorithmOptions() {
     carregarConfiguracao();
   }, []);
 
-  // 2. Salva a nova configuração no banco de dados
   const handleSalvar = async () => {
     setIsLoading(true);
-    
+
     try {
-      // ATENÇÃO: Troque "/api/algoritmo" pela rota real da sua API
-      const response = await fetch("/api/algoritmo", {
-        method: "PUT", 
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ algoritmo: algoritmoSelecionado }),
+      const response = await fetch(`${API_URL}/config/algorithm`, {
+        method: "PUT",
+        headers: getHeaders(),
+        body: JSON.stringify({
+          algorithmType: ALGORITHM_MAP[algoritmoSelecionado],
+          clusterSize: clusterSize,
+        }),
       });
+
+      if (checkUnauthorized(response)) return;
 
       if (!response.ok) {
         throw new Error("Falha ao salvar a configuração");
       }
 
+      alert("Configurações salvas com sucesso!");
 
-      alert(`Sucesso! O algoritmo definido foi: ${algoritmoSelecionado.toUpperCase()}`);
-      
     } catch (error) {
       console.error("Erro ao salvar:", error);
       alert("Ops! Ocorreu um erro ao tentar salvar as configurações.");
@@ -118,6 +153,37 @@ export function SettingsAlgorithmOptions() {
           <p className="text-xs text-slate-400 ml-6">
             Biblioteca oficial da Google para otimização combinatória, usada em produção em projetos de larga escala como logística e roteamento.
           </p>
+        </div>
+      </div>
+
+      {/* Configuração do tamanho do cluster */}
+      <div className="mt-8 pt-6 border-t border-slate-700">
+        <h3 className="text-lg font-semibold text-white mb-2">Tamanho do cluster</h3>
+        <p className="text-slate-400 text-sm mb-4">
+          Define o raio máximo (em km) para agrupar bases de recursos próximas em um cluster durante a otimização.
+        </p>
+
+        <div className="flex items-center gap-4">
+          <input
+            type="range"
+            min="1"
+            max="10"
+            step="1"
+            value={clusterSize}
+            onChange={(e) => setClusterSize(Number(e.target.value))}
+            className="flex-1 h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+          />
+          <div className="flex items-center gap-2 min-w-[100px]">
+            <input
+              type="number"
+              min="1"
+              max="10"
+              value={clusterSize}
+              onChange={(e) => setClusterSize(Math.max(1, Math.min(10, Number(e.target.value))))}
+              className="w-16 px-2 py-1 bg-slate-800 border border-slate-600 rounded text-white text-center text-sm"
+            />
+            <span className="text-slate-400 text-sm">km</span>
+          </div>
         </div>
       </div>
 

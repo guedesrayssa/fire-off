@@ -157,7 +157,7 @@ class OrToolsMinCostFlowSolverTest {
     // --- Helpers ---
 
     private DynamicResourceCluster createCluster(double lat, double lon, int count) {
-        return new DynamicResourceCluster(ResourceType.TRUCK, new GeoPoint(lat, lon), count);
+        return new DynamicResourceCluster(ResourceType.WATER_TRUCK, new GeoPoint(lat, lon), count);
     }
 
     private Incident createIncident(int id, double lat, double lon) {

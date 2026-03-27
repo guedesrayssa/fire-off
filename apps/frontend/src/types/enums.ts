@@ -13,17 +13,21 @@ export const incidentStatusDisplayNames: Record<IncidentStatus, string> = {
 };
 
 export enum ResourceType {
-  BRIGADE = 'BRIGADE',
-  TRUCK = 'TRUCK',
+  AIRPLANE = 'AIRPLANE',
+  HELICOPTER = 'HELICOPTER',
+  WATER_TRUCK = 'WATER_TRUCK',
+  VEHICLE_4X2 = 'VEHICLE_4X2',
+  UTILITY_VEHICLE = 'UTILITY_VEHICLE',
   VEHICLE_4X4 = 'VEHICLE_4X4',
-  AIRCRAFT = 'AIRCRAFT',
 }
 
 export const resourceTypeDisplayNames: Record<ResourceType, string> = {
-  [ResourceType.BRIGADE]: 'Brigada',
-  [ResourceType.TRUCK]: 'Caminhão-Pipa',
+  [ResourceType.AIRPLANE]: 'Avião',
+  [ResourceType.HELICOPTER]: 'Helicóptero',
+  [ResourceType.WATER_TRUCK]: 'Caminhão-pipa',
+  [ResourceType.VEHICLE_4X2]: 'Veículo 4x2',
+  [ResourceType.UTILITY_VEHICLE]: 'Veículo utilitário',
   [ResourceType.VEHICLE_4X4]: 'Veículo 4x4',
-  [ResourceType.AIRCRAFT]: 'Aeronave',
 };
 
 export enum OperationalStatus {

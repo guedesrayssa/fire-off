@@ -3,30 +3,31 @@
 import { ResourceItem } from './resource-item';
 import type { IconName } from '@/components/ui/icon';
 
+// Tipos de recursos (devem corresponder ao enum ResourceType no backend)
 export type ResourceKey =
-  | 'airplane'
-  | 'helicopter'
-  | 'water_truck'
-  | 'vehicle_4x2'
-  | 'utility_vehicle'
-  | 'vehicle_4x4';
+  | 'AIRPLANE'
+  | 'HELICOPTER'
+  | 'WATER_TRUCK'
+  | 'VEHICLE_4X2'
+  | 'UTILITY_VEHICLE'
+  | 'VEHICLE_4X4';
 
 export interface ResourcesConfig {
-  airplane: number;
-  helicopter: number;
-  water_truck: number;
-  vehicle_4x2: number;
-  utility_vehicle: number;
-  vehicle_4x4: number;
+  AIRPLANE: number;
+  HELICOPTER: number;
+  WATER_TRUCK: number;
+  VEHICLE_4X2: number;
+  UTILITY_VEHICLE: number;
+  VEHICLE_4X4: number;
 }
 
 const RESOURCES_CONFIG: { key: ResourceKey; name: string; icon: IconName }[] = [
-  { key: 'airplane', name: 'Avião', icon: 'Aeroplane1Solid' },
-  { key: 'helicopter', name: 'Helicóptero', icon: 'Helicopter2Solid' },
-  { key: 'water_truck', name: 'Caminhão-pipa', icon: 'TruckDelivery1Solid' },
-  { key: 'vehicle_4x2', name: 'Veículo 4x2', icon: 'Car2Solid' },
-  { key: 'utility_vehicle', name: 'Veículo utilitário', icon: 'Car6Solid' },
-  { key: 'vehicle_4x4', name: 'Veículo 4x4', icon: 'Car4Solid' },
+  { key: 'AIRPLANE', name: 'Avião', icon: 'Aeroplane1Solid' },
+  { key: 'HELICOPTER', name: 'Helicóptero', icon: 'Helicopter2Solid' },
+  { key: 'WATER_TRUCK', name: 'Caminhão-pipa', icon: 'TruckDelivery1Solid' },
+  { key: 'VEHICLE_4X2', name: 'Veículo 4x2', icon: 'Car2Solid' },
+  { key: 'UTILITY_VEHICLE', name: 'Veículo utilitário', icon: 'Car6Solid' },
+  { key: 'VEHICLE_4X4', name: 'Veículo 4x4', icon: 'Car4Solid' },
 ];
 
 interface RiskLevelCardProps {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import {
   IncidentResponseDTO,
   AllocationSuggestionDTO,
@@ -111,16 +112,16 @@ export function AllocationSuggestions({ incident, onAllocated }: AllocationSugge
       setProcessing(true);
       const user = await getMe().catch(() => null);
       if (!user) {
-        alert("Erro: Não foi possível obter sua identificação. Faça login novamente.");
+        toast.error("Erro: Não foi possível obter sua identificação. Faça login novamente.");
         return;
       }
 
       const validSuggestions = suggestions.filter(s => s.id && s.id.length > 0);
       if (validSuggestions.length === 0) {
-        alert("Nenhuma sugestão válida encontrada. Tente clicar em 'Recalcular Risco' na ocorrência primeiro.");
+        toast.warning("Nenhuma sugestão válida encontrada. Tente clicar em 'Recalcular Risco' na ocorrência primeiro.");
         return;
       }
-      
+
       for (const suggestion of validSuggestions) {
          await allocationService.acceptSuggestion(incident.id, { suggestionId: suggestion.id }, user.id);
       }
@@ -128,7 +129,7 @@ export function AllocationSuggestions({ incident, onAllocated }: AllocationSugge
       onAllocated();
     } catch (err) {
       console.error(err);
-      alert('Falha ao aceitar sugestão do evento.');
+      toast.error('Falha ao aceitar sugestão do evento.');
     } finally {
       setProcessing(false);
     }
@@ -139,7 +140,7 @@ export function AllocationSuggestions({ incident, onAllocated }: AllocationSugge
       setProcessing(true);
       const user = await getMe().catch(() => null);
       if (!user) {
-        alert("Erro: Não foi possível obter sua identificação. Faça login novamente.");
+        toast.error("Erro: Não foi possível obter sua identificação. Faça login novamente.");
         return;
       }
 
@@ -148,12 +149,12 @@ export function AllocationSuggestions({ incident, onAllocated }: AllocationSugge
           .filter(([_, qty]) => qty > 0)
           .map(([type, qty]) => ({ resourceType: type as any, quantity: qty }))
       };
-      
+
       await allocationService.allocateManually(incident.id, payload, user.id);
       onAllocated();
     } catch (err) {
       console.error(err);
-      alert('Falha ao alocar manualmente.');
+      toast.error('Falha ao alocar manualmente.');
     } finally {
       setProcessing(false);
     }

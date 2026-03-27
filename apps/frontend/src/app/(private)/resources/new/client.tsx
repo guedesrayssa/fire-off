@@ -181,10 +181,15 @@ export default function NewResourceClient({ initialEditId = "" }: NewResourceCli
             const existingResource = await resourceService.findById(editId);
             const matchedBase = mapBases.find((base) => base.id === existingResource.baseStationId);
 
+            let kind: "PLANE" | "HELICOPTER" | "TRUCK" = "TRUCK";
+            if (existingResource.type === 'AIRPLANE') kind = 'PLANE';
+            else if (existingResource.type === 'HELICOPTER') kind = 'HELICOPTER';
+            else if (existingResource.type === 'WATER_TRUCK') kind = 'TRUCK';
+
             setResource({
                 id: existingResource.id,
                 name: existingResource.name,
-                kind: (existingResource.type === 'AIRCRAFT' ? 'PLANE' : 'TRUCK') as any,
+                kind: kind,
                 type: existingResource.type as any,
                 status: existingResource.status as any,
                 uf: "SP",

@@ -120,7 +120,7 @@ class AllocationControllerIT {
 
         // 4. Criar recurso
         CreateResourceRequestDTO resourceRequest = new CreateResourceRequestDTO(
-            "Caminhao Teste", ResourceType.TRUCK, -23.55, -46.63, baseId
+            "Caminhao Teste", ResourceType.WATER_TRUCK, -23.55, -46.63, baseId
         );
         String resourceJson = mockMvc.perform(post("/api/resources")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -131,7 +131,7 @@ class AllocationControllerIT {
 
         // 5. Alocação manual
         AllocateManuallyRequestDTO allocationRequest = new AllocateManuallyRequestDTO(
-            List.of(new ResourceQuantityDTO(ResourceType.TRUCK, 1))
+            List.of(new ResourceQuantityDTO(ResourceType.WATER_TRUCK, 1))
         );
         mockMvc.perform(post("/api/incidents/" + incidentId + "/allocate")
             .contentType(MediaType.APPLICATION_JSON)
@@ -195,7 +195,7 @@ class AllocationControllerIT {
         UUID incidentId = objectMapper.readTree(incidentJson).get("id").traverse(objectMapper).readValueAs(UUID.class);
 
         // criar recurso disponivel
-        CreateResourceRequestDTO resourceRequest = new CreateResourceRequestDTO("Veiculo Sugestao", ResourceType.TRUCK, -23.56, -46.64, baseId);
+        CreateResourceRequestDTO resourceRequest = new CreateResourceRequestDTO("Veiculo Sugestao", ResourceType.WATER_TRUCK, -23.56, -46.64, baseId);
         String resourceJson = mockMvc.perform(post("/api/resources")
             .contentType(MediaType.APPLICATION_JSON)
             .header("Authorization", "Bearer " + jwt)
@@ -206,7 +206,7 @@ class AllocationControllerIT {
         // criar sugestao diretamente no repositorio (simula algoritmo)
         com.suzano.backend.allocation.entity.AllocationSuggestionEntity suggestion = new com.suzano.backend.allocation.entity.AllocationSuggestionEntity();
         suggestion.setIncident(incidentRepository.findById(incidentId).orElseThrow());
-        suggestion.setResourceType(ResourceType.TRUCK);
+        suggestion.setResourceType(ResourceType.WATER_TRUCK);
         suggestion.setSuggestedQuantity(1);
         suggestion.setAlgorithm(com.suzano.core.enums.AlgorithmType.OR_TOOLS);
         suggestion.setCreatedAt(java.time.Instant.now());

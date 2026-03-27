@@ -93,7 +93,7 @@ class BenchmarkInstanceTest {
     }
 
     private Graph createSimpleGraph() {
-        var cluster = new DynamicResourceCluster(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6), 5);
+        var cluster = new DynamicResourceCluster(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6), 5);
         var farm = new Farm("Fazenda 1");
         farm.setLocation(new GeoPoint(-23.6, -46.7));
         var incident = new Incident(1, farm, new GeoPoint(-23.6, -46.7), IncidentStatus.OPEN, 3, 2.5);

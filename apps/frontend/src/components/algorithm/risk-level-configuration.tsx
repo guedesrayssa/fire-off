@@ -1,12 +1,29 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   RiskLevelCard,
   type ResourcesConfig,
   type ResourceKey,
 } from "./risk-level-card";
 import { Icon } from "@/components/ui/icon";
+import { getToken, checkUnauthorized } from "@/services/auth";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+function getHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+
+  if (typeof window !== "undefined") {
+    const token = getToken();
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+  }
+  return headers;
+}
 
 /**
  * Níveis de risco conforme classificação do Fire Weather Index (FWI)
@@ -30,12 +47,12 @@ const RISK_LEVELS = [
 ];
 
 const DEFAULT_RESOURCES: ResourcesConfig = {
-  airplane: 0,
-  helicopter: 0,
-  water_truck: 0,
-  vehicle_4x2: 0,
-  utility_vehicle: 0,
-  vehicle_4x4: 0,
+  AIRPLANE: 0,
+  HELICOPTER: 0,
+  WATER_TRUCK: 0,
+  VEHICLE_4X2: 0,
+  UTILITY_VEHICLE: 0,
+  VEHICLE_4X4: 0,
 };
 
 export type RiskLevelState = {
@@ -49,9 +66,59 @@ const createDefaultRiskLevels = (): RiskLevelState[] =>
     resources: { ...DEFAULT_RESOURCES },
   }));
 
+interface DemandByLevelResponse {
+  id: string;
+  level: number;
+  resourceType: ResourceKey;
+  quantity: number;
+}
+
 export function RiskLevelConfiguration() {
   const [riskLevels, setRiskLevels] = useState<RiskLevelState[]>(createDefaultRiskLevels);
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Carregar dados do backend
+  useEffect(() => {
+    async function loadDemands() {
+      setIsLoading(true);
+      try {
+        const response = await fetch(`${API_URL}/config/demand`, {
+          headers: getHeaders(),
+        });
+        if (checkUnauthorized(response)) return;
+        if (response.ok) {
+          const data: DemandByLevelResponse[] = await response.json();
+
+          // Agrupar por level
+          const levelMap = new Map<number, ResourcesConfig>();
+          RISK_LEVELS.forEach(({ level }) => {
+            levelMap.set(level, { ...DEFAULT_RESOURCES });
+          });
+
+          data.forEach((item) => {
+            const resources = levelMap.get(item.level);
+            if (resources && item.resourceType in resources) {
+              resources[item.resourceType] = item.quantity;
+            }
+          });
+
+          setRiskLevels(
+            RISK_LEVELS.map(({ level }) => ({
+              level,
+              resources: levelMap.get(level) || { ...DEFAULT_RESOURCES },
+            }))
+          );
+        }
+      } catch (error) {
+        console.error("Erro ao carregar demandas:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadDemands();
+  }, []);
 
   const handleResourceChange = useCallback(
     (levelIndex: number, resourceKey: ResourceKey, value: number) => {
@@ -77,8 +144,42 @@ export function RiskLevelConfiguration() {
   }, []);
 
   const handleSave = useCallback(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }, []);
+    if (selectedLevel === null) return;
+
+    setIsSaving(true);
+    try {
+      const levelState = riskLevels.find((l) => l.level === selectedLevel);
+      if (!levelState) return;
+
+      const resourceKeys: ResourceKey[] = ["AIRPLANE", "HELICOPTER", "WATER_TRUCK", "VEHICLE_4X2", "UTILITY_VEHICLE", "VEHICLE_4X4"];
+
+      // Construir array de demandas para envio em bulk
+      const demands = resourceKeys.map((resourceType) => ({
+        level: selectedLevel,
+        resourceType,
+        quantity: levelState.resources[resourceType],
+      }));
+
+      const response = await fetch(`${API_URL}/config/demand/bulk`, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify(demands),
+      });
+
+      if (checkUnauthorized(response)) return;
+
+      if (!response.ok) {
+        throw new Error("Falha ao salvar configuração");
+      }
+
+      alert("Configuração salva com sucesso!");
+    } catch (error) {
+      console.error("Erro ao salvar:", error);
+      alert("Erro ao salvar configuração");
+    } finally {
+      setIsSaving(false);
+    }
+  }, [selectedLevel, riskLevels]);
 
   const handleBack = useCallback(() => {
     setSelectedLevel(null);

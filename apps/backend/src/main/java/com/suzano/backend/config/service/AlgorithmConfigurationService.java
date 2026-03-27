@@ -58,10 +58,10 @@ public class AlgorithmConfigurationService {
         Map<String, Double> defaultWeights = new HashMap<>();
         defaultWeights.put("distance", 1.0);
         defaultWeights.put("severity", 1.0);
-        
+
         AlgorithmConfigurationEntity defaultEntity = new AlgorithmConfigurationEntity(
                 AlgorithmType.SUCCESSIVE_SHORTEST_PATH,
-                3,
+                5,  // Valor padrão: 5 km (range válido: 1-10 km)
                 defaultWeights
         );
         return repository.save(defaultEntity);

@@ -64,20 +64,20 @@ class ProximityResourceClusterTest {
         @Test
         @DisplayName("Deve criar cluster único para recurso único")
         void shouldCreateSingleClusterForSingleResource() {
-            Resource resource = new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6));
+            Resource resource = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6));
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(List.of(resource));
 
             assertEquals(1, clusters.size());
             assertEquals(1, clusters.get(0).getResourceCount());
-            assertEquals(ResourceType.TRUCK, clusters.get(0).getType());
+            assertEquals(ResourceType.WATER_TRUCK, clusters.get(0).getType());
         }
 
         @Test
         @DisplayName("Deve ignorar recursos sem localização")
         void shouldIgnoreResourcesWithoutLocation() {
-            Resource withLocation = new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6));
-            Resource withoutLocation = new Resource(ResourceType.TRUCK);
+            Resource withLocation = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6));
+            Resource withoutLocation = new Resource(ResourceType.WATER_TRUCK);
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(List.of(withLocation, withoutLocation));
 
@@ -100,8 +100,8 @@ class ProximityResourceClusterTest {
         @DisplayName("Deve agrupar recursos próximos do mesmo tipo")
         void shouldGroupNearbyResourcesOfSameType() {
             // Dois recursos TRUCK a ~1.5 km de distância (dentro do raio de 5 km)
-            Resource truck1 = new Resource(ResourceType.TRUCK, new GeoPoint(-23.500, -46.600));
-            Resource truck2 = new Resource(ResourceType.TRUCK, new GeoPoint(-23.510, -46.605));
+            Resource truck1 = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.500, -46.600));
+            Resource truck2 = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.510, -46.605));
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(List.of(truck1, truck2));
 
@@ -113,8 +113,8 @@ class ProximityResourceClusterTest {
         @DisplayName("Deve separar recursos distantes do mesmo tipo")
         void shouldSeparateDistantResourcesOfSameType() {
             // Dois recursos TRUCK a ~50 km de distância (fora do raio de 5 km)
-            Resource truck1 = new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6));
-            Resource truck2 = new Resource(ResourceType.TRUCK, new GeoPoint(-24.0, -47.0));
+            Resource truck1 = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6));
+            Resource truck2 = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-24.0, -47.0));
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(List.of(truck1, truck2));
 
@@ -127,14 +127,14 @@ class ProximityResourceClusterTest {
         void shouldSeparateNearbyResourcesOfDifferentTypes() {
             // Dois recursos no mesmo local, mas tipos diferentes
             GeoPoint sameLocation = new GeoPoint(-23.5, -46.6);
-            Resource truck = new Resource(ResourceType.TRUCK, sameLocation);
-            Resource brigade = new Resource(ResourceType.BRIGADE, sameLocation);
+            Resource truck = new Resource(ResourceType.WATER_TRUCK, sameLocation);
+            Resource brigade = new Resource(ResourceType.UTILITY_VEHICLE, sameLocation);
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(List.of(truck, brigade));
 
             assertEquals(2, clusters.size());
-            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.TRUCK));
-            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.BRIGADE));
+            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.WATER_TRUCK));
+            assertTrue(clusters.stream().anyMatch(c -> c.getType() == ResourceType.UTILITY_VEHICLE));
         }
     }
 
@@ -146,8 +146,8 @@ class ProximityResourceClusterTest {
         @DisplayName("Centroide deve ser média das localizações")
         void centroidShouldBeAverageOfLocations() {
             // Recursos próximos o suficiente para agrupar (dentro de 5 km)
-            Resource r1 = new Resource(ResourceType.TRUCK, new GeoPoint(-23.500, -46.600));
-            Resource r2 = new Resource(ResourceType.TRUCK, new GeoPoint(-23.520, -46.620));
+            Resource r1 = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.500, -46.600));
+            Resource r2 = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.520, -46.620));
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(List.of(r1, r2));
 
@@ -168,33 +168,33 @@ class ProximityResourceClusterTest {
             List<Resource> resources = new ArrayList<>();
 
             // 3 trucks próximos
-            resources.add(new Resource(ResourceType.TRUCK, new GeoPoint(-23.50, -46.60)));
-            resources.add(new Resource(ResourceType.TRUCK, new GeoPoint(-23.51, -46.61)));
-            resources.add(new Resource(ResourceType.TRUCK, new GeoPoint(-23.52, -46.62)));
+            resources.add(new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.50, -46.60)));
+            resources.add(new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.51, -46.61)));
+            resources.add(new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.52, -46.62)));
 
             // 2 brigades próximas
-            resources.add(new Resource(ResourceType.BRIGADE, new GeoPoint(-23.50, -46.60)));
-            resources.add(new Resource(ResourceType.BRIGADE, new GeoPoint(-23.51, -46.61)));
+            resources.add(new Resource(ResourceType.UTILITY_VEHICLE, new GeoPoint(-23.50, -46.60)));
+            resources.add(new Resource(ResourceType.UTILITY_VEHICLE, new GeoPoint(-23.51, -46.61)));
 
             // 1 aircraft isolado
-            resources.add(new Resource(ResourceType.AIRCRAFT, new GeoPoint(-24.0, -47.0)));
+            resources.add(new Resource(ResourceType.AIRPLANE, new GeoPoint(-24.0, -47.0)));
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(resources);
 
             assertEquals(3, clusters.size());
 
             DynamicResourceCluster truckCluster = clusters.stream()
-                    .filter(c -> c.getType() == ResourceType.TRUCK)
+                    .filter(c -> c.getType() == ResourceType.WATER_TRUCK)
                     .findFirst().orElseThrow();
             assertEquals(3, truckCluster.getResourceCount());
 
             DynamicResourceCluster brigadeCluster = clusters.stream()
-                    .filter(c -> c.getType() == ResourceType.BRIGADE)
+                    .filter(c -> c.getType() == ResourceType.UTILITY_VEHICLE)
                     .findFirst().orElseThrow();
             assertEquals(2, brigadeCluster.getResourceCount());
 
             DynamicResourceCluster aircraftCluster = clusters.stream()
-                    .filter(c -> c.getType() == ResourceType.AIRCRAFT)
+                    .filter(c -> c.getType() == ResourceType.AIRPLANE)
                     .findFirst().orElseThrow();
             assertEquals(1, aircraftCluster.getResourceCount());
         }
@@ -203,8 +203,8 @@ class ProximityResourceClusterTest {
         @DisplayName("Deve usar raio customizado corretamente")
         void shouldUseCustomRadiusCorrectly() {
             // Recursos a ~3 km de distância
-            Resource r1 = new Resource(ResourceType.TRUCK, new GeoPoint(-23.500, -46.600));
-            Resource r2 = new Resource(ResourceType.TRUCK, new GeoPoint(-23.527, -46.600)); // ~3 km
+            Resource r1 = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.500, -46.600));
+            Resource r2 = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.527, -46.600)); // ~3 km
 
             // Com raio de 5 km: deve agrupar
             ProximityResourceCluster largeRadius = new ProximityResourceCluster(5.0);
@@ -225,14 +225,14 @@ class ProximityResourceClusterTest {
         @Test
         @DisplayName("Deve calcular velocidade média dos recursos")
         void shouldCalculateAverageSpeed() {
-            // ResourceType.TRUCK tem velocidade padrão definida no enum
-            Resource r1 = new Resource(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6));
-            Resource r2 = new Resource(ResourceType.TRUCK, new GeoPoint(-23.51, -46.61));
+            // ResourceType.WATER_TRUCK tem velocidade padrão definida no enum
+            Resource r1 = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6));
+            Resource r2 = new Resource(ResourceType.WATER_TRUCK, new GeoPoint(-23.51, -46.61));
 
             List<DynamicResourceCluster> clusters = clusterer.cluster(List.of(r1, r2));
 
             // Velocidade média deve ser a do tipo TRUCK
-            double expectedSpeed = ResourceType.TRUCK.getAverageSpeedKmh();
+            double expectedSpeed = ResourceType.WATER_TRUCK.getAverageSpeedKmh();
             assertEquals(expectedSpeed, clusters.get(0).getAverageSpeedKmh(), 0.001);
         }
     }

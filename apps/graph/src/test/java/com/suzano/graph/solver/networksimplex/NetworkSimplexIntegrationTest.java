@@ -28,7 +28,7 @@ class NetworkSimplexIntegrationTest {
     private static final AtomicInteger INCIDENT_ID_SEQ = new AtomicInteger(1);
 
     private static DynamicResourceCluster cluster() {
-        return new DynamicResourceCluster(ResourceType.TRUCK, new GeoPoint(-23.5, -46.6), 1);
+        return new DynamicResourceCluster(ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6), 1);
     }
 
     private static Incident incident() {

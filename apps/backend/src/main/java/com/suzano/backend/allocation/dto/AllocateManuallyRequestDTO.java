@@ -18,11 +18,11 @@ import java.util.List;
  * {
  *   "resources": [
  *     {
- *       "resourceType": "TRUCK",
+ *       "resourceType": "WATER_TRUCK",
  *       "quantity": 2
  *     },
  *     {
- *       "resourceType": "BRIGADE",
+ *       "resourceType": "UTILITY_VEHICLE",
  *       "quantity": 4
  *     }
  *   ]

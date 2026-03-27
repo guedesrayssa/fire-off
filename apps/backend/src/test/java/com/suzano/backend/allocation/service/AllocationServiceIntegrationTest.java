@@ -58,14 +58,14 @@ public class AllocationServiceIntegrationTest {
         // Cria e salva múltiplos recursos disponíveis do mesmo tipo, próximos ao incidente
         for (int i = 0; i < 3; i++) {
             org.locationtech.jts.geom.Point resourcePoint = gf.createPoint(new org.locationtech.jts.geom.Coordinate(-46.6 + 0.001 * i, -23.5 - 0.001 * i));
-            ResourceEntity r = new ResourceEntity("Brigada Teste " + i, ResourceType.BRIGADE, resourcePoint, base.getId());
+            ResourceEntity r = new ResourceEntity("Brigada Teste " + i, ResourceType.UTILITY_VEHICLE, resourcePoint, base.getId());
             r.setStatus(com.suzano.core.enums.OperationalStatus.AVAILABLE);
             resourceRepository.save(r);
         }
 
         // Seed demand data for the test level and resource type
         demandByLevelRepository.save(
-            new DemandByLevelEntity(5, ResourceType.BRIGADE, 2)
+            new DemandByLevelEntity(5, ResourceType.UTILITY_VEHICLE, 2)
         );
     }
 

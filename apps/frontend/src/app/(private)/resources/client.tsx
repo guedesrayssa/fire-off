@@ -50,10 +50,10 @@ export default function ResourcesClient() {
         );
 
         const legacyFormatted: Resource[] = realResources.map((r) => {
-          const kind =
-            r.type === "AIRCRAFT" && r.name.toLowerCase().includes("heli")
-              ? "HELICOPTER"
-              : ((r.type === "AIRCRAFT" ? "PLANE" : "TRUCK") as any);
+          let kind: "PLANE" | "HELICOPTER" | "TRUCK" = "TRUCK";
+          if (r.type === "AIRPLANE") kind = "PLANE";
+          else if (r.type === "HELICOPTER") kind = "HELICOPTER";
+          else if (r.type === "WATER_TRUCK") kind = "TRUCK";
 
           return {
             id: r.id,

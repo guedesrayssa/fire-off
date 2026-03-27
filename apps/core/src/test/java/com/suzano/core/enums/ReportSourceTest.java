@@ -99,7 +99,7 @@ class ReportSourceTest {
         assertEquals(ReportSource.TOWER, ReportSource.valueOf("TOWER"));
         assertEquals(ReportSource.PATROL, ReportSource.valueOf("PATROL"));
         assertEquals(ReportSource.CITIZEN, ReportSource.valueOf("CITIZEN"));
-        assertEquals(ReportSource.AIRCRAFT, ReportSource.valueOf("AIRCRAFT"));
+        assertEquals(ReportSource.AIRCRAFT, ReportSource.valueOf("AIRPLANE"));
     }
 
     @Test

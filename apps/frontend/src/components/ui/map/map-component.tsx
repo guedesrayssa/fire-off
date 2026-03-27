@@ -103,9 +103,9 @@ export const MapComponent = () => {
 
     const baseHasAircraft =
       hasAircraft &&
-      baseResources.some((r) => r.type === ResourceType.AIRCRAFT);
+      baseResources.some((r) => r.type === ResourceType.AIRPLANE || r.type === ResourceType.HELICOPTER);
     const baseHasTruck =
-      hasTruck && baseResources.some((r) => r.type === ResourceType.TRUCK);
+      hasTruck && baseResources.some((r) => r.type === ResourceType.WATER_TRUCK);
     const baseHas4x4 =
       has4x4 && baseResources.some((r) => r.type === ResourceType.VEHICLE_4X4);
 

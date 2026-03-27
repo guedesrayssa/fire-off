@@ -18,10 +18,10 @@ class ResourceTest {
 
     @Test
     void constructorWithIdSuccess() {
-        Resource resource = new Resource("resource-1", ResourceType.BRIGADE);
+        Resource resource = new Resource("resource-1", ResourceType.UTILITY_VEHICLE);
 
         assertEquals("resource-1", resource.getId());
-        assertEquals(ResourceType.BRIGADE, resource.getType());
+        assertEquals(ResourceType.UTILITY_VEHICLE, resource.getType());
         assertEquals(OperationalStatus.AVAILABLE, resource.getStatus());
         assertTrue(resource.getAverageSpeedKmh() > 0);
         assertTrue(resource.getMobilizationTimeMinutes() >= 0);
@@ -30,35 +30,35 @@ class ResourceTest {
 
     @Test
     void constructorWithAutoIdSuccess() {
-        Resource resource = new Resource(ResourceType.TRUCK);
+        Resource resource = new Resource(ResourceType.WATER_TRUCK);
 
         assertNotNull(resource.getId());
         assertFalse(resource.getId().isEmpty());
-        assertEquals(ResourceType.TRUCK, resource.getType());
+        assertEquals(ResourceType.WATER_TRUCK, resource.getType());
     }
 
     @Test
     void constructorWithTypeAndLocationSuccess() {
         GeoPoint location = new GeoPoint(-23.5, -46.6);
-        Resource resource = new Resource(ResourceType.AIRCRAFT, location);
+        Resource resource = new Resource(ResourceType.AIRPLANE, location);
 
         assertNotNull(resource.getId());
-        assertEquals(ResourceType.AIRCRAFT, resource.getType());
+        assertEquals(ResourceType.AIRPLANE, resource.getType());
         assertEquals(location, resource.getLocation());
     }
 
     @Test
     void constructorFailure() {
         assertThrows(AssertionError.class, () -> {
-            Resource resource = new Resource("1", ResourceType.BRIGADE);
-            assertEquals(ResourceType.AIRCRAFT, resource.getType());
+            Resource resource = new Resource("1", ResourceType.UTILITY_VEHICLE);
+            assertEquals(ResourceType.AIRPLANE, resource.getType());
         });
     }
 
     @Test
     void constructorFailsWithNullId() {
         assertThrows(NullPointerException.class, () -> {
-            new Resource(null, ResourceType.BRIGADE);
+            new Resource(null, ResourceType.UTILITY_VEHICLE);
         });
     }
 
@@ -71,12 +71,12 @@ class ResourceTest {
 
     @Test
     void gettersSuccess() {
-        Resource resource = new Resource("2", ResourceType.TRUCK);
+        Resource resource = new Resource("2", ResourceType.WATER_TRUCK);
         resource.setName("Caminhao 01");
         resource.setLocation(new GeoPoint(-23.5, -46.6));
 
         assertEquals("2", resource.getId());
-        assertEquals(ResourceType.TRUCK, resource.getType());
+        assertEquals(ResourceType.WATER_TRUCK, resource.getType());
         assertEquals("Caminhao 01", resource.getName());
         assertNotNull(resource.getLocation());
     }
@@ -84,14 +84,14 @@ class ResourceTest {
     @Test
     void gettersFailure() {
         assertThrows(AssertionError.class, () -> {
-            Resource resource = new Resource("2", ResourceType.TRUCK);
-            assertEquals(ResourceType.BRIGADE, resource.getType());
+            Resource resource = new Resource("2", ResourceType.WATER_TRUCK);
+            assertEquals(ResourceType.UTILITY_VEHICLE, resource.getType());
         });
     }
 
     @Test
     void settersSuccess() {
-        Resource resource = new Resource("1", ResourceType.BRIGADE);
+        Resource resource = new Resource("1", ResourceType.UTILITY_VEHICLE);
 
         resource.setName("Brigada Alpha");
         resource.setType(ResourceType.VEHICLE_4X4);
@@ -104,7 +104,7 @@ class ResourceTest {
 
     @Test
     void setTypeFailsWithNull() {
-        Resource resource = new Resource("1", ResourceType.BRIGADE);
+        Resource resource = new Resource("1", ResourceType.UTILITY_VEHICLE);
         assertThrows(NullPointerException.class, () -> {
             resource.setType(null);
         });
@@ -113,7 +113,7 @@ class ResourceTest {
     @Test
     void settersFailure() {
         assertThrows(AssertionError.class, () -> {
-            Resource resource = new Resource("1", ResourceType.BRIGADE);
+            Resource resource = new Resource("1", ResourceType.UTILITY_VEHICLE);
             resource.setName("Nome X");
             assertEquals("Nome Y", resource.getName());
         });
@@ -121,7 +121,7 @@ class ResourceTest {
 
     @Test
     void dispatchSuccess() {
-        Resource resource = new Resource(ResourceType.BRIGADE);
+        Resource resource = new Resource(ResourceType.UTILITY_VEHICLE);
 
         assertTrue(resource.isAvailable());
         resource.dispatch();
@@ -132,7 +132,7 @@ class ResourceTest {
 
     @Test
     void dispatchFailsWhenNotAvailable() {
-        Resource resource = new Resource(ResourceType.BRIGADE);
+        Resource resource = new Resource(ResourceType.UTILITY_VEHICLE);
         resource.setMaintenance();
 
         assertThrows(IllegalStateException.class, resource::dispatch);
@@ -140,7 +140,7 @@ class ResourceTest {
 
     @Test
     void arriveOnSiteSuccess() {
-        Resource resource = new Resource(ResourceType.BRIGADE);
+        Resource resource = new Resource(ResourceType.UTILITY_VEHICLE);
         resource.dispatch();
 
         resource.arriveOnSite();
@@ -149,14 +149,14 @@ class ResourceTest {
 
     @Test
     void arriveOnSiteFailsWhenNotDispatched() {
-        Resource resource = new Resource(ResourceType.BRIGADE);
+        Resource resource = new Resource(ResourceType.UTILITY_VEHICLE);
 
         assertThrows(IllegalStateException.class, resource::arriveOnSite);
     }
 
     @Test
     void startReturnSuccess() {
-        Resource resource = new Resource(ResourceType.BRIGADE);
+        Resource resource = new Resource(ResourceType.UTILITY_VEHICLE);
         resource.dispatch();
         resource.arriveOnSite();
 
@@ -166,7 +166,7 @@ class ResourceTest {
 
     @Test
     void startReturnFailsWhenNotOnSite() {
-        Resource resource = new Resource(ResourceType.BRIGADE);
+        Resource resource = new Resource(ResourceType.UTILITY_VEHICLE);
         resource.dispatch();
 
         assertThrows(IllegalStateException.class, resource::startReturn);
@@ -174,7 +174,7 @@ class ResourceTest {
 
     @Test
     void returnToBaseSuccess() {
-        Resource resource = new Resource(ResourceType.BRIGADE);
+        Resource resource = new Resource(ResourceType.UTILITY_VEHICLE);
         resource.dispatch();
         resource.arriveOnSite();
         resource.startReturn();
@@ -186,14 +186,14 @@ class ResourceTest {
 
     @Test
     void returnToBaseFailsWhenNotReturning() {
-        Resource resource = new Resource(ResourceType.BRIGADE);
+        Resource resource = new Resource(ResourceType.UTILITY_VEHICLE);
 
         assertThrows(IllegalStateException.class, resource::returnToBase);
     }
 
     @Test
     void maintenanceAndOutOfServiceSuccess() {
-        Resource resource = new Resource(ResourceType.BRIGADE);
+        Resource resource = new Resource(ResourceType.UTILITY_VEHICLE);
 
         resource.setMaintenance();
         assertEquals(OperationalStatus.MAINTENANCE, resource.getStatus());
@@ -212,7 +212,7 @@ class ResourceTest {
     void estimateResponseTimeSuccess() {
         GeoPoint resourceLocation = new GeoPoint(-23.5, -46.6);
         GeoPoint destination = new GeoPoint(-23.6, -46.7);
-        Resource resource = new Resource(ResourceType.TRUCK, resourceLocation);
+        Resource resource = new Resource(ResourceType.WATER_TRUCK, resourceLocation);
 
         double responseTime = resource.estimateResponseTimeMinutes(destination);
         assertTrue(responseTime > 0);
@@ -220,7 +220,7 @@ class ResourceTest {
 
     @Test
     void estimateResponseTimeFailsWithoutLocation() {
-        Resource resource = new Resource(ResourceType.TRUCK);
+        Resource resource = new Resource(ResourceType.WATER_TRUCK);
         GeoPoint destination = new GeoPoint(-23.5, -46.6);
 
         assertThrows(IllegalStateException.class, () -> {
@@ -232,7 +232,7 @@ class ResourceTest {
     void canReachWithinSuccess() {
         GeoPoint resourceLocation = new GeoPoint(-23.5, -46.6);
         GeoPoint nearbyDestination = new GeoPoint(-23.51, -46.61);
-        Resource resource = new Resource(ResourceType.TRUCK, resourceLocation);
+        Resource resource = new Resource(ResourceType.WATER_TRUCK, resourceLocation);
 
         assertTrue(resource.canReachWithin(nearbyDestination, 60)); // 1 hour
     }
@@ -241,7 +241,7 @@ class ResourceTest {
     void distanceToSuccess() {
         GeoPoint resourceLocation = new GeoPoint(-23.5505, -46.6333); // SP
         GeoPoint destination = new GeoPoint(-22.9068, -43.1729); // RJ
-        Resource resource = new Resource(ResourceType.AIRCRAFT, resourceLocation);
+        Resource resource = new Resource(ResourceType.AIRPLANE, resourceLocation);
 
         double distance = resource.distanceTo(destination);
         assertTrue(distance > 350 && distance < 400); // ~360km
@@ -249,7 +249,7 @@ class ResourceTest {
 
     @Test
     void distanceToFailsWithoutLocation() {
-        Resource resource = new Resource(ResourceType.TRUCK);
+        Resource resource = new Resource(ResourceType.WATER_TRUCK);
         GeoPoint destination = new GeoPoint(-23.5, -46.6);
 
         assertThrows(IllegalStateException.class, () -> {
@@ -259,20 +259,20 @@ class ResourceTest {
 
     @Test
     void averageSpeedFromResourceType() {
-        Resource brigade = new Resource(ResourceType.BRIGADE);
-        Resource truck = new Resource(ResourceType.TRUCK);
-        Resource aircraft = new Resource(ResourceType.AIRCRAFT);
+        Resource brigade = new Resource(ResourceType.UTILITY_VEHICLE);
+        Resource truck = new Resource(ResourceType.WATER_TRUCK);
+        Resource aircraft = new Resource(ResourceType.AIRPLANE);
 
-        assertEquals(ResourceType.BRIGADE.getAverageSpeedKmh(), brigade.getAverageSpeedKmh());
-        assertEquals(ResourceType.TRUCK.getAverageSpeedKmh(), truck.getAverageSpeedKmh());
-        assertEquals(ResourceType.AIRCRAFT.getAverageSpeedKmh(), aircraft.getAverageSpeedKmh());
+        assertEquals(ResourceType.UTILITY_VEHICLE.getAverageSpeedKmh(), brigade.getAverageSpeedKmh());
+        assertEquals(ResourceType.WATER_TRUCK.getAverageSpeedKmh(), truck.getAverageSpeedKmh());
+        assertEquals(ResourceType.AIRPLANE.getAverageSpeedKmh(), aircraft.getAverageSpeedKmh());
     }
 
     @Test
     void equalsAndHashCodeSuccess() {
-        Resource resource1 = new Resource("same-id", ResourceType.BRIGADE);
-        Resource resource2 = new Resource("same-id", ResourceType.TRUCK);
-        Resource resource3 = new Resource("different-id", ResourceType.BRIGADE);
+        Resource resource1 = new Resource("same-id", ResourceType.UTILITY_VEHICLE);
+        Resource resource2 = new Resource("same-id", ResourceType.WATER_TRUCK);
+        Resource resource3 = new Resource("different-id", ResourceType.UTILITY_VEHICLE);
 
         assertEquals(resource1, resource2); // Same ID = equal
         assertEquals(resource1.hashCode(), resource2.hashCode());

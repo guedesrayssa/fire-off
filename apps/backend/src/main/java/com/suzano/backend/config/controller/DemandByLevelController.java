@@ -38,6 +38,14 @@ public class DemandByLevelController {
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
+
+    @PostMapping("/bulk")
+    public ResponseEntity<List<DemandByLevelDTO>> saveBulkDemands(@RequestBody List<DemandByLevelRequestDTO> requests) {
+        List<DemandByLevelDTO> results = requests.stream()
+                .map(req -> service.saveOrUpdateDemand(req.level(), req.resourceType(), req.quantity()))
+                .toList();
+        return ResponseEntity.status(HttpStatus.CREATED).body(results);
+    }
     
     @PutMapping("/{level}/{resourceType}")
     public ResponseEntity<DemandByLevelDTO> updateDemand(

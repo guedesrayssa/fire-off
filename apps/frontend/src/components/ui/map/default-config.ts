@@ -99,17 +99,25 @@ export function toBaseStationDisplay(
       r.status === OperationalStatus.RETURNING
     ).length,
     byType: {
-      [ResourceType.TRUCK]: {
-        total: resources.filter(r => r.type === ResourceType.TRUCK).length,
-        available: resources.filter(r => r.type === ResourceType.TRUCK && r.status === OperationalStatus.AVAILABLE).length,
+      [ResourceType.AIRPLANE]: {
+        total: resources.filter(r => r.type === ResourceType.AIRPLANE).length,
+        available: resources.filter(r => r.type === ResourceType.AIRPLANE && r.status === OperationalStatus.AVAILABLE).length,
       },
-      [ResourceType.AIRCRAFT]: {
-        total: resources.filter(r => r.type === ResourceType.AIRCRAFT).length,
-        available: resources.filter(r => r.type === ResourceType.AIRCRAFT && r.status === OperationalStatus.AVAILABLE).length,
+      [ResourceType.HELICOPTER]: {
+        total: resources.filter(r => r.type === ResourceType.HELICOPTER).length,
+        available: resources.filter(r => r.type === ResourceType.HELICOPTER && r.status === OperationalStatus.AVAILABLE).length,
       },
-      [ResourceType.BRIGADE]: {
-        total: resources.filter(r => r.type === ResourceType.BRIGADE).length,
-        available: resources.filter(r => r.type === ResourceType.BRIGADE && r.status === OperationalStatus.AVAILABLE).length,
+      [ResourceType.WATER_TRUCK]: {
+        total: resources.filter(r => r.type === ResourceType.WATER_TRUCK).length,
+        available: resources.filter(r => r.type === ResourceType.WATER_TRUCK && r.status === OperationalStatus.AVAILABLE).length,
+      },
+      [ResourceType.VEHICLE_4X2]: {
+        total: resources.filter(r => r.type === ResourceType.VEHICLE_4X2).length,
+        available: resources.filter(r => r.type === ResourceType.VEHICLE_4X2 && r.status === OperationalStatus.AVAILABLE).length,
+      },
+      [ResourceType.UTILITY_VEHICLE]: {
+        total: resources.filter(r => r.type === ResourceType.UTILITY_VEHICLE).length,
+        available: resources.filter(r => r.type === ResourceType.UTILITY_VEHICLE && r.status === OperationalStatus.AVAILABLE).length,
       },
       [ResourceType.VEHICLE_4X4]: {
         total: resources.filter(r => r.type === ResourceType.VEHICLE_4X4).length,
@@ -118,8 +126,8 @@ export function toBaseStationDisplay(
     },
   };
 
-  const hasAircraft = resourceSummary.byType[ResourceType.AIRCRAFT].total > 0;
-  const hasTruck = resourceSummary.byType[ResourceType.TRUCK].total > 0;
+  const hasAircraft = resourceSummary.byType[ResourceType.AIRPLANE].total > 0 || resourceSummary.byType[ResourceType.HELICOPTER].total > 0;
+  const hasTruck = resourceSummary.byType[ResourceType.WATER_TRUCK].total > 0;
   const coverageRadiusKm = hasAircraft ? 150 : hasTruck ? 50 : 30;
 
   return {

@@ -22,7 +22,7 @@ class DynamicResourceClusterTest {
     void constructorFullSuccess() {
         DynamicResourceCluster cluster = new DynamicResourceCluster(
             "cluster-1",
-            ResourceType.TRUCK,
+            ResourceType.WATER_TRUCK,
             CENTROID,
             5,
             70.0,
@@ -30,7 +30,7 @@ class DynamicResourceClusterTest {
         );
 
         assertEquals("cluster-1", cluster.getId());
-        assertEquals(ResourceType.TRUCK, cluster.getType());
+        assertEquals(ResourceType.WATER_TRUCK, cluster.getType());
         assertEquals(CENTROID, cluster.getCentroid());
         assertEquals(5, cluster.getResourceCount());
         assertEquals(70.0, cluster.getAverageSpeedKmh(), 0.0001);
@@ -40,7 +40,7 @@ class DynamicResourceClusterTest {
     @Test
     void constructorWithAutoIdSuccess() {
         DynamicResourceCluster cluster = new DynamicResourceCluster(
-            ResourceType.BRIGADE,
+            ResourceType.UTILITY_VEHICLE,
             CENTROID,
             3,
             40.0,
@@ -49,29 +49,29 @@ class DynamicResourceClusterTest {
 
         assertNotNull(cluster.getId());
         assertFalse(cluster.getId().isEmpty());
-        assertEquals(ResourceType.BRIGADE, cluster.getType());
+        assertEquals(ResourceType.UTILITY_VEHICLE, cluster.getType());
         assertEquals(3, cluster.getResourceCount());
     }
 
     @Test
     void constructorWithDefaultParamsSuccess() {
         DynamicResourceCluster cluster = new DynamicResourceCluster(
-            ResourceType.AIRCRAFT,
+            ResourceType.AIRPLANE,
             CENTROID,
             2
         );
 
         assertNotNull(cluster.getId());
-        assertEquals(ResourceType.AIRCRAFT, cluster.getType());
+        assertEquals(ResourceType.AIRPLANE, cluster.getType());
         assertEquals(2, cluster.getResourceCount());
-        assertEquals(ResourceType.AIRCRAFT.getAverageSpeedKmh(), cluster.getAverageSpeedKmh(), 0.0001);
-        assertEquals(ResourceType.AIRCRAFT.getMobilizationTimeMinutes(), cluster.getAverageMobilizationTimeMinutes(), 0.0001);
+        assertEquals(ResourceType.AIRPLANE.getAverageSpeedKmh(), cluster.getAverageSpeedKmh(), 0.0001);
+        assertEquals(ResourceType.AIRPLANE.getMobilizationTimeMinutes(), cluster.getAverageMobilizationTimeMinutes(), 0.0001);
     }
 
     @Test
     void constructorNullIdThrows() {
         assertThrows(NullPointerException.class, () -> {
-            new DynamicResourceCluster(null, ResourceType.TRUCK, CENTROID, 5, 70.0, 10.0);
+            new DynamicResourceCluster(null, ResourceType.WATER_TRUCK, CENTROID, 5, 70.0, 10.0);
         });
     }
 
@@ -85,49 +85,49 @@ class DynamicResourceClusterTest {
     @Test
     void constructorNullCentroidThrows() {
         assertThrows(NullPointerException.class, () -> {
-            new DynamicResourceCluster("1", ResourceType.TRUCK, null, 5, 70.0, 10.0);
+            new DynamicResourceCluster("1", ResourceType.WATER_TRUCK, null, 5, 70.0, 10.0);
         });
     }
 
     @Test
     void constructorZeroResourceCountThrows() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new DynamicResourceCluster("1", ResourceType.TRUCK, CENTROID, 0, 70.0, 10.0);
+            new DynamicResourceCluster("1", ResourceType.WATER_TRUCK, CENTROID, 0, 70.0, 10.0);
         });
     }
 
     @Test
     void constructorNegativeResourceCountThrows() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new DynamicResourceCluster("1", ResourceType.TRUCK, CENTROID, -1, 70.0, 10.0);
+            new DynamicResourceCluster("1", ResourceType.WATER_TRUCK, CENTROID, -1, 70.0, 10.0);
         });
     }
 
     @Test
     void constructorZeroSpeedThrows() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new DynamicResourceCluster("1", ResourceType.TRUCK, CENTROID, 5, 0.0, 10.0);
+            new DynamicResourceCluster("1", ResourceType.WATER_TRUCK, CENTROID, 5, 0.0, 10.0);
         });
     }
 
     @Test
     void constructorNegativeSpeedThrows() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new DynamicResourceCluster("1", ResourceType.TRUCK, CENTROID, 5, -10.0, 10.0);
+            new DynamicResourceCluster("1", ResourceType.WATER_TRUCK, CENTROID, 5, -10.0, 10.0);
         });
     }
 
     @Test
     void constructorNegativeMobilizationTimeThrows() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new DynamicResourceCluster("1", ResourceType.TRUCK, CENTROID, 5, 70.0, -5.0);
+            new DynamicResourceCluster("1", ResourceType.WATER_TRUCK, CENTROID, 5, 70.0, -5.0);
         });
     }
 
     @Test
     void getCapacityEqualsResourceCount() {
         DynamicResourceCluster cluster = new DynamicResourceCluster(
-            ResourceType.TRUCK,
+            ResourceType.WATER_TRUCK,
             CENTROID,
             7
         );
@@ -139,7 +139,7 @@ class DynamicResourceClusterTest {
     @Test
     void distanceToSuccess() {
         DynamicResourceCluster cluster = new DynamicResourceCluster(
-            ResourceType.TRUCK,
+            ResourceType.WATER_TRUCK,
             CENTROID,
             5
         );
@@ -153,7 +153,7 @@ class DynamicResourceClusterTest {
     void estimateResponseTimeMinutesSuccess() {
         DynamicResourceCluster cluster = new DynamicResourceCluster(
             "cluster-1",
-            ResourceType.TRUCK,
+            ResourceType.WATER_TRUCK,
             CENTROID,
             5,
             60.0,
@@ -174,7 +174,7 @@ class DynamicResourceClusterTest {
     void estimateResponseTimeIncludesMobilization() {
         DynamicResourceCluster clusterFast = new DynamicResourceCluster(
             "fast",
-            ResourceType.AIRCRAFT,
+            ResourceType.AIRPLANE,
             CENTROID,
             1,
             250.0,
@@ -183,7 +183,7 @@ class DynamicResourceClusterTest {
 
         DynamicResourceCluster clusterSlow = new DynamicResourceCluster(
             "slow",
-            ResourceType.AIRCRAFT,
+            ResourceType.AIRPLANE,
             CENTROID,
             1,
             250.0,
@@ -200,7 +200,7 @@ class DynamicResourceClusterTest {
     void canReachWithinSuccess() {
         DynamicResourceCluster cluster = new DynamicResourceCluster(
             "cluster-1",
-            ResourceType.AIRCRAFT,
+            ResourceType.AIRPLANE,
             CENTROID,
             2,
             250.0,
@@ -217,7 +217,7 @@ class DynamicResourceClusterTest {
     void canReachWithinFalseForDistantPoint() {
         DynamicResourceCluster cluster = new DynamicResourceCluster(
             "cluster-1",
-            ResourceType.BRIGADE,
+            ResourceType.UTILITY_VEHICLE,
             CENTROID,
             5,
             40.0,
@@ -231,7 +231,7 @@ class DynamicResourceClusterTest {
     void canReachWithinEdgeCase() {
         DynamicResourceCluster cluster = new DynamicResourceCluster(
             "cluster-1",
-            ResourceType.TRUCK,
+            ResourceType.WATER_TRUCK,
             CENTROID,
             3,
             60.0,
@@ -245,9 +245,9 @@ class DynamicResourceClusterTest {
 
     @Test
     void differentResourceTypesHaveDifferentSpeeds() {
-        DynamicResourceCluster brigade = new DynamicResourceCluster(ResourceType.BRIGADE, CENTROID, 5);
-        DynamicResourceCluster truck = new DynamicResourceCluster(ResourceType.TRUCK, CENTROID, 5);
-        DynamicResourceCluster aircraft = new DynamicResourceCluster(ResourceType.AIRCRAFT, CENTROID, 5);
+        DynamicResourceCluster brigade = new DynamicResourceCluster(ResourceType.UTILITY_VEHICLE, CENTROID, 5);
+        DynamicResourceCluster truck = new DynamicResourceCluster(ResourceType.WATER_TRUCK, CENTROID, 5);
+        DynamicResourceCluster aircraft = new DynamicResourceCluster(ResourceType.AIRPLANE, CENTROID, 5);
 
         assertTrue(brigade.getAverageSpeedKmh() < truck.getAverageSpeedKmh());
         assertTrue(truck.getAverageSpeedKmh() < aircraft.getAverageSpeedKmh());

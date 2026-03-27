@@ -2,6 +2,7 @@ package com.suzano.backend.config.controller;
 
 import com.suzano.backend.config.dto.AlgorithmConfigurationDTO;
 import com.suzano.backend.config.service.AlgorithmConfigurationService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,7 +22,7 @@ public class AlgorithmConfigurationController {
     }
 
     @PutMapping
-    public ResponseEntity<AlgorithmConfigurationDTO> updateConfiguration(@RequestBody AlgorithmConfigurationDTO dto) {
+    public ResponseEntity<AlgorithmConfigurationDTO> updateConfiguration(@Valid @RequestBody AlgorithmConfigurationDTO dto) {
         return ResponseEntity.ok(service.updateConfiguration(dto));
     }
 }

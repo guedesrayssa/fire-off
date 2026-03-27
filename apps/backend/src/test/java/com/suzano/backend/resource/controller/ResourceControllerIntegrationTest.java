@@ -69,8 +69,8 @@ class ResourceControllerIntegrationTest {
         return new ResourceResponseDTO(
                 RESOURCE_ID,
                 "Recurso Teste",
-                ResourceType.BRIGADE,
-                ResourceType.BRIGADE.getDisplayName(),
+                ResourceType.UTILITY_VEHICLE,
+                ResourceType.UTILITY_VEHICLE.getDisplayName(),
                 status,
                 status.getDisplayName(),
                 -23.5505,
@@ -96,8 +96,8 @@ class ResourceControllerIntegrationTest {
                     .andExpect(jsonPath("$", hasSize(1)))
                     .andExpect(jsonPath("$[0].id").value(RESOURCE_ID.toString()))
                     .andExpect(jsonPath("$[0].name").value("Recurso Teste"))
-                    .andExpect(jsonPath("$[0].type").value("BRIGADE"))
-                    .andExpect(jsonPath("$[0].typeDisplayName").value(ResourceType.BRIGADE.getDisplayName()))
+                    .andExpect(jsonPath("$[0].type").value("UTILITY_VEHICLE"))
+                    .andExpect(jsonPath("$[0].typeDisplayName").value(ResourceType.UTILITY_VEHICLE.getDisplayName()))
                     .andExpect(jsonPath("$[0].status").value("AVAILABLE"))
                     .andExpect(jsonPath("$[0].statusDisplayName").value(OperationalStatus.AVAILABLE.getDisplayName()))
                     .andExpect(jsonPath("$[0].latitude").value(-23.5505))
@@ -125,8 +125,8 @@ class ResourceControllerIntegrationTest {
                     .andExpect(jsonPath("$.name").value("Recurso Teste"))
                     .andExpect(jsonPath("$.status").value("AVAILABLE"))
                     .andExpect(jsonPath("$.statusDisplayName").value(OperationalStatus.AVAILABLE.getDisplayName()))
-                    .andExpect(jsonPath("$.type").value("BRIGADE"))
-                    .andExpect(jsonPath("$.typeDisplayName").value(ResourceType.BRIGADE.getDisplayName()))
+                    .andExpect(jsonPath("$.type").value("UTILITY_VEHICLE"))
+                    .andExpect(jsonPath("$.typeDisplayName").value(ResourceType.UTILITY_VEHICLE.getDisplayName()))
                     .andExpect(jsonPath("$.latitude").value(-23.5505))
                     .andExpect(jsonPath("$.longitude").value(-46.6333))
                     .andExpect(jsonPath("$.baseStationId").value(BASE_ID.toString()))
@@ -207,7 +207,7 @@ class ResourceControllerIntegrationTest {
                             .content("""
                                     {
                                       "name": "Recurso Teste",
-                                      "type": "BRIGADE",
+                                      "type": "UTILITY_VEHICLE",
                                       "latitude": -23.5505,
                                       "longitude": -46.6333,
                                       "baseStationId": "660e8400-e29b-41d4-a716-446655440000"
@@ -218,8 +218,8 @@ class ResourceControllerIntegrationTest {
                     .andExpect(jsonPath("$.name").value("Recurso Teste"))
                     .andExpect(jsonPath("$.status").value("AVAILABLE"))
                     .andExpect(jsonPath("$.statusDisplayName").value(OperationalStatus.AVAILABLE.getDisplayName()))
-                    .andExpect(jsonPath("$.type").value("BRIGADE"))
-                    .andExpect(jsonPath("$.typeDisplayName").value(ResourceType.BRIGADE.getDisplayName()))
+                    .andExpect(jsonPath("$.type").value("UTILITY_VEHICLE"))
+                    .andExpect(jsonPath("$.typeDisplayName").value(ResourceType.UTILITY_VEHICLE.getDisplayName()))
                     .andExpect(jsonPath("$.baseStationId").value(BASE_ID.toString()))
                     .andExpect(jsonPath("$.lastStatusChange").value(TEST_TIME.toString()))
                     .andExpect(jsonPath("$.createdAt").value(TEST_TIME.toString()));
@@ -250,7 +250,7 @@ class ResourceControllerIntegrationTest {
                     .andExpect(jsonPath("$.id").value(RESOURCE_ID.toString()))
                     .andExpect(jsonPath("$.status").value("DISPATCHED"))
                     .andExpect(jsonPath("$.statusDisplayName").value(OperationalStatus.DISPATCHED.getDisplayName()))
-                    .andExpect(jsonPath("$.typeDisplayName").value(ResourceType.BRIGADE.getDisplayName()))
+                    .andExpect(jsonPath("$.typeDisplayName").value(ResourceType.UTILITY_VEHICLE.getDisplayName()))
                     .andExpect(jsonPath("$.baseStationId").value(BASE_ID.toString()));
 
             verify(resourceService).updateStatus(eq(RESOURCE_ID), any(UpdateResourceStatusDTO.class));

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { IncidentStatus } from '@/types';
 import { IncidentResponseDTO, UpdateIncidentRequestDTO } from '@/types';
 import { incidentService } from '@/services/incident.service';
@@ -348,7 +349,7 @@ export function incidentDetailsModal({
                 // Ah! Before, I tried `incidentService.findById(item.id)` but the API wasn't implemented or I just threw it there.
                 // Wait, let's just trigger onUpdate since the user clicks accept.
                 // Or maybe just show an alert or let them close.
-                alert("Alocação salva! Feche a janela para atualizar o quadro.");
+                toast.success("Alocação salva! Feche a janela para atualizar o quadro.");
               }}
             />
           )}

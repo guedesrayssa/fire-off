@@ -84,7 +84,7 @@ export function handleUnauthorized(): void {
 }
 
 export function checkUnauthorized(response: Response): boolean {
-  if (response.status === 401) {
+  if (response.status === 401 || response.status === 403) {
     handleUnauthorized();
     return true;
   }

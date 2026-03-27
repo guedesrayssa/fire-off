@@ -102,9 +102,11 @@ function getSuggestedAllocation(level: number): ResourcesConfig {
 }
 
 function mapResourceTypeToAllocationKey(type: ResourceType): ResourceKey {
-  if (type === ResourceType.AIRCRAFT) return "airplane";
-  if (type === ResourceType.TRUCK) return "water_truck";
-  if (type === ResourceType.BRIGADE) return "utility_vehicle";
+  if (type === ResourceType.AIRPLANE) return "airplane";
+  if (type === ResourceType.HELICOPTER) return "helicopter";
+  if (type === ResourceType.WATER_TRUCK) return "water_truck";
+  if (type === ResourceType.VEHICLE_4X2) return "vehicle_4x2";
+  if (type === ResourceType.UTILITY_VEHICLE) return "utility_vehicle";
   return "vehicle_4x4";
 }
 

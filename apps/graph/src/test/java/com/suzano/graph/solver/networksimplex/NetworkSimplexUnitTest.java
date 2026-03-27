@@ -27,7 +27,7 @@ class NetworkSimplexUnitTest {
 
     private static DynamicResourceCluster cluster(int supply) {
         return new DynamicResourceCluster(
-            ResourceType.TRUCK, new GeoPoint(-23.5, -46.6), supply);
+            ResourceType.WATER_TRUCK, new GeoPoint(-23.5, -46.6), supply);
     }
 
     private static Incident incident(int demand) {
