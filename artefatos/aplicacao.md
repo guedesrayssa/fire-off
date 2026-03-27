@@ -1,183 +1,193 @@
-# Documentacao da Aplicacao FireOff
+# Documentação da Aplicação FireOff
 
-Este documento descreve a aplicacao implementada para o Sistema de Alocacao de Recursos para Incendios Florestais da Suzano.
-
----
-
-## 1. Visao Geral
-
-O sistema FireOff utiliza algoritmos de **fluxo de custo minimo (Min-Cost Flow)** para otimizar a alocacao de recursos de combate a incendios florestais. A aplicacao integra:
-
-- **Frontend**: Interface React/Next.js para visualizacao e operacao
-- **Backend**: API REST Spring Boot com algoritmos de otimizacao
-- **Algoritmos**: SSP e Network Simplex para resolver o problema de alocacao
+Este documento descreve o sistema FireOff, uma aplicação para alocação de recursos de combate a incêndios florestais desenvolvida para a Suzano.
 
 ---
 
-## 2. Estrutura de Pastas
+## 1. O que é o FireOff
+
+O FireOff resolve um problema de otimização: dado um conjunto de incêndios e recursos disponíveis (brigadas, caminhões, aeronaves), como alocar cada recurso de forma a minimizar o custo total de resposta?
+
+A solução usa algoritmos de fluxo de custo mínimo (Min-Cost Flow). O sistema modela o problema como um grafo bipartido onde recursos são fontes e incêndios são destinos, e encontra a alocação ótima.
+
+A aplicação tem três partes:
+- **Frontend** em React/Next.js - interface para operadores e gestores
+- **Backend** em Spring Boot - API REST e execução dos algoritmos
+- **Módulo de algoritmos** em Java - implementações de SSP e Network Simplex
+
+---
+
+## 2. Estrutura de pastas
 
 ```
 apps/
-├── core/       → Entidades de dominio, logica de negocios
-├── graph/      → Algoritmos: SSP, Network Simplex, OR-Tools
+├── core/       → Entidades de domínio (Incident, Resource, BaseStation)
+├── graph/      → Algoritmos de otimização (SSP, Network Simplex)
 ├── backend/    → API REST Spring Boot 3.2.2
 ├── frontend/   → Interface React/Next.js 16
-└── risk/       → Modulo de calculo de risco (FWI)
+└── risk/       → Cálculo de risco via FWI (Fire Weather Index)
 
 assets/
-└── fireoff-bruno/  → Testes de API (136 cenarios)
+└── fireoff-bruno/  → Testes de API (136 cenários)
 
 artefatos/
-├── alg_complexidade.md   → Analise de complexidade dos algoritmos
-├── grafo_alg1.md         → Documentacao Network Simplex
-├── grafo_alg2.md         → Documentacao SSP
-└── modelagem_matematica.md → Formulacao do problema
+├── alg_complexidade.md     → Análise de complexidade
+├── grafo_alg1.md           → Documentação do Network Simplex
+├── grafo_alg2.md           → Documentação do SSP
+└── modelagem_matematica.md → Formulação matemática do problema
 ```
 
 ---
 
-## 3. Algoritmos Implementados
+## 3. Algoritmos implementados
 
 ### 3.1 Successive Shortest Path (SSP)
 
-**Arquivo**: `apps/graph/src/main/java/com/suzano/graph/solver/impl/ssp/SuccessiveShortestPathSolver.java`
+Localização: `apps/graph/src/main/java/com/suzano/graph/solver/impl/ssp/SuccessiveShortestPathSolver.java`
 
-**Complexidade**: O(U × (V+E) × log V)
+O SSP funciona assim: encontra o caminho mais barato entre qualquer recurso disponível e qualquer incêndio, envia o máximo de fluxo possível por esse caminho, e repete até atender toda a demanda.
 
-**Caracteristicas**:
-- Melhor para fluxo baixo (< 500 unidades)
-- Usa potenciais de Johnson para Dijkstra com custos negativos
-- Gera rotas nativamente
+Complexidade: O(U × (V+E) × log V), onde U é o fluxo total.
+
+Na prática, isso significa que o tempo cresce linearmente com a quantidade de recursos alocados. Para 50 unidades de fluxo, roda em ~1.6ms. Para 1000 unidades, ~18ms.
 
 ### 3.2 Network Simplex
 
-**Arquivo**: `apps/graph/src/main/java/com/suzano/graph/solver/impl/networksimplex/NetworkSimplex.java`
+Localização: `apps/graph/src/main/java/com/suzano/graph/solver/impl/networksimplex/NetworkSimplex.java`
 
-**Complexidade**: Θ(V × E)
+O Network Simplex é uma especialização do método Simplex para redes. Mantém uma árvore geradora e faz pivoteamento para melhorar a solução iterativamente.
 
-**Caracteristicas**:
-- Melhor para fluxo alto (> 500 unidades)
-- Tempo independente do fluxo total U
-- Baseado em arvore spanning
+Complexidade: Θ(V × E), independente do fluxo total.
 
-### 3.3 Comparacao de Performance
+O tempo fica em torno de 14-15ms independente de quantos recursos são alocados. Para fluxos pequenos é mais lento que o SSP, mas para fluxos grandes é mais rápido.
 
-Ambos os algoritmos retornam a **solucao otima** (mesmo custo). A diferenca esta no tempo de execucao:
+### 3.3 Comparação de performance
 
-| Fluxo (U) | SSP (ms) | Network Simplex (ms) | Melhor |
-|-----------|----------|----------------------|--------|
-| 50        | 1.65     | 10.69                | SSP    |
-| 200       | 6.58     | 14.07                | SSP    |
-| 500       | 12.93    | 14.58                | SSP    |
-| 1000      | 18.01    | 14.16                | NS     |
+Os dois algoritmos encontram a mesma solução ótima - a diferença está no tempo de execução.
 
-**Ponto de cruzamento**: ~400-500 unidades de fluxo.
+| Fluxo (U) | SSP (ms) | Network Simplex (ms) | Mais rápido |
+|-----------|----------|----------------------|-------------|
+| 50        | 1.65     | 10.69                | SSP         |
+| 200       | 6.58     | 14.07                | SSP         |
+| 500       | 12.93    | 14.58                | SSP         |
+| 1000      | 18.01    | 14.16                | NS          |
 
-**Visualizacao**: Acesse `/benchmark` no frontend para ver o grafico interativo.
+O ponto de cruzamento fica entre 400 e 500 unidades de fluxo. Abaixo disso, SSP é mais rápido. Acima, Network Simplex.
+
+O frontend tem uma página em `/settings/algorithm/benchmark` que mostra esses dados em um gráfico interativo.
 
 ---
 
-## 4. Como Executar
+## 4. Como executar
 
-### 4.1 Pre-requisitos
+### 4.1 Pré-requisitos
 
 - Java 21
-- Maven 3.9+
-- Node.js 18+
-- PostgreSQL (ou Supabase)
+- Maven 3.9 ou superior
+- Node.js 18 ou superior
+- PostgreSQL (ou conta no Supabase)
 
 ### 4.2 Backend
 
 ```bash
-# Compilar todos os modulos
+# Compilar os módulos
 mvn clean compile -f apps/pom.xml
 
-# Executar o servidor
+# Iniciar o servidor
 mvn spring-boot:run -f apps/backend/pom.xml
 ```
 
-O backend estara disponivel em `http://localhost:8080`.
+O backend fica disponível em `http://localhost:8080`.
 
 ### 4.3 Frontend
 
 ```bash
-# Instalar dependencias
 cd apps/frontend
 npm install
-
-# Executar em desenvolvimento
 npm run dev
 ```
 
-O frontend estara disponivel em `http://localhost:3000`.
+O frontend fica disponível em `http://localhost:3000`.
 
-### 4.4 Executar Benchmarks
+### 4.4 Benchmarks
+
+Para rodar a suite completa de benchmarks (640 instâncias, 3 algoritmos):
 
 ```bash
-# Benchmark completo (640 instancias, 3 algoritmos)
 mvn test -f apps/pom.xml -pl graph -Dtest=FullBenchmarkTest
 ```
 
 ---
 
-## 5. Evidencias de Testes
+## 5. Testes
 
-### 5.1 Testes Unitarios (JUnit 5)
+### 5.1 Testes unitários (JUnit 5)
 
 ```bash
-# Executar todos os testes
+# Todos os módulos
 mvn test -f apps/pom.xml
 
-# Testes por modulo
+# Módulo específico
 mvn test -f apps/pom.xml -pl core
 mvn test -f apps/pom.xml -pl graph
 mvn test -f apps/pom.xml -pl backend
 
-# Cobertura (JaCoCo)
+# Relatório de cobertura (JaCoCo)
 mvn clean test -f apps/pom.xml -pl core
-# Relatorio: apps/core/target/site/jacoco/index.html
+# O relatório fica em: apps/core/target/site/jacoco/index.html
 ```
 
 ### 5.2 Testes de API (Bruno)
 
-**Localizacao**: `assets/fireoff-bruno/`
+Os testes de API usam o [Bruno](https://www.usebruno.com/), um cliente de API open source.
 
-**Total**: 136 cenarios de teste
+Localização: `assets/fireoff-bruno/`
 
-**Estrutura**:
-- `auth/` - Autenticacao (login, logout, refresh)
+A coleção tem 136 cenários organizados em pastas:
+- `auth/` - login, logout, refresh token
 - `bases/` - CRUD de bases operacionais
-- `resources/` - CRUD e status de recursos
-- `incidents/` - Ciclo de vida de ocorrencias
-- `smoke/` - Suite rapida de verificacao
+- `resources/` - CRUD e transições de status de recursos
+- `incidents/` - ciclo de vida completo de ocorrências
+- `smoke/` - testes rápidos de sanidade
 
-**Executar smoke tests**:
+#### Instalação do Bruno CLI
+
+Para rodar os testes via terminal, instale o CLI do Bruno:
+
 ```bash
-cd assets/fireoff-bruno
-bru run smoke -r
+npm install -g @usebruno/cli
 ```
 
-### 5.3 Benchmarks de Algoritmos
+#### Executar os testes
 
-**Localizacao**: `apps/graph/src/test/java/com/suzano/graph/benchmark/`
+```bash
+cd assets/fireoff-bruno
 
-**Configuracao**:
+# Smoke tests (rápido, verifica se o básico funciona)
+bru run smoke -r
+
+# Coleção completa
+bru run -r
+```
+
+### 5.3 Benchmarks de algoritmos
+
+Localização: `apps/graph/src/test/java/com/suzano/graph/benchmark/`
+
+Os benchmarks testam os algoritmos em 640 combinações diferentes:
 - Clusters: 10, 30, 50, 100
-- Incidentes: 20, 50, 100, 200
+- Incêndios: 20, 50, 100, 200
 - Fluxo: 50, 200, 500, 1000
-- Instancias por configuracao: 10
-- **Total**: 640 combinacoes
+- 10 instâncias por configuração
 
-**Validacao**:
-- 100% de equivalencia de custo com OR-Tools
-- Tolerancia: 10^-4
+Cada execução compara o resultado com o Google OR-Tools (solver de referência). Em todos os 640 casos, os algoritmos retornaram o mesmo custo ótimo, com tolerância de 10⁻⁴.
 
 ---
 
-## 6. Criterios de Avaliacao Atendidos
+## 6. Critérios de avaliação
 
-| Criterio | Status | Evidencia |
-|----------|--------|-----------|
-| 2+ algoritmos implementados | ✅ | SSP + Network Simplex |
-| Comparacao de resultados | ✅ | Pagina /benchmark com grafico |
-| Evidencias de testes | ✅ | 136 testes Bruno + 640 benchmarks |
+| Critério | Atendido | Como verificar |
+|----------|----------|----------------|
+| 2+ algoritmos implementados | Sim | SSP e Network Simplex em `apps/graph/` |
+| Comparação de resultados | Sim | Página `/settings/algorithm/benchmark` no frontend |
+| Evidências de testes | Sim | 136 testes Bruno + 640 benchmarks + testes unitários |
