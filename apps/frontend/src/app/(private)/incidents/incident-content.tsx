@@ -14,6 +14,7 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
   const view = searchParams?.get("view") || "quadro";
   const [incidents, setIncidents] =
     useState<IncidentResponseDTO[]>(initialData);
+  const [selectedItem, setSelectedItem] = useState<IncidentResponseDTO | null>(null);
 
   useEffect(() => {
     setIncidents(initialData);

@@ -1,4 +1,9 @@
-import { MapMarkerFilters, MapFiltersProvider, MapComponent, MapSearchFilters } from '@/components/ui/map';
+import {
+  MapMarkerFilters,
+  MapFiltersProvider,
+  MapComponent,
+  MapSearchFilters,
+} from '@/components/ui/map';
 import { MapSearchProvider } from '@/contexts/map-search-context';
 import { GoogleMapsAPIProvider } from '@/contexts/map-context';
 
@@ -8,8 +13,8 @@ export default function Map() {
       <MapSearchProvider>
         <MapFiltersProvider>
           <main className="flex flex-col h-[calc(100vh-5rem)] overflow-hidden p-8 gap-8">
-            <div className='flex w-full items-center gap-8'>
-              <h2 className='font-bold text-lg'>Filtros ativos</h2>
+            <div className="flex w-full items-center gap-8">
+              <h2 className="font-bold text-lg w-full">Filtros ativos</h2>
 
               <MapSearchFilters />
             </div>
@@ -25,5 +30,5 @@ export default function Map() {
         </MapFiltersProvider>
       </MapSearchProvider>
     </GoogleMapsAPIProvider>
-  )
+  );
 }
