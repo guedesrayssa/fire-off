@@ -51,7 +51,7 @@
 
 &ensp;Começamos tentando alocar recursos diretamente a partir dos dados brutos, localização do foco, tipo de vegetação, condições climáticas. Não funcionou bem. Havia informação demais para processar de forma coerente, e comparar ocorrências diferentes ficava confuso.
 
-&ensp;A solução foi criar uma métrica intermediária: o **fator de risco**. Em vez de jogar dez variáveis diferentes no modelo de alocação, primeiro condensamos tudo em um número só, que representa "quão grave é essa ocorrência". Isso simplifica a comparação e padroniza a avaliação.
+&ensp;A solução foi criar uma métrica intermediária: o fator de risco. Em vez de jogar dez variáveis diferentes no modelo de alocação, primeiro condensamos tudo em um número só, que representa "quão grave é essa ocorrência". Isso simplifica a comparação e padroniza a avaliação.
 
 &ensp;O fator de risco é calculado a partir de:
 
@@ -186,7 +186,7 @@ A solução é factível porque:
 Ela é ótima porque minimiza:
 
 $$
-\min Z = \sum_{i \in I} \sum_{j \in J} C_{ij} x_{ij}
+\min Z = \sum_{i \in I} \sum_{j \in J} C_{ij} x_{ijt}
 $$
 
 respeitando todas as restrições do modelo.
@@ -251,7 +251,7 @@ $$\hat{R}_j = \frac{R_j - R_{min}}{R_{max} - R_{min}}$$
 
 &ensp;A variável de decisão do modelo é:
 
-$$x_{i,j,t} \geq 0$$
+$$x_{j,t} \geq 0$$
 
 &ensp;**Interpretação**: quantidade (número) do recurso tipo $t$ enviada do rastreador $i$ para a ocorrência $j$.
 
@@ -295,13 +295,13 @@ $$\min Z = \sum_{i \in I} \sum_{j \in J} \sum_{t \in T} c_{i,j,t} \cdot x_{i,j,t
 
 $$\sum_{j \in J} x_{i,j,t} \leq S_{i,t} \quad \forall i \in I, \forall t \in T$$
 
-&ensp;**Interpretação**: a quantidade total de recursos tipo $t$ enviados do rastreador $i$ para todas as ocorrências não pode exceder a quantidade disponível $S_{i,t}$. Nenhum rastreador pode enviar mais recursos do que possui.
+&ensp;Interpretação: a quantidade total de recursos tipo $t$ enviados do rastreador $i$ para todas as ocorrências não pode exceder a quantidade disponível $S_{i,t}$. Nenhum rastreador pode enviar mais recursos do que possui.
 
 ### 8.2. Atendimento Mínimo da Demanda
 
 $$\sum_{i \in I} x_{i,j,t} \geq dem_{j,t} \quad \forall j \in J, \forall t \in T$$
 
-&ensp;**Interpretação**: para cada ocorrência $j$ e cada tipo de recurso $t$, a quantidade total recebida de todos os rastreadores deve ser no mínimo igual à demanda mínima estabelecida. Toda ocorrência deve ser atendida adequadamente com os recursos necessários. Recursos excedentes podem permanecer ociosos ou serem direcionados a outras prioridades.
+&ensp;Interpretação: para cada ocorrência $j$ e cada tipo de recurso $t$, a quantidade total recebida de todos os clusters deve ser no mínimo igual à demanda mínima estabelecida. Toda ocorrência deve ser atendida adequadamente com os recursos necessários. Recursos excedentes podem permanecer ociosos ou serem direcionados a outras prioridades.
 
 ### 8.3. Não Negatividade
 
@@ -374,7 +374,7 @@ As arestas possuem capacidade superior não restritiva, sendo o fluxo limitado p
 &ensp;Conceitualmente, o problema pode ser visualizado como um grafo dirigido com os seguintes componentes:
 
 Nós:
-- Nós intermediários representando pares (cluster $i$, tipo $t$)
+- Nós intermediários representando pares (rastreador $i$, tipo $t$)
 - Nós representando ocorrências $j$
 
 Arestas:
@@ -383,7 +383,7 @@ Arestas:
 &ensp;A estrutura é caracterizada como um Problema de Fluxo de Custo Mínimo por:
 
 - Linearidade: a função objetivo é linear nas variáveis de fluxo
-- Restrições de Capacidade: em cada cluster de recursos, $\sum_{j} x_{i,j,t} \leq S_{i,t}$
+- Restrições de Capacidade: em cada rastreador de recursos, $\sum_{j} x_{i,j,t} \leq S_{i,t}$
 - Restrições de Demanda: em cada ocorrência, $\sum_{i} x_{i,j,t} \geq dem_{j,t}$
 - Não-negatividade: $x_{i,j,t} \geq 0$
 
