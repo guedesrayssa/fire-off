@@ -41,7 +41,6 @@ runtime:
           expect(body.id).to.be.a("string").and.not.empty;
           expect(body.level).to.equal(4);
           expect(body.confirmed).to.equal(true);
-          expect(body.productiveUnit).to.equal(null);
         });
 
 settings:

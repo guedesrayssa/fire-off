@@ -48,24 +48,20 @@ Este projeto, desenvolvido em parceria com a **Suzano Papel e Celulose**, visa o
 ├── README.md                 # Este arquivo
 ├── .gitignore                # Arquivos ignorados pelo Git
 ├── assets/                   # Logos e imagens
+│   └── fireoff-bruno/        # Testes E2E de API (136 cenários)
 ├── artefatos/                # Documentação do projeto
+│   ├── alg_complexidade.md   # Análise de complexidade
+│   ├── grafo_alg1.md         # Documentação do Network Simplex
+│   ├── grafo_alg2.md         # Documentação do SSP
+│   └── modelagem_matematica.md # Formulação matemática do problema
 └── apps/                     # Aplicações do projeto
-    ├── core/                 # Lógica principal e algoritmos
-    │   ├── src/
-    │   │   ├── main/java/    # Código-fonte Java
-    │   │   └── test/java/    # Testes unitários
-    │   └── pom.xml           # Configuração Maven
-    ├── graph/                # Algoritmo de otimização (Min-Cost Flow)
-    │   ├── src/
-    │   │   ├── main/java/    # Código-fonte Java
-    │   │   └── test/java/    # Testes unitários
-    │   └── pom.xml           # Configuração Maven
-    └── backend/              # API REST para integração
-        ├── src/
-        │   ├── main/java/    # Código-fonte Java
-        │   └── test/java/    # Testes unitários
-        └── pom.xml           # Configuração Maven
-    
+    ├── core/                 # Entidades de domínio (Incident, Resource, BaseStation)
+    ├── graph/                # Algoritmos de otimização (SSP, Network Simplex)
+    ├── backend/              # API REST Spring Boot 3.2.2
+    ├── frontend/             # Interface React/Next.js 16
+    ├── risk/                 # Cálculo de risco via FWI (Fire Weather Index)
+    ├── docker-compose.yml    # Orquestração Docker para produção
+    └── .env.example          # Template de variáveis de ambiente
 ```
 
 ---
@@ -101,6 +97,18 @@ code --install-extension eamodio.gitlens
 
 ## Instalação e Execução
 
+### Pré-requisitos
+
+**Para desenvolvimento:**
+- Java 21
+- Maven 3.9 ou superior
+- Node.js 18 ou superior
+- PostgreSQL (ou conta no Supabase)
+
+**Para produção (Docker):**
+- Docker 24 ou superior
+- Docker Compose v2
+
 ### 1. Clone o Repositório
 
 ```bash
@@ -108,29 +116,45 @@ git clone https://github.com/Intelihub/2025-1A-T15-IN05-G04.git
 cd 2025-1A-T15-IN05-G04
 ```
 
-### 2. Configurar Variáveis de Ambiente
-Ajuste o caminho do JDK conforme sua instalação.
-
-#### Windows (PowerShell)
-```powershell
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-21" 
-$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
-```
-
-#### macOS/Linux (bash/zsh)
-```bash
-export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
-export PATH=$JAVA_HOME/bin:$PATH
-```
-
-### 3. Executar a Aplicação Core
+### 2. Backend
 
 ```bash
-cd apps/core
-mvn clean compile
+# Compilar os módulos
+mvn clean compile -f apps/pom.xml
+
+# Iniciar o servidor
+mvn spring-boot:run -f apps/backend/pom.xml
 ```
 
-**No VS Code:** Abra a pasta `apps/core` e pressione `F5` ou clique em `Run > Start Debugging`.
+O backend fica disponível em `http://localhost:8080`.
+
+### 3. Frontend
+
+```bash
+cd apps/frontend
+npm install
+npm run dev
+```
+
+O frontend fica disponível em `http://localhost:3000`.
+
+### 4. Docker (produção)
+
+```bash
+cd apps
+cp .env.example .env
+# Edite o arquivo .env com suas credenciais
+
+# Compilar as imagens
+docker compose build
+
+# Executar os serviços
+docker compose up
+```
+
+Os serviços ficam disponíveis em:
+- Frontend: http://localhost:3000
+- Backend: http://localhost:8080
 
 ---
 
@@ -139,15 +163,37 @@ mvn clean compile
 ### Testes Java (JUnit)
 
 ```bash
-# Testar módulo core
-cd apps/core
-mvn test
+# Todos os módulos
+mvn test -f apps/pom.xml
 
-# Executar teste específico
-mvn test -Dtest=NomeDaClasse
+# Módulo específico
+mvn test -f apps/pom.xml -pl core
+mvn test -f apps/pom.xml -pl graph
+mvn test -f apps/pom.xml -pl backend
+
+# Relatório de cobertura (JaCoCo)
+mvn clean test -f apps/pom.xml -pl core
+# O relatório fica em: apps/core/target/site/jacoco/index.html
 ```
 
-**No VS Code:** Abra a pasta `apps/core` e execute os testes via Test Explorer.
+### Testes E2E de API (Bruno)
+
+Os testes de API usam o [Bruno](https://www.usebruno.com/). Localização: `assets/fireoff-bruno/`
+
+```bash
+# Instalar Bruno CLI
+npm install -g @usebruno/cli
+
+# Executar testes
+cd assets/fireoff-bruno
+bru run -r
+```
+
+### Benchmarks de algoritmos
+
+```bash
+mvn test -f apps/pom.xml -pl graph -Dtest=FullBenchmarkTest
+```
 
 ---
 

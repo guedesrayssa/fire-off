@@ -586,7 +586,6 @@ export default function Home() {
                 data={ongoingPageData}
                 keyExtractor={(row) => row.id}
                 emptyMessage="Nenhuma ocorrência em andamento."
-                onRowClick={(row) => router.push(`/incidents/${row.id}`)}
               />
               <Pagination
                 total={ongoingIncidents.length}

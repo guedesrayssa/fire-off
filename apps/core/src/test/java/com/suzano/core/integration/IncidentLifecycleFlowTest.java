@@ -477,15 +477,14 @@ class IncidentLifecycleFlowTest {
         assertTrue(distancia < 50); // Menos de 50km na mesma região
 
         // Tempo de resposta por tipo de recurso
-        double tempoBrigada = ResourceType.UTILITY_VEHICLE.estimateTravelTimeMinutes(distancia);
+        double tempoUtilitario = ResourceType.UTILITY_VEHICLE.estimateTravelTimeMinutes(distancia);
         double tempoCaminhao = ResourceType.WATER_TRUCK.estimateTravelTimeMinutes(distancia);
         double tempoAeronave = ResourceType.AIRPLANE.estimateTravelTimeMinutes(distancia);
+        double tempo4x4 = ResourceType.VEHICLE_4X4.estimateTravelTimeMinutes(distancia);
 
-        // Para distâncias curtas (< 32km), o tempo de mobilização domina:
-        // Aeronave: 30min mobilização, Caminhão: 10min, Brigada: 20min
-        // Então caminhão pode ser mais rápido que aeronave em distâncias curtas
-        // Brigada é sempre mais lenta que caminhão (mesma mobilização relativa, menor velocidade)
-        assertTrue(tempoCaminhao < tempoBrigada);
+        // VEHICLE_4X4 (50 km/h, 10 min) é sempre mais lento que WATER_TRUCK (70 km/h, 10 min)
+        // devido à menor velocidade com mesmo tempo de mobilização
+        assertTrue(tempoCaminhao < tempo4x4);
 
         // Para distâncias maiores (> 32km), aeronave seria mais rápida
         double distanciaLonga = 100.0; // 100 km

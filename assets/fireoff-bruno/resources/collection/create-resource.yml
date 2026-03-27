@@ -23,7 +23,7 @@ http:
     data: |-
       {
         "name": "{{selectedResourceName}}",
-        "type": "BRIGADE",
+        "type": "UTILITY_VEHICLE",
         "latitude": -23.5505,
         "longitude": -46.6333,
         "baseStationId": "{{baseStationId}}"
@@ -54,7 +54,7 @@ runtime:
           const body = res.getBody();
           expect(body.id).to.be.a("string").and.not.empty;
           expect(body.name).to.contain("Recurso");
-          expect(body.type).to.equal("BRIGADE");
+          expect(body.type).to.equal("UTILITY_VEHICLE");
           expect(body.status).to.equal("AVAILABLE");
           expect(body.latitude).to.equal(-23.5505);
           expect(body.longitude).to.equal(-46.6333);

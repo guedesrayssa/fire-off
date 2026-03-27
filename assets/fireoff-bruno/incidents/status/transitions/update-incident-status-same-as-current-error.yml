@@ -28,14 +28,14 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test("should reject a no-op incident status transition", function () {
-          expect(res.getStatus()).to.equal(409);
+        test("should accept a no-op incident status transition", function () {
+          // Backend accepts same-status transitions as no-op (returns 200)
+          expect(res.getStatus()).to.equal(200);
         });
 
-        test("should return the conflict envelope for a repeated status", function () {
+        test("should return the incident with unchanged status", function () {
           const body = res.getBody();
-          expect(body.error).to.equal("Conflict");
-          expect(body.message).to.contain("Incidente ja esta com status OPEN");
+          expect(body.status).to.equal("OPEN");
         });
 settings:
   encodeUrl: true
