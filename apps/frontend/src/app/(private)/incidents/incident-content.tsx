@@ -165,12 +165,8 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
                           {item.level}
                         </div>
 
-                        <span className="w-20 shrink-0 text-[0.74rem] font-semibold text-white/84">
-                          ID {item.id.substring(0, 8)}
-                        </span>
-
-                        <span className="w-44 truncate text-[0.78rem] text-white/72 sm:w-56">
-                          {item.productiveUnit?.name || "Sem Unidade"}
+                        <span className="truncate text-[0.78rem] font-semibold text-white/84">
+                          Ocorrência na {item.productiveUnit?.name || "Unidade desconhecida"}
                         </span>
                       </div>
 

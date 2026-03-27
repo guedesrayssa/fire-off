@@ -1,6 +1,5 @@
 package com.suzano.backend.incident.event;
 
-import com.suzano.backend.incident.entity.IncidentEntity;
 import com.suzano.backend.incident.repository.IncidentRepository;
 import com.suzano.backend.risk.RiskService;
 import org.slf4j.Logger;
@@ -44,6 +43,7 @@ public class IncidentRiskCalculationListener {
      * @param event evento contendo dados do incidente criado
      */
     @Async
+    @Transactional
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleIncidentCreated(IncidentCreatedEvent event) {
         log.info("Iniciando calculo de risco async para incidente {}", event.incidentId());
@@ -64,7 +64,8 @@ public class IncidentRiskCalculationListener {
                     () -> log.warn("Incidente {} nao encontrado para atualizar risco", event.incidentId())
             );
         } catch (Exception e) {
-            log.error("Erro ao calcular risco para incidente {}: {}", event.incidentId(), e.getMessage());
-        }
+            log.error("Erro ao calcular risco para incidente {}: {}", event.incidentId(), e.getMessage(), e);
+            throw e;
         }
     }
+}

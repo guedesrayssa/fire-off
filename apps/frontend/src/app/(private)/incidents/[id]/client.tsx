@@ -3,12 +3,15 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import Link from "next/link";
 import { AdvancedMarker, Map, useMap } from "@vis.gl/react-google-maps";
+import { toast } from "sonner";
 import { GoogleMapsAPIProvider } from "@/contexts/map-context";
 import { defaultRestrictions } from "@/components/ui/map";
 import { incidentService } from "@/services/incident.service";
 import { resourceService } from "@/services/resource.service";
 import { baseService } from "@/services/base.service";
-import { BaseStationResponseDTO } from "@/types";
+import { allocationService } from "@/services/allocation.service";
+import { getMe } from "@/services/auth";
+import { BaseStationResponseDTO, AllocationSuggestionDTO } from "@/types";
 import {
   IncidentResponseDTO,
   IncidentStatus,
@@ -112,6 +115,40 @@ function mapResourceTypeToAllocationKey(type: ResourceType): ResourceKey {
   return "VEHICLE_4X4";
 }
 
+function mapResourceTypeStringToKey(resourceType: string): ResourceKey {
+  const typeMap: Record<string, ResourceKey> = {
+    AIRPLANE: "AIRPLANE",
+    HELICOPTER: "HELICOPTER",
+    WATER_TRUCK: "WATER_TRUCK",
+    VEHICLE_4X2: "VEHICLE_4X2",
+    UTILITY_VEHICLE: "UTILITY_VEHICLE",
+    VEHICLE_4X4: "VEHICLE_4X4",
+  };
+  return typeMap[resourceType] || "VEHICLE_4X4";
+}
+
+function suggestionsToResourcesConfig(
+  suggestions: AllocationSuggestionDTO[],
+): ResourcesConfig {
+  const config: ResourcesConfig = { ...EMPTY_ALLOCATION };
+  suggestions.forEach((s) => {
+    const key = mapResourceTypeStringToKey(s.resourceType);
+    config[key] += s.suggestedQuantity;
+  });
+  return config;
+}
+
+function resourcesConfigEqual(a: ResourcesConfig, b: ResourcesConfig): boolean {
+  return (
+    a.AIRPLANE === b.AIRPLANE &&
+    a.HELICOPTER === b.HELICOPTER &&
+    a.WATER_TRUCK === b.WATER_TRUCK &&
+    a.VEHICLE_4X2 === b.VEHICLE_4X2 &&
+    a.UTILITY_VEHICLE === b.UTILITY_VEHICLE &&
+    a.VEHICLE_4X4 === b.VEHICLE_4X4
+  );
+}
+
 function calculateDistanceKm(
   latitudeA: number,
   longitudeA: number,
@@ -160,10 +197,10 @@ interface IncidentDetailsClientProps {
 
 interface MapWithPolylinesProps {
   incident: IncidentResponseDTO;
-  nearbyBases: BaseStationResponseDTO[];
+  allocatedResources: ResourceResponseDTO[];
 }
 
-function MapWithPolylines({ incident, nearbyBases }: MapWithPolylinesProps) {
+function MapWithPolylines({ incident, allocatedResources }: MapWithPolylinesProps) {
   const map = useMap();
   const polylinesRef = useRef<google.maps.Polyline[]>([]);
 
@@ -173,16 +210,16 @@ function MapWithPolylines({ incident, nearbyBases }: MapWithPolylinesProps) {
     polylinesRef.current.forEach((polyline) => polyline.setMap(null));
     polylinesRef.current = [];
 
-    nearbyBases.forEach((base) => {
-      if (base.latitude != null && base.longitude != null) {
+    allocatedResources.forEach((resource) => {
+      if (resource.latitude != null && resource.longitude != null) {
         try {
           const polyline = new google.maps.Polyline({
             path: [
               { lat: incident.latitude, lng: incident.longitude },
-              { lat: base.latitude, lng: base.longitude },
+              { lat: resource.latitude, lng: resource.longitude },
             ],
             geodesic: true,
-            strokeColor: "#ff5a5f",
+            strokeColor: "#29c36a",
             strokeOpacity: 0.9,
             strokeWeight: 2.5,
             map,
@@ -191,7 +228,7 @@ function MapWithPolylines({ incident, nearbyBases }: MapWithPolylinesProps) {
                 icon: {
                   path: "M 0,-1 0,1",
                   strokeOpacity: 1,
-                  strokeColor: "#ff8f93",
+                  strokeColor: "#5cffaa",
                   scale: 3.4,
                 },
                 offset: "0",
@@ -205,7 +242,7 @@ function MapWithPolylines({ incident, nearbyBases }: MapWithPolylinesProps) {
         }
       }
     });
-  }, [map, incident, nearbyBases]);
+  }, [map, incident, allocatedResources]);
 
   useEffect(() => {
     return () => {
@@ -235,39 +272,39 @@ function MapWithPolylines({ incident, nearbyBases }: MapWithPolylinesProps) {
           lat: incident.latitude,
           lng: incident.longitude,
         }}
-        title="Foco de incendio"
+        title="Foco de incêndio"
       >
         <div className="group relative flex items-center justify-center">
           <div className="h-5 w-5 rounded-full border-2 border-white bg-[#ff3b30] shadow-[0_0_0_5px_rgba(255,59,48,0.3)]" />
           <div className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/18 bg-[#102032]/92 px-2 py-1 text-[0.64rem] font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
-            Foco de incendio
+            Foco de incêndio
           </div>
         </div>
       </AdvancedMarker>
 
-      {nearbyBases
-        .filter((base) => base.latitude != null && base.longitude != null)
-        .map((base) => {
+      {allocatedResources
+        .filter((resource) => resource.latitude != null && resource.longitude != null)
+        .map((resource) => {
           const distanceKm = calculateDistanceKm(
             incident.latitude,
             incident.longitude,
-            base.latitude!,
-            base.longitude!,
+            resource.latitude!,
+            resource.longitude!,
           );
 
           return (
             <AdvancedMarker
-              key={base.id}
+              key={resource.id}
               position={{
-                lat: base.latitude!,
-                lng: base.longitude!,
+                lat: resource.latitude!,
+                lng: resource.longitude!,
               }}
-              title={base.name}
+              title={resourceTypeDisplayNames[resource.type]}
             >
               <div className="group relative flex items-center justify-center">
                 <div className="h-5 w-5 rounded-full border-2 border-white bg-[#29c36a] shadow-[0_0_0_5px_rgba(41,195,106,0.3)]" />
                 <div className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/18 bg-[#102032]/92 px-2 py-1 text-[0.64rem] font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
-                  {base.name} · {distanceKm.toFixed(1)} km
+                  {resourceTypeDisplayNames[resource.type]} · {distanceKm.toFixed(1)} km
                 </div>
               </div>
             </AdvancedMarker>
@@ -288,10 +325,17 @@ export default function IncidentDetailsClient({
   const [isLoading, setIsLoading] = useState(true);
   const [isApplying, setIsApplying] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [backendSuggestions, setBackendSuggestions] = useState<
+    AllocationSuggestionDTO[]
+  >([]);
+  const [originalSuggestion, setOriginalSuggestion] =
+    useState<ResourcesConfig>(EMPTY_ALLOCATION);
+  const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
 
   useEffect(() => {
     async function loadDetails() {
       setIsLoading(true);
+      setIsLoadingSuggestions(true);
       try {
         const [incidentResponse, resourcesResponse, basesResponse] =
           await Promise.all([
@@ -303,7 +347,34 @@ export default function IncidentDetailsClient({
         setIncident(incidentResponse);
         setResources(resourcesResponse);
         setBases(basesResponse);
-        setAllocationDraft(getSuggestedAllocation(incidentResponse.level));
+
+        // Try to load backend suggestions
+        try {
+          const suggestions =
+            await allocationService.getSuggestions(incidentId);
+          setBackendSuggestions(suggestions);
+
+          if (suggestions.length > 0) {
+            const suggestedConfig = suggestionsToResourcesConfig(suggestions);
+            setAllocationDraft(suggestedConfig);
+            setOriginalSuggestion(suggestedConfig);
+          } else {
+            // Fallback to frontend-based suggestion
+            const fallbackSuggestion = getSuggestedAllocation(
+              incidentResponse.level,
+            );
+            setAllocationDraft(fallbackSuggestion);
+            setOriginalSuggestion(fallbackSuggestion);
+          }
+        } catch (suggestionError) {
+          console.error("Erro ao carregar sugestões do backend:", suggestionError);
+          // Fallback to frontend-based suggestion
+          const fallbackSuggestion = getSuggestedAllocation(
+            incidentResponse.level,
+          );
+          setAllocationDraft(fallbackSuggestion);
+          setOriginalSuggestion(fallbackSuggestion);
+        }
       } catch (error) {
         console.error("Erro ao carregar detalhes da ocorrência:", error);
         setIncident(null);
@@ -311,6 +382,7 @@ export default function IncidentDetailsClient({
         setBases([]);
       } finally {
         setIsLoading(false);
+        setIsLoadingSuggestions(false);
       }
     }
 
@@ -411,27 +483,75 @@ export default function IncidentDetailsClient({
 
   const fwiValue = Number(incident?.riskFactor ?? 0);
 
+  const isModified = useMemo(() => {
+    return !resourcesConfigEqual(allocationDraft, originalSuggestion);
+  }, [allocationDraft, originalSuggestion]);
+
+  const handleResetDraft = () => {
+    setAllocationDraft(originalSuggestion);
+    setFeedbackMessage(null);
+  };
+
   const handleAcceptSuggestion = async () => {
     if (!incident) return;
 
     setFeedbackMessage(null);
-    setAllocationDraft(suggestedAllocation);
-
-    if (incident.confirmed) {
-      setFeedbackMessage("Sugestão aplicada no painel de alocação.");
-      return;
-    }
-
     setIsApplying(true);
+
     try {
-      const updated = await incidentService.confirm(incident.id);
-      setIncident(updated);
-      setFeedbackMessage(
-        "Sugestão aceita e ocorrência confirmada com sucesso.",
-      );
+      const user = await getMe();
+      const userId = user?.id;
+
+      if (!isModified && backendSuggestions.length > 0) {
+        // User confirmed without modifying → accept the suggestion
+        const suggestionId = backendSuggestions[0].id;
+        await allocationService.acceptSuggestion(
+          incident.id,
+          { suggestionId },
+          userId,
+        );
+
+        // Confirm the incident if not confirmed yet
+        if (!incident.confirmed) {
+          const updated = await incidentService.confirm(incident.id);
+          setIncident(updated);
+        }
+
+        toast.success("Sugestão aceita com sucesso!");
+        setFeedbackMessage("Sugestão aceita e recursos alocados.");
+      } else {
+        // User modified the allocation → use manual allocation
+        const resourcesList = Object.entries(allocationDraft)
+          .filter(([, qty]) => qty > 0)
+          .map(([resourceType, quantity]) => ({
+            resourceType,
+            quantity,
+          }));
+
+        await allocationService.allocateManually(
+          incident.id,
+          { resources: resourcesList },
+          userId,
+        );
+
+        // Confirm the incident if not confirmed yet
+        if (!incident.confirmed) {
+          const updated = await incidentService.confirm(incident.id);
+          setIncident(updated);
+        }
+
+        toast.success("Alocação manual realizada com sucesso!");
+        setFeedbackMessage("Alocação customizada aplicada.");
+        setOriginalSuggestion(allocationDraft);
+      }
+
+      // Refresh resources to show updated allocations
+      const updatedResources = await resourceService.findAll();
+      setResources(updatedResources);
     } catch (error) {
-      console.error(error);
-      setFeedbackMessage("Não foi possível confirmar a ocorrência no momento.");
+      console.error("Erro ao processar alocação:", error);
+      toast.error("Erro ao processar alocação. Tente novamente.");
+      setFeedbackMessage("Não foi possível processar a alocação.");
     } finally {
       setIsApplying(false);
     }
@@ -492,11 +612,8 @@ export default function IncidentDetailsClient({
               className="text-[1.5rem] font-semibold text-white sm:text-[1.75rem] lg:text-[1.95rem]"
               style={{ letterSpacing: "-0.02em" }}
             >
-              Ocorrência #{incident.id.substring(0, 8)}
+              Ocorrência na {incident.productiveUnit?.name || "Unidade desconhecida"}
             </h1>
-            <p className="mt-1 text-[0.78rem] text-white/58">
-              {incident.productiveUnit?.name || "Sem unidade vinculada"}
-            </p>
           </div>
         </div>
 
@@ -569,7 +686,7 @@ export default function IncidentDetailsClient({
                 <GoogleMapsAPIProvider>
                   <MapWithPolylines
                     incident={incident}
-                    nearbyBases={nearbyBases}
+                    allocatedResources={allocatedResources}
                   />
                 </GoogleMapsAPIProvider>
                 <div className="pointer-events-none absolute bottom-2 left-2 z-5 rounded-lg border border-white/20 bg-[#102032]/90 px-3 py-2 text-[0.66rem] text-white/90 backdrop-blur-sm">
@@ -578,15 +695,15 @@ export default function IncidentDetailsClient({
                   </p>
                   <div className="flex items-center gap-2">
                     <span className="h-3 w-3 rounded-full bg-[#ff3b30]" />
-                    <span>Foco de incendio</span>
+                    <span>Foco de incêndio</span>
                   </div>
                   <div className="mt-1 flex items-center gap-2">
                     <span className="h-3 w-3 rounded-full bg-[#29c36a]" />
-                    <span>Base/recurso sugerido</span>
+                    <span>Recurso alocado</span>
                   </div>
                   <div className="mt-1 flex items-center gap-2">
-                    <span className="h-0.5 w-5 bg-[#ff8f93]" />
-                    <span>Conexao sugerida</span>
+                    <span className="h-0.5 w-5 bg-[#5cffaa]" />
+                    <span>Conexão recurso</span>
                   </div>
                 </div>
               </div>
@@ -664,17 +781,47 @@ export default function IncidentDetailsClient({
                 </div>
               </div>
 
-              <div className="mt-4 flex justify-end">
-                <Button
-                  variant="primary"
-                  rounded="lg"
-                  size="md"
-                  onClick={handleAcceptSuggestion}
-                  disabled={isApplying}
-                  className="px-4 text-[0.82rem]"
-                >
-                  {isApplying ? "Confirmando..." : "Confirmar"}
-                </Button>
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  {isModified && (
+                    <span className="text-[0.72rem] font-medium text-amber-400">
+                      ⚠ Alocação modificada
+                    </span>
+                  )}
+                  {isLoadingSuggestions && (
+                    <span className="text-[0.72rem] text-white/50">
+                      Carregando sugestões...
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  {isModified && (
+                    <Button
+                      variant="default"
+                      rounded="lg"
+                      size="md"
+                      onClick={handleResetDraft}
+                      disabled={isApplying}
+                      className="px-4 text-[0.82rem]"
+                    >
+                      Restaurar original
+                    </Button>
+                  )}
+                  <Button
+                    variant="primary"
+                    rounded="lg"
+                    size="md"
+                    onClick={handleAcceptSuggestion}
+                    disabled={isApplying}
+                    className="px-4 text-[0.82rem]"
+                  >
+                    {isApplying
+                      ? "Processando..."
+                      : isModified
+                        ? "Alocar manualmente"
+                        : "Aceitar sugestão"}
+                  </Button>
+                </div>
               </div>
 
               {feedbackMessage && (

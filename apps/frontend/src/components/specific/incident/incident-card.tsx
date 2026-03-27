@@ -33,11 +33,8 @@ export function IncidentCard({ data, onView }: IncidentCardProps) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <div className="flex justify-between items-center text-base">
-          <span className="font-bold text-gray-200">ID {data.id}</span>
-        </div>
-        <span className="text-gray-300 text-base">
-          {data.productiveUnit?.name || 'Unidade'}
+        <span className="font-bold text-gray-200 text-base">
+          Ocorrência na {data.productiveUnit?.name || 'Unidade desconhecida'}
         </span>
       </div>
 

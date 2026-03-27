@@ -300,58 +300,6 @@ public class AllocationService {
                             incidentId, suggestionId, e.getClass().getSimpleName(), e.getMessage(), e);
             throw e;
         }
-
-        List<ResourceEntity> availableResources = resourceRepository.findByType(suggestion.getResourceType()).stream()
-                .filter(ResourceEntity::isAvailable)
-                .sorted(Comparator.comparingDouble(resource -> distance(resource.getLocation(), incident.getLocation())))
-                .toList();
-
-        int requiredQuantity = suggestion.getSuggestedQuantity();
-
-        if (availableResources.size() < requiredQuantity) {
-            throw new IllegalStateException(
-                    String.format(
-                            "Recursos insuficientes para alocacao. Necessarios: %d, disponiveis: %d",
-                            requiredQuantity,
-                            availableResources.size()
-                    )
-            );
-        }
-
-        List<ResourceEntity> selectedResources = availableResources.stream()
-                .limit(requiredQuantity)
-                .toList();
-
-        Instant now = Instant.now();
-        com.suzano.backend.auth.entity.UserEntity decidedBy = userRepository.findById(decidedById)
-                .orElseThrow(() -> NotFoundException.forEntity("Usuario", decidedById));
-
-        List<AllocationDecisionEntity> decisions = new ArrayList<>();
-        for (ResourceEntity resource : selectedResources) {
-            resource.assignToIncident(incidentId);
-
-            AllocationDecisionEntity decision = new AllocationDecisionEntity();
-            decision.setSuggestion(suggestion);
-            decision.setIncident(incident);
-            decision.setResource(resource);
-            decision.setOrigin(AllocationOrigin.ALGORITHM);
-            decision.setCreatedAt(now);
-            decision.setDecidedBy(decidedBy);
-            decisions.add(decision);
-        }
-
-        resourceRepository.saveAll(selectedResources);
-        List<AllocationDecisionEntity> savedDecisions = decisionRepository.saveAll(decisions);
-
-        if (incident.getStatus() == com.suzano.core.enums.IncidentStatus.OPEN || 
-            incident.getStatus() == com.suzano.core.enums.IncidentStatus.WAITING_OPERATOR) {
-            incident.setStatus(com.suzano.core.enums.IncidentStatus.IN_PROGRESS);
-            incidentRepository.save(incident);
-        }
-
-        return savedDecisions.stream()
-                .map(AllocationDecisionDTO::from)
-                .toList();
     }
 
     /**
