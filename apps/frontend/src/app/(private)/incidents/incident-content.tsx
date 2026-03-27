@@ -17,7 +17,15 @@ function InnerContent({ data: initialData }: { data: IncidentResponseDTO[] }) {
 
   useEffect(() => {
     setIncidents(initialData);
-  }, [initialData]);
+
+    const targetId = searchParams?.get('id');
+    if (targetId && initialData.length > 0) {
+      const target = initialData.find((i) => i.id === targetId);
+      if (target) {
+        setSelectedItem(target);
+      }
+    }
+  }, [initialData, searchParams]);
 
   const searchQuery = searchParams?.get("search")?.toLowerCase() || "";
   const filterSeverity = searchParams?.get("severity") || "";

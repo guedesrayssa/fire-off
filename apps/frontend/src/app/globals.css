@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
   --color-dark-primary: #1b2431;
@@ -45,7 +45,7 @@ textarea {
 
 ::selection {
   background: rgba(58, 255, 143, 0.24);
-  color: var(--color-light);
+  color: var(--color-dark-primary);
 }
 
 .leaflet-container {
