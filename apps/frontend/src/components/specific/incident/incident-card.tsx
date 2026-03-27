@@ -64,12 +64,12 @@ export function IncidentCard({ data, onView }: IncidentCardProps) {
         </div>
         <div className="rounded-lg border border-white/8 bg-black/15 px-2.5 py-2">
           <p className="text-[0.6rem] uppercase tracking-[0.1em] text-white/40">
-            Área estimada
+            Última atualização
           </p>
           <p className="mt-0.5 text-[0.74rem] font-medium text-white/80">
-            {data.estimatedAreaHectares != null
-              ? `${data.estimatedAreaHectares.toFixed(1)} ha`
-              : "N/D"}
+            {data.updatedAt
+              ? new Date(data.updatedAt).toLocaleDateString("pt-BR")
+              : new Date(data.createdAt).toLocaleDateString("pt-BR")}
           </p>
         </div>
       </div>

@@ -252,6 +252,7 @@ function MapWithPolylines({ incident, allocatedResources }: MapWithPolylinesProp
 
   return (
     <Map
+      mapId="fireoff-map"
       defaultZoom={11}
       defaultCenter={{
         lat: incident.latitude,
@@ -261,10 +262,6 @@ function MapWithPolylines({ incident, allocatedResources }: MapWithPolylinesProp
       disableDefaultUI={true}
       zoomControl={true}
       clickableIcons={false}
-      styles={[
-        { featureType: "poi", stylers: [{ visibility: "off" }] },
-        { featureType: "transit", stylers: [{ visibility: "off" }] },
-      ]}
       restriction={defaultRestrictions}
     >
       <AdvancedMarker
