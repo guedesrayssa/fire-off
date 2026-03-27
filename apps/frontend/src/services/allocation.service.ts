@@ -47,7 +47,7 @@ export const allocationService = {
     userId?: string,
   ): Promise<AllocationDecisionDTO[]> {
     const headers = getHeaders(userId ? { 'X-User-Id': userId } : {});
-    
+
     const response = await fetch(`${API_URL}/incidents/${incidentId}/accept`, {
       method: 'POST',
       headers,
@@ -60,6 +60,28 @@ export const allocationService = {
       const respError = await response.text();
       console.error('Falha ao aceitar sugestão:', response.status, respError);
       throw new Error(`Falha ao aceitar sugestão (HTTP ${response.status})`);
+    }
+
+    return response.json();
+  },
+
+  async acceptAllSuggestions(
+    incidentId: string,
+    userId?: string,
+  ): Promise<AllocationDecisionDTO[]> {
+    const headers = getHeaders(userId ? { 'X-User-Id': userId } : {});
+
+    const response = await fetch(`${API_URL}/incidents/${incidentId}/accept-all`, {
+      method: 'POST',
+      headers,
+      cache: 'no-store',
+    });
+
+    if (checkUnauthorized(response)) throw new Error('Não autorizado');
+    if (!response.ok) {
+      const respError = await response.text();
+      console.error('Falha ao aceitar todas as sugestões:', response.status, respError);
+      throw new Error(`Falha ao aceitar sugestões (HTTP ${response.status})`);
     }
 
     return response.json();

@@ -415,6 +415,95 @@ public class AllocationService {
     }
 
     /**
+     * Aceita TODAS as sugestões de alocação de um incidente de uma vez.
+     * Para cada sugestão, aloca os recursos do tipo correspondente.
+     *
+     * @param incidentId UUID do incidente
+     * @param decidedById UUID do usuário que está aceitando
+     * @return lista de todas as decisões criadas
+     * @throws NotFoundException se incidente não existir
+     */
+    @Transactional
+    public List<AllocationDecisionDTO> acceptAllSuggestions(UUID incidentId, UUID decidedById) {
+        org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AllocationService.class);
+
+        IncidentEntity incident = findIncident(incidentId);
+        List<AllocationSuggestionEntity> suggestions = suggestionRepository.findByIncidentIdOrderByCreatedAtDesc(incidentId);
+
+        if (suggestions.isEmpty()) {
+            throw new IllegalStateException("Nenhuma sugestão encontrada para o incidente");
+        }
+
+        log.info("Aceitando {} sugestões para incidente {}", suggestions.size(), incidentId);
+
+        // Agregar sugestões por tipo de recurso (pode haver múltiplas sugestões do mesmo tipo)
+        Map<ResourceType, Integer> quantityByType = new LinkedHashMap<>();
+        Map<ResourceType, AllocationSuggestionEntity> suggestionByType = new LinkedHashMap<>();
+
+        for (AllocationSuggestionEntity suggestion : suggestions) {
+            ResourceType type = suggestion.getResourceType();
+            quantityByType.merge(type, suggestion.getSuggestedQuantity(), Integer::sum);
+            // Mantém a primeira sugestão de cada tipo para vincular as decisões
+            suggestionByType.putIfAbsent(type, suggestion);
+        }
+
+        List<AllocationDecisionEntity> allDecisions = new ArrayList<>();
+        Instant now = Instant.now();
+
+        com.suzano.backend.auth.entity.UserEntity decidedBy = userRepository.findById(decidedById)
+                .orElseThrow(() -> NotFoundException.forEntity("Usuario", decidedById));
+
+        for (Map.Entry<ResourceType, Integer> entry : quantityByType.entrySet()) {
+            ResourceType resourceType = entry.getKey();
+            int requiredQuantity = entry.getValue();
+            AllocationSuggestionEntity suggestion = suggestionByType.get(resourceType);
+
+            List<ResourceEntity> availableResources = resourceRepository.findByType(resourceType).stream()
+                    .filter(ResourceEntity::isAvailable)
+                    .sorted(Comparator.comparingDouble(resource -> distance(resource.getLocation(), incident.getLocation())))
+                    .toList();
+
+            int toAllocate = Math.min(requiredQuantity, availableResources.size());
+            log.info("Tipo {}: requerido={}, disponível={}, alocando={}",
+                    resourceType, requiredQuantity, availableResources.size(), toAllocate);
+
+            List<ResourceEntity> selectedResources = availableResources.stream()
+                    .limit(toAllocate)
+                    .toList();
+
+            for (ResourceEntity resource : selectedResources) {
+                resource.assignToIncident(incidentId);
+
+                AllocationDecisionEntity decision = new AllocationDecisionEntity();
+                decision.setSuggestion(suggestion);
+                decision.setIncident(incident);
+                decision.setResource(resource);
+                decision.setOrigin(AllocationOrigin.ALGORITHM);
+                decision.setDecidedAt(now);
+                decision.setDecidedBy(decidedBy);
+
+                allDecisions.add(decision);
+            }
+
+            resourceRepository.saveAll(selectedResources);
+        }
+
+        List<AllocationDecisionEntity> savedDecisions = decisionRepository.saveAll(allDecisions);
+
+        log.info("Alocação total concluída: {} decisões criadas", savedDecisions.size());
+
+        // Transition status to IN_PROGRESS after allocation
+        if (incident.getStatus() == IncidentStatus.WAITING_OPERATOR && !savedDecisions.isEmpty()) {
+            incidentService.updateStatus(incidentId, IncidentStatus.IN_PROGRESS);
+            log.info("Status do incidente {} atualizado para IN_PROGRESS", incidentId);
+        }
+
+        return savedDecisions.stream()
+                .map(AllocationDecisionDTO::from)
+                .toList();
+    }
+
+    /**
      * Libera todos os recursos alocados a um incidente.
      * Define o status dos recursos para AVAILABLE e limpa assignedIncidentId.
      *

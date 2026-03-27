@@ -198,9 +198,10 @@ interface IncidentDetailsClientProps {
 interface MapWithPolylinesProps {
   incident: IncidentResponseDTO;
   allocatedResources: ResourceResponseDTO[];
+  suggestedResources?: ResourceResponseDTO[];
 }
 
-function MapWithPolylines({ incident, allocatedResources }: MapWithPolylinesProps) {
+function MapWithPolylines({ incident, allocatedResources, suggestedResources = [] }: MapWithPolylinesProps) {
   const map = useMap();
   const polylinesRef = useRef<google.maps.Polyline[]>([]);
 
@@ -210,6 +211,7 @@ function MapWithPolylines({ incident, allocatedResources }: MapWithPolylinesProp
     polylinesRef.current.forEach((polyline) => polyline.setMap(null));
     polylinesRef.current = [];
 
+    // Draw polylines for allocated resources (green)
     allocatedResources.forEach((resource) => {
       if (resource.latitude != null && resource.longitude != null) {
         try {
@@ -242,7 +244,41 @@ function MapWithPolylines({ incident, allocatedResources }: MapWithPolylinesProp
         }
       }
     });
-  }, [map, incident, allocatedResources]);
+
+    // Draw polylines for suggested resources (yellow/orange)
+    suggestedResources.forEach((resource) => {
+      if (resource.latitude != null && resource.longitude != null) {
+        try {
+          const polyline = new google.maps.Polyline({
+            path: [
+              { lat: incident.latitude, lng: incident.longitude },
+              { lat: resource.latitude, lng: resource.longitude },
+            ],
+            geodesic: true,
+            strokeColor: "#f59e0b",
+            strokeOpacity: 0.8,
+            strokeWeight: 2,
+            map,
+            icons: [
+              {
+                icon: {
+                  path: "M 0,-1 0,1",
+                  strokeOpacity: 1,
+                  strokeColor: "#fbbf24",
+                  scale: 3,
+                },
+                offset: "0",
+                repeat: "14px",
+              },
+            ],
+          });
+          polylinesRef.current.push(polyline);
+        } catch (error) {
+          console.error("Erro ao desenhar polyline sugerida:", error);
+        }
+      }
+    });
+  }, [map, incident, allocatedResources, suggestedResources]);
 
   useEffect(() => {
     return () => {
@@ -279,6 +315,37 @@ function MapWithPolylines({ incident, allocatedResources }: MapWithPolylinesProp
         </div>
       </AdvancedMarker>
 
+      {/* Suggested resources (yellow/orange) */}
+      {suggestedResources
+        .filter((resource) => resource.latitude != null && resource.longitude != null)
+        .map((resource) => {
+          const distanceKm = calculateDistanceKm(
+            incident.latitude,
+            incident.longitude,
+            resource.latitude!,
+            resource.longitude!,
+          );
+
+          return (
+            <AdvancedMarker
+              key={`suggested-${resource.id}`}
+              position={{
+                lat: resource.latitude!,
+                lng: resource.longitude!,
+              }}
+              title={`Sugerido: ${resourceTypeDisplayNames[resource.type]}`}
+            >
+              <div className="group relative flex items-center justify-center">
+                <div className="h-5 w-5 rounded-full border-2 border-white bg-[#f59e0b] shadow-[0_0_0_5px_rgba(245,158,11,0.3)]" />
+                <div className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/18 bg-[#102032]/92 px-2 py-1 text-[0.64rem] font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+                  Sugerido: {resourceTypeDisplayNames[resource.type]} · {distanceKm.toFixed(1)} km
+                </div>
+              </div>
+            </AdvancedMarker>
+          );
+        })}
+
+      {/* Allocated resources (green) */}
       {allocatedResources
         .filter((resource) => resource.latitude != null && resource.longitude != null)
         .map((resource) => {
@@ -459,6 +526,59 @@ export default function IncidentDetailsClient({
     );
   }, [allocatedResources]);
 
+  // Compute suggested resources based on allocationDraft when waiting for operator
+  const suggestedResources = useMemo(() => {
+    if (!incident || incident.status !== IncidentStatus.WAITING_OPERATOR) {
+      return [];
+    }
+
+    const result: ResourceResponseDTO[] = [];
+
+    // Map ResourceKey to ResourceType enum
+    const keyToType: Record<ResourceKey, ResourceType> = {
+      AIRPLANE: ResourceType.AIRPLANE,
+      HELICOPTER: ResourceType.HELICOPTER,
+      WATER_TRUCK: ResourceType.WATER_TRUCK,
+      VEHICLE_4X2: ResourceType.VEHICLE_4X2,
+      UTILITY_VEHICLE: ResourceType.UTILITY_VEHICLE,
+      VEHICLE_4X4: ResourceType.VEHICLE_4X4,
+    };
+
+    // For each resource type in the draft, find nearest available resources
+    for (const [key, quantity] of Object.entries(allocationDraft) as [ResourceKey, number][]) {
+      if (quantity <= 0) continue;
+
+      const resourceType = keyToType[key];
+
+      // Get available resources of this type, sorted by distance
+      const availableOfType = resources
+        .filter(
+          (r) =>
+            r.type === resourceType &&
+            r.status === OperationalStatus.AVAILABLE &&
+            r.assignedIncidentId == null &&
+            r.latitude != null &&
+            r.longitude != null
+        )
+        .map((r) => ({
+          resource: r,
+          distance: calculateDistanceKm(
+            incident.latitude,
+            incident.longitude,
+            r.latitude!,
+            r.longitude!
+          ),
+        }))
+        .sort((a, b) => a.distance - b.distance)
+        .slice(0, quantity)
+        .map((item) => item.resource);
+
+      result.push(...availableOfType);
+    }
+
+    return result;
+  }, [incident, allocationDraft, resources]);
+
   const statusHistory = useMemo(() => {
     const fromBackend = incident?.statusHistory ?? [];
     if (fromBackend.length > 0) {
@@ -517,13 +637,8 @@ export default function IncidentDetailsClient({
       const userId = user?.id;
 
       if (!isModified && backendSuggestions.length > 0) {
-        // User confirmed without modifying → accept the suggestion
-        const suggestionId = backendSuggestions[0].id;
-        await allocationService.acceptSuggestion(
-          incident.id,
-          { suggestionId },
-          userId,
-        );
+        // User confirmed without modifying → accept ALL suggestions at once
+        await allocationService.acceptAllSuggestions(incident.id, userId);
 
         // Confirm the incident if not confirmed yet
         if (!incident.confirmed) {
@@ -531,8 +646,12 @@ export default function IncidentDetailsClient({
           setIncident(updated);
         }
 
-        toast.success("Sugestão aceita com sucesso!");
-        setFeedbackMessage("Sugestão aceita e recursos alocados.");
+        // Refresh incident to get updated status
+        const updatedIncident = await incidentService.findById(incident.id);
+        setIncident(updatedIncident);
+
+        toast.success("Sugestões aceitas com sucesso!");
+        setFeedbackMessage("Todas as sugestões aceitas e recursos alocados.");
       } else {
         // User modified the allocation → use manual allocation
         const resourcesList = Object.entries(allocationDraft)
@@ -550,9 +669,12 @@ export default function IncidentDetailsClient({
 
         // Confirm the incident if not confirmed yet
         if (!incident.confirmed) {
-          const updated = await incidentService.confirm(incident.id);
-          setIncident(updated);
+          await incidentService.confirm(incident.id);
         }
+
+        // Refresh incident to get updated status
+        const updatedIncident = await incidentService.findById(incident.id);
+        setIncident(updatedIncident);
 
         toast.success("Alocação manual realizada com sucesso!");
         setFeedbackMessage("Alocação customizada aplicada.");
@@ -713,6 +835,7 @@ export default function IncidentDetailsClient({
                   <MapWithPolylines
                     incident={incident}
                     allocatedResources={allocatedResources}
+                    suggestedResources={suggestedResources}
                   />
                 </GoogleMapsAPIProvider>
                 <div className="pointer-events-none absolute bottom-2 left-2 z-5 rounded-lg border border-white/20 bg-[#102032]/90 px-3 py-2 text-[0.66rem] text-white/90 backdrop-blur-sm">
@@ -723,14 +846,30 @@ export default function IncidentDetailsClient({
                     <span className="h-3 w-3 rounded-full bg-[#ff3b30]" />
                     <span>Foco de incêndio</span>
                   </div>
-                  <div className="mt-1 flex items-center gap-2">
-                    <span className="h-3 w-3 rounded-full bg-[#29c36a]" />
-                    <span>Recurso alocado</span>
-                  </div>
-                  <div className="mt-1 flex items-center gap-2">
-                    <span className="h-0.5 w-5 bg-[#5cffaa]" />
-                    <span>Conexão recurso</span>
-                  </div>
+                  {incident.status === IncidentStatus.WAITING_OPERATOR && (
+                    <>
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className="h-3 w-3 rounded-full bg-[#f59e0b]" />
+                        <span>Recurso sugerido</span>
+                      </div>
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className="h-0.5 w-5 bg-[#fbbf24]" />
+                        <span>Conexão sugerida</span>
+                      </div>
+                    </>
+                  )}
+                  {allocatedResources.length > 0 && (
+                    <>
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className="h-3 w-3 rounded-full bg-[#29c36a]" />
+                        <span>Recurso alocado</span>
+                      </div>
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className="h-0.5 w-5 bg-[#5cffaa]" />
+                        <span>Conexão alocada</span>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

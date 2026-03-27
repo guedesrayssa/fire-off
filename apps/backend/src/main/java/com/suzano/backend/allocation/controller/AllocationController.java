@@ -74,6 +74,22 @@ public class AllocationController {
     }
 
     /**
+     * Aceita TODAS as sugestões de alocação de um incidente de uma vez.
+     * Aloca recursos de todos os tipos conforme sugerido pelo algoritmo.
+     *
+     * @param incidentId UUID do incidente
+     * @return lista de todas as decisões de alocação criadas
+     */
+    @PostMapping("/accept-all")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<AllocationDecisionDTO> acceptAllSuggestions(
+            @PathVariable("incidentId") UUID incidentId,
+            @RequestHeader(value = "X-User-Id") UUID userId
+    ) {
+        return service.acceptAllSuggestions(incidentId, userId);
+    }
+
+    /**
      * Realiza alocação manual de recursos para o incidente.
      *
      * @param incidentId UUID do incidente
