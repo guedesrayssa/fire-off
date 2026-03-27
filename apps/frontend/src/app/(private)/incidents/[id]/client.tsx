@@ -710,19 +710,26 @@ export default function IncidentDetailsClient({
             </div>
 
             <div className="dashboard-panel self-start mt-3 px-4 py-4 sm:px-5 sm:py-5">
-              <div className="mb-3">
+              <div className="mb-3 flex items-center justify-between">
                 <h2
                   className="dashboard-section-title"
                   style={{ letterSpacing: "-0.02em" }}
                 >
-                  Sugestão de alocação
+                  {incident.status === IncidentStatus.WAITING_OPERATOR
+                    ? "Sugestão de alocação"
+                    : "Alocação atual"}
                 </h2>
+                {incident.status !== IncidentStatus.WAITING_OPERATOR && (
+                  <span className="text-[0.72rem] text-white/50">
+                    Somente visualização
+                  </span>
+                )}
               </div>
 
               <div className="mb-3 grid grid-cols-2 gap-2">
                 <div className="dashboard-panel-soft rounded-lg px-3 py-2">
                   <p className="text-[0.64rem] uppercase tracking-[0.12em] text-white/44">
-                    Sugestão base
+                    Nível de risco
                   </p>
                   <p className="mt-1 text-[0.76rem] text-white/78">
                     Nível {incident.level}
@@ -730,7 +737,7 @@ export default function IncidentDetailsClient({
                 </div>
                 <div className="dashboard-panel-soft rounded-lg px-3 py-2">
                   <p className="text-[0.64rem] uppercase tracking-[0.12em] text-white/44">
-                    Atual em campo
+                    Em campo
                   </p>
                   <p className="mt-1 text-[0.76rem] text-white/78">
                     {allocatedResources.length} recurso(s)
@@ -741,88 +748,100 @@ export default function IncidentDetailsClient({
               <RiskLevelCard
                 level={incident.level}
                 description=""
-                resources={allocationDraft}
+                resources={
+                  incident.status === IncidentStatus.WAITING_OPERATOR
+                    ? allocationDraft
+                    : currentAllocation
+                }
                 hideHeader
-                onResourceChange={(resourceKey, value) => {
-                  setAllocationDraft((previous) => ({
-                    ...previous,
-                    [resourceKey]: Math.max(0, value),
-                  }));
-                }}
+                onResourceChange={
+                  incident.status === IncidentStatus.WAITING_OPERATOR
+                    ? (resourceKey, value) => {
+                        setAllocationDraft((previous) => ({
+                          ...previous,
+                          [resourceKey]: Math.max(0, value),
+                        }));
+                      }
+                    : undefined
+                }
               />
 
-              <div className="mt-4 rounded-lg border border-white/10 bg-black/10 px-3 py-2.5">
-                <p className="text-[0.66rem] uppercase tracking-[0.12em] text-white/45">
-                  Comparativo rápido
-                </p>
-                <div className="mt-1 grid grid-cols-2 gap-2 text-[0.75rem] text-white/75">
-                  <p>
-                    Sugerido total:{" "}
-                    {Object.values(suggestedAllocation).reduce(
-                      (sum, current) => sum + current,
-                      0,
-                    )}
-                  </p>
-                  <p>
-                    Em edição:{" "}
-                    {Object.values(allocationDraft).reduce(
-                      (sum, current) => sum + current,
-                      0,
-                    )}
-                  </p>
-                  <p>
-                    Alocado:{" "}
-                    {Object.values(currentAllocation).reduce(
-                      (sum, current) => sum + current,
-                      0,
-                    )}
-                  </p>
-                  <p>Relacionados no mapa: {relatedResources.length}</p>
-                </div>
-              </div>
+              {incident.status === IncidentStatus.WAITING_OPERATOR && (
+                <>
+                  <div className="mt-4 rounded-lg border border-white/10 bg-black/10 px-3 py-2.5">
+                    <p className="text-[0.66rem] uppercase tracking-[0.12em] text-white/45">
+                      Comparativo rápido
+                    </p>
+                    <div className="mt-1 grid grid-cols-2 gap-2 text-[0.75rem] text-white/75">
+                      <p>
+                        Sugerido total:{" "}
+                        {Object.values(suggestedAllocation).reduce(
+                          (sum, current) => sum + current,
+                          0,
+                        )}
+                      </p>
+                      <p>
+                        Em edição:{" "}
+                        {Object.values(allocationDraft).reduce(
+                          (sum, current) => sum + current,
+                          0,
+                        )}
+                      </p>
+                      <p>
+                        Alocado:{" "}
+                        {Object.values(currentAllocation).reduce(
+                          (sum, current) => sum + current,
+                          0,
+                        )}
+                      </p>
+                      <p>Relacionados no mapa: {relatedResources.length}</p>
+                    </div>
+                  </div>
 
-              <div className="mt-4 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  {isModified && (
-                    <span className="text-[0.72rem] font-medium text-amber-400">
-                      ⚠ Alocação modificada
-                    </span>
-                  )}
-                  {isLoadingSuggestions && (
-                    <span className="text-[0.72rem] text-white/50">
-                      Carregando sugestões...
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  {isModified && (
-                    <Button
-                      variant="default"
-                      rounded="lg"
-                      size="md"
-                      onClick={handleResetDraft}
-                      disabled={isApplying}
-                      className="px-4 text-[0.82rem]"
-                    >
-                      Restaurar original
-                    </Button>
-                  )}
-                  <Button
-                    variant="primary"
-                    rounded="lg"
-                    size="md"
-                    onClick={handleAcceptSuggestion}
-                    disabled={isApplying}
-                    className="px-4 text-[0.82rem]"
-                  >
-                    {isApplying
-                      ? "Processando..."
-                      : isModified
-                        ? "Alocar manualmente"
-                        : "Aceitar sugestão"}
-                  </Button>
-                </div>
-              </div>
+                  <div className="mt-4 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      {isModified && (
+                        <span className="text-[0.72rem] font-medium text-amber-400">
+                          ⚠ Alocação modificada
+                        </span>
+                      )}
+                      {isLoadingSuggestions && (
+                        <span className="text-[0.72rem] text-white/50">
+                          Carregando sugestões...
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {isModified && (
+                        <Button
+                          variant="default"
+                          rounded="lg"
+                          size="md"
+                          onClick={handleResetDraft}
+                          disabled={isApplying}
+                          className="px-4 text-[0.82rem]"
+                        >
+                          Restaurar original
+                        </Button>
+                      )}
+                      <Button
+                        variant="primary"
+                        rounded="lg"
+                        size="md"
+                        onClick={handleAcceptSuggestion}
+                        disabled={isApplying}
+                        className="px-4 text-[0.82rem]"
+                      >
+                        {isApplying
+                          ? "Processando..."
+                          : isModified
+                            ? "Alocar manualmente"
+                            : "Aceitar sugestão"}
+                      </Button>
+                    </div>
+                  </div>
+                </>
+              )}
 
               {feedbackMessage && (
                 <p className="mt-3 text-[0.76rem] font-medium text-white/74">
