@@ -95,7 +95,6 @@ Essa tela permite que o operador modifique a quantidade de recursos alocados par
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
 
-
 <div align="center">
     <sub>Figura 9: Tela de Detalhe da Ocorrência (Nova)</sub><br>
 	<img src="../assets/tela-detalhes-ocorrencia-nova3.jpeg" alt="Detalhe de ocorrência - preenchimento" width="80%">
@@ -121,7 +120,6 @@ Tela de boas-vindas e introdução ao sistema, com informações sobre o propós
 	<img src="../assets/tela-lading-page-nova.png" alt="Tela landing page nova" width="85%">
 <br><sup>Fonte: Autoria própria (2025).</sup>
 </div>
-
 
 ### 4.2 Tela de Bases
 
