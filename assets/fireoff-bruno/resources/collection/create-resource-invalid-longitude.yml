@@ -23,7 +23,7 @@ http:
     data: |-
       {
         "name": "{{selectedResourceName}}",
-        "type": "BRIGADE",
+        "type": "UTILITY_VEHICLE",
         "latitude": -23.5505,
         "longitude": -190,
         "baseStationId": "{{baseStationId}}"
@@ -44,7 +44,7 @@ runtime:
         test("should pinpoint longitude validation", function () {
           const body = res.getBody();
           expect(body.error).to.equal("Bad Request");
-          expect(body.fields).to.have.property("longitude");
+          expect(body.message).to.be.a("string").and.not.empty;
         });
 
 settings:

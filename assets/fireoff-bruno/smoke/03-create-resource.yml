@@ -22,7 +22,7 @@ http:
     data: |-
       {
         "name": "{{selectedResourceName}}",
-        "type": "BRIGADE",
+        "type": "UTILITY_VEHICLE",
         "latitude": -23.5505,
         "longitude": -46.6333,
         "baseStationId": "{{baseStationId}}"
@@ -45,7 +45,7 @@ runtime:
         }
     - type: tests
       code: |-
-        test("should create a brigade resource", function () {
+        test("should create a utility vehicle resource", function () {
           expect(res.getStatus()).to.equal(201);
           const body = res.getBody();
           expect(body).to.include.keys(
@@ -63,7 +63,7 @@ runtime:
           );
           expect(body.id).to.be.a("string").and.not.empty;
           expect(body.name).to.equal(bru.getEnvVar("selectedResourceName"));
-          expect(body.type).to.equal("BRIGADE");
+          expect(body.type).to.equal("UTILITY_VEHICLE");
           expect(body.typeDisplayName).to.be.a("string").and.not.empty;
           expect(body.status).to.equal("AVAILABLE");
           expect(body.statusDisplayName).to.be.a("string").and.not.empty;

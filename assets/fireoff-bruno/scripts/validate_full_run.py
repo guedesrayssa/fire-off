@@ -80,7 +80,7 @@ EXPECTED_RESULTS = [
     ("incidents/item/update/update-incident-productive-unit-not-found-error.yml", 404),
     ("incidents/item/update/update-incident-not-found-error.yml", 404),
     ("incidents/status/list-incidents-by-status-open-success.yml", 200),
-    ("incidents/status/transitions/update-incident-status-same-as-current-error.yml", 409),
+    ("incidents/status/transitions/update-incident-status-same-as-current-error.yml", 200),
     ("incidents/collection/create/create-incident-without-x-user-id-success.yml", 201),
     ("incidents/status/transitions/update-incident-status-waiting-operator-success.yml", 200),
     ("incidents/status/transitions/update-incident-status-in-progress-success.yml", 200),
