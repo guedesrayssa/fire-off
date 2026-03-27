@@ -167,12 +167,23 @@ mvn test -Dtest=NomeDaClasse
 
 ## Histórico de Lançamentos
 
-- **SPRINT2**: 19/02~27/02 2025
+- **SPRINT4**: 16/03~27/03 2026
+  - Landing page e tela de configuração de conta
+  - Backend Spring Boot com API REST completa
+  - Análise de complexidade e performance dos algoritmos
+  - Integração frontend-backend para ocorrências e recursos
+  - Testes E2E de API com Bruno (136 cenários)
+- **SPRINT3**: 02/03~13/03 2026
+  - Implementação do algoritmo Successive Shortest Path (SSP)
+  - Implementação do algoritmo Network Simplex
+  - Benchmarks de algoritmos (640 instâncias validadas contra OR-Tools)
+  - Evolução do artigo científico com seções de metodologia
+- **SPRINT2**: 19/02~27/02 2026
   - Estruturação do repositório e módulos Java (Domain Driven Design)
   - Refinamento da modelagem matemática do problema de alocação
   - Versão inicial do artigo científico com revisão bibliográfica
   - Protótipo de baixa e alta no figma (Wireframe e Mockup)
-- **SPRINT1**: 02/02~13/02 2025
+- **SPRINT1**: 02/02~13/02 20256
   - [Entendimento do Negócio](Entendimento_negocio.md)
   - [Entendimento da Experiência do Usuário](entendimento_ux.md)
   - [Início da Modelagem Matemática](modelagem_matematica.md)

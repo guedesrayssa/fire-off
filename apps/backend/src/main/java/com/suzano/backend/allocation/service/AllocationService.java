@@ -25,6 +25,7 @@ import com.suzano.backend.resource.entity.ResourceEntity;
 import com.suzano.backend.resource.repository.ResourceRepository;
 import com.suzano.backend.shared.exception.NotFoundException;
 import com.suzano.core.enums.AllocationOrigin;
+import com.suzano.core.enums.IncidentStatus;
 import com.suzano.core.enums.ResourceType;
 import org.locationtech.jts.geom.Point;
 import org.springframework.stereotype.Service;
@@ -64,6 +65,7 @@ public class AllocationService {
     private final com.suzano.backend.auth.repository.UserRepository userRepository;
     private final DemandByLevelService demandByLevelService;
     private final AlgorithmConfigurationService algorithmConfigurationService;
+    private final com.suzano.backend.incident.service.IncidentService incidentService;
 
     public AllocationService(
             AllocationSuggestionRepository suggestionRepository,
@@ -72,7 +74,8 @@ public class AllocationService {
             ResourceRepository resourceRepository,
             com.suzano.backend.auth.repository.UserRepository userRepository,
             DemandByLevelService demandByLevelService,
-            AlgorithmConfigurationService algorithmConfigurationService
+            AlgorithmConfigurationService algorithmConfigurationService,
+            com.suzano.backend.incident.service.IncidentService incidentService
     ) {
         this.suggestionRepository = suggestionRepository;
         this.decisionRepository = decisionRepository;
@@ -81,6 +84,7 @@ public class AllocationService {
         this.userRepository = userRepository;
         this.demandByLevelService = demandByLevelService;
         this.algorithmConfigurationService = algorithmConfigurationService;
+        this.incidentService = incidentService;
     }
     /**
      * Gera sugestões automáticas de alocação para um incidente, usando o algoritmo configurado no banco.
@@ -291,6 +295,12 @@ public class AllocationService {
 
             log.info("Alocacao concluida: {} decisoes criadas", savedDecisions.size());
 
+            // Transition status to IN_PROGRESS after allocation
+            if (incident.getStatus() == IncidentStatus.WAITING_OPERATOR) {
+                incidentService.updateStatus(incidentId, IncidentStatus.IN_PROGRESS);
+                log.info("Status do incidente {} atualizado para IN_PROGRESS", incidentId);
+            }
+
             return savedDecisions.stream()
                     .map(AllocationDecisionDTO::from)
                     .toList();
@@ -389,6 +399,11 @@ public class AllocationService {
 
         List<AllocationDecisionEntity> savedDecisions = decisionRepository.saveAll(decisions);
 
+        // Transition status to IN_PROGRESS after manual allocation
+        if (incident.getStatus() == IncidentStatus.WAITING_OPERATOR && !savedDecisions.isEmpty()) {
+            incidentService.updateStatus(incidentId, IncidentStatus.IN_PROGRESS);
+        }
+
         return savedDecisions.stream()
                 .map(AllocationDecisionDTO::from)
                 .toList();
@@ -397,6 +412,36 @@ public class AllocationService {
     private IncidentEntity findIncident(UUID incidentId) {
         return incidentRepository.findById(incidentId)
                 .orElseThrow(() -> NotFoundException.forEntity("Incidente", incidentId));
+    }
+
+    /**
+     * Libera todos os recursos alocados a um incidente.
+     * Define o status dos recursos para AVAILABLE e limpa assignedIncidentId.
+     *
+     * @param incidentId UUID do incidente
+     * @return quantidade de recursos liberados
+     */
+    @Transactional
+    public int releaseResourcesForIncident(UUID incidentId) {
+        List<AllocationDecisionEntity> decisions = decisionRepository.findByIncidentId(incidentId);
+
+        if (decisions.isEmpty()) {
+            return 0;
+        }
+
+        List<ResourceEntity> resourcesToRelease = decisions.stream()
+                .map(AllocationDecisionEntity::getResource)
+                .filter(resource -> resource.getAssignedIncidentId() != null
+                        && resource.getAssignedIncidentId().equals(incidentId))
+                .toList();
+
+        for (ResourceEntity resource : resourcesToRelease) {
+            resource.unassignFromIncident();
+        }
+
+        resourceRepository.saveAll(resourcesToRelease);
+
+        return resourcesToRelease.size();
     }
 
     private double distance(Point resourceLocation, Point incidentLocation) {

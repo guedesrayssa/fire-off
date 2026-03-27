@@ -1,7 +1,9 @@
 package com.suzano.backend.incident.event;
 
 import com.suzano.backend.incident.repository.IncidentRepository;
+import com.suzano.backend.incident.service.IncidentService;
 import com.suzano.backend.risk.RiskService;
+import com.suzano.core.enums.IncidentStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.event.TransactionPhase;
@@ -24,15 +26,18 @@ public class IncidentRiskCalculationListener {
 
     private final RiskService riskService;
     private final IncidentRepository incidentRepository;
+    private final IncidentService incidentService;
     private final com.suzano.backend.allocation.service.AllocationService allocationService;
 
     public IncidentRiskCalculationListener(
             RiskService riskService,
             IncidentRepository incidentRepository,
+            IncidentService incidentService,
             com.suzano.backend.allocation.service.AllocationService allocationService
     ) {
         this.riskService = riskService;
         this.incidentRepository = incidentRepository;
+        this.incidentService = incidentService;
         this.allocationService = allocationService;
     }
 
@@ -63,9 +68,8 @@ public class IncidentRiskCalculationListener {
                         log.info("Sugestões geradas para incidente {}", incident.getId());
 
                         // Update status to WAITING_OPERATOR after suggestions are generated
-                        if (incident.getStatus() == com.suzano.core.enums.IncidentStatus.OPEN) {
-                            incident.setStatus(com.suzano.core.enums.IncidentStatus.WAITING_OPERATOR);
-                            incidentRepository.save(incident);
+                        if (incident.getStatus() == IncidentStatus.OPEN) {
+                            incidentService.updateStatus(incident.getId(), IncidentStatus.WAITING_OPERATOR);
                             log.info("Status do incidente {} atualizado para WAITING_OPERATOR", incident.getId());
                         }
                     },
@@ -73,6 +77,27 @@ public class IncidentRiskCalculationListener {
             );
         } catch (Exception e) {
             log.error("Erro ao calcular risco para incidente {}: {}", event.incidentId(), e.getMessage(), e);
+            throw e;
+        }
+    }
+
+    /**
+     * Processa o evento de resolucao de incidente.
+     * <p>
+     * Libera todos os recursos alocados ao incidente, tornando-os disponiveis novamente.
+     *
+     * @param event evento contendo o ID do incidente resolvido
+     */
+    @Async
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleIncidentSolved(IncidentSolvedEvent event) {
+        log.info("Processando resolucao do incidente {}, liberando recursos alocados", event.incidentId());
+        try {
+            int releasedCount = allocationService.releaseResourcesForIncident(event.incidentId());
+            log.info("Incidente {} resolvido: {} recursos liberados", event.incidentId(), releasedCount);
+        } catch (Exception e) {
+            log.error("Erro ao liberar recursos do incidente {}: {}", event.incidentId(), e.getMessage(), e);
             throw e;
         }
     }

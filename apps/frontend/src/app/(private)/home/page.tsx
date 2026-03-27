@@ -206,7 +206,7 @@ function IncidentActionButtons({
           )}
         </button>
         <Link
-          href={`/incidents?view=quadro&id=${row.id}`}
+          href={`/incidents/${row.id}`}
           onClick={(e) => e.stopPropagation()}
           className="flex h-7.5 w-7.5 cursor-pointer items-center justify-center rounded-lg border border-[#53b7ff]/18 bg-[#243247] text-[#7fd1ff] transition-all duration-200 hover:scale-110 hover:border-[#53b7ff]/30 hover:bg-[#2b3a52] hover:text-[#a2e0ff] active:scale-95"
           title="Editar alocação"

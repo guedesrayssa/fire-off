@@ -67,9 +67,11 @@ export function IncidentCard({ data, onView }: IncidentCardProps) {
             Última atualização
           </p>
           <p className="mt-0.5 text-[0.74rem] font-medium text-white/80">
-            {data.updatedAt
-              ? new Date(data.updatedAt).toLocaleDateString("pt-BR")
-              : new Date(data.createdAt).toLocaleDateString("pt-BR")}
+            {data.solvedAt
+              ? new Date(data.solvedAt).toLocaleDateString("pt-BR")
+              : data.statusHistory?.length > 0
+                ? new Date(data.statusHistory[data.statusHistory.length - 1].changedAt).toLocaleDateString("pt-BR")
+                : new Date(data.createdAt).toLocaleDateString("pt-BR")}
           </p>
         </div>
       </div>

@@ -38,7 +38,8 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.suzano.backend.allocation.service.AllocationService;
+import com.suzano.backend.allocation.repository.AllocationDecisionRepository;
+import com.suzano.backend.allocation.repository.AllocationSuggestionRepository;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("IncidentService")
@@ -60,7 +61,10 @@ class IncidentServiceTest {
     private ApplicationEventPublisher eventPublisher;
 
     @Mock
-    private AllocationService allocationService;
+    private AllocationDecisionRepository allocationDecisionRepository;
+
+    @Mock
+    private AllocationSuggestionRepository allocationSuggestionRepository;
 
     private IncidentService service;
 
@@ -76,7 +80,8 @@ class IncidentServiceTest {
                 new ObjectMapper().findAndRegisterModules(),
                 riskService,
                 eventPublisher,
-                allocationService
+                allocationDecisionRepository,
+                allocationSuggestionRepository
         );
     }
 

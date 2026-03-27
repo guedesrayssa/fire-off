@@ -9,6 +9,7 @@ import com.suzano.backend.incident.entity.IncidentEntity;
 import com.suzano.backend.incident.entity.ReportEntity;
 import com.suzano.backend.incident.entity.SimulacaoProductiveUnitEntity;
 import com.suzano.backend.incident.event.IncidentCreatedEvent;
+import com.suzano.backend.incident.event.IncidentSolvedEvent;
 import com.suzano.backend.incident.repository.IncidentRepository;
 import com.suzano.backend.incident.repository.ReportRepository;
 import com.suzano.backend.risk.RiskService;
@@ -380,6 +381,12 @@ public class IncidentService {
         entity.setStatusHistory(serializeStatusHistory(history));
 
         entity = repository.save(entity);
+
+        // Publicar evento para liberar recursos quando incidente for resolvido
+        if (newStatus == IncidentStatus.SOLVED) {
+            eventPublisher.publishEvent(new IncidentSolvedEvent(entity.getId()));
+        }
+
         return convertToResponseDTO(entity);
     }
 

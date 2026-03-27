@@ -321,6 +321,7 @@ export default function IncidentDetailsClient({
     useState<ResourcesConfig>(EMPTY_ALLOCATION);
   const [isLoading, setIsLoading] = useState(true);
   const [isApplying, setIsApplying] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const [backendSuggestions, setBackendSuggestions] = useState<
     AllocationSuggestionDTO[]
@@ -489,6 +490,22 @@ export default function IncidentDetailsClient({
     setFeedbackMessage(null);
   };
 
+  const handleCloseIncident = async () => {
+    if (!incident) return;
+
+    setIsClosing(true);
+    try {
+      const updated = await incidentService.updateStatus(incident.id, IncidentStatus.SOLVED);
+      setIncident(updated);
+      toast.success("Ocorrência finalizada com sucesso!");
+    } catch (error) {
+      console.error("Erro ao finalizar ocorrência:", error);
+      toast.error("Erro ao finalizar ocorrência. Tente novamente.");
+    } finally {
+      setIsClosing(false);
+    }
+  };
+
   const handleAcceptSuggestion = async () => {
     if (!incident) return;
 
@@ -612,6 +629,18 @@ export default function IncidentDetailsClient({
               Ocorrência na {incident.productiveUnit?.name || "Unidade desconhecida"}
             </h1>
           </div>
+          {incident.status === IncidentStatus.IN_PROGRESS && (
+            <Button
+              variant="primary"
+              rounded="lg"
+              size="md"
+              onClick={handleCloseIncident}
+              disabled={isClosing}
+              className="px-5 text-[0.84rem] bg-emerald-600 hover:bg-emerald-500"
+            >
+              {isClosing ? "Finalizando..." : "Finalizar ocorrência"}
+            </Button>
+          )}
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-5">
@@ -865,7 +894,7 @@ export default function IncidentDetailsClient({
                   <thead>
                     <tr>
                       <th className="text-left text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-white/45">
-                        ID
+                        Nome
                       </th>
                       <th className="text-left text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-white/45">
                         Tipo
@@ -892,8 +921,8 @@ export default function IncidentDetailsClient({
 
                     {allocatedResources.map((resource) => (
                       <tr key={resource.id} className="dashboard-panel-soft">
-                        <td className="rounded-l-lg px-3 py-2 text-[0.76rem] font-mono text-white/84">
-                          {resource.id}
+                        <td className="rounded-l-lg px-3 py-2 text-[0.76rem] font-semibold text-white/84">
+                          {resource.name || "Sem nome"}
                         </td>
                         <td className="px-3 py-2 text-[0.76rem] text-white/78">
                           {resourceTypeDisplayNames[resource.type]}

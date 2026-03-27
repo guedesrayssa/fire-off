@@ -46,6 +46,8 @@ class AllocationServiceTest {
     private com.suzano.backend.config.service.DemandByLevelService demandByLevelService;
     @Mock
     private com.suzano.backend.config.service.AlgorithmConfigurationService algorithmConfigurationService;
+    @Mock
+    private com.suzano.backend.incident.service.IncidentService incidentService;
 
     @InjectMocks
     private AllocationService allocationService;
@@ -63,7 +65,8 @@ class AllocationServiceTest {
             resourceRepository,
             userRepository,
             demandByLevelService,
-            algorithmConfigurationService
+            algorithmConfigurationService,
+            incidentService
         );
     }
 

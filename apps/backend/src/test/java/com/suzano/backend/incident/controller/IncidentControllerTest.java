@@ -354,7 +354,9 @@ class IncidentControllerTest {
                         status == IncidentStatus.OPEN ? null : IncidentStatus.OPEN,
                         status,
                         status == IncidentStatus.OPEN ? TEST_TIME : TEST_TIME.plusSeconds(900)
-                ))
+                )),
+                "1 Brigada, 1 Veículo",
+                0
         );
     }
 
@@ -373,7 +375,9 @@ class IncidentControllerTest {
                 USER_ID,
                 TEST_TIME,
                 null,
-                List.of(new IncidentResponseDTO.StatusHistoryEntry(null, IncidentStatus.OPEN, TEST_TIME))
+                List.of(new IncidentResponseDTO.StatusHistoryEntry(null, IncidentStatus.OPEN, TEST_TIME)),
+                "1 Brigada",
+                0
         );
     }
 }
