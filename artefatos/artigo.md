@@ -477,6 +477,8 @@ O Network Simplex apresentou um comportamento orientado à topologia da rede:
 
 ### 4.4.3 Complexidade em função do tamanho do problema
 
+A análise foi ampliada para considerar o crescimento do problema em função do número de clusters, ocorrências e da dispersão espacial dos recursos.
+
 Considerando $C$ como o número de clusters efetivos, $I$ como o número de ocorrências e $U$ como o fluxo total alocado, a instância pode ser aproximada por $V = C + I$ e $E \approx C \times I$. Assim, o **Successive Shortest Path** apresenta custo típico $\Theta(U \times (V+E)\log V)$, que no problema estudado pode ser escrito como $\Theta(U \times (C\times I + C + I)\log(C+I))$, enquanto o **Network Simplex** apresenta custo típico $O(V \times E)$, aproximadamente $O((C+I)\times C \times I)$. Em termos práticos, isso significa que o SSP cresce linearmente com o fluxo total $U$, ao passo que o Network Simplex cresce principalmente com a estrutura da rede.
 
 Os resultados da Tabela 2 confirmam esse comportamento. Quando o número de clusters aumenta de 10 para 100, o tempo médio do Network Simplex sobe de 1,27 ms para 36,10 ms, enquanto o SSP passa de 3,07 ms para 16,22 ms. De modo semelhante, ao elevar o número de incidentes de 20 para 200, o tempo médio do Network Simplex cresce de 1,15 ms para 36,45 ms e o do SSP de 0,99 ms para 25,56 ms. Isso mostra que o aumento de clusters e ocorrências expande rapidamente o número de combinações logísticas avaliadas pelos algoritmos.
