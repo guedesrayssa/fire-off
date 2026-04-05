@@ -475,12 +475,36 @@ O Network Simplex apresentou um comportamento orientado à topologia da rede:
 * **Sensibilidade Estrutural**: O tempo de execução é afetado primordialmente pelo número de incidentes e clusters. O salto para 36,45 ms em instâncias maiores deve-se ao custo de atualização dos potenciais de nós e busca de ciclos na árvore geradora a cada pivot.
 * **Estabilidade de Carga**: O diferencial do Simplex reside na sua independência em relação ao volume de fluxo. Entre $U=500$ e $U=1000$, o tempo permaneceu praticamente constante, tornando-o a escolha ideal para problemas de alta demanda volumétrica.
 
-## 4.4.3 Identificação do Ponto de Equilíbrio (Crossover)
+### 4.4.3 Complexidade em função do tamanho do problema
+
+Considerando $C$ como o número de clusters efetivos, $I$ como o número de ocorrências e $U$ como o fluxo total alocado, a instância pode ser aproximada por $V = C + I$ e $E \approx C \times I$. Assim, o **Successive Shortest Path** apresenta custo típico $\Theta(U \times (V+E)\log V)$, que no problema estudado pode ser escrito como $\Theta(U \times (C\times I + C + I)\log(C+I))$, enquanto o **Network Simplex** apresenta custo típico $O(V \times E)$, aproximadamente $O((C+I)\times C \times I)$. Em termos práticos, isso significa que o SSP cresce linearmente com o fluxo total $U$, ao passo que o Network Simplex cresce principalmente com a estrutura da rede.
+
+Os resultados da Tabela 2 confirmam esse comportamento. Quando o número de clusters aumenta de 10 para 100, o tempo médio do Network Simplex sobe de 1,27 ms para 36,10 ms, enquanto o SSP passa de 3,07 ms para 16,22 ms. De modo semelhante, ao elevar o número de incidentes de 20 para 200, o tempo médio do Network Simplex cresce de 1,15 ms para 36,45 ms e o do SSP de 0,99 ms para 25,56 ms. Isso mostra que o aumento de clusters e ocorrências expande rapidamente o número de combinações logísticas avaliadas pelos algoritmos.
+
+A distribuição espacial dos recursos também altera essa complexidade. Quando os recursos estão concentrados em poucas bases próximas, o agrupamento reduz o número de clusters e comprime a rede. Quando a mesma quantidade de veículos, brigadas ou aeronaves está dispersa em uma área maior, mais clusters precisam ser mantidos, ampliando as conexões cluster-ocorrência e encarecendo a otimização. Assim, a dispersão geográfica aumenta a dificuldade do problema mesmo sem elevar necessariamente o fluxo total.
+
+Para tornar essa diferença mais explícita, a Figura 6 apresenta um gráfico teórico gerado a partir das expressões assintóticas dos dois algoritmos, utilizando índices de crescimento normalizados separadamente para cada solver. À esquerda, observa-se o efeito do aumento do número de clusters, que representa tanto o aumento da quantidade de recursos quanto o aumento de sua dispersão geográfica. No centro, o gráfico mostra o impacto do aumento do número de ocorrências. À direita, evidencia-se que apenas o SSP cresce proporcionalmente ao fluxo total $U$, enquanto o custo estrutural do Network Simplex permanece estável quando a topologia da rede é mantida fixa.
+
+<div align="center">
+
+Figura 6 — Crescimento teórico da complexidade com o tamanho do problema
+
+<img src="../assets/complexidade_tamanho_problema.png" width="90%">
+
+<p align="justify">
+O gráfico apresenta índices teóricos de crescimento, normalizados individualmente para cada algoritmo com base nas suas expressões assintóticas típicas. O eixo horizontal varia, respectivamente, o número de clusters efetivos, o número de ocorrências e o fluxo total. A figura não substitui os benchmarks empíricos nem compara magnitudes absolutas entre os solvers; ela complementa sua interpretação ao mostrar de quais variáveis cada algoritmo depende mais fortemente.
+</p>
+
+Fonte: Material produzido pelos autores (2026).
+
+</div>
+
+## 4.4.4 Identificação do Ponto de Equilíbrio (Crossover)
 Para determinar a aplicabilidade prática de cada solver, identificou-se o ponto de transição onde um algoritmo supera o outro em eficiência.
 
 <div align="center">
 
-Figura 6 — Análise do ponto de equilíbrio (Crossover) entre Solvers
+Figura 7 — Análise do ponto de equilíbrio (Crossover) entre Solvers
 
 
 <img src="../assets/crossover_analise.png" width="65%">
@@ -493,7 +517,7 @@ Fonte: Material produzido pelos autores (2026).
 
 </div>
 
-## 4.4.4 Considerações Finais e Aplicabilidade
+## 4.4.5 Considerações Finais e Aplicabilidade
 
 Embora a Google OR-Tools permaneça como a referência absoluta de velocidade, as implementações desenvolvidas mostraram-se robustas e *Production-Ready*. O tempo máximo registrado (~45 ms) é negligenciável diante do ciclo de decisão da Suzano. 
 
