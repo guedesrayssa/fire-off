@@ -8,6 +8,7 @@ interface ResourceItemProps {
   value: number;
   onIncrement: () => void;
   onDecrement: () => void;
+  readOnly?: boolean;
 }
 
 export function ResourceItem({
@@ -16,8 +17,25 @@ export function ResourceItem({
   value,
   onIncrement,
   onDecrement,
+  readOnly = false,
 }: ResourceItemProps) {
   const canDecrement = value > 0;
+
+  if (readOnly) {
+    return (
+      <div className="flex items-center justify-between gap-3 rounded-lg bg-dark-secondary/60 px-3 py-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-teal/20">
+            <Icon name={icon} size={16} className="text-teal" aria-hidden />
+          </div>
+          <span className="truncate text-[0.78rem] font-medium text-light">{name}</span>
+        </div>
+        <span className="text-[0.82rem] font-semibold text-light tabular-nums">
+          {value}
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center justify-between gap-4 rounded-xl bg-dark-secondary/60 p-4 transition-all duration-200 hover:bg-dark-secondary">

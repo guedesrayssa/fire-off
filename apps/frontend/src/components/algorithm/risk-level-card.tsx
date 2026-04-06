@@ -34,8 +34,9 @@ interface RiskLevelCardProps {
   level: number;
   description: string;
   resources: ResourcesConfig;
-  onResourceChange: (resourceKey: ResourceKey, value: number) => void;
+  onResourceChange?: (resourceKey: ResourceKey, value: number) => void;
   hideHeader?: boolean;
+  readOnly?: boolean;
 }
 
 export function RiskLevelCard({
@@ -44,9 +45,12 @@ export function RiskLevelCard({
   resources,
   onResourceChange,
   hideHeader = false,
+  readOnly = false,
 }: RiskLevelCardProps) {
+  const isReadOnly = readOnly || !onResourceChange;
+
   return (
-    <article className="rounded-xl bg-[var(--color-dark-secondary)] p-6 border border-[var(--color-dark-secondary)]">
+    <article className={`rounded-xl bg-[var(--color-dark-secondary)] border border-[var(--color-dark-secondary)] ${isReadOnly ? 'p-4' : 'p-6'}`}>
       {!hideHeader && (
         <header className="mb-5">
           <h3 className="text-lg font-semibold text-[var(--color-light)] mb-1">
@@ -56,16 +60,17 @@ export function RiskLevelCard({
         </header>
       )}
 
-      <div className="flex flex-col gap-3">
+      <div className={`flex flex-col ${isReadOnly ? 'gap-1.5' : 'gap-3'}`}>
         {RESOURCES_CONFIG.map(({ key, name, icon }) => (
           <ResourceItem
             key={key}
             name={name}
             icon={icon}
             value={resources[key]}
-            onIncrement={() => onResourceChange(key, resources[key] + 1)}
+            readOnly={isReadOnly}
+            onIncrement={() => onResourceChange?.(key, resources[key] + 1)}
             onDecrement={() =>
-              onResourceChange(key, Math.max(0, resources[key] - 1))
+              onResourceChange?.(key, Math.max(0, resources[key] - 1))
             }
           />
         ))}
