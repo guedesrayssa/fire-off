@@ -14,12 +14,14 @@ export default function NewincidentClient() {
   const [formError, setFormError] = useState<string | null>(null);
 
   const [channels, setChannels] = useState<{
-    whatsapp: boolean;
     satellite: boolean;
+    camera: boolean;
+    whatsapp: boolean;
     radio: boolean;
   }>({
-    whatsapp: false,
     satellite: false,
+    camera: false,
+    whatsapp: false,
     radio: false,
   });
 
@@ -36,7 +38,7 @@ export default function NewincidentClient() {
     setFormError(null);
     setChannels((prev) => {
       const next = { ...prev, [ch]: !prev[ch] };
-      if (next.whatsapp || next.satellite || next.radio) {
+      if (next.whatsapp || next.satellite || next.camera || next.radio) {
         if (currentStep < 3) setCurrentStep(3);
       } else {
         setCurrentStep(2);
@@ -52,8 +54,9 @@ export default function NewincidentClient() {
 
   const submitincident = async () => {
     const sources: ReportSource[] = [];
-    if (channels.whatsapp) sources.push(ReportSource.CITIZEN);
     if (channels.satellite) sources.push(ReportSource.SATELLITE);
+    if (channels.camera) sources.push(ReportSource.CAMERA);
+    if (channels.whatsapp) sources.push(ReportSource.CITIZEN);
     if (channels.radio) sources.push(ReportSource.PATROL);
 
     if (sources.length === 0) {
@@ -146,8 +149,9 @@ export default function NewincidentClient() {
         <div className="flex flex-col gap-3">
           {(
             [
-              ['whatsapp', 'WhatsApp'],
               ['satellite', 'Satélite'],
+              ['camera', 'Câmera'],
+              ['whatsapp', 'WhatsApp'],
               ['radio', 'Rádio'],
             ] as const
           ).map(([key, label]) => (

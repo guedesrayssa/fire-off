@@ -33,7 +33,12 @@ public enum ReportSource {
     /**
      * Vigilância aérea.
      */
-    AIRCRAFT("Vigilância Aérea", "Detecção durante voo de monitoramento", false, 0.95);
+    AIRCRAFT("Vigilância Aérea", "Detecção durante voo de monitoramento", false, 0.95),
+
+    /**
+     * Detecção por câmera de monitoramento.
+     */
+    CAMERA("Câmera", "Detecção por câmera de monitoramento", true, 0.88);
 
     private final String displayName;
     private final String description;

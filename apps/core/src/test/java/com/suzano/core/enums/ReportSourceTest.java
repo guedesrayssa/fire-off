@@ -15,12 +15,13 @@ class ReportSourceTest {
 
     @Test
     void allValuesExist() {
-        assertEquals(5, ReportSource.values().length);
+        assertEquals(6, ReportSource.values().length);
         assertNotNull(ReportSource.SATELLITE);
         assertNotNull(ReportSource.TOWER);
         assertNotNull(ReportSource.PATROL);
         assertNotNull(ReportSource.CITIZEN);
         assertNotNull(ReportSource.AIRCRAFT);
+        assertNotNull(ReportSource.CAMERA);
     }
 
     @Test
@@ -30,6 +31,7 @@ class ReportSourceTest {
         assertEquals("Patrulha", ReportSource.PATROL.getDisplayName());
         assertEquals("Cidadão", ReportSource.CITIZEN.getDisplayName());
         assertEquals("Vigilância Aérea", ReportSource.AIRCRAFT.getDisplayName());
+        assertEquals("Câmera", ReportSource.CAMERA.getDisplayName());
     }
 
     @Test
@@ -47,6 +49,7 @@ class ReportSourceTest {
         assertFalse(ReportSource.PATROL.isAutomated());
         assertFalse(ReportSource.CITIZEN.isAutomated());
         assertFalse(ReportSource.AIRCRAFT.isAutomated());
+        assertTrue(ReportSource.CAMERA.isAutomated());
     }
 
     @Test
@@ -56,6 +59,7 @@ class ReportSourceTest {
         assertTrue(ReportSource.PATROL.isHuman());
         assertTrue(ReportSource.CITIZEN.isHuman());
         assertTrue(ReportSource.AIRCRAFT.isHuman());
+        assertFalse(ReportSource.CAMERA.isHuman());
     }
 
     @Test
@@ -81,6 +85,7 @@ class ReportSourceTest {
         assertEquals(0.90, ReportSource.PATROL.getBaseConfidence(), 0.001);
         assertEquals(0.70, ReportSource.CITIZEN.getBaseConfidence(), 0.001);
         assertEquals(0.95, ReportSource.AIRCRAFT.getBaseConfidence(), 0.001);
+        assertEquals(0.88, ReportSource.CAMERA.getBaseConfidence(), 0.001);
     }
 
     @Test
@@ -91,6 +96,7 @@ class ReportSourceTest {
         assertFalse(ReportSource.PATROL.requiresVerification()); // 0.90
         assertTrue(ReportSource.CITIZEN.requiresVerification()); // 0.70
         assertFalse(ReportSource.AIRCRAFT.requiresVerification()); // 0.95
+        assertFalse(ReportSource.CAMERA.requiresVerification()); // 0.88
     }
 
     @Test
@@ -100,6 +106,7 @@ class ReportSourceTest {
         assertEquals(ReportSource.PATROL, ReportSource.valueOf("PATROL"));
         assertEquals(ReportSource.CITIZEN, ReportSource.valueOf("CITIZEN"));
         assertEquals(ReportSource.AIRCRAFT, ReportSource.valueOf("AIRCRAFT"));
+        assertEquals(ReportSource.CAMERA, ReportSource.valueOf("CAMERA"));
     }
 
     @Test

@@ -54,6 +54,7 @@ export enum ReportSource {
   PATROL = 'PATROL',
   CITIZEN = 'CITIZEN',
   AIRCRAFT = 'AIRCRAFT',
+  CAMERA = 'CAMERA',
 }
 
 export const reportSourceDisplayNames: Record<ReportSource, string> = {
@@ -62,6 +63,7 @@ export const reportSourceDisplayNames: Record<ReportSource, string> = {
   [ReportSource.PATROL]: 'Patrulha',
   [ReportSource.CITIZEN]: 'Cidadão',
   [ReportSource.AIRCRAFT]: 'Vigilância Aérea',
+  [ReportSource.CAMERA]: 'Câmera',
 };
 
 export enum UserRole {
