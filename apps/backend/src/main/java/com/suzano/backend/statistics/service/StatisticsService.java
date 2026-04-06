@@ -93,7 +93,8 @@ public class StatisticsService {
         }
 
         Map<String, Long> groupedCounts = allReports.stream()
-            .collect(Collectors.groupingBy(r -> r.getSource() != null ? r.getSource().name() : "UNKNOWN", Collectors.counting()));
+            .flatMap(r -> r.getSources() != null ? r.getSources().stream() : java.util.stream.Stream.<com.suzano.core.enums.ReportSource>empty())
+            .collect(Collectors.groupingBy(Enum::name, Collectors.counting()));
 
         for (Map.Entry<String, Long> entry : groupedCounts.entrySet()) {
             String source = entry.getKey();
@@ -107,6 +108,7 @@ public class StatisticsService {
                 case "TOWER": name = "Torre de Vig."; color = "#FFB800"; break;
                 case "CITIZEN": name = "Cidadão"; color = "#EF4444"; break;
                 case "AIRCRAFT": name = "Aeronave"; color = "#6B7280"; break;
+                case "CAMERA": name = "Câmera"; color = "#8B5CF6"; break;
             }
             reportSources.add(new DashboardStatisticsDTO.ReportSourceCountDTO(name, count, color));
         }
