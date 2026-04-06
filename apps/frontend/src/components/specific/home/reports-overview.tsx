@@ -5,11 +5,16 @@ import { Calendar } from '@/components/ui/filterButton/filter-calendar';
 
 interface ReportsOverviewProps {
   data: { name: string; value: number; color: string }[];
+  date?: string;
+  onDateChange?: (date: string) => void;
 }
 
-export function ReportsOverview({ data }: ReportsOverviewProps) {
+export function ReportsOverview({
+  data,
+  date,
+  onDateChange,
+}: ReportsOverviewProps) {
   const totalReports = data.reduce((acc, curr) => acc + curr.value, 0);
-  const [date, setDate] = React.useState('');
 
   return (
     <div className="dashboard-panel flex h-full w-full flex-col gap-5 p-5 sm:p-6">
@@ -24,14 +29,10 @@ export function ReportsOverview({ data }: ReportsOverviewProps) {
             priorização e leitura rápida do cenário.
           </p>
         </div>
-
-        <div className="w-full max-w-52">
-          <Calendar value={date} onChange={(e) => setDate(e.target.value)} />
-        </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(16rem,0.9fr)] lg:items-end">
-        <div className="dashboard-panel-soft flex min-h-[288px] flex-col justify-between p-4 sm:p-5">
+      <div className="flex flex-col xl:flex-row gap-5 items-stretch">
+        <div className="dashboard-panel-soft flex-1 flex min-h-[288px] flex-col justify-between p-4 sm:p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <span className="text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-white/45">
@@ -82,7 +83,7 @@ export function ReportsOverview({ data }: ReportsOverviewProps) {
           </div>
         </div>
 
-        <div className="dashboard-panel-soft flex h-full flex-col justify-center gap-2.5 p-3.5 sm:p-4">
+        <div className="dashboard-panel-soft w-full xl:w-64 flex flex-col justify-center gap-2.5 p-3.5 sm:p-4">
           {data.map((item) => (
             <div
               key={item.name}

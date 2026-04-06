@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.web.bind.annotation.RequestParam;
+
 @RestController
 @RequestMapping("/api/statistics")
 public class StatisticsController {
@@ -17,7 +19,7 @@ public class StatisticsController {
     }
 
     @GetMapping
-    public DashboardStatisticsDTO getDashboardStatistics() {
-        return service.getDashboardStatistics();
+    public DashboardStatisticsDTO getDashboardStatistics(@RequestParam(required = false) String date) {
+        return service.getDashboardStatistics(date);
     }
 }

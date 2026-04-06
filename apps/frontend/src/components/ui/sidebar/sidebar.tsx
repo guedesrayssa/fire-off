@@ -100,7 +100,23 @@ export function Sidebar() {
         </div>
       </nav>
 
-      <div className="border-t border-gray-700/50 pt-4">
+      <div className="flex flex-col gap-2 border-t border-gray-700/50 pt-4">
+        <button
+          type="button"
+          onClick={() => {
+            if (window.confirm('Tem certeza que deseja sair?')) {
+              import('@/services/auth').then(({ handleUnauthorized }) => {
+                handleUnauthorized();
+              });
+            }
+          }}
+          className="flex items-center justify-between w-full text-red-400 hover:text-red-300 py-2 px-3 rounded-lg hover:bg-red-500/10 transition-colors"
+        >
+          <div className="flex items-center gap-3 px-1">
+            <Icon name="OutdentOutlined" size={18} />
+            <span className="text-sm font-medium">Sair da conta</span>
+          </div>
+        </button>
         <Link
           href="/settings/account"
           className="flex items-center justify-between w-full text-gray-300 hover:text-white py-2 px-3 rounded-lg hover:bg-[#0f1419] transition-colors"

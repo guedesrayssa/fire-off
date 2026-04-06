@@ -31,4 +31,12 @@ public interface ReportRepository extends JpaRepository<ReportEntity, UUID> {
      * @return quantidade de reportes criados desde o instante informado
      */
     long countByCreatedAtGreaterThanEqual(Instant createdAt);
+
+    /**
+     * Conta reportes por fonte de origem.
+     * 
+     * @return lista com source e contagem de reportes.
+     */
+    @org.springframework.data.jpa.repository.Query("SELECT r.source, count(r) FROM ReportEntity r GROUP BY r.source")
+    List<Object[]> countReportsBySource();
 }

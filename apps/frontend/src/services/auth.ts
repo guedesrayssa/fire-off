@@ -9,6 +9,7 @@ export interface RegisterPayload {
   email: string;
   password: string;
   confirmPassword: string;
+  role?: string;
 }
 
 export interface AuthResponse {
@@ -44,7 +45,7 @@ export async function register(payload: RegisterPayload): Promise<AuthResponse> 
   const response = await fetch(`${API_BASE_URL}/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...restPayload, role: "OPERADOR" }),
+    body: JSON.stringify({ ...restPayload, role: payload.role || "OPERADOR" }),
   });
 
   if (!response.ok) {
