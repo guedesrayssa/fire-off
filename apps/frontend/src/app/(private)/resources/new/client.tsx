@@ -1,12 +1,11 @@
 "use client";
 
-import { AdvancedMarker, Map, type MapMouseEvent } from "@vis.gl/react-google-maps";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AccumulativeWizardStep } from "@/components/ui/accumulative-wizard";
 import { Icon } from "@/components/ui/icon";
-import { defaultMapCenter, defaultRestrictions } from "@/components/ui/map/default-config";
+import { LocationPicker, type BaseMapOption } from "@/components/ui/location-picker";
 import { GeoPoint, BaseStationResponseDTO } from '@/types';
 import { resourceService } from "@/services/resource.service";
 import { baseService } from "@/services/base.service";
@@ -28,12 +27,6 @@ type Resource = ResourceOld & {
 
 type NewResourceClientProps = {
   initialEditId?: string;
-};
-
-type BaseMapOption = {
-  id: string;
-  name: string;
-  location: GeoPoint;
 };
 
 const fieldClassName =
@@ -67,79 +60,6 @@ function buildBaseMapOptions(baseOptions: BaseStationResponseDTO[]): BaseMapOpti
       longitude: base.longitude || 0,
     },
   }));
-}
-
-function ResourceLocationMap({
-  bases,
-  selectedLocation,
-  selectedBaseId,
-  onSelectLocation,
-  onSelectBase,
-}: {
-  bases: BaseMapOption[];
-  selectedLocation?: GeoPoint;
-  selectedBaseId?: string;
-  onSelectLocation: (location: GeoPoint) => void;
-  onSelectBase: (baseId: string) => void;
-}) {
-  function handleMapClick(event: MapMouseEvent) {
-    if (!event.detail.latLng) return;
-
-    onSelectLocation({
-      latitude: event.detail.latLng.lat,
-      longitude: event.detail.latLng.lng,
-    });
-  }
-
-  return (
-    <div className="mt-5 overflow-hidden rounded-[18px] border border-white/10">
-      <div className="h-90 w-full bg-[#182334]">
-        <Map
-          mapId="resource-location-map"
-          defaultZoom={11}
-          defaultCenter={defaultMapCenter}
-          mapTypeId="satellite"
-          disableDefaultUI={true}
-          zoomControl={true}
-          streetViewControl={false}
-          fullscreenControl={false}
-          mapTypeControl={false}
-          gestureHandling="greedy"
-          restriction={defaultRestrictions}
-          onClick={handleMapClick}
-        >
-          {!selectedLocation &&
-            bases.map((base) => (
-              <AdvancedMarker
-                key={base.id}
-                position={{ lat: base.location.latitude, lng: base.location.longitude }}
-                onClick={() => onSelectBase(base.id)}
-              >
-                <div
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold shadow-lg ${
-                    selectedBaseId === base.id
-                      ? "border-emerald-400 bg-emerald-500 text-slate-950"
-                      : "border-white/20 bg-[#243247] text-white"
-                  }`}
-                >
-                  {base.name}
-                </div>
-              </AdvancedMarker>
-            ))}
-
-          {selectedLocation && (
-            <AdvancedMarker
-              position={{ lat: selectedLocation.latitude, lng: selectedLocation.longitude }}
-            >
-              <div className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-emerald-500 shadow-lg">
-                <div className="h-2 w-2 rounded-full bg-slate-950" />
-              </div>
-            </AdvancedMarker>
-          )}
-        </Map>
-      </div>
-    </div>
-  );
 }
 
 export default function NewResourceClient({ initialEditId = "" }: NewResourceClientProps) {
@@ -322,7 +242,7 @@ export default function NewResourceClient({ initialEditId = "" }: NewResourceCli
           stepNumber={1}
           totalSteps={3}
           title="Selecionar localizacao"
-          description="Clique no mapa para marcar a localizacao do recurso e escolha uma base da lista. A base vinculada e a localizacao sao independentes."
+          description="Selecione no mapa ou preencha coordenadas. Escolha a base vinculada na lista."
           isActive={currentStep === 0}
           isComplete={hasLocation && hasBase}
           isLocked={false}
@@ -340,83 +260,31 @@ export default function NewResourceClient({ initialEditId = "" }: NewResourceCli
             </div>
           }
         >
-          <div className="mt-5">
-            <p className="text-sm text-white/75">
-              Selecione a localizacao do recurso atraves do mapa abaixo.
+          <LocationPicker
+            mapId="resource-location-map"
+            selectedLocation={resource.location}
+            onSelectLocation={(location) => updateResource("location", location)}
+            markerColor="emerald"
+            bases={mapBases}
+            selectedBaseId={resource.linkedBaseId}
+            onSelectBase={selectBase}
+          />
+
+          <div className="mt-5 rounded-2xl border border-white/8 bg-[#202C3F] px-4 py-4">
+            <p className="text-sm font-semibold text-white">Base vinculada</p>
+            <p className="mt-2 text-sm text-white/60">
+              {resource.baseName || "Selecione uma base na lista acima ou no mapa."}
             </p>
+          </div>
 
-            <ResourceLocationMap
-              bases={mapBases}
-              selectedLocation={resource.location}
-              selectedBaseId={resource.linkedBaseId}
-              onSelectLocation={(location) => updateResource("location", location)}
-              onSelectBase={selectBase}
-            />
-
-            <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-              <div className="rounded-2xl border border-white/8 bg-[#202C3F] px-4 py-4">
-                <p className="text-sm font-semibold text-white">Localizacao selecionada</p>
-                <p className="mt-2 text-sm text-white/60">{formatPoint(resource.location)}</p>
-              </div>
-
-              <div className="rounded-2xl border border-white/8 bg-[#202C3F] px-4 py-4">
-                <p className="text-sm font-semibold text-white">Base vinculada</p>
-                <p className="mt-2 text-sm text-white/60">
-                  {resource.baseName || "Selecione uma base na lista abaixo."}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5 rounded-2xl border border-white/8 bg-[#202C3F] p-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-white">Bases disponiveis no mapa</p>
-                  <p className="mt-1 text-sm text-white/55">
-                    Selecionar uma base no mapa tambem preenche a localizacao. Depois de marcar uma localizacao, escolha a base apenas por esta lista.
-                  </p>
-                </div>
-                <span className="rounded-full border border-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-white/50">
-                  {mapBases.length} bases
-                </span>
-              </div>
-
-              <div className="mt-4 grid gap-3 md:grid-cols-2">
-                {mapBases.map((base) => (
-                  <label
-                    key={base.id}
-                    className={`flex cursor-pointer items-start gap-3 rounded-[15px] border px-4 py-3 transition-colors ${
-                      resource.linkedBaseId === base.id
-                        ? "border-emerald-500/40 bg-emerald-500/10"
-                        : "border-white/10 bg-[#243247] hover:border-white/20"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="linked-base"
-                      checked={resource.linkedBaseId === base.id}
-                      onChange={() => selectBase(base.id)}
-                      className="mt-1 h-4 w-4 accent-emerald-500"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-white">{base.name}</span>
-                      <span className="mt-1 block text-xs text-white/50">
-                        {formatPoint(base.location)}
-                      </span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-5 flex justify-end">
-              <button
-                type="button"
-                onClick={advanceFromLocation}
-                className="rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
-              >
-                Continuar
-              </button>
-            </div>
+          <div className="mt-5 flex justify-end">
+            <button
+              type="button"
+              onClick={advanceFromLocation}
+              className="rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
+            >
+              Continuar
+            </button>
           </div>
         </AccumulativeWizardStep>
 
