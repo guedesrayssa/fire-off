@@ -200,8 +200,21 @@ export interface ReportStats {
   today: number;
 }
 
+export interface ReportSourceCountDTO {
+  name: string;
+  value: number;
+  color: string;
+}
+
+export interface ResponseTimePointDTO {
+  time: string;
+  value: number;
+}
+
 export interface DashboardStatisticsDTO {
   occurrences: OccurrenceStats;
   resources: ResourceStats;
   reports: ReportStats;
+  reportSources: ReportSourceCountDTO[];
+  responseTimes: ResponseTimePointDTO[];
 }

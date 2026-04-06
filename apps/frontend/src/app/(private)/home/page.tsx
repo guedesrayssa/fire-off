@@ -297,6 +297,7 @@ export default function Home() {
   const userRef = useRef<UserResponseDTO | null>(null);
   const [incidents, setIncidents] = useState<IncidentResponseDTO[]>([]);
   const [acceptedIncident, setAcceptedIncident] = useState<string | null>(null);
+  const [dashboardDate, setDashboardDate] = useState('');
 
   const [unattendedPage, setUnattendedPage] = useState(0);
   const [ongoingPage, setOngoingPage] = useState(0);
@@ -335,7 +336,7 @@ export default function Home() {
       try {
         const [statisticsResponse, incidentsResponse, userData] =
           await Promise.all([
-            statisticsService.getDashboardStatistics(),
+            statisticsService.getDashboardStatistics(dashboardDate),
             incidentService.findAllActive(),
             getMe().catch(() => null),
           ]);
@@ -345,6 +346,9 @@ export default function Home() {
         const u = userData as UserResponseDTO | null;
         setUser(u);
         userRef.current = u;
+        if (u?.role) {
+          setRole(u.role.toLowerCase() as 'operador' | 'executivo');
+        }
       } catch (err) {
         console.error('Erro ao carregar dados do dashboard:', err);
         setStatistics(null);
@@ -358,7 +362,7 @@ export default function Home() {
     if (storedRole) setRole(storedRole);
 
     loadHomeData();
-  }, []);
+  }, [dashboardDate]);
 
   const unattendedIncidents = incidents.filter(
     (i) =>
@@ -503,9 +507,15 @@ export default function Home() {
 
             {!isOperator && (
               <>
-                <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                  <ReportsOverview data={[]} />
-                  <ResponseTimeChart data={[]} />
+                <section className="flex flex-col gap-6 w-full">
+                  <ReportsOverview 
+                    data={dashboardStatistics?.reportSources || []}
+                    date={dashboardDate}
+                    onDateChange={setDashboardDate} 
+                  />
+                  <ResponseTimeChart 
+                    data={dashboardStatistics?.responseTimes || []} 
+                  />
                 </section>
 
                 <section className="dashboard-panel animate-dashboard-in dashboard-delay-1 px-4 py-3.5 sm:px-5">
