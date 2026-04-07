@@ -504,14 +504,14 @@ A identificação do **Ponto de Crossover** (<b>U</b> \approx 580$) permite a im
 
 # 6. Referências bibliográficas
 
-DYKES, T. Personas Make Users Memorable. Nielsen Norman Group, 23 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 26 fev. 2026.
-
 ESSEN, M. et al. Improving wildfire management outcomes: shifting the paradigm of wildfire from simple to complex risk. Journal of Environmental Policy & Management, v. 66, n. 5, p. 909-927, 2023. DOI: 10.1080/09640568.2021.2007861. Disponível em: https://www.tandfonline.com/doi/pdf/10.1080/09640568.2021.2007861. Acesso em: 19 fev. 2026.
 
-FIGUEREDO, Pedro Jorge de Abreu. O problema de alocação de pontos de controle. 2025. 138 f. Tese (Doutorado em Ciência da Computação) – Universidade Federal do Ceará, Centro de Ciências, Programa de Pós‑Graduação em Ciência da Computação, Fortaleza, 2025. Disponível em: https://repositorio.ufc.br/bitstream/riufc/83956/3/2025_tese_pjafigueredo.pdf. Acesso em: 20 fev. 2026.
-
-CHAN, H.; TRAN-THANH, L.; VISWANATHAN, N. Fighting wildfires under uncertainty: a sequential resource allocation approach. In: PROCEEDINGS OF THE TWENTY-NINTH INTERNATIONAL JOINT CONFERENCE ON ARTIFICIAL INTELLIGENCE (IJCAI-20), Yokohama, 2020. p. 4305-4311. Disponível em: https://www.ijcai.org/Proceedings/2020/0596.pdf. Acesso em: 23 fev. 2026.
+FIGUEREDO, P. J. A. O problema de alocação de pontos de controle. 2025. 138 f. Tese (Doutorado em Ciência da Computação) - Universidade Federal do Ceará, Centro de Ciências, Programa de Pós-Graduação em Ciência da Computação, Fortaleza, 2025. Disponível em: https://repositorio.ufc.br/bitstream/riufc/83956/3/2025_tese_pjafigueredo.pdf. Acesso em: 20 fev. 2026.
 
 NGARTERA, L.; NELIO, N.; NGARKODJE, N. Graph theory applications in optimizing emergency response logistics. Journal of Mathematics Research, v. 16, n. 4, p. 1-16, 2024. DOI: 10.5539/jmr.v16n4p1. Disponível em: https://ccsenet.org/journal/index.php/jmr/article/view/0/50585. Acesso em: 20 fev. 2026.
+
+DYKES, T. Personas Make Users Memorable. Nielsen Norman Group, 23 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 26 fev. 2026.
+
+CHAN, H.; TRAN-THANH, L.; VISWANATHAN, N. Fighting wildfires under uncertainty: a sequential resource allocation approach. In: INTERNATIONAL JOINT CONFERENCE ON ARTIFICIAL INTELLIGENCE, 29., 2020, Yokohama. Proceedings [...]. [S. l.]: IJCAI, 2020. p. 4305-4311. Disponível em: https://www.ijcai.org/Proceedings/2020/0596.pdf. Acesso em: 23 fev. 2026.
 
 VAN WAGNER, C. E. Development and structure of the Canadian Forest Fire Weather Index System. Ottawa: Canadian Forestry Service, 1987. 37 p. (Forestry Technical Report, 35). Disponível em: https://ostr-backend-prod.azure.cloud.nrcan-rncan.gc.ca/server/api/core/bitstreams/5a865686-e097-40df-abc0-65f54c6ff379/content. Acesso em: 9 mar. 2026.
