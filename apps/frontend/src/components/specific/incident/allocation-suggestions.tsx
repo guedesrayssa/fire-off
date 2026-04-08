@@ -99,13 +99,18 @@ export function AllocationSuggestions({ incident, onAllocated }: AllocationSugge
     );
   }
 
-  // Check if demanded quantities are fully met
-  const underAllocated = demands.some((demand) => {
-    const suggestedTotal = suggestions
-      .filter((s) => s.resourceType === demand.resourceType)
-      .reduce((sum, s) => sum + s.suggestedQuantity, 0);
-    return suggestedTotal < demand.quantity;
-  });
+  // Check which resource types have insufficient supply
+  const deficits = demands
+    .map((demand) => {
+      const suggestedTotal = suggestions
+        .filter((s) => s.resourceType === demand.resourceType)
+        .reduce((sum, s) => sum + s.suggestedQuantity, 0);
+      const deficit = demand.quantity - suggestedTotal;
+      return { resourceType: demand.resourceType, demanded: demand.quantity, suggested: suggestedTotal, deficit };
+    })
+    .filter((d) => d.deficit > 0);
+
+  const underAllocated = deficits.length > 0;
 
   const handleAccept = async () => {
     try {
@@ -171,7 +176,20 @@ export function AllocationSuggestions({ incident, onAllocated }: AllocationSugge
           <span className="text-lg">⚠️</span>
           <div>
             <p className="font-bold">Atenção: Oferta Insuficiente</p>
-            <p className="text-yellow-500/80 mt-1">A demanda por recursos para o nível de severidade deste incidente não foi completamente atendida devido à falta de suprimentos / recursos disponíveis nas bases.</p>
+            <p className="text-yellow-500/80 mt-1">
+              A demanda por recursos não foi completamente atendida. Recursos foram priorizados por nível de risco entre todas as ocorrências ativas.
+            </p>
+            <ul className="mt-2 space-y-1">
+              {deficits.map((d) => (
+                <li key={d.resourceType} className="text-yellow-400/90">
+                  <span className="font-semibold">{d.resourceType}</span>: faltam{' '}
+                  <span className="font-bold">{d.deficit}</span> (sugerido {d.suggested} de {d.demanded} necessários)
+                </li>
+              ))}
+            </ul>
+            <p className="text-yellow-500/60 mt-2 text-xs">
+              Você pode aceitar a sugestão parcial ou ajustar manualmente a alocação.
+            </p>
           </div>
         </div>
       )}

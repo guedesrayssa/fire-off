@@ -63,15 +63,15 @@ public class IncidentRiskCalculationListener {
                         incidentRepository.save(incident);
                         log.info("Risco calculado para incidente {}: FWI={}, level={}",
                                 event.incidentId(), risk.fwi(), risk.level());
-                        // Trigger allocation suggestions after risk is saved
-                        allocationService.generateSuggestionsForIncident(incident.getId());
-                        log.info("Sugestões geradas para incidente {}", incident.getId());
-
-                        // Update status to WAITING_OPERATOR after suggestions are generated
+                        // Update status to WAITING_OPERATOR before generating suggestions
                         if (incident.getStatus() == IncidentStatus.OPEN) {
                             incidentService.updateStatus(incident.getId(), IncidentStatus.WAITING_OPERATOR);
                             log.info("Status do incidente {} atualizado para WAITING_OPERATOR", incident.getId());
                         }
+
+                        // Trigger allocation suggestions for ALL pending incidents (global optimization)
+                        allocationService.generateSuggestionsForAllPending();
+                        log.info("Sugestões globais recalculadas (incluindo incidente {})", incident.getId());
                     },
                     () -> log.warn("Incidente {} nao encontrado para atualizar risco", event.incidentId())
             );
