@@ -2,8 +2,7 @@
 
 ## 1. Introdução
 
-breve explicação sobre o que foi testado, como foi feito,
-onde aconteceram os testes e por que eles foram relevantes.
+Foram realizados testes de usabilidade com alunos do Inteli durante o horário de desenvolvimento (16h às 18h). O objetivo foi [COMPLELTAR AQUI DEPOIS]. Os testes ocorreram nas dependências do instituto, permitindo avaliar a experiência do usuário em um ambiente controlado e relevante ao contexto de uso do produto.
 
 ## 2. Roteiro de testes
 
