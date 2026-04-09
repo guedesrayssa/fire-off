@@ -1,4 +1,9 @@
+import type { Metadata } from 'next';
 import { WorkInProgress } from '@/components/ui/work-in-progress';
+
+export const metadata: Metadata = {
+  title: 'Configurações',
+};
 
 export default function SettingsPage() {
   return (

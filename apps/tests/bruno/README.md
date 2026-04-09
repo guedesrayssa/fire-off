@@ -62,7 +62,7 @@ As principais variaveis dinamicas utilizadas pelo fluxo completo sao:
 Para uma verificacao curta da API, execute a suite smoke:
 
 ```bash
-cd assets/fireoff-bruno
+cd apps/tests/bruno
 bru run smoke -r --env-file environments/local.yml --sandbox developer
 ```
 
@@ -75,14 +75,14 @@ A suite smoke cobre autenticacao, criacao de base, recurso, unidade produtiva e 
 A execucao full deve ser feita pelo runner versionado, pois a ordem padrao recursiva da colecao nao e suficiente para cenarios que dependem de autenticacao, rotacao de token, IDs persistidos e transicoes de estado.
 
 ```bash
-cd assets/fireoff-bruno
+cd apps/tests/bruno
 ./scripts/run-full.sh
 ```
 
 Opcionalmente, e possivel informar o diretorio de saida dos relatorios:
 
 ```bash
-cd assets/fireoff-bruno
+cd apps/tests/bruno
 ./scripts/run-full.sh /tmp/fireoff-bruno-full
 ```
 

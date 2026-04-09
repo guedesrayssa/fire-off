@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import {
   MapMarkerFilters,
   MapFiltersProvider,
@@ -6,6 +7,10 @@ import {
 } from '@/components/ui/map';
 import { MapSearchProvider } from '@/contexts/map-search-context';
 import { GoogleMapsAPIProvider } from '@/contexts/map-context';
+
+export const metadata: Metadata = {
+  title: 'Mapa',
+};
 
 export default function Map() {
   return (
