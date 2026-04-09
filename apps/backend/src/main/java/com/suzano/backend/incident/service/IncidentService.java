@@ -455,20 +455,24 @@ public class IncidentService {
                     allocatedCount
             );
         } catch (Exception e) {
-            e.printStackTrace();
             return IncidentResponseDTO.from(entity);
         }
     }
 
     private SimulacaoProductiveUnitEntity findClosestProductiveUnit(double latitude, double longitude) {
         try {
-            List<?> result = entityManager.createNativeQuery(
+            var query = entityManager.createNativeQuery(
                 "SELECT id FROM productive_units " +
                 "ORDER BY location <-> ST_SetSRID(ST_MakePoint(:lon, :lat), 4326) " +
-                "LIMIT 1")
-                .setParameter("lon", longitude)
-                .setParameter("lat", latitude)
-                .getResultList();
+                "LIMIT 1");
+            if (query == null) {
+                return null;
+            }
+
+            List<?> result = query
+                    .setParameter("lon", longitude)
+                    .setParameter("lat", latitude)
+                    .getResultList();
             
             if (result == null || result.isEmpty()) return null;
             
@@ -482,7 +486,6 @@ public class IncidentService {
             
             return (unitId != null) ? entityManager.find(SimulacaoProductiveUnitEntity.class, unitId) : null;
         } catch (Exception e) {
-            e.printStackTrace();
             return null;
         }
     }

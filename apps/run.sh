@@ -8,7 +8,7 @@ mvn clean install -DskipTests -q
 
 if [ $? -eq 0 ]; then
     echo "Starting backend..."
-    mvn spring-boot:run -pl backend
+    mvn -f backend/pom.xml spring-boot:run -Dmaven.test.skip=true
 else
     echo "Build failed!"
     exit 1
