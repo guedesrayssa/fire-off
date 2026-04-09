@@ -1,6 +1,9 @@
-## Análise da corretude Network Simplex
+## Análise de Corretude Algébrica: Network Simplex
 
-A análise de corretude é a demonstração formal e matemática de que um algoritmo resolve o problema para o qual foi projetado, comportando-se conforme o esperado para qualquer entrada válida. Em vez de depender apenas de testes de software — que provam a presença de bugs, mas nunca a sua ausência absoluta —, a análise de corretude utiliza lógica e indução para fornecer uma garantia absoluta.
+A análise de corretude é a demonstração formal e matemática de que um algoritmo resolve o problema para o qual foi projetado, comportando-se conforme o esperado para qualquer entrada válida. No contexto de algoritmos de otimização em redes, a corretude eleva a confiança no código do nível empírico para o analítico, garantindo que a solução atende rigorosamente às **Condições de Karush-Kuhn-Tucker (KKT)**.
+> As Condições de Karush-Kuhn-Tucker (KKT) são um conjunto de equações e inequações matemáticas que servem como o "teste definitivo" para problemas de otimização. Em problemas de Programação Linear (como o Fluxo de Custo Mínimo), se uma solução obedece a todas as condições KKT, é garantido matematicamente que ela é o ótimo global — ou seja, não existe nenhuma outra configuração no universo que seja melhor.
+
+Para esta demonstração, formalizamos o problema da alocação de recursos florestais como um Problema de Fluxo de Custo Mínimo num dígrafo $G = (N, A)$, onde $N$ é o conjunto de nós (bases e incidentes) e $A$ é o conjunto de arcos (rotas).
 
 No contexto de algoritmos de otimização, como o Network Simplex, a corretude serve para garantir que:
 
@@ -8,13 +11,9 @@ No contexto de algoritmos de otimização, como o Network Simplex, a corretude s
 - O algoritmo não executa infinitamente (prova de terminação).
 - Quando o algoritmo para, a solução encontrada é matematicamente ótima de forma global, e não apenas um palpite razoável.
 
-Essa análise eleva a confiança no código do nível empírico ("funciona nos testes que criei") para o nível analítico ("é matematicamente impossível que falhe").
+### Laço de Pivoteamento Analisado
 
-### Laço escolhido
-
-Para fazer a análise de corretude do Network Simplex, para não precisarmos fazer de todo o código, resolvemos fazer apenas do principal laço do nosso algoritmo. 
-
-O laço escolhido foi:
+O foco da demonstração incide sobre o bloco iterativo central do algoritmo:
 
 ```java
         for (int iter = 0; iter < maxIterations; iter++) { // edge case 20: limite máximo de iterações
@@ -42,8 +41,7 @@ O laço escolhido foi:
             }
         }
 ```
-
-### O que este laço faz
+### O que este laço faz?
 
 Este é o **laço de pivoteamento**, o "motor" central do método *Network Simplex*. A cada iteração, ele busca melhorar a alocação de fluxo atual realizando as seguintes etapas:
 
@@ -55,47 +53,60 @@ Este é o **laço de pivoteamento**, o "motor" central do método *Network Simpl
 
 ---
 
-### Demonstração Matemática de Corretude
+### Demonstração Matemática de Corretude por Indução
 
-Para provar que este laço funciona corretamente do início ao fim, aplicamos o método de **prova por indução** baseado em um **Invariante do Laço**.
+A corretude é estabelecida provando-se que um conjunto de invariantes se sustenta a cada iteração, culminando nas condições de otimalidade global no momento de parada.
 
 #### 1. Invariante do Laço ($I$)
-Seja $k$ o iterador atual. No início de qualquer iteração $k$ do laço, três propriedades simultâneas são estritamente verdadeiras:
-* **Estrutura de Árvore:** O conjunto de arcos básicos `treeArcs` forma uma Árvore Geradora (*Spanning Tree*) válida que conecta todos os nós do grafo.
-* **Viabilidade Primal:** O fluxo $f_{ij}$ de todos os arcos respeita os limites de capacidade ($0 \le f_{ij} \le u_{ij}$) e as restrições de conservação de fluxo em todos os nós são perfeitamente atendidas.
-* **Consistência Dual:** Existe um vetor de potenciais $\pi$ tal que, para todos os arcos que compõem a árvore geradora, o custo reduzido é matematicamente nulo:
-  $$\bar{c}_{ij} = c_{ij} - \pi_i + \pi_j = 0$$
+Seja $k$ a $k$-ésima iteração. No instante imediatamente anterior à avaliação de `entering`, o estado do sistema garante três propriedades fundamentais:
 
-*Justificativa do invariante:* Ao garantir que essas três propriedades nunca sejam violadas, o algoritmo assegura que sempre caminha por soluções fisicamente válidas. Se o invariante se sustentar até o laço terminar, a parada indicará o ótimo global.
+**A. Topologia de Árvore Básico-Viável:** O conjunto de arcos básicos $T \subset A$ forma uma árvore geradora de $G$. Os arcos não-básicos particionam-se em $L$ (fluxo no limite inferior, $f_{ij} = 0$) e $U$ (fluxo no limite superior, $f_{ij} = u_{ij}$).
 
-#### 2. Prova de Inicialização (Base da Indução)
-Antes de o laço `for` ser executado pela primeira vez ($iter = 0$), o código executa o método `buildInitialTree()`.
-* A criação de arcos artificiais conectando todos os nós a uma raiz forma um grafo em estrela, satisfazendo a **Estrutura de Árvore**.
-* O fluxo inicial é injetado artificialmente apenas para suprir as ofertas/demandas exatas de cada nó, garantindo a **Viabilidade Primal**.
-* O método `computePotentials()` calcula os valores de $\pi$ a partir da raiz artificial, forçando a equação $\bar{c}_{ij} = 0$ para todos os arcos da árvore inicial, garantindo a **Consistência Dual**.
-* **Conclusão:** O invariante é verdadeiro antes da primeira iteração.
+**B. Viabilidade Primal:** As leis de conservação de fluxo e limites de capacidade são estritamente obedecidas:
+$$ \sum_{\{j \mid (i,j) \in A\}} f_{ij} - \sum_{\{j \mid (j,i) \in A\}} f_{ji} = b_i \quad \forall i \in N $$
+$$ 0 \le f_{ij} \le u_{ij} \quad \forall (i,j) \in A $$
+Onde $b_i$ é a oferta/demanda do nó $i$ e $u_{ij}$ é a capacidade do arco $(i,j)$.
 
-#### 3. Prova de Manutenção (Passo Indutivo)
-Supondo que o invariante é verdadeiro no início da iteração $k$, analisamos as ações do laço:
-* O código seleciona um arco entrante com $\bar{c}_{ij} < 0$. Isso cria um único ciclo na árvore.
-* O fluxo $\Delta$ adicionado em `augmentFlow` é estritamente limitado pela menor capacidade residual do ciclo. Logo, nenhuma capacidade é extrapolada e a soma do fluxo que entra e sai dos nós permanece balanceada, preservando a **Viabilidade Primal**.
-* Remover o arco limitante (sainte) e inserir o entrante desfaz o ciclo sem desconectar o grafo. Logo, a **Estrutura de Árvore** é mantida.
-* `updatePotentials()` recalcula $\pi$ apenas para a subárvore realocada, alinhando os potenciais ao novo arco para que $\bar{c}_{ij} = 0$, sem invalidar o resto da árvore. A **Consistência Dual** é preservada.
-* **Conclusão:** A execução completa do corpo do laço preserva a integridade do Invariante para a iteração $k+1$.
+**C. Consistência Dual:** Existe um vetor de potenciais duais $\pi \in \mathbb{R}^{|N|}$ tal que, para todos os arcos pertencentes à árvore $T$, o custo reduzido $\bar{c}_{ij}$ é estritamente nulo:
+$$ \bar{c}_{ij} = c_{ij} - \pi_i + \pi_j = 0 \quad \forall (i,j) \in T $$
 
-#### 4. Condição de Término e Otimização
-O laço possui uma condição explícita de término antecipado:
+#### 2. Base da Indução (Inicialização $k = 0$)
+O método de inicialização (`buildInitialTree`) introduz um nó artificial $r$ (raiz) e arcos artificiais conectando $r$ a todo $i \in N$.
+* O grafo em estrela resultante garante a condição de árvore geradora ($|T| = |N| - 1$).
+* Os fluxos artificiais são definidos trivialmente como $f_{ri} = b_i$ ou $f_{ir} = -b_i$, satisfazendo imediatamente a equação de conservação (**Viabilidade Primal**).
+* Os potenciais são computados propagando $\pi_i = c_{ri} + \pi_r$, o que força algebricamente $\bar{c}_{ij} = 0$ para todo o conjunto $T$ inicial (**Consistência Dual**).
+Logo, $I(0)$ é verdadeiro.
+
+#### 3. Passo Indutivo: Modelagem Algébrica da Iteração $k$
+Assumindo $I(k)$ verdadeiro, o laço executa as seguintes operações vetoriais:
+
+| Operação Algébrica | Implementação | Propósito e Manutenção do Invariante |
+| :--- | :--- | :--- |
+| **Seleção ($p,q$)** | `findEnteringArc()` | Busca um arco $(p,q) \notin T$ que viole a dualidade: $\bar{c}_{pq} < 0$ (se $(p,q) \in L$) ou $\bar{c}_{pq} > 0$ (se $(p,q) \in U$). |
+| **Identificação do Ciclo ($W$)** | `findCycle(entering)` | Adicionar $(p,q)$ a $T$ cria o ciclo fundamental $W$. Define-se a partição $W^+$ (arcos no mesmo sentido que o incremento de fluxo) e $W^-$ (arcos no sentido oposto). |
+| **Cálculo de Gargalo ($\Delta$)** | `augmentFlow(...)` | Computa o fluxo máximo permissível no ciclo limitante sem violar as restrições primais: $$ \Delta = \min \left\{ \min_{(i,j) \in W^+} (u_{ij} - f_{ij}), \min_{(i,j) \in W^-} f_{ij} \right\} $$ |
+| **Pivoteamento Primal** | `augmentFlow(...)` | Atualiza o vetor de fluxos $f$: <br> $$ f_{ij}^{(k+1)} = f_{ij}^{(k)} + \Delta \quad \forall (i,j) \in W^+ $$ <br> $$ f_{ij}^{(k+1)} = f_{ij}^{(k)} - \Delta \quad \forall (i,j) \in W^- $$ A álgebra de soma/subtração anula-se nos nós intermediários, preservando a **Viabilidade Primal**. O arco limitante que define $\Delta$ torna-se o arco sainte $(r,s)$. |
+| **Atualização Topológica** | `updateTree(pivot)` | Atualiza a base: $$ T^{(k+1)} = \left( T^{(k)} \cup \{(p,q)\} \right) \setminus \{(r,s)\} $$ Garantindo que a nova topologia seja acíclica (**Topologia de Árvore**). |
+| **Atualização Dual** | `updatePotentials(...)` | A remoção de $(r,s)$ divide $T$ em dois componentes $T_1$ e $T_2$. Aplica-se um deslocamento $\delta = \pm \bar{c}_{pq}$ aos potenciais $\pi_i$ para $\forall i \in T_2$, forçando que a nova métrica $\bar{c}_{pq}^{(k+1)} = 0$, preservando a **Consistência Dual**. |
+
+Como o vetor resultante satisfaz A, B e C, prova-se que **$I(k+1)$ é verdadeiro**.
+
+#### 4. Otimalidade Algébrica na Parada (Teorema de KKT)
+A condição de interrupção do laço dita o encerramento da busca:
 ```java
 if (entering == null) { break; }
 ```
-* Essa condição é engatilhada se, e somente se, todos os arcos não-básicos (fora da árvore) possuírem custos reduzidos positivos ou nulos ($\bar{c}_{ij} \ge 0$).
-* Sabemos pelo invariante que a solução é viável e que os arcos da árvore têm $\bar{c}_{ij} = 0$.
-* **Conclusão:** Segundo as Condições de Karush-Kuhn-Tucker (KKT) e o Teorema Forte da Dualidade em otimização linear, uma solução primal-viável acompanhada de uma solução dual-viável ($\bar{c}_{ij} \ge 0$ para todo arco) representa, inequivocamente, o **ótimo global**. Portanto, quando o algoritmo para, a alocação de fluxo retornada é a mais eficiente possível.
+Do ponto de vista algébrico, esta linha de código atesta que não existem mais candidatos à entrada. Isso formaliza as condições de Folga Complementar (*Complementary Slackness*) de Karush-Kuhn-Tucker:
+1.  Para todo $(i,j) \in T$, $\bar{c}_{ij} = 0$.
+2.  Para todo $(i,j) \in L$ (fluxo zerado), $\bar{c}_{ij} \ge 0$.
+3.  Para todo $(i,j) \in U$ (capacidade máxima alcançada), $\bar{c}_{ij} \le 0$.
 
-#### 5. Prova de Terminação (Ausência de Laço Infinito)
-Para que a prova seja total, é necessário demonstrar que o laço não executa infinitamente em instâncias complexas:
-* Sempre que o pivô move um fluxo $\Delta > 0$, o custo total diminui estritamente. Como o número de árvores geradoras é finito, o algoritmo terminaria.
-* Para o cenário onde $\Delta = 0$ (pivô degenerado), o custo objetivo não se altera, abrindo brecha teórica para ciclagem infinita.
-* No entanto, o laço monitora a variável `consecutiveDegeneratePivots`. Ao detectar um limiar de degenerações seguidas, ele altera a heurística de busca de `findEnteringArc()` para `findEnteringArcBland()` (`useBland = true`).
-* A **Regra de Bland** é uma técnica comprovada matematicamente que impede a revisitação de bases idênticas durante empates. Com isso, o ciclo degenerado é forçosamente quebrado, provando que **o laço é finito** e atingirá a condição de término em tempo hábil.
+De acordo com o Teorema Fundamental da Programação Linear, a obediência estrita a essas desigualdades duais garante que o vetor de fluxos atual $f^*$ é o minimizador global da função objetivo $\sum c_{ij} f_{ij}$. **A corretude da solução ótima é matematicamente garantida.**
 
+#### 5. Prova de Terminação e Anti-Ciclagem (Regra de Bland)
+Dada a natureza finita de permutações de árvores geradoras ($ \binom{|A|}{|N|-1} $), o laço convergiria inerentemente se $\Delta > 0$ em todas as iterações, pois a função objetivo descenderia monotonicamente. 
+
+O edge case matricial ocorre quando $\Delta = 0$ (pivô degenerado), resultante de um ciclo restrito por um fluxo inicial já saturado. Múltiplos pivôs degenerados $\Delta = 0$ mantêm o custo objetivo inalterado, permitindo que as iterações transitem indefinidamente pelas mesmas topologias equivalentes.
+* Para provar o rompimento da ciclagem, rastreia-se a condição `pivot.isDegenerate()`.
+* Caso o limiar seja atingido, aciona-se a heurística de entrada modificada (`useBland = true`).
+* A **Regra de Bland** impõe um ordenamento léxico estrito na escolha do arco $(p,q)$ (ex: pelo menor índice do nó). A literatura da álgebra linear garante que esta regra previne a revisitação de bases, quebrando o ciclo e assegurando a terminação em tempo finito.
