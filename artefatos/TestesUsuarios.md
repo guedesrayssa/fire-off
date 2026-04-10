@@ -132,3 +132,9 @@ De forma geral, os testes indicam que a interface transmite uma boa percepção 
 - Incluir mais contexto operacional na tela inicial para que o usuário consiga tomar decisões com base nas informações apresentadas, sem depender de interpretação externa.
 - Aprimorar a legenda e os marcadores do mapa para reduzir a necessidade de conhecimento prévio sobre o domínio do problema.
 - Considerar clusterização de focos e bases, ou uma barra lateral complementar, para organizar melhor a leitura espacial e operacional dos recursos.
+
+## 6. Conclusão
+
+Os testes de usabilidade realizados ao longo desta sprint foram importantes para validar a percepção geral dos usuários sobre a interface do FireOFF e para identificar pontos de melhoria nas telas mais centrais do sistema. De forma geral, os participantes conseguiram concluir as tarefas propostas, mas os registros também mostraram problemas relevantes de clareza na navegação, diferenciação entre estados dos recursos, entendimento dos elementos do mapa e confirmação de ações concluídas.
+
+Apesar de os pontos levantados na seção 5 serem úteis e coerentes com os resultados obtidos, eles não serão implementados nesta sprint por conta do pouco tempo restante para sua finalização. Ainda assim, essas observações ficam registradas como direcionamentos importantes para trabalhos futuros, podendo servir de base para novas iterações da interface e para evoluções posteriores do projeto.
