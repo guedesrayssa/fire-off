@@ -84,19 +84,19 @@ Os testes foram realizados por Fabianne Silva, Giovanna Britto, Carlos Daniel, E
 
 ### Fabianne Silva
 
-![Fabianne Silva realizando o teste](../assets/testes/fabianne-silva.png)
+![Fabianne Silva realizando o teste](../assets/testes/fabianne-silva.jpg)
 
 Fabianne Silva, aluna do 1º ano de Sistemas de Informação, realizou o Teste 3, de cadastro de novo recurso. A participante concluiu a tarefa sem pedir ajuda, relatou dificuldade muito baixa, estimada em 1/10, e levou aproximadamente 2 minutos para finalizar o fluxo. Em sua percepção, a interface estava intuitiva e visualmente agradável, com acesso rápido às telas necessárias e preenchimento correto dos dados. Ainda assim, após a criação, ela não soube encontrar o recurso cadastrado, o que indica que o fluxo de confirmação e localização do item recém-criado ainda pode ser mais claro.
 
 ### Giovanna Britto
 
-![Giovanna Britto realizando o teste](../assets/testes/giovanna-britto.png)
+![Giovanna Britto realizando o teste](../assets/testes/giovanna-britto.jpg)
 
 Giovanna Britto, aluna do 3º ano de Ciência da Computação, também realizou o Teste 3. Ela concluiu a tarefa sem ajuda externa, mas relatou dificuldade alta, de 8/10, em um tempo aproximado de 1 minuto e 30 segundos. O principal problema ocorreu ao selecionar um ponto no mapa sem que as bases aparecessem, o que a levou a trocar para o preenchimento por coordenadas para seguir o fluxo. Além disso, houve dúvida para entender se o recurso havia sido realmente criado ao final. Apesar disso, a participante comentou que a interface estava boa, intuitiva e com termos compreensíveis mesmo para alguém sem familiaridade prévia com a área.
 
 ### Carlos Daniel
 
-![Carlos Daniel realizando o teste](../assets/testes/carlos-daniel.png)
+![Carlos Daniel realizando o teste](../assets/testes/carlos-daniel.jpg)
 
 Carlos Daniel participou de dois testes. No Teste 3, considerando-o como aluno do 2º ano de Ciências Moleculares na Usp, ele concluiu a tarefa sem ajuda, com dificuldade moderada de 6/10, em cerca de 7 minutos. O principal ponto observado foi a falta de clareza sobre o que deveria ser feito na tela inicial, tanto que o participante acabou executando o Teste 3 quando originalmente o esperado era o Teste 2. Isso sugere problema de orientação inicial e de compreensão do contexto da interface.
 
@@ -104,19 +104,19 @@ No Teste 2, Carlos Daniel concluiu a atividade, mas precisou de ajuda para local
 
 ### Eduardo Lúcio
 
-![Eduardo Lúcio realizando o teste](../assets/testes/eduardo-lucio.png)
+![Eduardo Lúcio realizando o teste](../assets/testes/eduardo-lucio.jpg)
 
 Eduardo Lúcio, aluno do 2º ano de Sistemas de Informação, realizou o Teste 2 e concluiu a atividade com dificuldade de 7/10, em aproximadamente 13 minutos. Ele precisou de ajuda especificamente para diferenciar visualmente recursos disponíveis de recursos em uso. Sua principal observação foi que a tela ainda exige certo conhecimento prévio sobre o contexto do problema e sobre a própria aplicação para interpretar corretamente os marcadores do mapa. Ao mesmo tempo, destacou que a interface está bonita e que a legenda abaixo dos filtros ajuda, embora ainda falte clareza geral.
 
 ### Leonardo Pedrosa
 
-![Leonardo Pedrosa realizando o teste](../assets/testes/leonardo-pedrosa.png)
+![Leonardo Pedrosa realizando o teste](../assets/testes/leonardo-pedrosa.jpg)
 
 Leonardo Pedrosa, aluno do 3º ano de Ciência da Computação, realizou o Teste 1 e concluiu a atividade em cerca de 2 minutos. Embora o nível de dificuldade tenha sido muito baixo, de 1/10, ele precisou de ajuda durante a execução. A principal observação feita foi que os botões poderiam estar mais destacados visualmente, o que aponta para uma oportunidade de reforçar a hierarquia dos elementos clicáveis na home.
 
 ### Rebeca Namura
 
-![Rebeca Namura realizando o teste](../assets/testes/rebeca-namura.png)
+![Rebeca Namura realizando o teste](../assets/testes/rebeca-namura.jpg)
 
 Rebeca Namura, aluna do 2º ano de Ciência da Computação, também realizou o Teste 1. Ela concluiu a atividade com dificuldade de 2/10, em aproximadamente 4 minutos, e precisou de ajuda apenas para entender alguns pontos mais específicos. Sua principal dificuldade foi compreender a diferença entre recursos ativos e recursos disponíveis, que lhe pareceu ambígua. Como observação complementar, apontou que as informações exibidas ainda eram insuficientes para sustentar uma decisão mais concreta dentro da tela inicial.
 
