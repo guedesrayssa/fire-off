@@ -106,7 +106,7 @@ Essa classe é fundamental para granularidade da análise de risco.
 
 ### Incident (Ocorrência)
 
-A classe Incident representa o evento de incêndio em nível gerencial, funcionando como agregadora de eports relacionados.
+A classe Incident representa o evento de incêndio em nível gerencial, funcionando como agregadora de reports relacionados.
 
 Entre seus principais atributos estão identificador, status da ocorrência, nível de severidade, quantidade de reports associados e referência à fazenda onde ocorre. Seus comportamentos incluem abertura, atualização e encerramento da ocorrência, além do cálculo de métricas auxiliares como contagem de reports.
 
@@ -201,7 +201,7 @@ $$x_{i,j,t} \geq 0$$
 
 **Função objetivo**
 
-função objetivo global minimiza o custo total de todas as alocações:
+A função objetivo global minimiza o custo total de todas as alocações:
 
 $$\min Z = \sum_{i \in I} \sum_{j \in J} \sum_{t \in T} c_{i,j,t} \cdot x_{i,j,t}$$
 
@@ -265,7 +265,7 @@ Contras: Implementação complexa; rotas requerem pós-processamento.
 
 Diante desse cenário, a escolha incidiu sobre o Network Simplex, pois ambos são robustos para MCNF, mas o Network Simplex foi escolhido para o escopo Suzano, visto que, a demanda de um grafo bipartido transporte é alta, e o Network Simplex é mais eficiente em grandes frotas.
 
-Ele possui maior eficiência computacional, uma vez que esolve matriz global em menos iterações que SSP. Garante escalabilidade, sendo estável com múltiplas categorias/volumes de dados. Otimização global, garantindo custo mínimo absoluto (vs. incremental SSP) e conformidade output, com a matriz origem-destino direta para despacho COI.
+Ele possui maior eficiência computacional, uma vez que resolve matriz global em menos iterações que SSP. Garante escalabilidade, sendo estável com múltiplas categorias/volumes de dados. Otimização global, garantindo custo mínimo absoluto (vs. incremental SSP) e conformidade output, com a matriz origem-destino direta para despacho COI.
 
 ## 2.2.2 Aplicação web
 
@@ -451,7 +451,7 @@ A validação de corretude foi absoluta: em 100% das 640 instâncias, os algorit
 
 <div align="center">
 
-**Figura 5 — Análise de desempenho computacional**
+**Figura 6 — Análise de desempenho computacional**
 
 <img src="../assets/analise-desempenho-computacional.png" width="70%">
 
@@ -482,7 +482,7 @@ Para determinar a aplicabilidade prática de cada solver, identificou-se o ponto
 
 <div align="center">
 
-Figura 6 — Análise do ponto de equilíbrio (Crossover) entre Solvers
+Figura 7 — Análise do ponto de equilíbrio (Crossover) entre Solvers
 
 
 <img src="../assets/crossover_analise.png" width="65%">
