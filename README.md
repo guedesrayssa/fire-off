@@ -59,8 +59,6 @@ Este projeto, desenvolvido em parceria com a **Suzano Papel e Celulose**, visa o
     ├── .env.example                # Template de variáveis de ambiente
     ├── docker-compose.yml          # Stack completa: frontend + backend + banco
     ├── docker-compose.backend.yml  # Stack do backend + banco
-    ├── run.sh                      # Script Unix para compilar e subir backend
-    ├── run.ps1                     # Script PowerShell para compilar e subir backend
     ├── core/                       # Domínio compartilhado
     ├── graph/                      # Algoritmos de otimização
     ├── risk/                       # Integração climática e FWI
@@ -112,6 +110,70 @@ O arquivo `apps/.env` controla:
 - URL da API usada pelo frontend
 
 O template já vem pronto para o fluxo com Docker Compose. Se quiser usar Supabase ou outro PostgreSQL externo, ajuste `DATABASE_URL`, `DATABASE_USERNAME` e `DATABASE_PASSWORD`.
+
+### Configurar variáveis de ambiente
+
+Após copiar o `.env.example`, você precisa preencher três valores no arquivo `apps/.env`.
+
+#### JWT Secret
+
+O backend usa um segredo JWT para assinar tokens de autenticação. O valor precisa ser uma string **codificada em base64** com pelo menos 256 bits (32 bytes).
+
+Gere um valor seguro no terminal:
+
+```bash
+openssl rand -base64 32
+```
+
+Cole o resultado no `apps/.env`:
+
+```env
+JWT_SECRET=resultado-do-comando-aqui
+```
+
+> Se não tiver `openssl`, gere uma senha de 32+ caracteres em [lastpass.com/pt/features/password-generator](https://www.lastpass.com/pt/features/password-generator) e converta para base64 em [base64encode.org](https://www.base64encode.org/).
+
+#### Google Maps API Key
+
+Usada no frontend para exibir mapas, marcadores e busca de endereços.
+
+1. Acesse o [Google Cloud Console](https://console.cloud.google.com/).
+2. Crie um projeto (ou use um existente).
+3. No menu lateral, vá em **APIs e Serviços > Biblioteca**.
+4. Ative as seguintes APIs:
+   - **Maps JavaScript API**
+   - **Places API (New)**
+5. Vá em **APIs e Serviços > Credenciais**.
+6. Clique em **Criar credenciais > Chave de API**.
+7. Copie a chave gerada.
+8. (Recomendado) Clique em **Restringir chave** e limite para as APIs acima e para o domínio `localhost`.
+
+Cole a chave no arquivo `apps/.env`:
+
+```env
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=AIzaSy...sua-chave-aqui
+```
+
+> O Google oferece US$ 200/mês de crédito gratuito, suficiente para desenvolvimento local.
+
+#### OpenWeather API Key
+
+Usada no backend para obter dados meteorológicos (temperatura, umidade, vento) e calcular o Fire Weather Index (FWI).
+
+1. Crie uma conta em [openweathermap.org](https://openweathermap.org/api).
+2. Após o login, vá em **My API Keys** (ou acesse [home.openweathermap.org/api_keys](https://home.openweathermap.org/api_keys)).
+3. Copie a chave padrão ou crie uma nova.
+4. A API usada é a **One Call API 3.0** — é necessário assinar o plano (o plano gratuito permite 1.000 chamadas/dia). Para ativar:
+   - Vá em **Subscriptions** no menu.
+   - Assine o plano **One Call API 3.0** (gratuito até 1.000 chamadas/dia).
+
+Cole a chave no arquivo `apps/.env`:
+
+```env
+OPENWEATHER_API_KEY=abc123...sua-chave-aqui
+```
+
+> A chave pode levar alguns minutos para ser ativada após a criação.
 
 ### 1. Docker Compose [Recomendado]
 
@@ -231,29 +293,7 @@ npm run dev
 
 Sem PostGIS local, o backend não sobe, porque as migrations do Flyway dependem de PostgreSQL/PostGIS.
 
-### 5. Scripts auxiliares
-
-O repositório também inclui:
-- [run.sh](./apps/run.sh)
-- [run.ps1](./apps/run.ps1)
-
-Esses scripts:
-- compilam os módulos
-- sobem o backend
-
-Eles não provisionam banco automaticamente. Antes de usá-los, o banco já precisa estar acessível:
-- localmente
-- em Docker
-- ou externamente
-
-Exemplo no Windows:
-
-```powershell
-Copy-Item apps/.env.example apps/.env
-.\apps\run.ps1
-```
-
-### 6. Frontend isolado
+### 5. Frontend isolado
 
 Se quiser rodar apenas o frontend:
 
@@ -265,7 +305,7 @@ npm run dev
 
 Frontend disponível em `http://localhost:3000`.
 
-### 7. Banco local do Docker
+### 6. Banco local do Docker
 
 Os dados do banco local não ficam na imagem. Eles ficam no volume Docker `suzano_db_data`, declarado em [docker-compose.yml](./apps/docker-compose.yml).
 
