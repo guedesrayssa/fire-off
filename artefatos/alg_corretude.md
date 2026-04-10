@@ -308,7 +308,7 @@ $$\bar{c}_{v_\ell v_{\ell+1}}^{(k+1)} = \bar{c}_{v_\ell v_{\ell+1}}^{(k)} + d^{(
 
 ---
 
-### 8.5 Gargalo e augmentação
+### 8.5 Gargalo e aumento
 
 Define-se o gargalo:
 
@@ -329,9 +329,9 @@ Logo, (I1) é preservado para $k+1$. $\square$
 
 ---
 
-### 8.6 Verificação de (I3) para arcos novos criados pela augmentação
+### 8.6 Verificação de (I3) para arcos novos criados pelo aumento
 
-Este é o ponto estruturalmente crítico da demonstração. A augmentação ao longo de $P$ altera $E_f$ de três formas:
+Este é o ponto estruturalmente crítico da demonstração. O aumento ao longo de $P$ altera $E_f$ de três formas:
 
 **(a) Arco direto $(i,j) \in P$ com $r_{ij}^{(k)} = \Delta$ (saturado):**
 O arco direto $(i,j)$ é removido de $E_{f^{(k+1)}}$. Não há novo arco a verificar.
@@ -393,7 +393,7 @@ Isto é, $t$ não é alcançável a partir de $s$ na rede residual, com $b_s^{(k
 
 ---
 
-### 9.1 Corretude em (C2): infeasibilidade
+### 9.1 Corretude em (C2): Inviabilidade
 
 **Proposição:** Se o algoritmo para em (C2), o PFCM original é **inviável**.
 
@@ -457,6 +457,8 @@ O laço principal do SSP é correto. Formalmente:
 3. Ao terminar em **(C2)**, certifica que o PFCM é **inviável** (§9.1).
 
 **Prova:** O invariante (I1)–(I3) é estabelecido na inicialização (§7) e preservado a cada iteração (§8.1–§8.8). A verificação de (I3) cobre explicitamente todos os arcos novos criados pela augmentação, incluindo arcos reversos e arcos diretos restaurados (§8.6). O progresso estrito $B^{(k+1)} < B^{(k)}$ em cada iteração (§8.8), combinado com a integralidade de $\Delta$ (§11), garante terminação. A corretude nos dois casos de parada segue dos §9.1 e §10. $\square$
+
+---
 
 # Demonstração de Corretude do Laço Principal do Algoritmo Network Simplex
 
@@ -806,7 +808,7 @@ Adicionar $(p,q)$ a $T^{(k)}$ cria um **único ciclo** $W$ (pois $T^{(k)}$ é á
 
 ---
 
-### 7.3 Gargalo e Direção de Augmentação
+### 7.3 Gargalo e Direção de Aumento
 
 **Caso $(p,q) \in L^{(k)}$** ($\bar{c}_{pq}^{(k)} < 0$): envia-se fluxo na direção positiva de $W$:
 
