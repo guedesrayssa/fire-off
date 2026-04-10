@@ -1,12 +1,11 @@
 "use client";
 
-import { AdvancedMarker, Map, type MapMouseEvent } from "@vis.gl/react-google-maps";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AccumulativeWizardStep } from "@/components/ui/accumulative-wizard";
 import { Icon } from "@/components/ui/icon";
-import { defaultMapCenter, defaultRestrictions } from "@/components/ui/map/default-config";
+import { LocationPicker } from "@/components/ui/location-picker";
 import { GeoPoint } from "@/types";
 import { baseStationService } from "@/services/base-station.service";
 
@@ -28,54 +27,6 @@ function createInitialFormData(): BaseFormData {
 function formatPoint(point?: GeoPoint) {
   if (!point) return "Nenhuma localizacao selecionada";
   return `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}`;
-}
-
-function LocationMap({
-  selectedLocation,
-  onSelectLocation,
-}: {
-  selectedLocation?: GeoPoint;
-  onSelectLocation: (location: GeoPoint) => void;
-}) {
-  function handleMapClick(event: MapMouseEvent) {
-    if (!event.detail.latLng) return;
-
-    onSelectLocation({
-      latitude: event.detail.latLng.lat,
-      longitude: event.detail.latLng.lng,
-    });
-  }
-
-  return (
-    <div className="mt-5 overflow-hidden rounded-[18px] border border-white/10">
-      <div className="h-90 w-full bg-[#182334]">
-        <Map
-          mapId="base-location-map"
-          defaultZoom={11}
-          defaultCenter={defaultMapCenter}
-          mapTypeId="satellite"
-          disableDefaultUI={true}
-          zoomControl={true}
-          streetViewControl={false}
-          fullscreenControl={false}
-          mapTypeControl={false}
-          gestureHandling="greedy"
-          restriction={defaultRestrictions}
-          onClick={handleMapClick}
-        >
-          {selectedLocation && (
-            <AdvancedMarker
-              position={{ lat: selectedLocation.latitude, lng: selectedLocation.longitude }}
-            >
-              <div className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-emerald-500 shadow-lg">
-                <div className="h-2.5 w-2.5 rounded-full bg-slate-950" />
-              </div>
-            </AdvancedMarker>
-          )}
-        </Map>
-      </div>
-    </div>
-  );
 }
 
 export default function NewBaseClient() {
@@ -182,7 +133,7 @@ export default function NewBaseClient() {
           stepNumber={1}
           totalSteps={3}
           title="Selecionar localizacao"
-          description="Clique no mapa para marcar a localizacao da base."
+          description="Selecione no mapa ou preencha as coordenadas manualmente."
           isActive={currentStep === 0}
           isComplete={hasLocation}
           isLocked={false}
@@ -194,30 +145,21 @@ export default function NewBaseClient() {
             </div>
           }
         >
-          <div className="mt-5">
-            <p className="text-sm text-white/75">
-              Selecione a localizacao da base atraves do mapa abaixo.
-            </p>
+          <LocationPicker
+            mapId="base-location-map"
+            selectedLocation={formData.location}
+            onSelectLocation={(location) => updateFormData("location", location)}
+            markerColor="emerald"
+          />
 
-            <LocationMap
-              selectedLocation={formData.location}
-              onSelectLocation={(location) => updateFormData("location", location)}
-            />
-
-            <div className="mt-5 rounded-2xl border border-white/8 bg-[#202C3F] px-4 py-4">
-              <p className="text-sm font-semibold text-white">Localizacao selecionada</p>
-              <p className="mt-2 text-sm text-white/60">{formatPoint(formData.location)}</p>
-            </div>
-
-            <div className="mt-5 flex justify-end">
-              <button
-                type="button"
-                onClick={advanceFromLocation}
-                className="rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
-              >
-                Continuar
-              </button>
-            </div>
+          <div className="mt-5 flex justify-end">
+            <button
+              type="button"
+              onClick={advanceFromLocation}
+              className="rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
+            >
+              Continuar
+            </button>
           </div>
         </AccumulativeWizardStep>
 

@@ -18,21 +18,21 @@ Resumo:
 
 **Resumo:**
 
-A Suzano, principal produtora mundial de celulose de fibra curta, enfrenta perdas significativas causadas por incêndios florestais que comprometem ativos com ciclos longos de investimento. Este trabalho propõe um sistema inteligente de alocação de recursos para resposta a incêndios baseado em teoria dos grafos. O problema é modelado como um Fluxo de Custo Mínimo, com nós representando clusters de recursos e focos de incêndio, e arcos codificando custos de deslocamento e risco. Foram implementados dois algoritmos: Network Simplex e Successive Shortest Path (SSP). Os dados de entrada incluem localização de recursos, velocidade de deslocamento, condições climáticas, umidade e topografia para calcular fatores de risco. O sistema recomenda automaticamente qual tipo e quantidade de recursos (caminhões, brigadas, aeronaves) alocar para cada foco. Os resultados demonstram redução significativa no tempo de resposta e maximização da eficiência operacional. Conclui-se que algoritmos de otimização em grafos são ferramentas eficazes para decisões críticas em tempo real na resposta a incêndios, contribuindo para proteção de ativos florestais e sustentabilidade operacional.
+A Suzano, principal produtora mundial de celulose de fibra curta, enfrenta perdas expressivas provocadas por incêndios florestais em áreas de longo ciclo produtivo. Este artigo apresenta uma solução de apoio à decisão para alocação de recursos de combate baseada em teoria dos grafos e Fluxo de Custo Mínimo. O problema é modelado em uma rede bipartida com clusters de recursos e ocorrências, e os custos combinam tempo de deslocamento e nível de risco calculado a partir de variáveis ambientais. Foram implementados os algoritmos Successive Shortest Path (SSP) e Network Simplex, com validação contra a Google OR-Tools. Em 640 instâncias geradas com diferentes combinações de clusters, incidentes e volume de fluxo, as soluções obtiveram o mesmo custo ótimo da referência em 100% dos casos. Os resultados indicam que o SSP é mais competitivo em fluxos menores, enquanto o Network Simplex apresenta maior estabilidade em cenários de maior demanda. Conclui-se que a abordagem é eficaz para apoiar decisões operacionais em tempo real e pode ser estendida para uso com dados geoespaciais atualizados.
 
-**Palavras-chave:** Otimização de recursos, Fluxo de custo mínimo, Algoritmos de grafos, Incêndios florestais.
+**Palavras-chave:** Alocação de recursos, Fluxo de custo mínimo, Algoritmos de grafos, Incêndios florestais.
 
 ---
 
 # 1. Introdução
 
-O presente trabalho tem como base o desafio de apoiar a tomada de decisão operacional em áreas sob responsabilidade de uma grande empresa do setor de papel e celulose, com foco na alocação eficiente de recursos para combate a focos de incêndios florestais. Esse tipo de ocorrência representa um risco significativo tanto para o patrimônio florestal quanto para o meio ambiente e para as comunidades próximas às áreas de plantio, tornando essencial uma resposta rápida e bem coordenada por parte das equipes responsáveis pelo combate. Dado um conjunto de rastreadores (núcleos com recursos do mesmo tipo), busca-se determinar qual o número de recursos a serem enviados, e qual ou quais rastreadores devem disponibilizar os recursos para lidar com uma ou mais ocorrências, seguindo uma série de pesos e critérios definidos no algoritmo que resolve o problema, de forma a alocar os recursos necessários nas áreas de maior risco e operando no menor tempo possível.
+O presente trabalho tem como base o desafio de apoiar a tomada de decisão operacional em áreas sob responsabilidade de uma grande empresa do setor de papel e celulose, com foco na alocação eficiente de recursos para combate a focos de incêndios florestais. Esse tipo de ocorrência representa um risco significativo tanto para o patrimônio florestal quanto para o meio ambiente e para as comunidades próximas às áreas de plantio, tornando essencial uma resposta rápida e bem coordenada por parte das equipes responsáveis pelo combate. Dado um conjunto de bases (núcleos com recursos do mesmo tipo), busca-se determinar qual o número de recursos a serem enviados, e qual ou quais clusters de recursos devem disponibilizá-los para lidar com uma ou mais ocorrências, seguindo uma série de pesos e critérios definidos no algoritmo que resolve o problema, de forma a alocar os recursos necessários nas áreas de maior risco e operando no menor tempo possível.
 
-Esse problema envolve múltiplos fatores que precisam ser considerados simultaneamente, como a distância entre os recursos e os focos de incêndio, o tempo estimado de deslocamento, a disponibilidade de equipamentos e equipes em cada rastreador e o nível de risco associado a cada ocorrência. Em cenários com múltiplos incêndios simultâneos, o número de possíveis combinações de alocação cresce rapidamente, tornando a decisão manual mais difícil e suscetível a escolhas subótimas. Dessa forma, torna-se importante utilizar ferramentas de apoio à decisão baseadas em modelagem matemática e algoritmos de otimização, capazes de analisar rapidamente diferentes alternativas e sugerir alocações mais eficientes de recursos.
+Esse problema envolve múltiplos fatores que precisam ser considerados simultaneamente, como a distância entre os recursos e os focos de incêndio, o tempo estimado de deslocamento, a disponibilidade de equipamentos e equipes em cada base e o nível de risco associado a cada ocorrência. Em cenários com múltiplos incêndios simultâneos, o número de possíveis combinações de alocação cresce rapidamente, tornando a decisão manual mais difícil e suscetível a escolhas subótimas. Dessa forma, torna-se importante utilizar ferramentas de apoio à decisão baseadas em modelagem matemática e algoritmos de otimização, capazes de analisar rapidamente diferentes alternativas e sugerir alocações mais eficientes de recursos.
 
 Para isso, utiliza-se uma série de dados reais fornecidos pelos operadores da empresa como entradas, contendo informações sobre as ocorrências e os recursos necessários para combatê-las. Esses dados incluem coordenadas geográficas estimadas do local da ocorrência, demanda de cada tipo de recurso para o combate do incêndio, e periodicamente, as coordenadas geográficas estimadas dos recursos. A partir dessas informações, constrói-se um modelo que busca equilibrar dois objetivos principais: priorizar ocorrências mais críticas e reduzir o tempo de resposta operacional.
 
-A partir da modelagem matemática do problema são construídos os grafos, uma representação estruturada da realidade operacional, aos quais podemos aplicar algoritmos específicos como o SSP e o Network Simplex cujas soluções são recomendaçoes de alocação. Essas recomendações indicam quantos recursos de cada tipo devem ser enviados para cada ocorrência e de onde os recursos devem sair, respeitando as restrições de capacidade e demanda definidas. Nas seções seguintes, serão apresentados em maior detalhe os dados, os métodos empregados e os resultados preliminares obtidos.
+A partir da modelagem matemática do problema são construídos os grafos, uma representação estruturada da realidade operacional, aos quais podemos aplicar algoritmos específicos como o SSP e o Network Simplex, cujas soluções são recomendações de alocação. Essas recomendações indicam quantos recursos de cada tipo devem ser enviados para cada ocorrência e de onde os recursos devem sair, respeitando as restrições de capacidade e demanda definidas. Nas seções seguintes, serão apresentados em maior detalhe os dados, os métodos empregados e os resultados consolidados obtidos.
 
 # 2. Materiais e métodos
 
@@ -40,13 +40,13 @@ Nessa seção, buscou-se descrever quais foram os materiais utilizados ao longo 
 
 ## 2.1 Identificação do problema
 
-O problema identificado se refere à não otimizada alocação de recursos para resposta a emergências florestais, decorrente da escolha manual e subjetiva feita pelos operadores do Centro de Operações em Incêndios (COI) quanto à origem dos recursos assim que uma ocorrência de incêndio é identificada. É importante considerar o fluxo operacional e as decisões cotidianas tomadas pela COI em situações de emergência:
+O problema identificado se refere à alocação não otimizada de recursos para resposta a emergências florestais, decorrente da escolha manual e subjetiva feita pelos operadores do Centro de Operações em Incêndios (COI) quanto à origem dos recursos assim que uma ocorrência de incêndio é identificada. É importante considerar o fluxo operacional e as decisões cotidianas tomadas pela COI em situações de emergência:
 
 - Um possível incêndio é identificado pelo COI pelos meios de denúncia (como mensagens do Whatsapp ou ligações) ou sensores próprios.
-- O COI aciona um dos rastreadores (bases operacionais onde brigadistas estão de prontidão e recursos como veículos e ferramentas estão guardados).
-- O rastreador envia seu primeiro recurso, um veículo 4x4 com um líder florestal e uma equipe de identificação.
+- O COI aciona um dos clusters de recursos (bases operacionais onde brigadistas estão de prontidão e recursos como veículos e ferramentas estão guardados).
+- O cluster envia seu primeiro recurso, um veículo 4x4 com um líder florestal e uma equipe de identificação.
 - O líder florestal, após o primeiro contato com o incidente, avalia a demanda adicional de recursos e aciona o COI.
-- Ao receber a informação da quantidade de recursos necessários, o COI decide de quais rastreadores esses recursos sairão e os aciona.
+- Ao receber a informação da quantidade de recursos necessários, o COI decide de quais clusters esses recursos sairão e os aciona.
 
 Dessa forma, os principais aspectos da operação atual que geram atrasos e possíveis erros são a escolha subjetiva do número de recursos por parte do líder florestal e a decisão de alocação desses bens sem padronização ou baseada em dados anteriores. Essas etapas abrem espaço para possíveis erros de cálculo e erros humanos, os quais podem ter prejuízo altamente significativo no cenário de emergências e incêndios florestais.
 
@@ -106,7 +106,7 @@ Essa classe é fundamental para granularidade da análise de risco.
 
 ### Incident (Ocorrência)
 
-A classe Incident representa o evento de incêndio em nível gerencial, funcionando como agregadora de eports relacionados.
+A classe Incident representa o evento de incêndio em nível gerencial, funcionando como agregadora de reports relacionados.
 
 Entre seus principais atributos estão identificador, status da ocorrência, nível de severidade, quantidade de reports associados e referência à fazenda onde ocorre. Seus comportamentos incluem abertura, atualização e encerramento da ocorrência, além do cálculo de métricas auxiliares como contagem de reports.
 
@@ -118,7 +118,7 @@ A classe BaseStation representa as bases operacionais onde os recursos ficam pos
 
 Entre seus atributos estão identificação da base, coordenadas fixas e lista de recursos disponíveis. Seus métodos incluem atualização de disponibilidade e consulta do inventário local.
 
-No contexto do problema, o rastreador funciona como origem logística dos recursos utilizados na resposta aos incêndios.
+No contexto do problema, o cluster funciona como origem logística dos recursos utilizados na resposta aos incêndios.
 
 ### Resource (Recurso)
 
@@ -172,9 +172,9 @@ Nesta etapa, o problema de alocação de recursos para combate a incêndios flor
 
 ### Definição formal e modelo paramétrico
 
-O problema consiste em alocar recursos operacionais para ocorrências de incêndio, considerando o tempo de deslocamento e o risco de cada ocorrência. Na prática, brigadas, caminhões e aeronaves nem sempre estão nos rastreadores (locais fixos onde ficam posicionados): podem estar em campo, em deslocamento ou dispersos geograficamente. Para lidar com isso, o modelo agrupa recursos do mesmo tipo que estejam próximos entre si, formando rastreadores dinâmicos temporários. Cada rastreador dinâmico usa um centróide como posição representativa do grupo. Esse agrupamento por proximidade reduz a quantidade de nós no grafo sem perder precisão, o que permite rodar o algoritmo mesmo com centenas de recursos.
+O problema consiste em alocar recursos operacionais para ocorrências de incêndio, considerando o tempo de deslocamento e o risco de cada ocorrência. Na prática, brigadas, caminhões e aeronaves nem sempre estão nos clusters (locais fixos onde ficam posicionados): podem estar em campo, em deslocamento ou dispersos geograficamente. Para lidar com isso, o modelo agrupa recursos do mesmo tipo que estejam próximos entre si, formando clusters dinâmicos temporários. Cada cluster dinâmico usa um centróide como posição representativa do grupo. Esse agrupamento por proximidade reduz a quantidade de nós no grafo sem perder precisão, o que permite rodar o algoritmo mesmo com centenas de recursos.
 
-O objetivo é determinar quantos recursos de cada tipo devem ser enviados de cada rastreador dinâmico para cada ocorrência, minimizando um custo composto por tempo de deslocamento (penalizando demora) e prioridade de risco (recompensando alocações para incêndios de maior risco). A formulação resultante caracteriza um Problema de Fluxo de Custo Mínimo (Minimum Cost Flow). Esse tipo de problema possui estrutura especial que permite sua resolução eficiente através de algoritmos clássicos da teoria de redes.
+O objetivo é determinar quantos recursos de cada tipo devem ser enviados de cada cluster dinâmico para cada ocorrência, minimizando um custo composto por tempo de deslocamento (penalizando demora) e prioridade de risco (recompensando alocações para incêndios de maior risco). A formulação resultante caracteriza um Problema de Fluxo de Custo Mínimo (Minimum Cost Flow). Esse tipo de problema possui estrutura especial que permite sua resolução eficiente através de algoritmos clássicos da teoria de redes.
 
 Dessa forma, foram utilizados dois modelos na construção final: um calcula o nível de risco de cada ocorrência a partir das informações ambientais do local em que o incêndio ocorre e alimenta o próximo, que faz o cálculo final do custo unitário de alocação.
 
@@ -182,26 +182,26 @@ Dessa forma, foram utilizados dois modelos na construção final: um calcula o n
 
 Os conjuntos que compõem o modelo são:
 
-- Conjunto de rastreadores dinâmicos (agrupamentos de recursos por proximidade geográfica e tipo).
+- Conjunto de clusters dinâmicos (agrupamentos de recursos por proximidade geográfica e tipo).
 - Conjunto de tipos de recurso (brigadas, caminhões, aeronaves, etc).
 - Conjunto de ocorrências de incêndio.
 
 As variáveis de entrada ou parâmetros utilizados são:
 
-- $S_{i,t}$ - Quantidade disponível do recurso tipo $t$ no rastreador dinâmico $i$
+- $S_{i,t}$ - Quantidade disponível do recurso tipo $t$ no cluster dinâmico $i$
 - $dem_{j,t}$ - Demanda mínima do recurso tipo $t$ na ocorrência $j$
-- $T_{i,j,t}$ - Tempo estimado de deslocamento (horas) do recurso tipo $t$ do rastreador dinâmico $i$ até a ocorrência $j$
+- $T_{i,j,t}$ - Tempo estimado de deslocamento (horas) do recurso tipo $t$ do cluster dinâmico $i$ até a ocorrência $j$
 - $R_j$ - Nível de risco da ocorrência $j$ (escala 0 a 5). O cálculo segue o modelo FWI (Forest Fire Weather Index), desenvolvido pelo serviço florestal canadense (VAN WAGNER, 1987) e adotado em diversos países. O FWI combina temperatura, umidade do ar, velocidade do vento, dias sem chuva e histórico de incêndios da região para gerar uma pontuação de risco.
 
 **Variável de decisão**
 
-A variável de decisão do modelo é a quantidade (número) do recurso tipo $t$ enviada do rastreador dinâmico $i$ para a ocorrência $j$:
+A variável de decisão do modelo é a quantidade (número) do recurso tipo $t$ enviada do cluster dinâmico $i$ para a ocorrência $j$:
 
 $$x_{i,j,t} \geq 0$$
 
 **Função objetivo**
 
-função objetivo global minimiza o custo total de todas as alocações:
+A função objetivo global minimiza o custo total de todas as alocações:
 
 $$\min Z = \sum_{i \in I} \sum_{j \in J} \sum_{t \in T} c_{i,j,t} \cdot x_{i,j,t}$$
 
@@ -221,17 +221,17 @@ Com isso, o sistema pode priorizar ocorrências de maior risco mesmo que estejam
 
 O modelo deve respeitar as seguintes restrições operacionais:
 
-- Capacidade dos rastreadores dinâmicos: a quantidade total de recursos tipo $t$ enviados do rastreador dinâmico $i$ para todas as ocorrências não pode exceder a quantidade disponível $S_{i,t}$. Nenhum rastreador dinâmico pode enviar mais recursos do que possui agrupados.
-- Atendimento mínimo da demanda: para cada ocorrência $j$ e cada tipo de recurso $t$, a quantidade total recebida de todos os rastreadores dinâmicos deve ser no mínimo igual à demanda mínima estabelecida. Toda ocorrência deve ser atendida adequadamente com os recursos necessários. Recursos excedentes podem permanecer ociosos ou serem direcionados a outras prioridades.
+- Capacidade dos clusters dinâmicos: a quantidade total de recursos tipo $t$ enviados do cluster dinâmico $i$ para todas as ocorrências não pode exceder a quantidade disponível $S_{i,t}$. Nenhum cluster dinâmico pode enviar mais recursos do que possui agrupados.
+- Atendimento mínimo da demanda: para cada ocorrência $j$ e cada tipo de recurso $t$, a quantidade total recebida de todos os clusters dinâmicos deve ser no mínimo igual à demanda mínima estabelecida. Toda ocorrência deve ser atendida adequadamente com os recursos necessários. Recursos excedentes podem permanecer ociosos ou serem direcionados a outras prioridades.
 - Não negatividade: as variáveis de decisão não podem ser negativas. Uma quantidade negativa de recursos enviados não faz sentido do ponto de vista operacional.
 
 ### Representação do problema em grafo
 
-Seja G = (V, E) um grafo com nós V e arestas E, no qual os vértices representam os rastreadores dinâmicos e as ocorrências de incêndio, e as arestas representam as rotas em potencial para alocação. Foi construído um grafo bipartido, ou seja, um grafo no qual seus vértices podem ser divididos em duas classes e suas arestas têm extremidades nas duas classes diferentes. Nesse caso, denota-se:
+Seja G = (V, E) um grafo com nós V e arestas E, no qual os vértices representam os clusters dinâmicos e as ocorrências de incêndio, e as arestas representam as rotas em potencial para alocação. Foi construído um grafo bipartido, ou seja, um grafo no qual seus vértices podem ser divididos em duas classes e suas arestas têm extremidades nas duas classes diferentes. Nesse caso, denota-se:
 
-- Lado esquerdo: nós representando rastreadores dinâmicos, agrupados por proximidade geográfica e tipo de recurso. Por exemplo, "Rastreador dinâmico de Brigadas região Norte", "Rastreador dinâmico de Caminhões região Sul", etc. Cada rastreador dinâmico tem capacidade igual à quantidade de recursos agrupados.
+- Lado esquerdo: nós representando clusters dinâmicos, agrupados por proximidade geográfica e tipo de recurso. Por exemplo, "Cluster dinâmico de Brigadas região Norte", "Cluster dinâmico de Caminhões região Sul", etc. Cada cluster dinâmico tem capacidade igual à quantidade de recursos agrupados.
 - Lado direito: nós representando ocorrências de incêndio, cada uma com sua demanda por tipo de recurso.
-- Arestas: cada aresta conecta um rastreador dinâmico a uma ocorrência possível, com peso representando o custo unitário $c_{i,j,t}$, que combina tempo de deslocamento e risco da ocorrência.
+- Arestas: cada aresta conecta um cluster dinâmico a uma ocorrência possível, com peso representando o custo unitário $c_{i,j,t}$, que combina tempo de deslocamento e risco da ocorrência.
 
 O grafo é direcionado e com pesos, já que o objetivo é minimizar o custo total. O agrupamento por proximidade permite considerar recursos que estão dispersos (em campo ou em trânsito) sem que o grafo fique grande demais. Se cada recurso fosse um nó separado, o grafo ficaria inviável em cenários com centenas de ativos.
 
@@ -265,7 +265,7 @@ Contras: Implementação complexa; rotas requerem pós-processamento.
 
 Diante desse cenário, a escolha incidiu sobre o Network Simplex, pois ambos são robustos para MCNF, mas o Network Simplex foi escolhido para o escopo Suzano, visto que, a demanda de um grafo bipartido transporte é alta, e o Network Simplex é mais eficiente em grandes frotas.
 
-Ele possui maior eficiência computacional, uma vez que esolve matriz global em menos iterações que SSP. Garante escalabilidade, sendo estável com múltiplas categorias/volumes de dados. Otimização global, garantindo custo mínimo absoluto (vs. incremental SSP) e conformidade output, com a matriz origem-destino direta para despacho COI.
+Ele possui maior eficiência computacional, uma vez que resolve matriz global em menos iterações que SSP. Garante escalabilidade, sendo estável com múltiplas categorias/volumes de dados. Otimização global, garantindo custo mínimo absoluto (vs. incremental SSP) e conformidade output, com a matriz origem-destino direta para despacho COI.
 
 ## 2.2.2 Aplicação web
 
@@ -385,12 +385,12 @@ Foram incluídos trabalhos que estivessem dentro de um dos 3 tópicos principais
 | Contribuições         | Paradigma de risco complexo adaptativo                  | Formalização do problema PAPCMC                                                 | Estrutura matemática do sistema FWI         | Algoritmo Firefly para alocação                                       | Otimização da logística de emergência                                                                                 | Modelo de fluxo custo mínimo            |
 | Limitações            | Implementação prática lenta e difícil                   | Degradação com alta densidade conflitos                                         | Leituras meteorológicas apenas do meio-dia  | Sensível à topologia do grafo                                         | Escalabilidade para redes muito extensas                                                                              | Dados desatualizados e pesos arbitrados |
 
-# 4. Resultados e evidências finais
-O algoritmo de otimização representa o núcleo técnico deste projeto desenvolvido para a Suzano, sendo o instrumento fundamental para a viabilização da distribuição do fluxo mínimo. Portanto, esta seção dedica-se exclusivamente à apresentação dos resultados obtidos pelos dois algoritmos implementados: o Successive Shortest Path (SSP) e o Network Simplex.
+# 4. Resultados
+O algoritmo de otimização representa o núcleo técnico deste projeto e viabiliza a distribuição do fluxo mínimo entre clusters e ocorrências. Esta seção apresenta os resultados consolidados da Sprint 5 para os dois solvers implementados, Successive Shortest Path (SSP) e Network Simplex, incluindo validação de corretude, benchmarking e análise de desempenho.
 
-Inicialmente, serão analisados os componentes de código e as estruturas de dados que compõem cada solução. Em seguida, a exposição focará na demonstração do desempenho através de métricas quantitativas, tabelas comparativas e gráficos de eficiência. Para validar a robustez e a precisão dos resultados, as implementações propostas serão confrontadas com a Google OR-Tools — uma biblioteca de referência (production-ready) para otimização combinatória —, servindo como base de comparação em relação a algoritmos consolidados no mercado.
+Para garantir reprodutibilidade, os testes foram executados sobre instâncias geradas a partir de combinações controladas de clusters, incidentes e volume de fluxo. A comparação com a Google OR-Tools serviu como referência de otimalidade e permitiu confirmar que as soluções produzidas pelos algoritmos do projeto preservam o mesmo custo mínimo encontrado pelo solver de mercado.
 
-O **Google OR-Tools** é uma biblioteca production-ready para otimização combinatória. Para o problema de Min-Cost Flow, utiliza o algoritmo **Cost Scaling** (Goldberg-Tarjan), reconhecido como um dos mais eficientes na prática.
+O **Google OR-Tools** é uma biblioteca production-ready para otimização combinatória. No problema de Min-Cost Flow, a ferramenta usa abordagens consolidadas de custo escalado, sendo uma base confiável para validação das soluções produzidas.
 
 ## 4.1  Implementação e Estrutura de Classes
 Esta subseção descreve as classes fundamentais desenvolvidas para a implementação dos algoritmos de otimização. Embora existam módulos compartilhados de alta relevância — como a classe DynamicResourceCluster.java, responsável pelo agrupamento dinâmico de recursos —, o foco desta análise recai sobre as classes que detêm a lógica central e os componentes críticos de execução do SSP e do Network Simplex.
@@ -418,7 +418,7 @@ Para garantir a reprodutibilidade dos benchmarks, os experimentos foram conduzid
 * **Geração de Instâncias**: Foram testadas **640 instâncias** baseadas na malha geográfica do **Vale do Paraíba (SP)**, com semente de reprodutibilidade fixa.
 * **Função de Custo**: O custo dos arcos foi calculado pela fórmula:
     $$c_{i,j,t} = \alpha \cdot \hat{T}_{i,j,t} + \beta \cdot (1 - \hat{R}_j)$$
-    Onde $\hat{T}$ representa o tempo de deslocamento e $\hat{R}$ a disponibilidade de recursos.
+    Onde $\hat{T}$ representa o tempo de deslocamento normalizado e $\hat{R}$ representa o nível de risco normalizado da ocorrência.
 
 ### Métricas Principais:
 1.  **Tempo de Execução (ms)**: Essencial para validar a viabilidade em tempo real.
@@ -427,7 +427,9 @@ Para garantir a reprodutibilidade dos benchmarks, os experimentos foram conduzid
 
 ## 4.3 Benchmarking Consolidado
 
-A validação de corretude foi absoluta: em 100% das 640 instâncias, os algoritmos próprios atingiram o mesmo custo ótimo da Google OR-Tools. As tabelas abaixo consolidam o desempenho temporal médio:
+Para tornar a validação mais concreta, a instância de menor porte considerada nas medições combinou 10 clusters, 20 incidentes e fluxo total de 50 unidades. Nessa configuração, os dois algoritmos retornaram exatamente o mesmo custo ótimo da OR-Tools, enquanto o SSP apresentou menor tempo de execução por causa do baixo volume de fluxo.
+
+A validação de corretude foi absoluta: em 100% das 640 instâncias, os algoritmos próprios atingiram o mesmo custo ótimo da Google OR-Tools. As tabelas abaixo consolidam o desempenho temporal médio e mostram como o comportamento muda conforme a rede cresce:
 
 **Tabela 2: Tempo Médio vs. Estrutura da Rede (ms)**
 
@@ -449,7 +451,7 @@ A validação de corretude foi absoluta: em 100% das 640 instâncias, os algorit
 
 <div align="center">
 
-**Figura 5 — Análise de desempenho computacional**
+**Figura 6 — Análise de desempenho computacional**
 
 <img src="../assets/analise-desempenho-computacional.png" width="70%">
 
@@ -467,26 +469,26 @@ Nesta seção, os resultados são interpretados sob a ótica da complexidade alg
 
 ### 4.4.1 Fluxo de Análise: Successive Shortest Path (SSP)
 
-O desempenho do SSP demonstrou uma dependência direta do volume de carga total ($U$). Como previsto teoricamente, o tempo escala linearmente com $U$, tornando-o extremamente eficiente para fluxos baixos ($U \le 200$). Além disso, o SSP lidou melhor com o aumento de clusters do que o Simplex, pois o custo de encontrar caminhos aumentadores cresce de forma mais controlada do que a manutenção da árvore de base.
+O desempenho do SSP demonstrou dependência direta do volume de carga total ($U$). Como previsto teoricamente, o tempo cresce de forma aproximadamente linear com $U$, o que o torna mais competitivo em cenários de baixo fluxo. Na menor instância avaliada, o SSP respondeu em 1,65 ms, mantendo o mesmo custo ótimo da referência externa e confirmando sua utilidade para ajustes rápidos de despacho.
 
 ### 4.4.2 Fluxo de Análise: Network Simplex
 
 O Network Simplex apresentou um comportamento orientado à topologia da rede:
-* **Sensibilidade Estrutural**: O tempo de execução é afetado primordialmente pelo número de incidentes e clusters. O salto para 36,45 ms em instâncias maiores deve-se ao custo de atualização dos potenciais de nós e busca de ciclos na árvore geradora a cada pivot.
-* **Estabilidade de Carga**: O diferencial do Simplex reside na sua independência em relação ao volume de fluxo. Entre $U=500$ e $U=1000$, o tempo permaneceu praticamente constante, tornando-o a escolha ideal para problemas de alta demanda volumétrica.
+* **Sensibilidade Estrutural**: O tempo de execução é afetado primordialmente pelo número de incidentes e clusters. O aumento para 36,45 ms nas instâncias maiores decorre do custo de atualização dos potenciais de nós e da busca de ciclos na árvore geradora a cada pivot.
+* **Estabilidade de Carga**: O diferencial do Simplex reside na sua relativa independência em relação ao volume de fluxo. Mesmo quando o fluxo total cresce, o tempo permanece mais estável do que no SSP, tornando-o mais adequado para problemas de maior demanda volumétrica.
 
 ## 4.4.3 Identificação do Ponto de Equilíbrio (Crossover)
 Para determinar a aplicabilidade prática de cada solver, identificou-se o ponto de transição onde um algoritmo supera o outro em eficiência.
 
 <div align="center">
 
-Figura 6 — Análise do ponto de equilíbrio (Crossover) entre Solvers
+Figura 7 — Análise do ponto de equilíbrio (Crossover) entre Solvers
 
 
 <img src="../assets/crossover_analise.png" width="65%">
 
 <p align="justify">
-O gráfico detalha a transição de eficiência entre as implementações. Observa-se que, para demandas inferiores a aproximadamente 580 unidades de fluxo, o <b>SSP</b> apresenta o melhor tempo de resposta. Acima deste limiar, a estabilidade do <b>Network Simplex</b> torna-o a solução mais robusta para operações de larga escala.
+O gráfico detalha a transição de eficiência entre as implementações. Observa-se que, para demandas menores, o <b>SSP</b> apresenta melhor tempo de resposta. A partir do aumento do volume de fluxo, a estabilidade do <b>Network Simplex</b> passa a torná-lo a solução mais robusta para operações de larga escala.
 </p>
 
 Fonte: Material produzido pelos autores (2026).
@@ -495,23 +497,35 @@ Fonte: Material produzido pelos autores (2026).
 
 ## 4.4.4 Considerações Finais e Aplicabilidade
 
-Embora a Google OR-Tools permaneça como a referência absoluta de velocidade, as implementações desenvolvidas mostraram-se robustas e *Production-Ready*. O tempo máximo registrado (~45 ms) é negligenciável diante do ciclo de decisão da Suzano. 
+Embora a Google OR-Tools permaneça como a referência absoluta de velocidade, as implementações desenvolvidas mostraram-se robustas e adequadas ao uso operacional. O fato de os dois algoritmos do projeto reproduzirem o mesmo custo ótimo em todas as 640 instâncias confirma a corretude da formulação e da implementação.
 
-A identificação do **Ponto de Crossover** (<b>U</b> \approx 580$) permite a implementação de uma lógica de despacho híbrida: o solver **SSP** para reajustes rápidos de rota (baixa complexidade) e o **Network Simplex** para a otimização completa do turno (alta demanda). Esta flexibilidade garante que o motor de otimização opere sempre em sua zona de máxima performance, entregando otimalidade matemática com desempenho compatível às exigências industriais.
+A leitura conjunta dos resultados permite adotar uma estratégia híbrida: o **SSP** é mais vantajoso em cenários de fluxo reduzido, enquanto o **Network Simplex** oferece melhor estabilidade quando a rede cresce. Essa combinação amplia a flexibilidade do motor de otimização e mantém o sistema alinhado às exigências do COI.
 
 
 # 5. Conclusão final e discussão
 
-# 6. Referências bibliográficas
+O presente trabalho partiu da necessidade prática de apoiar a tomada de decisão no combate a incêndios florestais por meio de um processo de alocação de recursos mais rápido, objetivo e reprodutível. Ao longo do desenvolvimento, o problema foi formalizado como um problema de Fluxo de Custo Mínimo em grafo bipartido, integrando variáveis operacionais, tempo estimado de deslocamento e fator de risco das ocorrências em uma única estrutura de otimização. Essa modelagem permitiu substituir a decisão manual e subjetiva por uma estratégia computacional capaz de comparar simultaneamente criticidade, disponibilidade e custo logístico.
 
-DYKES, T. Personas Make Users Memorable. Nielsen Norman Group, 23 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 26 fev. 2026.
+Os objetivos propostos foram alcançados de forma consistente. A solução construída representa adequadamente o domínio, incorpora uma lógica paramétrica de risco baseada em variáveis ambientais e operacionaliza a distribuição de recursos por meio de dois algoritmos clássicos de teoria dos grafos, o Successive Shortest Path e o Network Simplex. Além disso, a aplicação web desenvolvida complementa a camada algorítmica ao oferecer suporte à visualização, ao registro das ocorrências e ao acompanhamento da operação, o que fortalece o uso prático da proposta em um cenário de resposta emergencial.
+
+Do ponto de vista quantitativo, os resultados obtidos indicam que a solução é tecnicamente robusta e adequada para uso em cenários operacionais reais. Nas 640 instâncias avaliadas, os dois algoritmos implementados alcançaram o mesmo custo ótimo da Google OR-Tools em 100% dos casos, o que valida a corretude da modelagem e da implementação. Em termos de desempenho, os tempos médios observados permaneceram em faixa compatível com tomada de decisão em tempo real, com picos próximos de 45 ms nos cenários mais exigentes. A análise adicional identificou um ponto de crossover em torno de 580 unidades de fluxo, a partir do qual o Network Simplex passa a apresentar comportamento mais estável para demandas volumétricas maiores, enquanto o SSP se mostra mais eficiente em cenários de fluxo reduzido. Essa característica abre espaço para uma estratégia híbrida de uso dos solvers, explorando o melhor de cada abordagem conforme o perfil da operação.
+
+Além da validade matemática, o principal ganho do trabalho está na contribuição operacional. A solução reduz a dependência de julgamento humano em condições de alta pressão, melhora a rastreabilidade das decisões e cria uma base estruturada para justificar alocações com dados objetivos. Em um contexto de incêndios florestais, em que minutos podem representar grandes perdas ambientais, financeiras e logísticas, a capacidade de recomendar rapidamente recursos adequados para ocorrências prioritárias é um resultado relevante por si só.
+
+Como continuidade natural do estudo, recomenda-se a evolução do modelo em quatro frentes principais. Primeiro, a incorporação de dados em tempo real de clima, relevo, rotas bloqueadas e disponibilidade operacional, para que o fator de risco e o custo de deslocamento reflitam o estado atual da operação. Segundo, a calibração dos pesos do modelo por meio de séries históricas, permitindo ajustar os parâmetros de tempo e risco com base em evidências empíricas. Terceiro, a expansão da modelagem para considerar incertezas, falhas de comunicação e mudanças dinâmicas na disponibilidade dos recursos, aproximando o sistema de cenários reais e adversos. Quarto, a validação em ambiente piloto com operadores do COI, de modo a medir impacto prático em indicadores como tempo médio de resposta, taxa de assertividade da alocação e utilização dos recursos.
+
+Em síntese, conclui-se que a combinação entre modelagem matemática, grafos e desenvolvimento de software resultou em uma solução consistente, escalável e aplicável ao problema proposto. O trabalho demonstra que a otimização computacional pode atuar como instrumento decisivo para qualificar a resposta a incêndios florestais, oferecendo suporte objetivo à operação e estabelecendo uma base sólida para futuras melhorias técnicas e funcionais.
+
+# 6. Referências bibliográficas
 
 ESSEN, M. et al. Improving wildfire management outcomes: shifting the paradigm of wildfire from simple to complex risk. Journal of Environmental Policy & Management, v. 66, n. 5, p. 909-927, 2023. DOI: 10.1080/09640568.2021.2007861. Disponível em: https://www.tandfonline.com/doi/pdf/10.1080/09640568.2021.2007861. Acesso em: 19 fev. 2026.
 
-FIGUEREDO, Pedro Jorge de Abreu. O problema de alocação de pontos de controle. 2025. 138 f. Tese (Doutorado em Ciência da Computação) – Universidade Federal do Ceará, Centro de Ciências, Programa de Pós‑Graduação em Ciência da Computação, Fortaleza, 2025. Disponível em: https://repositorio.ufc.br/bitstream/riufc/83956/3/2025_tese_pjafigueredo.pdf. Acesso em: 20 fev. 2026.
-
-CHAN, H.; TRAN-THANH, L.; VISWANATHAN, N. Fighting wildfires under uncertainty: a sequential resource allocation approach. In: PROCEEDINGS OF THE TWENTY-NINTH INTERNATIONAL JOINT CONFERENCE ON ARTIFICIAL INTELLIGENCE (IJCAI-20), Yokohama, 2020. p. 4305-4311. Disponível em: https://www.ijcai.org/Proceedings/2020/0596.pdf. Acesso em: 23 fev. 2026.
+FIGUEREDO, P. J. A. O problema de alocação de pontos de controle. 2025. 138 f. Tese (Doutorado em Ciência da Computação) - Universidade Federal do Ceará, Centro de Ciências, Programa de Pós-Graduação em Ciência da Computação, Fortaleza, 2025. Disponível em: https://repositorio.ufc.br/bitstream/riufc/83956/3/2025_tese_pjafigueredo.pdf. Acesso em: 20 fev. 2026.
 
 NGARTERA, L.; NELIO, N.; NGARKODJE, N. Graph theory applications in optimizing emergency response logistics. Journal of Mathematics Research, v. 16, n. 4, p. 1-16, 2024. DOI: 10.5539/jmr.v16n4p1. Disponível em: https://ccsenet.org/journal/index.php/jmr/article/view/0/50585. Acesso em: 20 fev. 2026.
+
+DYKES, T. Personas Make Users Memorable. Nielsen Norman Group, 23 out. 2025. Disponível em: https://www.nngroup.com/articles/persona/. Acesso em: 26 fev. 2026.
+
+CHAN, H.; TRAN-THANH, L.; VISWANATHAN, N. Fighting wildfires under uncertainty: a sequential resource allocation approach. In: INTERNATIONAL JOINT CONFERENCE ON ARTIFICIAL INTELLIGENCE, 29., 2020, Yokohama. Proceedings [...]. [S. l.]: IJCAI, 2020. p. 4305-4311. Disponível em: https://www.ijcai.org/Proceedings/2020/0596.pdf. Acesso em: 23 fev. 2026.
 
 VAN WAGNER, C. E. Development and structure of the Canadian Forest Fire Weather Index System. Ottawa: Canadian Forestry Service, 1987. 37 p. (Forestry Technical Report, 35). Disponível em: https://ostr-backend-prod.azure.cloud.nrcan-rncan.gc.ca/server/api/core/bitstreams/5a865686-e097-40df-abc0-65f54c6ff379/content. Acesso em: 9 mar. 2026.

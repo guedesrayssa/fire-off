@@ -31,4 +31,5 @@ public interface ReportRepository extends JpaRepository<ReportEntity, UUID> {
      * @return quantidade de reportes criados desde o instante informado
      */
     long countByCreatedAtGreaterThanEqual(Instant createdAt);
+
 }

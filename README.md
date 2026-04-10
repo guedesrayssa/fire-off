@@ -45,90 +45,245 @@ Este projeto, desenvolvido em parceria com a **Suzano Papel e Celulose**, visa o
 
 ```
 /
-├── README.md                 # Este arquivo
-├── .gitignore                # Arquivos ignorados pelo Git
-├── assets/                   # Logos e imagens
-│   └── fireoff-bruno/        # Testes E2E de API (136 cenários)
-├── artefatos/                # Documentação do projeto
-│   ├── alg_complexidade.md   # Análise de complexidade
-│   ├── grafo_alg1.md         # Documentação do Network Simplex
-│   ├── grafo_alg2.md         # Documentação do SSP
-│   └── modelagem_matematica.md # Formulação matemática do problema
-└── apps/                     # Aplicações do projeto
-    ├── core/                 # Entidades de domínio (Incident, Resource, BaseStation)
-    ├── graph/                # Algoritmos de otimização (SSP, Network Simplex)
-    ├── backend/              # API REST Spring Boot 3.2.2
-    ├── frontend/             # Interface React/Next.js 16
-    ├── risk/                 # Cálculo de risco via FWI (Fire Weather Index)
-    ├── docker-compose.yml    # Orquestração Docker para produção
-    └── .env.example          # Template de variáveis de ambiente
+├── README.md                       # Documentação principal
+├── .gitignore                      # Regras de arquivos locais e gerados
+├── assets/                         # Logos, telas e materiais visuais
+├── artefatos/                      # Documentação acadêmica e técnica
+│   ├── Entendimento_negocio.md
+│   ├── entendimento_ux.md
+│   ├── modelagem_matematica.md
+│   ├── alg_complexidade.md
+│   └── classes_dominio.md
+└── apps/                           # Código-fonte, automação e execução
+    ├── pom.xml                     # Parent Maven
+    ├── .env.example                # Template de variáveis de ambiente
+    ├── docker-compose.yml          # Stack completa: frontend + backend + banco
+    ├── docker-compose.backend.yml  # Stack do backend + banco
+    ├── core/                       # Domínio compartilhado
+    ├── graph/                      # Algoritmos de otimização
+    ├── risk/                       # Integração climática e FWI
+    ├── backend/                    # API Spring Boot
+    │   └── src/main/java/com/suzano/backend/
+    ├── frontend/                   # Aplicação Next.js
+    │   ├── public/
+    │   └── src/
+    └── tests/
+        └── bruno/                  # Coleção Bruno para smoke e testes de API
 ```
 
 ---
 
-## Configuração do Ambiente de Desenvolvimento
+## Como Rodar
+
+### Resumo das opções
+
+| Opção | Quando usar | O que sobe | Requisitos |
+| --- | --- | --- | --- |
+| **Docker Compose [Recomendado]** | Quer rodar tudo no menor número de passos | frontend + backend + banco | Docker |
+| **Backend local + banco em Docker** | Quer desenvolver a API localmente | backend + banco | Java, Maven, Docker |
+| **Run da IDE** | Quer usar o botão Run do IntelliJ ou VS Code | backend ou backend + frontend | Java, Maven, Node, banco acessível |
+| **Sem Docker** | Já tem PostgreSQL + PostGIS instalado | backend e/ou frontend | Java, Maven, Node, PostgreSQL, PostGIS |
 
 ### Pré-requisitos
 
-| Ferramenta | Versão Mínima | Download |
-|------------|---------------|----------|
-| Java JDK   | 21            | [Oracle JDK](https://www.oracle.com/java/technologies/downloads/#java21) ou [Eclipse Temurin](https://adoptium.net/) |
-| Maven      | 3.9+          | [Apache Maven](https://maven.apache.org/download.cgi) |
+| Ferramenta | Versão mínima | Obrigatória para |
+| --- | --- | --- |
+| Java JDK | 21 | backend |
+| Maven | 3.9+ | backend |
+| Node.js | 18+ | frontend |
+| Docker + Docker Compose | Docker 24+, Compose v2 | fluxos com Docker |
+| PostgreSQL + PostGIS | compatível com PostgreSQL 16 | fluxos sem banco em Docker |
 
-### Extensões do Visual Studio Code
+### Passo zero: copiar o arquivo de ambiente
 
-Instale as seguintes extensões para uma experiência completa de desenvolvimento:
-
-| Extensão | ID | Descrição |
-|----------|-----|-----------|
-| **Extension Pack for Java** | `vscjava.vscode-java-pack` | Suporte completo a Java |
-| **Maven for Java** | `vscjava.vscode-maven` | Integração Maven |
-| **GitLens** | `eamodio.gitlens` | Visualização Git |
-
-Para instalar todas de uma vez, execute no terminal:
+Antes de qualquer fluxo:
 
 ```bash
-code --install-extension vscjava.vscode-java-pack
-code --install-extension vscjava.vscode-maven
-code --install-extension eamodio.gitlens
+cp apps/.env.example apps/.env
 ```
 
----
+O arquivo `apps/.env` controla:
+- conexão com o banco
+- segredo JWT
+- CORS
+- chave do OpenWeather
+- URL da API usada pelo frontend
 
-## Instalação e Execução
+O template já vem pronto para o fluxo com Docker Compose. Se quiser usar Supabase ou outro PostgreSQL externo, ajuste `DATABASE_URL`, `DATABASE_USERNAME` e `DATABASE_PASSWORD`.
 
-### Pré-requisitos
+### Configurar variáveis de ambiente
 
-**Para desenvolvimento:**
-- Java 21
-- Maven 3.9 ou superior
-- Node.js 18 ou superior
-- PostgreSQL (ou conta no Supabase)
+Após copiar o `.env.example`, você precisa preencher três valores no arquivo `apps/.env`.
 
-**Para produção (Docker):**
-- Docker 24 ou superior
-- Docker Compose v2
+#### JWT Secret
 
-### 1. Clone o Repositório
+O backend usa um segredo JWT para assinar tokens de autenticação. O valor precisa ser uma string **codificada em base64** com pelo menos 256 bits (32 bytes).
+
+Gere um valor seguro no terminal:
 
 ```bash
-git clone https://github.com/Intelihub/2025-1A-T15-IN05-G04.git
-cd 2025-1A-T15-IN05-G04
+openssl rand -base64 32
 ```
 
-### 2. Backend
+Cole o resultado no `apps/.env`:
+
+```env
+JWT_SECRET=resultado-do-comando-aqui
+```
+
+> Se não tiver `openssl`, gere uma senha de 32+ caracteres em [lastpass.com/pt/features/password-generator](https://www.lastpass.com/pt/features/password-generator) e converta para base64 em [base64encode.org](https://www.base64encode.org/).
+
+#### Google Maps API Key
+
+Usada no frontend para exibir mapas, marcadores e busca de endereços.
+
+1. Acesse o [Google Cloud Console](https://console.cloud.google.com/).
+2. Crie um projeto (ou use um existente).
+3. No menu lateral, vá em **APIs e Serviços > Biblioteca**.
+4. Ative as seguintes APIs:
+   - **Maps JavaScript API**
+   - **Places API (New)**
+5. Vá em **APIs e Serviços > Credenciais**.
+6. Clique em **Criar credenciais > Chave de API**.
+7. Copie a chave gerada.
+8. (Recomendado) Clique em **Restringir chave** e limite para as APIs acima e para o domínio `localhost`.
+
+Cole a chave no arquivo `apps/.env`:
+
+```env
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=AIzaSy...sua-chave-aqui
+```
+
+> O Google oferece US$ 200/mês de crédito gratuito, suficiente para desenvolvimento local.
+
+#### OpenWeather API Key
+
+Usada no backend para obter dados meteorológicos (temperatura, umidade, vento) e calcular o Fire Weather Index (FWI).
+
+1. Crie uma conta em [openweathermap.org](https://openweathermap.org/api).
+2. Após o login, vá em **My API Keys** (ou acesse [home.openweathermap.org/api_keys](https://home.openweathermap.org/api_keys)).
+3. Copie a chave padrão ou crie uma nova.
+4. A API usada é a **One Call API 3.0** — é necessário assinar o plano (o plano gratuito permite 1.000 chamadas/dia). Para ativar:
+   - Vá em **Subscriptions** no menu.
+   - Assine o plano **One Call API 3.0** (gratuito até 1.000 chamadas/dia).
+
+Cole a chave no arquivo `apps/.env`:
+
+```env
+OPENWEATHER_API_KEY=abc123...sua-chave-aqui
+```
+
+> A chave pode levar alguns minutos para ser ativada após a criação.
+
+### 1. Docker Compose [Recomendado]
+
+Esse é o caminho mais simples para rodar o projeto em qualquer máquina com Docker.
 
 ```bash
-# Compilar os módulos
+git clone https://git.inteli.edu.br/graduacao/2026-1a/t15/g04.git
+cd g04
+cp apps/.env.example apps/.env
+cd apps
+docker compose up --build -d
+```
+
+Depois acesse:
+- frontend: `http://localhost:3000`
+- backend: `http://localhost:8080`
+
+Comandos úteis:
+
+```bash
+cd apps
+docker compose ps
+docker compose logs -f
+docker compose down
+```
+
+Observações:
+- o compose sobe `db`, `backend` e `frontend`
+- o banco local usa PostgreSQL com PostGIS
+- o backend só libera o frontend depois do healthcheck
+- o serviço `db` é independente e pode ficar rodando mesmo sem o backend
+
+### 2. Backend local + banco em Docker
+
+Use esse fluxo quando quiser rodar a API localmente, mas sem instalar PostgreSQL/PostGIS na máquina.
+
+```bash
+git clone https://git.inteli.edu.br/graduacao/2026-1a/t15/g04.git
+cd g04
+cp apps/.env.example apps/.env
+docker compose -f apps/docker-compose.yml up -d db
 mvn clean compile -f apps/pom.xml
-
-# Iniciar o servidor
-mvn spring-boot:run -f apps/backend/pom.xml
+mvn spring-boot:run -f apps/backend/pom.xml -Dmaven.test.skip=true
 ```
 
-O backend fica disponível em `http://localhost:8080`.
+Backend disponível em `http://localhost:8080`.
 
-### 3. Frontend
+Observação:
+- o comando `docker compose -f apps/docker-compose.yml up -d db` sobe apenas o banco local; ele pode continuar rodando mesmo se o backend não estiver iniciado
+
+Para parar o banco:
+
+```bash
+docker compose -f apps/docker-compose.yml stop db
+```
+
+### 3. Run da IDE
+
+#### Backend + frontend com um clique
+
+Abra [FullStackLauncher.java](./apps/backend/src/main/java/com/suzano/backend/FullStackLauncher.java) e clique em `Run`.
+
+Esse launcher:
+- inicia o frontend com `npm run dev` em `apps/frontend`
+- inicia o backend Spring Boot
+- não sobe outro frontend se a porta `3000` já estiver ocupada
+
+Antes disso, instale as dependências do frontend:
+
+```bash
+cd apps/frontend
+npm install
+```
+
+E garanta que exista um banco acessível:
+- PostgreSQL + PostGIS local
+- ou banco em Docker com `docker compose -f apps/docker-compose.yml up -d db`
+- ou Supabase/instância externa configurada no `apps/.env`
+
+#### Só backend
+
+Abra [Application.java](./apps/backend/src/main/java/com/suzano/backend/Application.java) e clique em `Run`.
+
+### 4. Sem Docker
+
+Use esse fluxo se você já tem PostgreSQL com PostGIS instalado localmente.
+
+Exemplo de `apps/.env`:
+
+```env
+POSTGRES_DB=suzano_fire
+DATABASE_URL=jdbc:postgresql://localhost:5432/suzano_fire
+DATABASE_USERNAME=postgres
+DATABASE_PASSWORD=postgres
+```
+
+Passos:
+
+1. Crie o banco `suzano_fire`.
+2. Habilite a extensão `postgis` nesse banco.
+3. Copie o template: `cp apps/.env.example apps/.env`.
+4. Ajuste `DATABASE_URL`, `DATABASE_USERNAME` e `DATABASE_PASSWORD` se necessário.
+5. Rode o backend:
+
+```bash
+mvn clean compile -f apps/pom.xml
+mvn spring-boot:run -f apps/backend/pom.xml -Dmaven.test.skip=true
+```
+
+Se quiser rodar o frontend junto:
 
 ```bash
 cd apps/frontend
@@ -136,25 +291,56 @@ npm install
 npm run dev
 ```
 
-O frontend fica disponível em `http://localhost:3000`.
+Sem PostGIS local, o backend não sobe, porque as migrations do Flyway dependem de PostgreSQL/PostGIS.
 
-### 4. Docker (produção)
+### 5. Frontend isolado
+
+Se quiser rodar apenas o frontend:
 
 ```bash
-cd apps
-cp .env.example .env
-# Edite o arquivo .env com suas credenciais
-
-# Compilar as imagens
-docker compose build
-
-# Executar os serviços
-docker compose up
+cd apps/frontend
+npm install
+npm run dev
 ```
 
-Os serviços ficam disponíveis em:
-- Frontend: http://localhost:3000
-- Backend: http://localhost:8080
+Frontend disponível em `http://localhost:3000`.
+
+### 6. Banco local do Docker
+
+Os dados do banco local não ficam na imagem. Eles ficam no volume Docker `suzano_db_data`, declarado em [docker-compose.yml](./apps/docker-compose.yml).
+
+Comportamento:
+- apagar a imagem não apaga os dados
+- apagar o container não apaga os dados
+- `docker compose down` não apaga os dados
+- `docker compose down -v` apaga os dados
+- o banco pode ficar ligado sozinho, sem backend e sem frontend
+
+Comandos úteis:
+
+```bash
+docker volume ls
+docker exec -it suzano-db psql -U postgres -d suzano_fire
+docker compose -f apps/docker-compose.yml stop db
+docker compose -f apps/docker-compose.yml down
+docker compose -f apps/docker-compose.yml down -v
+```
+
+### Extensões recomendadas no VS Code
+
+| Extensão | ID | Descrição |
+| --- | --- | --- |
+| Extension Pack for Java | `vscjava.vscode-java-pack` | suporte Java |
+| Maven for Java | `vscjava.vscode-maven` | integração Maven |
+| GitLens | `eamodio.gitlens` | histórico e diff |
+
+Instalação:
+
+```bash
+code --install-extension vscjava.vscode-java-pack
+code --install-extension vscjava.vscode-maven
+code --install-extension eamodio.gitlens
+```
 
 ---
 
@@ -178,14 +364,14 @@ mvn clean test -f apps/pom.xml -pl core
 
 ### Testes E2E de API (Bruno)
 
-Os testes de API usam o [Bruno](https://www.usebruno.com/). Localização: `assets/fireoff-bruno/`
+Os testes de API usam o [Bruno](https://www.usebruno.com/). Localização: `apps/tests/bruno/`
 
 ```bash
 # Instalar Bruno CLI
 npm install -g @usebruno/cli
 
 # Executar testes
-cd assets/fireoff-bruno
+cd apps/tests/bruno
 bru run -r
 ```
 
@@ -229,11 +415,11 @@ mvn test -f apps/pom.xml -pl graph -Dtest=FullBenchmarkTest
   - Refinamento da modelagem matemática do problema de alocação
   - Versão inicial do artigo científico com revisão bibliográfica
   - Protótipo de baixa e alta no figma (Wireframe e Mockup)
-- **SPRINT1**: 02/02~13/02 20256
-  - [Entendimento do Negócio](Entendimento_negocio.md)
-  - [Entendimento da Experiência do Usuário](entendimento_ux.md)
-  - [Início da Modelagem Matemática](modelagem_matematica.md)
-  - [Classes de Domínio UML](classes_dominio.md)
+- **SPRINT1**: 02/02~13/02 2026
+  - [Entendimento do Negócio](./artefatos/Entendimento_negocio.md)
+  - [Entendimento da Experiência do Usuário](./artefatos/entendimento_ux.md)
+  - [Início da Modelagem Matemática](./artefatos/modelagem_matematica.md)
+  - [Classes de Domínio UML](./artefatos/classes_dominio.md)
 
 ---
 
@@ -242,8 +428,8 @@ mvn test -f apps/pom.xml -pl graph -Dtest=FullBenchmarkTest
 <img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1">
 
 <p>
-  <a property="dct:title" rel="cc:attributionURL" href="https://github.com/Intelihub/2025-1A-T15-IN05-G04">FireOFF</a> by
-  <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://github.com/Intelihub/2025-1A-T15-IN05-G04">
+  <a property="dct:title" rel="cc:attributionURL" href="https://git.inteli.edu.br/graduacao/2026-1a/t15/g04">FireOFF</a> by
+  <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://git.inteli.edu.br/graduacao/2026-1a/t15/g04">
     Inteli, Davi Duarte, Francisco Filho, Kethlen Martins, Leunam Sousa de Jesus, Luiz Hinuy, Marcus Valente, Rayssa Guedes, Yuri Boczar
   </a> is licensed under
   <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">

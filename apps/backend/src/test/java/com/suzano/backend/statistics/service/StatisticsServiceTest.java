@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -59,8 +60,10 @@ class StatisticsServiceTest {
         when(reportRepository.count()).thenReturn(127L);
         when(reportRepository.countByCreatedAtGreaterThanEqual(Instant.parse("2026-03-23T00:00:00Z")))
                 .thenReturn(12L);
+        when(reportRepository.findAll()).thenReturn(Collections.emptyList());
+        when(incidentRepository.findByStatus(IncidentStatus.SOLVED)).thenReturn(Collections.emptyList());
 
-        DashboardStatisticsDTO result = service.getDashboardStatistics();
+        DashboardStatisticsDTO result = service.getDashboardStatistics(null);
 
         assertThat(result.occurrences().ongoing()).isEqualTo(5L);
         assertThat(result.occurrences().total()).isEqualTo(42L);
@@ -107,8 +110,10 @@ class StatisticsServiceTest {
         when(reportRepository.count()).thenReturn(0L);
         when(reportRepository.countByCreatedAtGreaterThanEqual(Instant.parse("2026-03-23T00:00:00Z")))
                 .thenReturn(0L);
+        when(reportRepository.findAll()).thenReturn(Collections.emptyList());
+        when(incidentRepository.findByStatus(IncidentStatus.SOLVED)).thenReturn(Collections.emptyList());
 
-        DashboardStatisticsDTO result = service.getDashboardStatistics();
+        DashboardStatisticsDTO result = service.getDashboardStatistics(null);
 
         assertThat(result.resources().percentage()).isZero();
     }

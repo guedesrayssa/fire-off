@@ -52,7 +52,7 @@ public class AllocationController {
      */
     @PostMapping("/suggestions/generate")
     public List<AllocationSuggestionDTO> generateSuggestions(@PathVariable("incidentId") UUID incidentId) {
-        service.generateSuggestionsForIncident(incidentId);
+        service.generateSuggestionsForAllPending();
         return service.listSuggestions(incidentId);
     }
 

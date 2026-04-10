@@ -11,6 +11,7 @@ export default function RegisterPage() {
     email: "",
     password: "",
     confirmPassword: "",
+    role: "",
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -280,7 +281,28 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            
+            {/* Cargo */}
+            <div className="flex flex-col gap-2">
+              <label
+                htmlFor="role"
+                className="text-sm font-medium text-light"
+              >
+                Cargo
+              </label>
+              <select
+                id="role"
+                name="role"
+                required
+                value={form.role || ""}
+                onChange={(e) => setForm((prev) => ({ ...prev, role: e.target.value }))}
+                className="h-11 w-full rounded-md bg-light px-4 py-2.5 text-base text-dark-primary placeholder-gray outline-none transition-shadow focus:ring-2 focus:ring-green-accent focus:ring-offset-2 focus:ring-offset-dark-primary"
+              >
+                <option value="" disabled>Selecione um cargo</option>
+                <option value="EXECUTIVO">Gestor</option>
+                <option value="OPERADOR">Operador</option>
+              </select>
+            </div>
+
             <div className="flex w-full justify-center">
               <button
                 type="submit"

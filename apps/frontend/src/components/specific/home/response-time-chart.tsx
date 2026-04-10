@@ -80,7 +80,7 @@ export function ResponseTimeChart({ data }: ResponseTimeChartProps) {
           </ResponsiveContainer>
         </div>
 
-        <div className="absolute bottom-4 right-4 rounded-full border border-[#00D194]/25 bg-[#00D194]/10 px-3 py-1 text-[0.64rem] font-semibold uppercase tracking-[0.14em] text-[#6ef0c0]">
+        <div className="absolute top-4 right-4 rounded-full border border-[#00D194]/25 bg-[#00D194]/10 px-3 py-1 text-[0.64rem] font-semibold uppercase tracking-[0.14em] text-[#6ef0c0]">
           Monitoramento contínuo
         </div>
       </div>

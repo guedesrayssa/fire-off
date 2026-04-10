@@ -12,12 +12,16 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   title: {
     default: 'FireOff',
-    template: '%s | FireOff'
+    template: '%s | FireOff',
   },
-  description: 'https://git.inteli.edu.br/graduacao/2026-1a/t15/g04',
-}
-
-
+  description:
+    'Plataforma para monitoramento de incêndios florestais e alocação otimizada de recursos.',
+  icons: {
+    icon: '/favicon.png',
+    shortcut: '/favicon.png',
+    apple: '/logo-fireoff.svg',
+  },
+};
 
 export default function RootLayout({
   children,

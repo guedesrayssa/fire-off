@@ -70,3 +70,6 @@ demo-d3/
 
 # Environment variables
 .env
+
+package-lock.json
+/scripts

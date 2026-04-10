@@ -91,7 +91,7 @@ export function SettingsAlgorithmOptions() {
   };
 
   return (
-    <div className="bg-[#1e293b] rounded-xl border border-slate-700 p-6 w-full">
+    <div className="p-6 w-full">
       <h3 className="text-lg font-semibold text-white mb-2">Opções de algoritmo</h3>
       <p className="text-slate-400 text-sm mb-6">
         Selecione qual motor de cálculo o sistema deve utilizar para despachar as viaturas.

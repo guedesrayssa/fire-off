@@ -26,7 +26,8 @@ FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
 # Add non-root user for security
-RUN addgroup -g 1001 appgroup && \
+RUN apk add --no-cache curl && \
+    addgroup -g 1001 appgroup && \
     adduser -u 1001 -G appgroup -D appuser
 
 # Copy JAR from build stage

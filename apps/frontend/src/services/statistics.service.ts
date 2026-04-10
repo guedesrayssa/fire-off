@@ -21,8 +21,9 @@ function getHeaders(customHeaders: Record<string, string> = {}) {
 
 export const statisticsService = {
 
-  async getDashboardStatistics(): Promise<DashboardStatisticsDTO> {
-    const response = await fetch(API_URL, {
+  async getDashboardStatistics(date?: string): Promise<DashboardStatisticsDTO> {
+    const url = date ? `${API_URL}?date=${date}` : API_URL;
+    const response = await fetch(url, {
       method: 'GET',
       headers: getHeaders(),
       cache: 'no-store',

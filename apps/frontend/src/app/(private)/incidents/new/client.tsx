@@ -1,14 +1,11 @@
 'use client';
 
-import { Map, type MapMouseEvent } from '@vis.gl/react-google-maps';
-import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { defaultMapCenter, defaultRestrictions } from '@/components/ui/map';
+import { LocationPicker } from '@/components/ui/location-picker';
 import type { GeoPoint } from '@/types';
 import { incidentService } from '@/services/incident.service';
 import { ReportSource } from '@/types';
-import { IncidentStatus } from '@/types';
 export default function NewincidentClient() {
   const router = useRouter();
 
@@ -17,23 +14,22 @@ export default function NewincidentClient() {
   const [formError, setFormError] = useState<string | null>(null);
 
   const [channels, setChannels] = useState<{
-    whatsapp: boolean;
     satellite: boolean;
+    camera: boolean;
+    whatsapp: boolean;
     radio: boolean;
   }>({
-    whatsapp: false,
     satellite: false,
+    camera: false,
+    whatsapp: false,
     radio: false,
   });
 
   const [confirmed, setConfirmed] = useState<boolean | null>(null);
 
-  const handleMapClick = (e: MapMouseEvent) => {
-    if (e.detail.latLng) {
-      setLocation({
-        latitude: e.detail.latLng.lat,
-        longitude: e.detail.latLng.lng,
-      });
+  const handleLocationSelect = (loc: GeoPoint) => {
+    setLocation(loc);
+    if (currentStep === 1) {
       setCurrentStep(2);
     }
   };
@@ -42,7 +38,7 @@ export default function NewincidentClient() {
     setFormError(null);
     setChannels((prev) => {
       const next = { ...prev, [ch]: !prev[ch] };
-      if (next.whatsapp || next.satellite || next.radio) {
+      if (next.whatsapp || next.satellite || next.camera || next.radio) {
         if (currentStep < 3) setCurrentStep(3);
       } else {
         setCurrentStep(2);
@@ -58,8 +54,9 @@ export default function NewincidentClient() {
 
   const submitincident = async () => {
     const sources: ReportSource[] = [];
-    if (channels.whatsapp) sources.push(ReportSource.CITIZEN);
     if (channels.satellite) sources.push(ReportSource.SATELLITE);
+    if (channels.camera) sources.push(ReportSource.CAMERA);
+    if (channels.whatsapp) sources.push(ReportSource.CITIZEN);
     if (channels.radio) sources.push(ReportSource.PATROL);
 
     if (sources.length === 0) {
@@ -132,19 +129,12 @@ export default function NewincidentClient() {
     <div className="w-full max-w-4xl rounded-2xl bg-[#1A2332] p-8 lg:p-12 shadow-xl border border-gray-800">
       <Step num={1} title="Selecione a localização estimada da ocorrência">
         {currentStep === 1 ? (
-          <div className="h-[360px] w-full mt-2 overflow-hidden rounded-[18px] border border-gray-700/50 relative">
-            <Map
-              mapId="incident-creation-map"
-              defaultZoom={11}
-              defaultCenter={defaultMapCenter}
-              mapTypeId="satellite"
-              disableDefaultUI={true}
-              zoomControl={true}
-              gestureHandling="greedy"
-              restriction={defaultRestrictions}
-              onClick={handleMapClick}
-            />
-          </div>
+          <LocationPicker
+            mapId="incident-creation-map"
+            selectedLocation={location ?? undefined}
+            onSelectLocation={handleLocationSelect}
+            markerColor="red"
+          />
         ) : (
           <p className="text-gray-500 font-semibold mb-2">
             R:{' '}
@@ -159,8 +149,9 @@ export default function NewincidentClient() {
         <div className="flex flex-col gap-3">
           {(
             [
-              ['whatsapp', 'WhatsApp'],
               ['satellite', 'Satélite'],
+              ['camera', 'Câmera'],
+              ['whatsapp', 'WhatsApp'],
               ['radio', 'Rádio'],
             ] as const
           ).map(([key, label]) => (

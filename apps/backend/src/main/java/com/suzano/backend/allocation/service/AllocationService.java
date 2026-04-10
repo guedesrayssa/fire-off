@@ -98,6 +98,216 @@ public class AllocationService {
     }
 
     /**
+     * Gera sugestões de alocação para TODOS os incidentes em WAITING_OPERATOR,
+     * otimizando o balanceamento global de recursos entre todas as ocorrências.
+     *
+     * Usa custo da modelagem: c = α·T̂ + β·(1 - R̂)
+     */
+    @Transactional
+    public void generateSuggestionsForAllPending() {
+        var configured = algorithmConfigurationService.getConfiguration().algorithmType();
+        generateSuggestionsForAllPending(configured);
+    }
+
+    /**
+     * Gera sugestões de alocação para TODOS os incidentes em WAITING_OPERATOR,
+     * usando o algoritmo informado. Remove sugestões anteriores sem decisões associadas.
+     *
+     * @param algorithmType Algoritmo a ser utilizado
+     */
+    @Transactional
+    public void generateSuggestionsForAllPending(AlgorithmType algorithmType) {
+        org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AllocationService.class);
+
+        // 1. Buscar todos os incidentes aguardando operador
+        List<IncidentEntity> pendingIncidents = incidentRepository.findByStatus(IncidentStatus.WAITING_OPERATOR);
+
+        if (pendingIncidents.isEmpty()) {
+            log.info("Nenhum incidente WAITING_OPERATOR encontrado para gerar sugestões");
+            return;
+        }
+
+        log.info("Gerando sugestões globais para {} incidentes WAITING_OPERATOR", pendingIncidents.size());
+
+        // 2. Remover sugestões anteriores sem decisões para TODOS os incidentes pendentes
+        for (IncidentEntity incident : pendingIncidents) {
+            List<AllocationSuggestionEntity> oldSuggestions = suggestionRepository
+                    .findByIncidentIdAndAlgorithm(incident.getId(), algorithmType);
+            List<AllocationSuggestionEntity> deletable = oldSuggestions.stream()
+                    .filter(s -> decisionRepository.findBySuggestionId(s.getId()).isEmpty())
+                    .toList();
+            suggestionRepository.deleteAll(deletable);
+        }
+
+        // 3. Buscar recursos disponíveis
+        List<ResourceEntity> availableResources = resourceRepository.findAll().stream()
+                .filter(ResourceEntity::isAvailable)
+                .toList();
+
+        // 4. Converter ResourceEntity → core Resource
+        List<Resource> coreResources = new ArrayList<>();
+        for (ResourceEntity entity : availableResources) {
+            org.locationtech.jts.geom.Point jtsPoint = entity.getLocation();
+            com.suzano.core.geo.GeoPoint geoPoint = jtsPoint != null
+                    ? new com.suzano.core.geo.GeoPoint(jtsPoint.getY(), jtsPoint.getX())
+                    : null;
+            Resource coreResource = new Resource(entity.getId().toString(), entity.getType());
+            coreResource.setLocation(geoPoint);
+            coreResources.add(coreResource);
+        }
+
+        // 5. Converter IncidentEntity → core Incident (com riskFactor real)
+        com.suzano.core.domain.organization.Farm fakeFarm = new com.suzano.core.domain.organization.Farm(1, "FAKE");
+        // Mapeamento para vincular core Incident → IncidentEntity (por índice na lista)
+        Map<Integer, IncidentEntity> coreIdToEntity = new LinkedHashMap<>();
+        List<Incident> coreIncidents = new ArrayList<>();
+
+        for (int i = 0; i < pendingIncidents.size(); i++) {
+            IncidentEntity entity = pendingIncidents.get(i);
+            org.locationtech.jts.geom.Point jtsPoint = entity.getLocation();
+            com.suzano.core.geo.GeoPoint geoPoint = new com.suzano.core.geo.GeoPoint(
+                    jtsPoint.getY(), jtsPoint.getX()
+            );
+            int coreId = i + 1; // IDs sequenciais para o core
+            double riskFactor = entity.getRiskFactor() != null ? entity.getRiskFactor() : 0.0;
+            int level = entity.getLevel() != null ? entity.getLevel() : 1;
+
+            Incident coreIncident = new Incident(
+                    coreId, fakeFarm, geoPoint,
+                    com.suzano.core.enums.IncidentStatus.IN_PROGRESS,
+                    level, riskFactor
+            );
+            coreIncidents.add(coreIncident);
+            coreIdToEntity.put(coreId, entity);
+        }
+
+        // 6. Selecionar solver
+        SolverType solverType = switch (algorithmType) {
+            case NETWORK_SIMPLEX -> SolverType.NETWORK_SIMPLEX;
+            case SUCCESSIVE_SHORTEST_PATH -> SolverType.SSP;
+            case OR_TOOLS -> SolverType.OR_TOOLS;
+        };
+
+        // 7. Para cada tipo de recurso, executar o algoritmo com TODOS os incidentes
+        for (ResourceType resourceType : ResourceType.values()) {
+            // 7.1 Calcular demanda total por incidente para este tipo
+            Map<Incident, Integer> demandPerIncident = new LinkedHashMap<>();
+            int totalDemand = 0;
+            for (int i = 0; i < coreIncidents.size(); i++) {
+                Incident coreIncident = coreIncidents.get(i);
+                IncidentEntity entity = coreIdToEntity.get(coreIncident.getId());
+                List<DemandByLevelDTO> demandsForLevel = demandByLevelService.getDemandsByLevel(entity.getLevel());
+                int demandForType = demandsForLevel.stream()
+                        .filter(d -> d.resourceType() == resourceType)
+                        .mapToInt(DemandByLevelDTO::quantity)
+                        .findFirst()
+                        .orElse(0);
+                if (demandForType > 0) {
+                    demandPerIncident.put(coreIncident, demandForType);
+                    totalDemand += demandForType;
+                }
+            }
+
+            if (totalDemand <= 0) continue;
+
+            // 7.2 Filtrar recursos deste tipo
+            List<Resource> resourcesOfType = coreResources.stream()
+                    .filter(r -> r.getType() == resourceType)
+                    .toList();
+
+            if (resourcesOfType.isEmpty()) continue;
+
+            // 7.3 Clusterizar recursos deste tipo
+            ResourceCluster clusterer = new ProximityResourceCluster();
+            List<DynamicResourceCluster> clustersOfType = clusterer.cluster(resourcesOfType);
+
+            if (clustersOfType.isEmpty()) continue;
+
+            // 7.4 Filtrar apenas incidentes com demanda para este tipo
+            List<Incident> incidentsWithDemand = new ArrayList<>(demandPerIncident.keySet());
+
+            // 7.5 Construir grafo multi-sink
+            Graph graph = new Graph(clustersOfType, incidentsWithDemand);
+
+            // 7.6 Buscar pesos α (distance) e β (severity) da configuração
+            Map<String, Double> weights = algorithmConfigurationService.getConfiguration().weights();
+            double alpha = weights != null && weights.containsKey("distance") ? weights.get("distance") : 1.0;
+            double beta = weights != null && weights.containsKey("severity") ? weights.get("severity") : 1.0;
+
+            // 7.7 Calcular tempos de resposta brutos para normalização min-max
+            double tMin = Double.MAX_VALUE;
+            double tMax = Double.MIN_VALUE;
+            double[][] rawTimes = new double[clustersOfType.size()][incidentsWithDemand.size()];
+            for (int ci = 0; ci < clustersOfType.size(); ci++) {
+                for (int ii = 0; ii < incidentsWithDemand.size(); ii++) {
+                    double t = clustersOfType.get(ci).estimateResponseTimeMinutes(incidentsWithDemand.get(ii).getCenterLocation());
+                    rawTimes[ci][ii] = t;
+                    if (t < tMin) tMin = t;
+                    if (t > tMax) tMax = t;
+                }
+            }
+            double tRange = tMax - tMin;
+
+            // 7.8 Supply dos clusters + arcos com custo: c = α·T̂ + β·(1 - R̂)
+            int totalAvailableSupply = 0;
+            for (int ci = 0; ci < clustersOfType.size(); ci++) {
+                DynamicResourceCluster cluster = clustersOfType.get(ci);
+                int count = cluster.getResourceCount();
+                graph.setSupply(cluster, count);
+                totalAvailableSupply += count;
+                for (int ii = 0; ii < incidentsWithDemand.size(); ii++) {
+                    Incident inc = incidentsWithDemand.get(ii);
+                    double tNorm = tRange > 0 ? (rawTimes[ci][ii] - tMin) / tRange : 0.0;
+                    double rNorm = Math.min(inc.getRiskFactor() / 5.0, 1.0);
+                    double cost = alpha * tNorm + beta * (1.0 - rNorm);
+                    graph.addArc(cluster, inc, cost, count);
+                }
+            }
+
+            // 7.9 Demanda por incidente (limitada pelo supply global disponível)
+            int remainingSupply = totalAvailableSupply;
+            // Ordenar por risco decrescente para que, se supply < demand, os de maior risco tenham prioridade
+            List<Incident> sortedByRisk = new ArrayList<>(incidentsWithDemand);
+            sortedByRisk.sort((a, b) -> Double.compare(b.getRiskFactor(), a.getRiskFactor()));
+
+            for (Incident inc : sortedByRisk) {
+                int wanted = demandPerIncident.get(inc);
+                int actual = Math.min(wanted, remainingSupply);
+                graph.setDemand(inc, actual);
+                remainingSupply -= actual;
+            }
+
+            // 7.10 Executar solver
+            MinCostFlowSolver solver = MinCostFlowSolverFactory.create(solverType);
+            FlowSolution solution = solver.solve(graph);
+
+            // 7.11 Persistir sugestões por incidente
+            for (FlowAssignment assignment : solution.assignments()) {
+                if (assignment.flow() > 0 && assignment.incident() != null) {
+                    Incident coreInc = assignment.incident();
+                    IncidentEntity incidentEntity = coreIdToEntity.get(coreInc.getId());
+                    if (incidentEntity == null) continue;
+
+                    AllocationSuggestionEntity suggestion = new AllocationSuggestionEntity();
+                    suggestion.setIncident(incidentEntity);
+                    suggestion.setResourceType(resourceType);
+                    suggestion.setSuggestedQuantity(assignment.flow());
+                    suggestion.setAlgorithm(algorithmType);
+                    suggestion.setUnitCost(assignment.unitCost());
+                    suggestion.setTotalCost(assignment.cost());
+                    suggestion.setCreatedAt(Instant.now());
+                    suggestionRepository.save(suggestion);
+                }
+            }
+
+            log.info("Tipo {}: demanda_total={}, supply={}, alocado pelo solver",
+                    resourceType, totalDemand, totalAvailableSupply);
+        }
+
+        log.info("Sugestões globais geradas para {} incidentes", pendingIncidents.size());
+    }
+
+    /**
      * Lista sugestoes de alocacao de um incidente, ordenadas pelas mais recentes.
      *
      * @param incidentId UUID do incidente
@@ -212,29 +422,51 @@ public class AllocationService {
             // 6.3 Construir grafo para este tipo
             Graph graph = new Graph(clustersOfType, incidents);
 
-            // 6.4 Supply dos clusters + adicionar arcos cluster→incident
+            // 6.4 Buscar pesos α (distance) e β (severity) da configuração
+            Map<String, Double> weights = algorithmConfigurationService.getConfiguration().weights();
+            double alpha = weights != null && weights.containsKey("distance") ? weights.get("distance") : 1.0;
+            double beta = weights != null && weights.containsKey("severity") ? weights.get("severity") : 1.0;
+
+            // 6.5 Calcular tempos de resposta brutos para normalização min-max
+            double tMin = Double.MAX_VALUE;
+            double tMax = Double.MIN_VALUE;
+            double[][] rawTimes = new double[clustersOfType.size()][incidents.size()];
+            for (int ci = 0; ci < clustersOfType.size(); ci++) {
+                for (int ii = 0; ii < incidents.size(); ii++) {
+                    double t = clustersOfType.get(ci).estimateResponseTimeMinutes(incidents.get(ii).getCenterLocation());
+                    rawTimes[ci][ii] = t;
+                    if (t < tMin) tMin = t;
+                    if (t > tMax) tMax = t;
+                }
+            }
+            double tRange = tMax - tMin;
+
+            // 6.6 Supply dos clusters + arcos com custo: c = α·T̂ + β·(1 - R̂)
+            double rNorm = Math.min(coreIncident.getRiskFactor() / 5.0, 1.0);
             int totalAvailableSupply = 0;
-            for (DynamicResourceCluster cluster : clustersOfType) {
+            for (int ci = 0; ci < clustersOfType.size(); ci++) {
+                DynamicResourceCluster cluster = clustersOfType.get(ci);
                 int count = cluster.getResourceCount();
                 graph.setSupply(cluster, count);
                 totalAvailableSupply += count;
-                for (Incident inc : incidents) {
-                    double cost = cluster.estimateResponseTimeMinutes(inc.getCenterLocation());
-                    graph.addArc(cluster, inc, cost, count);
+                for (int ii = 0; ii < incidents.size(); ii++) {
+                    double tNorm = tRange > 0 ? (rawTimes[ci][ii] - tMin) / tRange : 0.0;
+                    double cost = alpha * tNorm + beta * (1.0 - rNorm);
+                    graph.addArc(cluster, incidents.get(ii), cost, count);
                 }
             }
 
-            // 6.5 Demanda do incidente para este tipo (limitada pelo supply disponível)
+            // 6.7 Demanda do incidente para este tipo (limitada pelo supply disponível)
             int actualDemand = Math.min(demandForType, totalAvailableSupply);
             for (Incident inc : incidents) {
                 graph.setDemand(inc, actualDemand);
             }
 
-            // 6.6 Executar solver
+            // 6.8 Executar solver
             MinCostFlowSolver solver = MinCostFlowSolverFactory.create(solverType);
             FlowSolution solution = solver.solve(graph);
 
-            // 6.7 Persistir sugestões de alocação para este tipo
+            // 6.9 Persistir sugestões de alocação para este tipo
             for (FlowAssignment assignment : solution.assignments()) {
                 if (assignment.flow() > 0) {
                     AllocationSuggestionEntity suggestion = new AllocationSuggestionEntity();
