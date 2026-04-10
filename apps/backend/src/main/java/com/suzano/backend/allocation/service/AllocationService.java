@@ -101,8 +101,7 @@ public class AllocationService {
      * Gera sugestões de alocação para TODOS os incidentes em WAITING_OPERATOR,
      * otimizando o balanceamento global de recursos entre todas as ocorrências.
      *
-     * Quando a demanda total excede a oferta, prioriza incidentes com maior risco
-     * usando custo ponderado: cost = responseTime / riskFactor.
+     * Usa custo da modelagem: c = α·T̂ + β·(1 - R̂)
      */
     @Transactional
     public void generateSuggestionsForAllPending() {
@@ -230,22 +229,42 @@ public class AllocationService {
             // 7.5 Construir grafo multi-sink
             Graph graph = new Graph(clustersOfType, incidentsWithDemand);
 
-            // 7.6 Supply dos clusters + arcos cluster→incident com custo ponderado por risco
+            // 7.6 Buscar pesos α (distance) e β (severity) da configuração
+            Map<String, Double> weights = algorithmConfigurationService.getConfiguration().weights();
+            double alpha = weights != null && weights.containsKey("distance") ? weights.get("distance") : 1.0;
+            double beta = weights != null && weights.containsKey("severity") ? weights.get("severity") : 1.0;
+
+            // 7.7 Calcular tempos de resposta brutos para normalização min-max
+            double tMin = Double.MAX_VALUE;
+            double tMax = Double.MIN_VALUE;
+            double[][] rawTimes = new double[clustersOfType.size()][incidentsWithDemand.size()];
+            for (int ci = 0; ci < clustersOfType.size(); ci++) {
+                for (int ii = 0; ii < incidentsWithDemand.size(); ii++) {
+                    double t = clustersOfType.get(ci).estimateResponseTimeMinutes(incidentsWithDemand.get(ii).getCenterLocation());
+                    rawTimes[ci][ii] = t;
+                    if (t < tMin) tMin = t;
+                    if (t > tMax) tMax = t;
+                }
+            }
+            double tRange = tMax - tMin;
+
+            // 7.8 Supply dos clusters + arcos com custo: c = α·T̂ + β·(1 - R̂)
             int totalAvailableSupply = 0;
-            for (DynamicResourceCluster cluster : clustersOfType) {
+            for (int ci = 0; ci < clustersOfType.size(); ci++) {
+                DynamicResourceCluster cluster = clustersOfType.get(ci);
                 int count = cluster.getResourceCount();
                 graph.setSupply(cluster, count);
                 totalAvailableSupply += count;
-                for (Incident inc : incidentsWithDemand) {
-                    double responseTime = cluster.estimateResponseTimeMinutes(inc.getCenterLocation());
-                    // Ponderar pelo risco: maior risco → menor custo → prioridade
-                    double risk = Math.max(inc.getRiskFactor(), 0.1); // evitar divisão por zero
-                    double cost = responseTime / risk;
+                for (int ii = 0; ii < incidentsWithDemand.size(); ii++) {
+                    Incident inc = incidentsWithDemand.get(ii);
+                    double tNorm = tRange > 0 ? (rawTimes[ci][ii] - tMin) / tRange : 0.0;
+                    double rNorm = Math.min(inc.getRiskFactor() / 5.0, 1.0);
+                    double cost = alpha * tNorm + beta * (1.0 - rNorm);
                     graph.addArc(cluster, inc, cost, count);
                 }
             }
 
-            // 7.7 Demanda por incidente (limitada pelo supply global disponível)
+            // 7.9 Demanda por incidente (limitada pelo supply global disponível)
             int remainingSupply = totalAvailableSupply;
             // Ordenar por risco decrescente para que, se supply < demand, os de maior risco tenham prioridade
             List<Incident> sortedByRisk = new ArrayList<>(incidentsWithDemand);
@@ -258,11 +277,11 @@ public class AllocationService {
                 remainingSupply -= actual;
             }
 
-            // 7.8 Executar solver
+            // 7.10 Executar solver
             MinCostFlowSolver solver = MinCostFlowSolverFactory.create(solverType);
             FlowSolution solution = solver.solve(graph);
 
-            // 7.9 Persistir sugestões por incidente
+            // 7.11 Persistir sugestões por incidente
             for (FlowAssignment assignment : solution.assignments()) {
                 if (assignment.flow() > 0 && assignment.incident() != null) {
                     Incident coreInc = assignment.incident();
@@ -403,29 +422,51 @@ public class AllocationService {
             // 6.3 Construir grafo para este tipo
             Graph graph = new Graph(clustersOfType, incidents);
 
-            // 6.4 Supply dos clusters + adicionar arcos cluster→incident
+            // 6.4 Buscar pesos α (distance) e β (severity) da configuração
+            Map<String, Double> weights = algorithmConfigurationService.getConfiguration().weights();
+            double alpha = weights != null && weights.containsKey("distance") ? weights.get("distance") : 1.0;
+            double beta = weights != null && weights.containsKey("severity") ? weights.get("severity") : 1.0;
+
+            // 6.5 Calcular tempos de resposta brutos para normalização min-max
+            double tMin = Double.MAX_VALUE;
+            double tMax = Double.MIN_VALUE;
+            double[][] rawTimes = new double[clustersOfType.size()][incidents.size()];
+            for (int ci = 0; ci < clustersOfType.size(); ci++) {
+                for (int ii = 0; ii < incidents.size(); ii++) {
+                    double t = clustersOfType.get(ci).estimateResponseTimeMinutes(incidents.get(ii).getCenterLocation());
+                    rawTimes[ci][ii] = t;
+                    if (t < tMin) tMin = t;
+                    if (t > tMax) tMax = t;
+                }
+            }
+            double tRange = tMax - tMin;
+
+            // 6.6 Supply dos clusters + arcos com custo: c = α·T̂ + β·(1 - R̂)
+            double rNorm = Math.min(coreIncident.getRiskFactor() / 5.0, 1.0);
             int totalAvailableSupply = 0;
-            for (DynamicResourceCluster cluster : clustersOfType) {
+            for (int ci = 0; ci < clustersOfType.size(); ci++) {
+                DynamicResourceCluster cluster = clustersOfType.get(ci);
                 int count = cluster.getResourceCount();
                 graph.setSupply(cluster, count);
                 totalAvailableSupply += count;
-                for (Incident inc : incidents) {
-                    double cost = cluster.estimateResponseTimeMinutes(inc.getCenterLocation());
-                    graph.addArc(cluster, inc, cost, count);
+                for (int ii = 0; ii < incidents.size(); ii++) {
+                    double tNorm = tRange > 0 ? (rawTimes[ci][ii] - tMin) / tRange : 0.0;
+                    double cost = alpha * tNorm + beta * (1.0 - rNorm);
+                    graph.addArc(cluster, incidents.get(ii), cost, count);
                 }
             }
 
-            // 6.5 Demanda do incidente para este tipo (limitada pelo supply disponível)
+            // 6.7 Demanda do incidente para este tipo (limitada pelo supply disponível)
             int actualDemand = Math.min(demandForType, totalAvailableSupply);
             for (Incident inc : incidents) {
                 graph.setDemand(inc, actualDemand);
             }
 
-            // 6.6 Executar solver
+            // 6.8 Executar solver
             MinCostFlowSolver solver = MinCostFlowSolverFactory.create(solverType);
             FlowSolution solution = solver.solve(graph);
 
-            // 6.7 Persistir sugestões de alocação para este tipo
+            // 6.9 Persistir sugestões de alocação para este tipo
             for (FlowAssignment assignment : solution.assignments()) {
                 if (assignment.flow() > 0) {
                     AllocationSuggestionEntity suggestion = new AllocationSuggestionEntity();
