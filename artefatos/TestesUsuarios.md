@@ -4,7 +4,7 @@
 
 Este documento consolida os roteiros de testes de usabilidade produzidos para o FireOFF com foco nas tarefas mais críticas do sistema: leitura do dashboard, consulta de ocorrências, interpretação do mapa operacional, gestão de recursos e configuração do algoritmo de alocação. A consolidação foi feita a partir de oito roteiros elaborados por integrantes do grupo, cobrindo testes de tarefa, conteúdo e visualização, em alguns casos com uso da técnica do funil.
 
-Os testes foram planejados no formato de guerrilha, com alunos do Inteli, em sessões presenciais nas dependências do instituto durante o horário de desenvolvimento. O objetivo foi observar se usuários sem contexto profundo do projeto conseguem compreender a interface, localizar funcionalidades importantes e interpretar corretamente os dados apresentados.
+Os testes foram planejados no formato de guerrilha, com alunos do Inteli e da USP, em sessões presenciais nas dependências do instituto durante o horário de desenvolvimento e no Share. O objetivo foi observar se usuários sem contexto profundo do projeto conseguem compreender a interface, localizar funcionalidades importantes e interpretar corretamente os dados apresentados.
 
 Esses testes são relevantes porque o FireOFF apoia decisões operacionais em um contexto de alta pressão. Por isso, pequenos problemas de nomenclatura, filtros, status, legendas ou navegação podem gerar dúvida, atraso e erro de interpretação.
 
